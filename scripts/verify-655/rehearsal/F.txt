@@ -1,13 +1,13 @@
-$ zsh steps.zsh F   (rehearsal 2026-11-29T03:58:31)
+$ zsh steps.zsh F   (rehearsal 2026-11-29T04:05:25)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $TMPDIR/655r/graphtraj-655/probe with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min.
-venv: installed 6841f436; HEAD e5fe3102 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+venv: installed 6841f436; HEAD 62a51b91 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
 probe hook: {'type': 'command', 'command': '~/miniconda3/bin/python3.13 -I ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
 probe Main exit 0; 5 stream lines in $TMPDIR/655r/graphtraj-655/probe-out/main-stream.jsonl
-F1 fork from inside the live Main Stop hook: Main 98997112-3f25-4f6b-aff4-b4eaf042579c -> fork fbad2e1b-2ae1-447e-a38c-3f8145fb326e | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
+F1 fork from inside the live Main Stop hook: Main 384f6ef8-a85a-466d-9fdd-f9bb3a22c11e -> fork 713f315c-212b-4621-9290-47fae8a1071b | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
 F2 input sent during the hook (sent) appears in the Main transcript as: ['queue-operation:enqueue']: PASS
-F3 the Stop hook entry (timeout 600, statusMessage) ran 76 s (> the 60 s default) and the Main went on (2 results): PASS
+F3 the Stop hook entry (timeout 600, statusMessage) ran 75 s (> the 60 s default) and the Main went on (2 results): PASS
 INFO the fork ran the project Stop hook for itself: 1 time(s) (fields ['cwd', 'hook_event_name', 'session_id', 'stop_hook_active', 'transcript_path'])
 probe facts: PASS
 STEP F verdict: PASS

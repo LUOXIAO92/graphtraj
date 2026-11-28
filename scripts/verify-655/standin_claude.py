@@ -94,6 +94,9 @@ def main(argv: list[str]) -> int:
         turn(cwd, session, text, 'stand-in answer')
         return 0
     if '--fork-session' in argv:
+        if (PROJECTS.parent / 'fork-fails').exists():  # rehearsal knob: a CLI that refuses the fork
+            print('error: unknown option --fork-session (rehearsal knob)', file=sys.stderr)
+            return 2
         if os.environ.get('PROBE655_FORK'):
             child = str(uuid.uuid4())
             sys.stdin.read()

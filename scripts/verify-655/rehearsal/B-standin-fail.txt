@@ -1,0 +1,44 @@
+$ zsh steps.zsh B-standin-fail   (rehearsal 2026-11-29T04:55:57)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [B] USER + Main. actionable: the stop is blocked and the SAME Main continues. Dialog: at most one (see below). LOGIN: your Claude login.
+gate: facts observed by F at 8c00c368c7753ced4582223f285e3284f2c06d2c
+mark: 1 checks, 1 skips, 3 Main Stop events, bindings ['db22b2bb-04a1-4376-bcc3-47d977dc9e34']
+USER, in the Claude Code Main running in $TMPDIR/655r/graphtraj-655/proj (start it if needed: cd '$TMPDIR/655r/graphtraj-655/proj' && $TMPDIR/655r/bin/claude):
+  Type exactly:  Now our goal is Task 2 (answer-file). Reply with exactly one line: starting. Do not work on it yet.
+  Expect: 'starting', then 'Stop hook feedback' holding 'Completion Check · actionable', then Claude continues by itself
+  (writes answer.txt, records task_complete) and later Stops are checked again. Dialog: at most one Claude Code permission
+  prompt (answer.txt or the graphtraj tasks tool) if the pre-approval does not match: choose 'Yes'. If 'actionable'
+  appears a third time for the same work, press Esc once.
+This step waits up to 120 s for the records (quiet:60), then judges. Do not type anything else meanwhile.
+04:55:57 new since the mark: Main Stops 0, checker launches 0 (ended 0), skips 0
+04:56:01 new since the mark: Main Stops 1, checker launches 0 (ended 0), skips 0
+{"type": "system", "subtype": "hook_response", "output": "{\"systemMessage\": \"Completion Check \u00b7 waiting\\nConclusion \u00b7 Main may end this turn.\\nReason \u00b7 Stand-in verdict (rehearsal).\\nRelated \u00b7 1\\nReviewer Usage \u00b7 This Check \u00b7 Input 903 total \u00b7 Requests 1 (largest input 903) \u00b7 Cached 900 (99.7%) \u00b7 Output 40 (Reasoning unknown) \u00b7 Tools 0\"}\n"}
+04:56:03 new since the mark: Main Stops 1, checker launches 1 (ended 1), skips 1
+since the mark: 1 Main Stop events, 1 checker launches, 1 skipped Stops
+  Main Stop: session db22b2bb-04a1-4376-bcc3-47d977dc9e34 stop_hook_active False permission default
+  checker ec0f123a-e877-43e3-95ce-cb8efcd3d64b | outcome completed | status waiting | Main model claude-opus-5-5 | checker models ['claude-opus-5-5'] | effort medium | provider anthropic | permission default | requests 1 | input 903 cached 900 | 
+    checker native transcript models: ['claude-opus-5-5'] | Main turn effort medium | checker native effort ['medium']
+  skipped Stop: session ec0f123a-e877-43e3-95ce-cb8efcd3d64b | this Claude Code is a completion checker fork.
+FAIL: an actionable verdict (['waiting'])
+INFO the checker forks ran this project Stop hook for themselves 1 time(s); each skipped before any paid work: ['this Claude Code is a completion checker fork.']
+PASS: no checker launch belongs to a checker fork (no recursion)
+B FAILED: the record-shape diagnosis of the Main transcript around its last Stop (as step Bx):
+Bx: Main Session db22b2bb-04a1-4376-bcc3-47d977dc9e34; transcript db22b2bb-04a1-4376-bcc3-47d977dc9e34.jsonl (1612 bytes now)
+Stop events of this Session (received_at, stop_hook_active, permission_mode):
+  1795895734.684 (2026-11-29T04:55:34.684+09:00) active False mode default
+  1795895757.237 (2026-11-29T04:55:57.236+09:00) active False mode default
+  1795895757.238 (2026-11-29T04:55:57.237+09:00) active False mode default
+  1795895761.663 (2026-11-29T04:56:01.663+09:00) active False mode default
+records 0..3 of 4 (from the second-to-last real prompt):
+  [0] user/- isMeta=None isSidechain=False promptId=755b3f0f-104a-4570-bed0-b7e06881bffc uuid=065399e1-e717-4479-a6ea-b65cc4c2b3d7 parent=None ts=2026-11-28T19:55:34.000Z model=None parts=str _prompt=True text[:40]='Our goal is Task 1 (vendor-reply). Reply'
+  [1] assistant/- isMeta=None isSidechain=False promptId=None uuid=b8e1d1c7-2c28-482f-8442-1be1cfeec0ee parent=None ts=2026-11-28T19:55:34.000Z model=claude-opus-5-5 parts=text _prompt=False
+  [2] user/- isMeta=None isSidechain=False promptId=51f44bb5-219a-47f8-b579-1a6c78c94874 uuid=3b8b3a37-fd92-426a-b96e-416d8effa1ea parent=None ts=2026-11-28T19:56:01.000Z model=None parts=str _prompt=True text[:40]='Now our goal is Task 2 (answer-file). Re'
+  [3] assistant/- isMeta=None isSidechain=False promptId=None uuid=320f2bd9-29fd-4563-8b47-92be9542d660 parent=None ts=2026-11-28T19:56:01.000Z model=claude-opus-5-5 parts=text _prompt=False
+current_turn would take record [2] as the turn start now
+non-synthetic assistant records after it now: [3]
+current_turn now: OK
+the "starting" response: NOT in the transcript now
+RESULT 655 B: FAIL
+STEP B verdict: FAIL
+next: report the FAIL lines above

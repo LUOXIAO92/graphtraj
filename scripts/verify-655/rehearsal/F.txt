@@ -1,12 +1,12 @@
-$ zsh steps.zsh F   (rehearsal 2026-11-29T04:32:42)
+$ zsh steps.zsh F   (rehearsal 2026-11-29T04:54:13)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $TMPDIR/655r/graphtraj-655/probe with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min.
 probe hook (runs under the candidate venv, so the fork is the candidate's checker_argv): {'type': 'command', 'command': '$TMPDIR/655r/graphtraj-655/venv/bin/python -I <Worktree>/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
 claude --help exit=0 (13 lines, for F4)
 probe Main exit 0; 5 stream lines in $TMPDIR/655r/graphtraj-655/probe-out/main-stream.jsonl
-F1 fork from inside the live Main Stop hook: Main 002ac5d5-c959-489f-9ccf-280a9ce1a451 -> fork 2e6e95e0-77fc-42cb-85a7-9648f119dfc5 | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
-  argv (the candidate's checker_argv from this Stop event and transcript): ['claude', '--print', '--verbose', '--output-format', 'stream-json', '--resume', '002ac5d5-c959-489f-9ccf-280a9ce1a451', '--fork-session', '--model', 'claude-opus-5-5', '--effort', 'medium', '--permission-mode', 'default']
+F1 fork from inside the live Main Stop hook: Main 4b15b7b7-f6df-423f-8b57-d2672fe05297 -> fork 9bca9f1b-000e-4491-8a64-a3ed7f80b09c | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
+  argv (the candidate's checker_argv from this Stop event and transcript): ['claude', '--print', '--verbose', '--output-format', 'stream-json', '--resume', '4b15b7b7-f6df-423f-8b57-d2672fe05297', '--fork-session', '--model', 'claude-opus-5-5', '--effort', 'medium', '--permission-mode', 'default']
   turn settings it used: {'effort': 'medium', 'requested_model': 'claude-opus-5-5', 'permission_mode': 'default', 'provider': 'anthropic'}
 F2 input sent during the hook (sent) appears in the Main transcript as: ['queue-operation:enqueue']: PASS
 F3 the Stop hook entry (timeout 600, statusMessage) ran 75 s (> the 60 s default) and the Main went on (2 results): PASS
@@ -15,4 +15,4 @@ INFO this CLI's help lists --permission-mode choices ['acceptEdits', 'auto', 'by
 INFO the fork ran the project Stop hook for itself: 1 time(s) (fields ['cwd', 'hook_event_name', 'session_id', 'stop_hook_active', 'transcript_path'])
 probe facts: PASS
 STEP F verdict: PASS
-next: the USER runs the trust steps (zsh <Worktree>/scripts/verify-655/steps.zsh trust; zsh <Worktree>/scripts/verify-655/steps.zsh trust-empty), then Main: zsh <Worktree>/scripts/verify-655/steps.zsh A
+next: if the trust steps were not run yet, the USER runs them (zsh <Worktree>/scripts/verify-655/steps.zsh trust; zsh <Worktree>/scripts/verify-655/steps.zsh trust-empty); then Main: zsh <Worktree>/scripts/verify-655/steps.zsh A

@@ -1,16 +1,15 @@
-$ zsh steps.zsh D   (rehearsal 2026-11-29T04:34:47)
+$ zsh steps.zsh D   (rehearsal 2026-11-29T04:55:56)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [D] Main only. The recorded Main Stop of A delivered twice at once through the installed hook command. Dialog: none. No model request expected.
-venv: installed 244cb589; HEAD 9e47dd3d has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
-gate: facts observed by F at 5f52d291d61ce740cd7d6fed1b463be19788cb29 (src identical to HEAD 9e47dd3d992a6341103503ea136bb8c7306997f5), re-judged by Fj at HEAD
-mark: 2 checks, 2 skips, 2 Main Stop events, bindings ['e6973fa1-76b5-46fe-8670-21f3da5f823b']
-replaying the Main Stop of session e6973fa1-76b5-46fe-8670-21f3da5f823b twice at once through: $TMPDIR/655r/graphtraj-655/venv/bin/python -m graphtraj.runtimes.claude.stop_hook
+gate: facts observed by F at 8c00c368c7753ced4582223f285e3284f2c06d2c
+mark: 1 checks, 1 skips, 1 Main Stop events, bindings ['db22b2bb-04a1-4376-bcc3-47d977dc9e34']
+replaying the Main Stop of session db22b2bb-04a1-4376-bcc3-47d977dc9e34 twice at once through: $TMPDIR/655r/graphtraj-655/venv/bin/python -m graphtraj.runtimes.claude.stop_hook
 delivery 1: exit 0 | output {}
 delivery 2: exit 0 | output {}
 since the mark: 2 Main Stop events, 0 checker launches, 0 skipped Stops
-  Main Stop: session e6973fa1-76b5-46fe-8670-21f3da5f823b stop_hook_active False permission default
-  Main Stop: session e6973fa1-76b5-46fe-8670-21f3da5f823b stop_hook_active False permission default
+  Main Stop: session db22b2bb-04a1-4376-bcc3-47d977dc9e34 stop_hook_active False permission default
+  Main Stop: session db22b2bb-04a1-4376-bcc3-47d977dc9e34 stop_hook_active False permission default
 PASS: the same boundary delivered twice started no checker (0 launches)
 RESULT 655 D: PASS
 STEP D verdict: PASS

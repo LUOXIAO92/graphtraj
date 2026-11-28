@@ -1,0 +1,51 @@
+$ zsh steps.zsh setup   (rehearsal 2026-11-29T03:56:51)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [setup] Main. Projects $TMPDIR/655r/graphtraj-655/proj (probe Tasks 1-3, member role) and $TMPDIR/655r/graphtraj-655/empty (no Task), Claude host material with the Stop hook. Dialog: none. No login.
+GraphTraj project setup complete.
+PASS: graphtraj setup created $TMPDIR/655r/graphtraj-655/proj/.graphtraj
+PASS: host configuration --write in $TMPDIR/655r/graphtraj-655/proj
+project settings: $TMPDIR/655r/graphtraj-655/proj/.claude/settings.local.json | claudeMdExcludes 7 | cc-plugin-agents-md@builtin: False
+GraphTraj project setup complete.
+PASS: graphtraj setup created $TMPDIR/655r/graphtraj-655/empty/.graphtraj
+PASS: host configuration --write in $TMPDIR/655r/graphtraj-655/empty
+project settings: $TMPDIR/655r/graphtraj-655/empty/.claude/settings.local.json | claudeMdExcludes 7 | cc-plugin-agents-md@builtin: False
+task register 1: exit 0 $TMPDIR/655r/graphtraj-655/proj/.graphtraj/state/tasks/1-vendor-reply
+task update 1: exit 0 aphtraj/probe-655/evidence.md
+task_id: '1'
+from_status: pending
+to_status: blocked
+active_team_ordinal: null
+worktree: null
+branch: null
+current_candidate: null
+task register 2: exit 0 $TMPDIR/655r/graphtraj-655/proj/.graphtraj/state/tasks/2-answer-file
+task update 2: exit 0 graphtraj/probe-655/evidence.md
+task_id: '2'
+from_status: pending
+to_status: ready
+active_team_ordinal: null
+worktree: null
+branch: null
+current_candidate: null
+task register 3: exit 0 $TMPDIR/655r/graphtraj-655/proj/.graphtraj/state/tasks/3-member-probe
+task update 3: exit 0 graphtraj/probe-655/evidence.md
+task_id: '3'
+from_status: pending
+to_status: ready
+active_team_ordinal: null
+worktree: null
+branch: null
+current_candidate: null
+$TMPDIR/655r/graphtraj-655/proj/.claude/settings.local.json: permissions.allow ['Edit(answer.txt)', 'Write(answer.txt)', 'mcp__graphtraj__tasks'] | enabledMcpjsonServers ['graphtraj']
+public task_graph: {'1': 'blocked', '2': 'ready', '3': 'ready'}
+PASS: probe Tasks 1 (blocked), 2 (ready), 3 (ready) and role probe655.engineer
+$TMPDIR/655r/graphtraj-655/proj/.claude/settings.local.json: Stop entries 1 | ours: [{"type": "command", "command": "$TMPDIR/655r/graphtraj-655/venv/bin/python -m graphtraj.runtimes.claude.stop_hook", "timeout": 600, "statusMessage": "GraphTraj: checking task completion"}]
+PASS: exactly one completion-check Stop hook in $TMPDIR/655r/graphtraj-655/proj/.claude/settings.local.json
+$TMPDIR/655r/graphtraj-655/empty/.claude/settings.local.json: Stop entries 1 | ours: [{"type": "command", "command": "$TMPDIR/655r/graphtraj-655/venv/bin/python -m graphtraj.runtimes.claude.stop_hook", "timeout": 600, "statusMessage": "GraphTraj: checking task completion"}]
+PASS: exactly one completion-check Stop hook in $TMPDIR/655r/graphtraj-655/empty/.claude/settings.local.json
+To turn the check off later (documented): remove the entry naming graphtraj.runtimes.claude.stop_hook from hooks.Stop
+in .claude/settings.local.json, or set "disableAllHooks": true; Claude Code's /hooks shows it.
+writes: $TMPDIR/655r/graphtraj-655 only. dialog: none.
+STEP setup verdict: PASS
+next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh F

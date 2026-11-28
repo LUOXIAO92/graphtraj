@@ -1,0 +1,25 @@
+$ zsh steps.zsh 00   (rehearsal 2026-11-29T03:56:41)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [00] Main. Preflight; creates $TMPDIR/655r/graphtraj-655; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
+zsh 5.9 runs ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh
+candidate HEAD 6841f4363a0bb714c4e7892549f7274abf808141 (655 steps: 00 checks only the step files for uncommitted changes)
+PASS: base GraphTraj 1bf77e87 is an ancestor of HEAD
+PASS: graftling 0dad0db948f5a7ec5f069b4910a8d19282634a1e present in ~/workspace/you-are-a-product-architect-delivery/graftling (wheel source)
+PASS: no uncommitted change in src, tests, steps.zsh, x655.py
+PASS: TMPDIR=$TMPDIR is outside the Harness ~/workspace/you-are-a-product-architect-delivery
+PASS: ROOT $TMPDIR/655r/graphtraj-655 is outside the Harness
+ancestors of $TMPDIR/655r/graphtraj-655/proj: NONE hold .mcp.json, CLAUDE.md, CLAUDE.local.md, AGENTS.md, .claude
+PASS: no ancestor of $TMPDIR/655r/graphtraj-655/proj holds Claude Code instructions, MCP or .claude
+PASS: click present in ~/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+PASS: yaml present in ~/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+PASS: websockets present in ~/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+PASS: ~/miniconda3/bin/python3.13: Python 3.13.11
+PASS: claude: $TMPDIR/655r/bin/claude (2.1.314 (Claude Code) [rehearsal stand-in])
+claude -p exit=0
+init: model claude-opus-5-5 | apiKeySource none | claude_code_version 2.1.314 (stand-in)
+answer: claude-opus-5-5; signed in with a Claude account (stand-in) | is_error False
+PASS: the Claude host answered (model and login above)
+writes: $TMPDIR/655r/graphtraj-655 and $TMPDIR/655r/out only. dialog: none.
+STEP 00 verdict: PASS
+next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh install

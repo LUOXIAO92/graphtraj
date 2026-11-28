@@ -1,0 +1,16 @@
+$ zsh steps.zsh D   (rehearsal 2026-11-29T04:02:29)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [D] Main only. The recorded Main Stop of A delivered twice at once through the installed hook command. Dialog: none. No model request expected.
+venv: installed 6841f436; HEAD 8aa00a00 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+mark: 1 checks, 2 skips, 1 Main Stop events, bindings ['19798c7d-b5c0-4c15-808d-d75a1c05bb99']
+replaying the Main Stop of session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 twice at once through: $TMPDIR/655r/graphtraj-655/venv/bin/python -m graphtraj.runtimes.claude.stop_hook
+delivery 1: exit 0 | output {}
+delivery 2: exit 0 | output {}
+since the mark: 2 Main Stop events, 0 checker launches, 0 skipped Stops
+  Main Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 stop_hook_active False permission default
+  Main Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 stop_hook_active False permission default
+PASS: the same boundary delivered twice started no checker (0 launches)
+RESULT 655 D: PASS
+STEP D verdict: PASS
+next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh B

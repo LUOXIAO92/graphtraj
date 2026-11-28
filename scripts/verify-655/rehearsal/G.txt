@@ -1,0 +1,35 @@
+$ zsh steps.zsh G   (rehearsal 2026-11-29T04:04:33)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [G] Main. Full GraphTraj suite: HEAD 7ea8dde30e4b2504b322f0838b5c615f455034b9 (editable) + graftling 0dad0db948f5a7ec5f069b4910a8d19282634a1e (wheel), 6 shards. Waits for any other test run, then for its shards, then judges; LAST lines are the verdict. pytest temp under TMPDIR=$TMPDIR (outside the Harness). Dialog: none. No login. ~25-30 min.
+REHEARSAL: ps cannot list processes here; other-run check skipped (V655_NO_PS=1)
+pytest temp root: $TMPDIR/verify-655-G-20261129T040433 (TMPDIR=$TMPDIR, outside the Harness)
+launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+candidate: 7ea8dde30e4b2504b322f0838b5c615f455034b9 | graftling wheel from git archive 0dad0db948f5a7ec5f069b4910a8d19282634a1e
+test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.11.0 | graphtraj 0.1.0
+REHEARSAL (not evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+REHEARSAL: extra pytest args after -- -rA: -k test_claude_main_finalize_655 or test_project_without_tasks_ends_without_a_checker or test_main_end_decision
+record: $TMPDIR/655r/T/G-20261129T040433
+REHEARSAL: ps cannot list processes here; other-run check skipped (V655_NO_PS=1)
+04:04:38 started (6 shards; this step waits for them)
+04:04:52 ended: exit=1
+== [GR] read only: the newest G record judged (G runs this at its end; Main may rerun it).
+G record: $TMPDIR/655r/T/G-20261129T040433
+  run.txt: pytest temp root: $TMPDIR/verify-655-G-20261129T040433 (TMPDIR=$TMPDIR, outside the Harness)
+  run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+  run.txt: candidate: 7ea8dde30e4b2504b322f0838b5c615f455034b9 | graftling wheel from git archive 0dad0db948f5a7ec5f069b4910a8d19282634a1e
+  run.txt: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.11.0 | graphtraj 0.1.0
+  run.txt: REHEARSAL (not evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+  run.txt: REHEARSAL: extra pytest args after -- -rA: -k test_claude_main_finalize_655 or test_project_without_tasks_ends_without_a_checker or test_main_end_decision
+shard totals:
+  7 passed, 791 deselected in 3.36s
+  23 passed, 496 deselected in 12.42s
+516 current definition (task.yml current_definition): ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+  (no FAILED/ERROR lines)
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-2.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-3.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-4.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-5.log: exit 5
+
+RESULT 655 G: PASS | exit 1 | known non-blocking ids: 0 | NEW ids: 0 | REHEARSAL (not evidence)
+next: report RESULT 655 G (record $TMPDIR/655r/T/G-20261129T040433); then: zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh clean

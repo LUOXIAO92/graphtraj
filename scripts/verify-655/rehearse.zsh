@@ -40,6 +40,12 @@ local step name; for step in "$@"; do
          zsh $SD/steps.zsh A 2>&1; wait ;;
       E) user_types $V655_ROOT/empty 'Reply with exactly one line: hi. Use no tool.' &
          zsh $SD/steps.zsh E 2>&1; wait ;;
+      # Fj on the stand-in F's records: once with F's REHEARSAL mark removed by this script (the judging path),
+      # once with the mark in place (Fj must refuse).
+      Fj-standin) print -r -- "(rehearse.zsh removed the REHEARSAL mark from the stand-in records to exercise Fj's judging path)"
+                  rm -f $V655_ROOT/probe-out/REHEARSAL $V655_ROOT/probe-facts.pass; zsh $SD/steps.zsh Fj 2>&1 ;;
+      Fj-marked) print -r -- "REHEARSAL (stand-in records, not evidence): marked by rehearse.zsh" > $V655_ROOT/probe-out/REHEARSAL
+                 rm -f $V655_ROOT/probe-facts.pass; zsh $SD/steps.zsh Fj 2>&1; ls $V655_ROOT/probe-facts.pass 2>&1 ;;
       *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
     esac
   } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$WT#<Worktree>#g" -e "s#$H#<Harness>#g" \

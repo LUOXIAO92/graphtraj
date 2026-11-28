@@ -99,7 +99,7 @@ def main(argv: list[str]) -> int:
                      '  --model <model>                   Model for the current session',
                      *([] if lacks else ['  --effort <level>                  Effort level (choices: "low", "medium", "high", "xhigh", "max")']),
                      '  --permission-mode <mode>          Permission mode to use for the session (choices:',
-                     '                                    "acceptEdits", "auto", "bypassPermissions", "default",',
+                     '                                    "acceptEdits", "auto", "bypassPermissions", "manual",',
                      '                                    "dontAsk", "plan")'):
             print(line)
         return 0
@@ -117,7 +117,9 @@ def main(argv: list[str]) -> int:
         if os.environ.get('PROBE655_FORK'):
             child = str(uuid.uuid4())
             sys.stdin.read()
-            print(json.dumps({'type': 'system', 'subtype': 'init', 'model': argv[argv.index('--model') + 1], 'session_id': child}))
+            mode = argv[argv.index('--permission-mode') + 1] if '--permission-mode' in argv else 'default'
+            print(json.dumps({'type': 'system', 'subtype': 'init', 'model': argv[argv.index('--model') + 1],
+                              'permissionMode': mode, 'session_id': child}))
             print(json.dumps({'type': 'result', 'subtype': 'success', 'is_error': False, 'result': 'FORK-OK', 'session_id': child}))
             for command in hooks(Path.cwd()):
                 subprocess.run(command, shell=True, input=json.dumps({'hook_event_name': 'Stop', 'session_id': child,
@@ -127,7 +129,8 @@ def main(argv: list[str]) -> int:
         return fork(argv)
     if '--input-format' in argv:
         session = str(uuid.uuid4())
-        print(json.dumps({'type': 'system', 'subtype': 'init', 'model': MODEL, 'session_id': session}), flush=True)
+        print(json.dumps({'type': 'system', 'subtype': 'init', 'model': MODEL, 'permissionMode': 'default',
+                          'session_id': session}), flush=True)
         pending: list = []
         lines: list[str] = []
 

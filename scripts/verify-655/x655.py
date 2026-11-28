@@ -280,23 +280,41 @@ def permission_choices(text: str) -> list[str] | None:
     return None
 
 
-def help_check(path: Path, modes: list) -> bool:
-    """F4: the same CLI's help lists every flag the product passes; the Stop's permission mode is accepted."""
+def init_mode(path: Path) -> str | None:
+    """The permissionMode of a stream's system/init record, or None."""
+    return next((record.get('permissionMode') for record in records(path)
+                 if record.get('type') == 'system' and record.get('subtype') == 'init'), None)
+
+
+def help_check(out: Path, first: dict) -> bool:
+    """F4: the same CLI's help lists every flag the product passes; the permission mode is judged by behaviour.
+
+    Correction 1 (real run): help-list membership is not acceptance. Claude Code 2.1.330 lists `manual`, not
+    `default`, yet accepted the native value `default`. PASS needs the fork to exit 0, its stream init
+    permissionMode to equal the Main's, and both to equal the Stop event's permission_mode when it carries one.
+    The help list is printed as INFO only.
+    """
+    path = out / 'claude-help.txt'
     text = path.read_text(encoding='utf-8', errors='replace') if path.exists() else ''
     missing = [flag for flag in CHECKER_FLAGS if not re.search(re.escape(flag) + r'(?![\w-])', text)]
-    choices = permission_choices(text)
-    values = sorted({mode for mode in modes if isinstance(mode, str) and mode})
-    if not values:
-        mode_line, mode_ok = 'the Stop event carried no permission mode (none is passed)', True
-    elif choices is None:
-        mode_line, mode_ok = f'{values} accepted: unknown (the help lists no choices)', True
-    else:
-        bad = [value for value in values if value not in choices]
-        mode_line, mode_ok = f'{values} within the listed choices {choices}: {"no, " + str(bad) if bad else "yes"}', not bad
-    passed = bool(text) and not missing and mode_ok
+    flags_ok = bool(text) and not missing
+    event = first.get('event_permission_mode')
+    fork, main = init_mode(out / 'fork-stream.jsonl'), init_mode(out / 'main-stream.jsonl')
+    exited = first.get('fork_exit') == 0
+    mode_ok = exited and fork is not None and fork == main and (not event or fork == event)
+    passed = flags_ok and mode_ok
     print(f'F4 `claude --help` of the same CLI ({len(text.splitlines())} lines) lists every flag the product can pass '
-          f'{list(CHECKER_FLAGS)}: {"yes" if text and not missing else "missing " + str(missing or "the help text")}; '
-          f'permission mode {mode_line}: {"PASS" if passed else "FAIL"}')
+          f'{list(CHECKER_FLAGS)}: {"yes" if flags_ok else "missing " + str(missing or "the help text")}; '
+          f'permission mode by behaviour: fork exit {first.get("fork_exit")}, fork init {fork!r}, Main init {main!r}, '
+          f'Stop event {event or "(none)"!r}: {"same" if mode_ok else "NOT the same or the fork failed"}: '
+          f'{"PASS" if passed else "FAIL"}')
+    choices = permission_choices(text)
+    passed_mode = (first.get('context_settings') or {}).get('permission_mode')
+    if choices is None:
+        print(f'INFO this CLI\'s help lists no --permission-mode choices; the fork was given {passed_mode!r}')
+    else:
+        print(f'INFO this CLI\'s help lists --permission-mode choices {choices}; the fork was given {passed_mode!r} '
+              f'({"listed" if passed_mode in choices else "not listed"}) and its init reports {fork!r}')
     return passed
 
 
@@ -336,9 +354,7 @@ def probe_judge(out: Path) -> int:
     print(f'F3 the Stop hook entry (timeout 600, statusMessage) ran {elapsed:.0f} s (> the 60 s default) and the '
           f'Main went on ({len(results)} results): {"PASS" if f3 else "FAIL"}')
     ok &= bool(f3)
-    f4 = help_check(out / 'claude-help.txt', [first.get('event_permission_mode'),
-                                              (first.get('context_settings') or {}).get('permission_mode')])
-    ok &= f4
+    ok &= help_check(out, first)
     others = [json.loads(path.read_text()) for path in sorted(out.glob('other-*.json'))]
     own = [item for item in others if item.get('fork_env')]
     print(f'INFO the fork ran the project Stop hook for itself: {len(own)} time(s) (fields {own[0]["fields"] if own else "-"})')
@@ -624,8 +640,28 @@ def replay(project: Path) -> int:
     return 0
 
 
+PRODUCERS = ('probe_hook', 'probe_main')
+
+
+def producers_unchanged(old: Path) -> int:
+    """Fj: the code that produced the retained probe records equals this file's (functions compared as source)."""
+    import ast
+
+    def sources(text: str) -> dict:
+        tree = ast.parse(text)
+        return {node.name: ast.get_source_segment(text, node) for node in tree.body
+                if isinstance(node, ast.FunctionDef) and node.name in PRODUCERS}
+
+    before, now = sources(Path(old).read_text()), sources(Path(__file__).read_text())
+    same = all(before.get(name) is not None and before.get(name) == now.get(name) for name in PRODUCERS)
+    print(f'record producers {list(PRODUCERS)} in x655.py: {"unchanged" if same else "CHANGED"} since the run that made them')
+    return 0 if same else 1
+
+
 def main(argv: list[str]) -> int:
     command = argv[0] if argv else ''
+    if command == 'producers-unchanged':
+        return producers_unchanged(Path(argv[1]))
     if command == 'parents':
         return parents(Path(argv[1]))
     if command == 'init':

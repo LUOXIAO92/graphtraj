@@ -30,12 +30,20 @@
 #           F3 the hook fields timeout and statusMessage are accepted (the hook runs past the 60 s default);
 #           F4 `claude --help` of the same CLI lists every flag the product can pass (--print, --verbose,
 #              --output-format, --resume, --fork-session, --model, --effort, --permission-mode; the probe turn may
-#              record no effort, so --effort is checked here), and the Stop's permission mode is among the choices
-#              --permission-mode lists (unknown when the help lists none).
+#              record no effort, so --effort is checked here), and, judged by behaviour (Correction 1: help-list
+#              membership is not acceptance; 2.1.330 lists `manual` yet accepted `default`), the fork exited 0
+#              and its stream init permissionMode equals the Main's and the Stop event's; the help list is INFO.
 #           ROOT/probe, a real `claude -p` Main with a probe Stop hook (x655.py probe-hook). LOGIN: your Claude
 #           login. Dialog: none. ~3 min, 3 small model requests. GATE: A, D, B, P, S, N, M and E refuse to run
-#           unless F passed (F1: A D B P S N; F2: S; F3 and F4: all eight). The user decided these facts are
+#           unless F or Fj passed (F1: A D B P S N; F2: S; F3 and F4: all eight). The user decided these facts are
 #           confirmed only here, in the real run.
+#   Fj      Main. Re-judges the RETAINED records of the real F run on 5f52d291 (ROOT/probe-out) with the same
+#           corrected judge; copies the records into the Task's realhost/probe; writes the gate file only on PASS.
+#           Refuses when records are missing, carry a REHEARSAL mark, or the code that produced them (x655.py
+#           probe_hook/probe_main) or src changed since 5f52d291. Prints the Main and fork Sessions judged. No model
+#           request. Dialog: none. <10 s. MINIMAL SEQUENCE FROM THIS HEAD (Correction 1): Fj, then trust,
+#           trust-empty, A, D, B, P, S, N, M, E, J, G. 00, install and setup are NOT repeated: Fj checks the venv
+#           (src identical), both projects and the base ancestry and says so.
 #   trust   USER. ONE dialog: folder trust for ROOT/proj ("Yes, proceed"); then /exit.
 #   trust-empty  USER. ONE dialog: folder trust for ROOT/empty ("Yes, proceed"); then /exit.
 #   A       USER types one line in an interactive Claude Code Main in ROOT/proj (kept open through N); Main's step
@@ -196,11 +204,20 @@ project_ready() { venv_ready && need $P/.claude/settings.local.json setup && nee
 # and F4 the CLI takes every checker flag: A, D, B, P, S, N, M, E. Every one of these steps refuses to run unless F
 # passed (FACTS holds F's PASS judgement).
 FACTS=$ROOT/probe-facts.pass
-gated() {
-  [[ -f $FACTS ]] && return 0
+FACTS_RUN=5f52d291d61ce740cd7d6fed1b463be19788cb29  # the commit Main's real F ran on (Correction 1: Fj re-judges it)
+keep_probe() {  # $1 probe-out: the probe records into the Task's realhost, the home directory shown as ~
+  local f; mkdir -p $OUT/probe || return 1
+  for f in $1/fork-stream.jsonl(N) $1/main-stream.jsonl(N) $1/fork-stderr.txt(N) $1/hook-*.json(N) $1/other-*.json(N) $1/claude-help.txt(N); do
+    sed -e "s#$HOME#~#g" $f > $OUT/probe/${f:t}
+  done
+  sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
+}
+gated() {  # F or Fj writes FACTS only on PASS; its first line says where and on which commit the facts were observed
+  [[ -f $FACTS ]] && { print -r -- "gate: $(head -1 $FACTS)"; return 0; }
   print -r -- "STOP: step $STEP depends on the facts the probe step F confirms (F1 the product's fork inside the Stop"
-  print -r -- "hook, F2 input visible mid-hook, F3 hook fields accepted, F4 every checker flag in the CLI's help), and F"
-  print -r -- "has not passed ($FACTS absent). Run: zsh $THIS F"
+  print -r -- "hook, F2 input visible mid-hook, F3 hook fields accepted, F4 every checker flag in the CLI's help and the"
+  print -r -- "fork in Main's permission mode), and neither F nor Fj has passed ($FACTS absent). Run: zsh $THIS F"
+  print -r -- "(or zsh $THIS Fj to re-judge an earlier real F's retained records)."
   print -r -- "If F failed, report its output; the acceptance steps are not run."
   return 1
 }
@@ -324,6 +341,7 @@ F)
   [[ -e $PP ]] && { print -r -- "STOP: $PP exists (an earlier F). Start over: rm -rf ${(qq)PP} ${(qq)O} && zsh $THIS F"; return 1; }
   mkdir -p $PP $O && (cd $PP && git init -q -b main) || return 1
   print -r -- $C > $O/claude-path
+  [[ -n $REHEARSAL ]] && print -r -- "REHEARSAL (stand-in records, not evidence): $REHEARSAL" > $O/REHEARSAL
   mkdir -p $PP/.claude && clean $CONDA -I -c 'import json, sys; json.dump({"hooks": {"Stop": [{"hooks": [{"type": "command",
     "command": sys.argv[1], "timeout": 600, "statusMessage": "655 probe hook"}]}]}}, open(sys.argv[2], "w"), indent=2)' \
     "${(q)VENV}/bin/python -I ${(q)X655} probe-hook ${(q)O}" $PP/.claude/settings.local.json || return 1
@@ -332,15 +350,43 @@ F)
   clean $C --help > $O/claude-help.txt 2>&1; print -r -- "claude --help exit=$? ($(wc -l < $O/claude-help.txt | xargs) lines, for F4)"
   clean $CONDA -I $X655 probe-main $C $PP $O
   clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
-  mkdir -p $OUT/probe && cp $O/*.json(N) $O/claude-help.txt(N) $OUT/probe/ && sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
+  keep_probe $O
   rm -f $FACTS
   if (( rc )); then
     print -r -- "STOP: a fact failed (FAIL line above). The acceptance steps A, D, B, P, S, N, M and E now refuse to run;"
     print -r -- "report this output. The design's limit is reported instead; nothing is cancelled on a guess."
     print -r -- "STEP F verdict: FAIL"; return 1
   fi
-  cp $ROOT/probe-judge.txt $FACTS
+  { print -r -- "facts observed by F at $HEAD"; cat $ROOT/probe-judge.txt; } > $FACTS
   print -r -- "STEP F verdict: PASS"
+  print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
+  ;;
+Fj)
+  say "[Fj] Main. Re-judge the retained records of the real F run on $FACTS_RUN with the corrected judge (Correction 1). No model request. Dialog: none. <10 s."
+  local O=$ROOT/probe-out f
+  for f in hook-0.json fork-stream.jsonl main-stream.jsonl claude-help.txt; do
+    [[ -s $O/$f ]] || { print -r -- "STOP: $O/$f is missing: no retained real F records to re-judge. Run: zsh $THIS F"; return 1; }
+  done
+  [[ -e $O/REHEARSAL ]] && { print -r -- "STOP: $O carries a REHEARSAL mark ($(head -1 $O/REHEARSAL)); stand-in records are not evidence. Run: zsh $THIS F"; return 1; }
+  git -C $WT cat-file -e "$FACTS_RUN^{commit}" 2>/dev/null || { print -r -- "STOP: commit $FACTS_RUN (the F run) is not in this repository"; return 1; }
+  git -C $WT show $FACTS_RUN:scripts/verify-655/x655.py > $ROOT/x655-$FACTS_RUN.py || return 1
+  clean $CONDA -I $X655 producers-unchanged $ROOT/x655-$FACTS_RUN.py \
+    || { print -r -- "STOP: the code that produced the records changed since $FACTS_RUN; run F again: rm -rf ${(qq)PP} ${(qq)O} && zsh $THIS F"; return 1; }
+  git -C $WT diff --quiet $FACTS_RUN HEAD -- src pyproject.toml \
+    && pass "src and pyproject.toml of HEAD ${HEAD[1,8]} equal $FACTS_RUN's (the candidate the probe hook forked with)" \
+    || { print -r -- "STOP: src differs from $FACTS_RUN; the retained facts do not cover HEAD. Run F again."; return 1; }
+  venv_ready || return 1
+  need $P/.claude/settings.local.json setup && need $PE/.claude/settings.local.json setup || return 1
+  git -C $WT merge-base --is-ancestor $GTBASE $HEAD && pass "base GraphTraj ${GTBASE[1,8]} is an ancestor of HEAD (00's base check holds)" || { fail "base ${GTBASE[1,8]} is not an ancestor of HEAD"; return 1; }
+  print -r -- "00, install and setup need not be repeated: their ROOT, venv (src identical) and projects are in place (checks above)."
+  clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
+  print -r -- "judged: Main Session $(clean $CONDA -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["session_id"])' $O/hook-0.json) | fork Session $(clean $CONDA -I -c 'import json, sys
+print(next((json.loads(l).get("session_id") for l in open(sys.argv[1]) if "\"init\"" in l), None))' $O/fork-stream.jsonl)"
+  keep_probe $O
+  rm -f $FACTS
+  (( rc )) && { print -r -- "STOP: a fact failed on the retained records (FAIL line above); the gate stays closed."; print -r -- "STEP Fj verdict: FAIL"; return 1; }
+  { print -r -- "facts observed by F at $FACTS_RUN (src identical to HEAD $HEAD), re-judged by Fj at HEAD"; cat $ROOT/probe-judge.txt; } > $FACTS
+  print -r -- "STEP Fj verdict: PASS"
   print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
   ;;
 trust|trust-empty)
@@ -532,7 +578,7 @@ clean)
   rm -rf -- $ROOT $T && print -r -- "removed: $ROOT $T"
   print -r -- "STEP clean verdict: PASS"
   ;;
-*) print -r -- "usage: zsh $THIS 00|install|setup|F|trust|trust-empty|A|D|B|P|S|N|M|E|J|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
+*) print -r -- "usage: zsh $THIS 00|install|setup|F|Fj|trust|trust-empty|A|D|B|P|S|N|M|E|J|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
 esac
 }
 

@@ -60,8 +60,10 @@ def serve(
         from graphtraj.interfaces.mcp import elicit_routed
 
         if not isinstance(capabilities.get('elicitation'), dict):
+            # Shared with the Antigravity Main host, which serves through this function.
             raise RunnerError('native-approval-unavailable',
-                              'This Claude Code client offers no MCP elicitation for approval.')
+                              'This MCP client (Claude Code or Antigravity) offers no MCP elicitation '
+                              'for approval; nothing was applied.')
         return elicit_routed(server, proposal, feature, lambda result: result.get('content') in (None, {}))
 
     def tasks(request: dict) -> AgentsResult:

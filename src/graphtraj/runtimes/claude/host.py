@@ -37,18 +37,19 @@ from graphtraj.runtimes.claude.mcp import SERVER, descriptors, serve
 ADDED_TOOLS = ('tasks',)
 
 
-def claim_main_notices(runner: Path, session: str) -> list[dict]:
-    """Claim this Claude Main's queued notices, each with the shared notice ``text`` the mod submits and draws.
+def claim_main_notices(runner: Path, session: str, runtime: str = 'claude') -> list[dict]:
+    """Claim this Main's queued notices, each with the shared notice ``text`` the mod submits and draws.
 
     Both hand-overs use it: the mod's push and ``main_notices`` on a result (533). The queue record is
     unchanged; ``text`` is ``graftling.notice_text`` of its event, whose ``request_id`` names the request.
+    ``runtime`` names the Main host's queue (``antigravity`` for the Antigravity host).
     """
     from graftling import notice_text
     from graphtraj.execution.main_continuity import claim_notices
 
     return [notice if isinstance(notice.get('text'), str) else
             {**notice, 'text': notice_text({**notice['event'], 'request': notice['event'].get('request_id')})}
-            for notice in claim_notices(runner, 'claude', session)]
+            for notice in claim_notices(runner, runtime, session)]
 
 
 class NativeCalls(NativeCallsBase):
@@ -110,8 +111,13 @@ def native_parent(executable: Path, *, stage: str = 'serve') -> int:
     return parent
 
 
-def main_calls(root: Path, backend: object, archive: object) -> Callable[[str, Path], Callable]:
+def main_calls(
+    root: Path, backend: object, archive: object, runtime: str = 'claude',
+) -> Callable[[str, Path], Callable]:
     """Return the per-Session factory serving one verified Main's agents and tasks calls.
+
+    ``runtime`` names the verified Main's host (``claude``, or ``antigravity``
+    for the Antigravity host, which shares this per-call path).
 
     Each call runs as Main (Runner caller ``None``) with this Session's host
     connection, so dispatched roots record it as their owner. A Session's
@@ -139,8 +145,9 @@ def main_calls(root: Path, backend: object, archive: object) -> Callable[[str, P
         """Bind one verified Main Session; the model request never selects it."""
         with binding:
             if session not in callers:
-                callers[session] = bind(backend, Caller('claude-native', None, session, 'claude'), archive=archive)
-        connection = {'runtime': 'claude', 'session': session, 'runner': str(runner)}
+                callers[session] = bind(backend, Caller(f'{runtime}-native', None, session, runtime),
+                                        archive=archive)
+        connection = {'runtime': runtime, 'session': session, 'runner': str(runner)}
 
         def call(tool: str, request: dict) -> AgentsResult:
             """Run one call as this Main; return queued Main notices with it.
@@ -159,13 +166,13 @@ def main_calls(root: Path, backend: object, archive: object) -> Callable[[str, P
             if stop_requested():
                 return result
             try:
-                notices = claim_main_notices(runner, session)
+                notices = claim_main_notices(runner, session, runtime)
             except Exception as error:
                 # Unclaimed notices are offered again; never fail the call.
                 return AgentsResult({**result.document, 'main_notices_error': str(error)}, failed=result.failed)
             if not notices:
                 return result
-            on_discard(lambda: requeue_notices(runner, 'claude', session, [notice['id'] for notice in notices]))
+            on_discard(lambda: requeue_notices(runner, runtime, session, [notice['id'] for notice in notices]))
             return AgentsResult({**result.document, 'main_notices': notices}, failed=result.failed)
 
         return call

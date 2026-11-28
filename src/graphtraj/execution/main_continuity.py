@@ -2,9 +2,10 @@
 
 A project has one Main working state: the Main-owned root Agents, their
 recursive hierarchy, pending notices and results and the current summary
-scope. Each verified external Main Session (Codex, Claude Code, Pi or DSH)
-continues that state instead of starting an empty one. This module keeps the
-only continuity record and the single decision point for who may control it::
+scope. Each verified external Main Session (Codex, Claude Code, Pi, DSH or
+Antigravity) continues that state instead of starting an empty one. This
+module keeps the only continuity record and the single decision point for who
+may control it::
 
     <runner>/main-sessions/continuity.jsonl   append-only control claims
     <runner>/main-sessions/inbox/<key>.jsonl  notices for a pull-only Main host,
@@ -33,9 +34,10 @@ from graphtraj import file_lock
 from graphtraj.execution.runner_models import RunnerError
 
 
-# Claude Code continues Main at the first control call of each host process
-# (the mod's session.start precedes the MCP owner and carries no claim). Its
-# host states per call whether this Session's first control may claim.
+# Claude Code and Antigravity continue Main at the first control call of each
+# host process (Claude's mod session.start precedes the MCP owner and carries
+# no claim; Antigravity's SessionStart hook claims nothing either). The host
+# states per call whether this Session's first control may claim.
 _claimable: ContextVar[Callable[[], None] | None] = ContextVar('main_claimable', default=None)
 
 
@@ -193,7 +195,8 @@ def require_control(runner: Path, connection: Mapping[str, Any] | None) -> None:
         f'Session {current["session"]} at {at}; its later control calls are refused. '
         'Status remains readable. To continue Main here, re-enter it: start or resume this Session '
         '(Codex SessionStart, Pi session_start, DSH agent/created) or, for Claude Code, use it in a new '
-        'Claude Code process; the same Claude Code process cannot take control back.',
+        'Claude Code process; the same Claude Code process cannot take control back. An Antigravity '
+        'conversation likewise controls again only after Antigravity starts the GraphTraj host anew.',
     )
 
 
@@ -202,7 +205,7 @@ def route_notice(runner: Path, connection: Mapping[str, Any]) -> Mapping[str, An
 
     The recorded owner of a member is unchanged; only delivery follows the
     continuation. A connection that is not a Main Session is returned as is.
-    A pull-only Main host (Claude Code, Pi, DSH) reads this project's queue,
+    A pull-only Main host (Claude Code, Pi, DSH, Antigravity) reads this project's queue,
     so its address also names ``runner``.
     """
     current = current_main(runner)
@@ -239,11 +242,11 @@ def owns_main_root(runner: Path, recorded: Mapping[str, Any], connection: Mappin
 
 
 # Main Runtimes whose Adapter delivers host events to a continuing Main.
-RECEIVING_RUNTIMES = frozenset({'codex', 'claude', 'pi', 'dsh'})
+RECEIVING_RUNTIMES = frozenset({'codex', 'claude', 'pi', 'dsh', 'antigravity'})
 
 # Main hosts without a push channel: their notices wait in the project's
 # durable queue until the host's own entry delivers and acknowledges them.
-QUEUED_RUNTIMES = frozenset({'claude', 'pi', 'dsh'})
+QUEUED_RUNTIMES = frozenset({'claude', 'pi', 'dsh', 'antigravity'})
 
 
 def _inbox(runner: Path, runtime: str, session: str) -> Path:

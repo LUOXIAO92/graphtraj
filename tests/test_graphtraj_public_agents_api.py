@@ -21,7 +21,7 @@ GRAPHTRAJ = SOURCE / 'graphtraj'
 CONTRACT = GRAFTLING / 'PUBLIC_API.md'
 
 ROOT = 'graftling'
-RUNTIME_PACKAGES = ('graftling.claude', 'graftling.codex', 'graftling.pi', 'graftling.dsh')
+RUNTIME_PACKAGES = ('graftling.claude', 'graftling.codex', 'graftling.pi', 'graftling.dsh', 'graftling.antigravity')
 PACKAGES = (ROOT, *RUNTIME_PACKAGES, 'graftling.sessions')
 
 

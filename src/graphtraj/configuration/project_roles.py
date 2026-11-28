@@ -10,6 +10,8 @@ from typing import Any, Mapping
 
 import yaml
 
+from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
+
 
 ROLES_PATH = Path(".graphtraj") / "roles.yml"
 # One top-level preset name or one group-qualified '<group>.<role>' reference.
@@ -468,6 +470,9 @@ def _role_preset(
             diagnostics.append(
                 "{0}.{1} must be a non-empty string.".format(name, field)
             )
+    # Antigravity hosts Main only; a role never selects it, in roles.yml or inline.
+    if is_antigravity(entry.get("runtime")):
+        diagnostics.append(f"{name}.runtime: {HOST_ONLY}")
     for field in _CONNECTION_FIELDS:
         if field not in entry:
             continue

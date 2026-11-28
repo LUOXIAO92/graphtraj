@@ -255,8 +255,8 @@ capability fails closed.
 
 A project has one Main working state: the Main-owned root Agents and their
 hierarchy, pending notices and results, and the current summary scope. Each
-verified external Main Session, whether Codex, Claude Code, Pi or DSH, continues
-that state, so default `subagents` status and `tasks` views show the existing members
+verified external Main Session, whether Codex, Claude Code, Pi, DSH or Google
+Antigravity, continues that state, so default `subagents` status and `tasks` views show the existing members
 rather than an empty list. Continuation is a new associated record in
 `.graphtraj/runner/main-sessions/continuity.jsonl`; original Sessions, member
 identities and parents stay unchanged. Native subagents, GraphTraj members and
@@ -265,8 +265,8 @@ completion checkers never become Main.
 Main is the one central dispatcher. A Main takes control at its native entry:
 a Codex `SessionStart` (startup, resume or clear), a Pi `session_start`
 (startup, new or resume) or a DSH `agent/created`; compaction, Pi `reload` and
-`fork` are not entries. Claude Code takes control at the first control call of
-each host process. Reads never take control. When another Main has continued
+`fork` are not entries. Claude Code and Antigravity take control at the first
+control call of each host process. Reads never take control. When another Main has continued
 the project, the earlier Session can still read status, but its control calls
 fail with `main-continued` naming the current Main. To continue Main there,
 start or resume it through its native entry; a Claude Code Session needs a new
@@ -373,6 +373,100 @@ Main's turn or idle Session through Claude Code's prompt submission and
 acknowledges them only afterwards; until then they are also returned with the
 next `subagents`/`tasks` result. Without prompt submission they arrive only with
 that next result.
+
+### Google Antigravity as Main
+
+**Status (Task 658, unreleased).** Implemented on graftling's Antigravity host
+parts and shown only by automated tests in which a test process stands in for
+Antigravity. No Antigravity has run with it yet; a real interactive session is
+Task 659. The Antigravity CLI (`agy`), the Antigravity 2.0 desktop app and the
+Antigravity IDE use the same workspace plugin files; none of them has been
+tried.
+
+Antigravity is a Main host only. GraphTraj never starts it: not as a child, not
+headless, not through `agy -p`, ACP, `agentapi` or its SDK. A `roles.yml` role,
+an inline role or a Runtime connection naming `antigravity` (in any letter case)
+is refused before anything is created or started, and `subagents` `create` and
+`models` refuse it with `unsupported-runtime`. Each message says Antigravity is
+supported only as an interactive Main host. Nothing turns this on.
+
+Print, or with `--write` write, the plugin from the GraphTraj installation
+(the installed graftling must include `graftling.antigravity`):
+
+```bash
+python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project
+python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project --write
+```
+
+Without `--write` nothing is written. With `--write` it writes:
+
+- `.agents/plugins/graphtraj/plugin.json` (`name` `graphtraj`);
+- `.agents/plugins/graphtraj/mcp_config.json`: the stdio server `graphtraj`
+  serving `subagents` and `tasks`, both eager, started as this Python with
+  `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>`
+  in the project directory;
+- `.agents/plugins/graphtraj/hooks.json`: the hook group `graphtraj` with
+  `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`, each running
+  `python -P -m graftling.antigravity.hook --config <host configuration>
+  --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`;
+- `.graphtraj/antigravity-host/config.json`: the host configuration, exactly
+  `root`, `cwd` and `channel_file`.
+
+A re-run updates only these values and keeps everything else: other servers,
+other hook groups, other keys at any depth, and your `root` and `channel_file`.
+An existing file that does not parse or hold an object stops it naming the
+file, and nothing is written. Run it again after moving the project or
+reinstalling.
+
+Open the project in Antigravity yourself (for the CLI, start `agy` in the
+project directory), trust the workspace and make sure the plugin `graphtraj` is
+enabled. The model sees `mcp_graphtraj_graphtraj_subagents` and
+`mcp_graphtraj_graphtraj_tasks`, or calls them through Antigravity's
+`call_mcp_tool` with `ServerName` `graphtraj_graphtraj`.
+
+Each call is served only for the top-level conversation whose `PreToolUse`
+hook prepared that exact call, and a hook is accepted only from the
+Antigravity process that started the server, not from a model's tool call
+(`run_command`) or a child Agent. An Antigravity subagent (`invoke_subagent`,
+`/swarm`) is denied at `PreToolUse` and never becomes Main. A call no hook
+prepared fails with `authority-denied`; before any hook reached the host its
+message names workspace trust and the plugin. That message names graftling's
+default log location; this host's log is `.graphtraj/antigravity-host/host.log`.
+
+The conversation is a Main Session with Runtime `antigravity` and continues
+the project's Main as above: reads never take control, its first control call
+in this host process does, and after another Main continues the project its
+control calls fail with `main-continued` until Antigravity starts the host
+again. Its members' ends and requests come with `subagents` `wait` and `status`,
+and what neither showed comes once with the next `subagents` or `tasks` result
+as `main_notices`. No sidecar runs and nothing sends a message into an idle
+conversation. A reviewed change (budget recovery, role change, retirement or
+replacement across owners, Runtime connection save) asks you through MCP
+elicitation in Antigravity, and only your accept applies it; a client that did
+not declare elicitation gets `native-approval-unavailable` and nothing is
+applied. There is no completion check for an Antigravity Main.
+
+A refused start still answers every call with its reason, also written to
+`.graphtraj/antigravity-host/host.log`: a server started under a child Agent,
+without a live parent, outside the configured `cwd`, with an unreadable
+configuration, or while another GraphTraj Antigravity host serves the project
+(`host-busy`). When Antigravity closes the server's input or ends it with
+SIGINT or SIGTERM, the host stops what it runs within 10 seconds and logs
+`subagents host stopped: Antigravity ended the session (signal).` The host
+removes Antigravity's own `ANTIGRAVITY_*` variables from its environment when
+it starts, so nothing it starts inherits one.
+
+Taken from Antigravity's documentation or the specification and not yet
+confirmed by a real session (graftling's `docs/install/antigravity.md`, *What a
+real session must confirm*): the plugin layout under `.agents/plugins/`, shared
+by the three clients; the `mcp_config.json` and `hooks.json` formats; that a
+plugin's server is named `<plugin>_<server>` and an eager tool
+`mcp_<server name>_<tool>`; the hook input (`conversationId`,
+`workspacePaths`, `toolCall`) and output (`decision` `allow`/`deny`); that the
+hook's `args` equal the MCP call's arguments; that the process starting the MCP
+server also runs the hooks; `rootConversationId` and `parentConversationId` in a
+subagent's hook input; the `ANTIGRAVITY_*` variables; that `trustedWorkspaces`
+gates a workspace's hooks; and whether this MCP client declares elicitation.
 
 ### DSH as Main
 

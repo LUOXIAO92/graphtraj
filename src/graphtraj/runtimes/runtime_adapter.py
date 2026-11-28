@@ -321,6 +321,11 @@ def select_runtime_adapter(runtime: str) -> RuntimeAdapter:
         from graphtraj.runtimes.pi.pi_adapter import PiRuntimeAdapter
 
         return PiRuntimeAdapter()
+    if runtime == "antigravity":
+        # A Main host only: notices and approvals; every child operation is refused.
+        from graphtraj.runtimes.antigravity.adapter import AntigravityRuntimeAdapter
+
+        return AntigravityRuntimeAdapter()
     raise RuntimeAdapterError(
         "RUNTIME_UNSUPPORTED",
         "The selected Agent Runtime is not supported by this Runner.",

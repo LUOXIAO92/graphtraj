@@ -14,6 +14,7 @@ import yaml
 from graphtraj import file_lock
 from graphtraj.execution.runner_io import write_yaml_durably
 from graphtraj.execution.runner_models import RunnerError
+from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
 
 
 NAME = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -65,6 +66,8 @@ def validate_catalog(document: object) -> dict:
     for runtime in entries(document['runtimes']).values():
         fields(runtime, {'runtime', 'home', 'providers'}, {'runtime', 'providers'})
         kind = runtime['runtime']
+        if is_antigravity(kind):
+            raise ValueError(HOST_ONLY)
         if not isinstance(kind, str) or kind not in EFFORTS:
             raise ValueError('Choose codex, pi, dsh or claude.')
         if 'home' in runtime and (

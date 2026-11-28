@@ -226,7 +226,10 @@ def role_models(root: Path, runtime: str, provider: str | None = None) -> dict:
         catalog provider is in the ``provider: None`` group.
     """
     from graphtraj.configuration.runtime_connections import read_catalog
+    from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
 
+    if is_antigravity(runtime):
+        raise AgentsError("unsupported-runtime", HOST_ONLY)
     if runtime not in SUPPORTED_RUNTIMES:
         raise AgentsError("unsupported-runtime", f"No driver is available for Runtime {runtime!r}.")
     presets = _candidates(root, runtime)

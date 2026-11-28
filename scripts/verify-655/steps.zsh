@@ -369,7 +369,7 @@ Fj)
   done
   [[ -e $O/REHEARSAL ]] && { print -r -- "STOP: $O carries a REHEARSAL mark ($(head -1 $O/REHEARSAL)); stand-in records are not evidence. Run: zsh $THIS F"; return 1; }
   git -C $WT cat-file -e "$FACTS_RUN^{commit}" 2>/dev/null || { print -r -- "STOP: commit $FACTS_RUN (the F run) is not in this repository"; return 1; }
-  git -C $WT show $FACTS_RUN:scripts/verify-655/x655.py > $ROOT/x655-$FACTS_RUN.py || return 1
+  git -C $WT show ${FACTS_RUN}:scripts/verify-655/x655.py > $ROOT/x655-${FACTS_RUN}.py || return 1
   clean $CONDA -I $X655 producers-unchanged $ROOT/x655-$FACTS_RUN.py \
     || { print -r -- "STOP: the code that produced the records changed since $FACTS_RUN; run F again: rm -rf ${(qq)PP} ${(qq)O} && zsh $THIS F"; return 1; }
   git -C $WT diff --quiet $FACTS_RUN HEAD -- src pyproject.toml \

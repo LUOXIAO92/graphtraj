@@ -1,10 +1,10 @@
-$ zsh steps.zsh 00   (rehearsal 2026-11-29T04:13:25)
+$ zsh steps.zsh 00   (rehearsal 2026-11-29T04:32:32)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [00] Main. Preflight; creates $TMPDIR/655r/graphtraj-655; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
 zsh 5.9 runs <Worktree>/scripts/verify-655/steps.zsh
-candidate HEAD 3e3f06d4f5676180ef5ecbb4c42430cfe7af318d (655 steps: F forks with the candidate's own checker_argv; F4 checks the CLI's help for eve)
-PASS: base GraphTraj a0dec232 is an ancestor of HEAD   [edited for the 526 rebase: this rehearsal ran against base 1bf77e87, whose tree a0dec232 has; not re-run]
+candidate HEAD 244cb589f42406cd3514828ab3dac3ab9cbe7a12 (655 steps (correction 1, real run): F4 judges the permission mode by behaviour (fork exit,)
+PASS: base GraphTraj a0dec232 is an ancestor of HEAD
 PASS: graftling 0dad0db948f5a7ec5f069b4910a8d19282634a1e present in <Harness>/graftling (wheel source)
 PASS: no uncommitted change in src, tests, steps.zsh, x655.py
 PASS: TMPDIR=$TMPDIR is outside the Harness <Harness>

@@ -1,4 +1,4 @@
-$ zsh steps.zsh setup   (rehearsal 2026-11-29T04:13:32)
+$ zsh steps.zsh setup   (rehearsal 2026-11-29T04:32:38)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [setup] Main. Projects $TMPDIR/655r/graphtraj-655/proj (probe Tasks 1-3, member role) and $TMPDIR/655r/graphtraj-655/empty (no Task), Claude host material with the Stop hook. Dialog: none. No login.

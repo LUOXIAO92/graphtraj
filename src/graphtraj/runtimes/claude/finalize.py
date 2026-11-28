@@ -43,7 +43,8 @@ PROVIDERS = (('CLAUDE_CODE_USE_BEDROCK', 'bedrock'), ('CLAUDE_CODE_USE_VERTEX', 
              ('CLAUDE_CODE_USE_FOUNDRY', 'foundry'))
 # Claude Code's markers of a running parent session; the fork is a session of its own.
 NESTING = ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT')
-PERMISSION_MODES = ('default', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypassPermissions')
+# Claude Code 2.1.330's help also lists `manual` (655 real run).
+PERMISSION_MODES = ('default', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypassPermissions', 'manual')
 # Appended to the shared prompt: how this forked checker reaches Task state.
 ACCESS_NOTE = """
 This checker is a forked Claude Code process. The project's `graphtraj` MCP entry
@@ -163,12 +164,24 @@ def provider(environment: dict | None = None) -> str:
     return 'anthropic'
 
 
-def current_turn(path: Path, session: str) -> dict:
-    """Read the Stop turn's actual model, effort and permission mode from native records.
+def _said(record: dict) -> str:
+    """An assistant record's text parts, joined."""
+    content = record.get('message', {}).get('content')
+    return '\n'.join(part.get('text', '') for part in content if isinstance(part, dict)
+                     and part.get('type') == 'text') if isinstance(content, list) else ''
 
-    The turn starts at the last real input; its last non-synthetic assistant
-    response names the model Claude Code used and the effort it sent. A
-    missing effort stays None (unknown), never a default.
+
+# Claude Code can deliver Stop before the turn's final response is complete in the transcript file: in the
+# real run (655 correction 2, Bx) the response record was created 0.12 s before the Stop yet absent or partly
+# written when the hook read the file. A Stop whose event names a final response waits for it this long.
+RESPONSE_WAIT_SECONDS = 5.0
+RESPONSE_POLL_SECONDS = 0.1
+
+
+def _own_records(path: Path, session: str) -> tuple[list[dict], int]:
+    """The Session's complete transcript records (a partly written last line is not read) and their end offset.
+
+    The transcript must belong to the Session and be its root conversation, not a sidechain.
     """
     records, size = _records(path)
     own = [record for record in records if record.get('sessionId') in (None, session)]
@@ -176,12 +189,36 @@ def current_turn(path: Path, session: str) -> dict:
         raise ValueError('The Stop transcript does not belong to its Session.')
     if any(record.get('isSidechain') for record in own if record.get('type') in ('user', 'assistant')):
         raise ValueError('The Stop transcript is a sidechain, not a Main conversation.')
-    start = max((index for index, record in enumerate(own) if _prompt(record)), default=-1)
-    responses = [record for record in own[start + 1:] if record.get('type') == 'assistant'
-                 and isinstance(record.get('message'), dict)
-                 and record['message'].get('model') not in (None, '<synthetic>')]
-    if not responses:
-        raise ValueError('This Stop turn has no native model response; its actual model is unknown.')
+    return own, size
+
+
+def current_turn(path: Path, session: str, last_message: str | None = None, wait: float = 0.0) -> dict:
+    """Read the Stop turn's actual model, effort and permission mode from native records.
+
+    The turn starts at the last real input; its last non-synthetic assistant
+    response names the model Claude Code used and the effort it sent. When the
+    Stop says the turn has a response (``last_message``, its
+    ``last_assistant_message``), the file is read again every 0.1 s, up to
+    ``wait`` seconds, until that final response is complete in it, so the
+    checker's snapshot holds it. Without a response at the end of the wait, or
+    at once when the Stop names none, it is a visible error, never a guess. A
+    missing effort stays None (unknown), never a default.
+    """
+    deadline = time.monotonic() + (wait if last_message else 0.0)
+    while True:
+        own, size = _own_records(path, session)
+        start =max((index for index, record in enumerate(own) if _prompt(record)), default=-1)
+        responses = [record for record in own[start + 1:] if record.get('type') == 'assistant'
+                     and isinstance(record.get('message'), dict)
+                     and record['message'].get('model') not in (None, '<synthetic>')]
+        # The final response, when the Stop names it; else any response of the turn.
+        final = bool(responses) and (not last_message or _said(responses[-1]).strip() == last_message.strip())
+        if final or (responses and time.monotonic() >= deadline):
+            break
+        if time.monotonic() >= deadline:
+            waited = f' after waiting {wait:g} s for the response the Stop names' if last_message else ''
+            raise ValueError(f'This Stop turn has no native model response{waited}; its actual model is unknown.')
+        time.sleep(RESPONSE_POLL_SECONDS)
     last = responses[-1]
     prompt = own[start] if start >= 0 else {}
     effort = last.get('effort')
@@ -201,7 +238,8 @@ def verify_main(connection: dict) -> str:
     if not isinstance(session, str) or str(UUID(session)) != session:
         raise ValueError('Invalid Claude Code Session identity.')
     if connection.get('transcript_path'):
-        current_turn(Path(connection['transcript_path']), session)
+        # Ownership only: the turn's response may not be in the file yet (event_context awaits it).
+        _own_records(Path(connection['transcript_path']), session)
     return session
 
 
@@ -214,11 +252,15 @@ def event_context(binding: dict, event: dict) -> dict | None:
     transcript = event.get('transcript_path')
     if not isinstance(transcript, str) or not Path(transcript).is_file():
         raise ValueError('Stop did not supply its native transcript.')
-    turn = current_turn(Path(transcript), binding['session'])
+    # The Stop's own native fields name its final response (awaited if not yet in the file), effort and mode;
+    # the event's effort and mode are preferred to the transcript's.
+    text = lambda key: event.get(key) if isinstance(event.get(key), str) and event.get(key) else None
+    turn = current_turn(Path(transcript), binding['session'], last_message=text('last_assistant_message'),
+                        wait=RESPONSE_WAIT_SECONDS)
     mode = event.get('permission_mode') or turn['permission_mode']
     return {'turn': turn['prompt'] or f"offset:{turn['offset']}", 'continued': event['stop_hook_active'],
             'model': turn['model'], 'transcript_path': transcript, 'offset': turn['offset'],
-            'settings': {'effort': turn['effort'], 'requested_model': turn['requested_model'],
+            'settings': {'effort': text('effort') or turn['effort'], 'requested_model': turn['requested_model'],
                          'permission_mode': mode if mode in PERMISSION_MODES else None,
                          'provider': provider()}}
 

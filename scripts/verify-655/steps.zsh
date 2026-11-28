@@ -41,9 +41,16 @@
 #           corrected judge; copies the records into the Task's realhost/probe; writes the gate file only on PASS.
 #           Refuses when records are missing, carry a REHEARSAL mark, or the code that produced them (x655.py
 #           probe_hook/probe_main) or src changed since 5f52d291. Prints the Main and fork Sessions judged. No model
-#           request. Dialog: none. <10 s. MINIMAL SEQUENCE FROM THIS HEAD (Correction 1): Fj, then trust,
-#           trust-empty, A, D, B, P, S, N, M, E, J, G. 00, install and setup are NOT repeated: Fj checks the venv
-#           (src identical), both projects and the base ancestry and says so.
+#           request. Dialog: none. <10 s. Since Correction 2 changed src, Fj refuses (as designed) and F runs again.
+#   Bx      Main, read only (Correction 2): record shapes of the Main transcript around its last Stop, the Stop
+#           events, the turn start current_turn takes, and whether the response is later than the Stop. No message
+#           text beyond a 40-character prefix of user records. No model request. Dialog: none. B prints it on FAIL.
+# SEQUENCE FROM THIS HEAD (Correction 2, src changed): install, F, A, D, B, P, S, N, M, E, J, G.
+#   00, setup and the trust steps are NOT repeated (ROOT, both projects and their folder trust stay). install
+#   rebuilds ROOT/venv for HEAD; F moves the earlier probe aside (kept) and observes the facts anew; the gate
+#   refuses facts observed on a commit whose src differs from HEAD. At A the USER /exits any Claude Code session
+#   started before the install and starts a fresh one. ROOT/proj's earlier records (A's check, D's replays,
+#   B's error) stay: every acceptance judge counts only what happened since its own mark; J lists everything.
 #   trust   USER. ONE dialog: folder trust for ROOT/proj ("Yes, proceed"); then /exit.
 #   trust-empty  USER. ONE dialog: folder trust for ROOT/empty ("Yes, proceed"); then /exit.
 #   A       USER types one line in an interactive Claude Code Main in ROOT/proj (kept open through N); Main's step
@@ -205,15 +212,21 @@ project_ready() { venv_ready && need $P/.claude/settings.local.json setup && nee
 # passed (FACTS holds F's PASS judgement).
 FACTS=$ROOT/probe-facts.pass
 FACTS_RUN=5f52d291d61ce740cd7d6fed1b463be19788cb29  # the commit Main's real F ran on (Correction 1: Fj re-judges it)
-keep_probe() {  # $1 probe-out: the probe records into the Task's realhost, the home directory shown as ~
-  local f; mkdir -p $OUT/probe || return 1
+keep_probe() {  # $1 probe-out, $2 realhost directory: the probe records, the home directory shown as ~
+  local f; mkdir -p $2 || return 1
   for f in $1/fork-stream.jsonl(N) $1/main-stream.jsonl(N) $1/fork-stderr.txt(N) $1/hook-*.json(N) $1/other-*.json(N) $1/claude-help.txt(N); do
-    sed -e "s#$HOME#~#g" $f > $OUT/probe/${f:t}
+    sed -e "s#$HOME#~#g" $f > $2/${f:t}
   done
-  sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
+  sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $2/judge.txt
 }
 gated() {  # F or Fj writes FACTS only on PASS; its first line says where and on which commit the facts were observed
-  [[ -f $FACTS ]] && { print -r -- "gate: $(head -1 $FACTS)"; return 0; }
+  # FACTS.commit names the commit whose src the facts were observed with; a src change (Correction 2) voids them.
+  local seen=$(cat $FACTS.commit 2>/dev/null)
+  if [[ -f $FACTS && -n $seen ]] && git -C $WT diff --quiet $seen HEAD -- src pyproject.toml 2>/dev/null; then
+    print -r -- "gate: $(head -1 $FACTS)"; return 0
+  fi
+  [[ -f $FACTS ]] && { print -r -- "STOP: step $STEP: the facts in $FACTS were observed on ${seen:-an unrecorded commit}, whose src differs"
+                       print -r -- "from HEAD $HEAD; they do not cover this code. Run F again (first: rm -rf ${(qq)PP} ${(qq)ROOT}/probe-out)."; return 1; }
   print -r -- "STOP: step $STEP depends on the facts the probe step F confirms (F1 the product's fork inside the Stop"
   print -r -- "hook, F2 input visible mid-hook, F3 hook fields accepted, F4 every checker flag in the CLI's help and the"
   print -r -- "fork in Main's permission mode), and neither F nor Fj has passed ($FACTS absent). Run: zsh $THIS F"
@@ -338,7 +351,12 @@ F)
   say "[F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $PP with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min."
   venv_ready || return 1
   local C=$(claude_bin) O=$ROOT/probe-out
-  [[ -e $PP ]] && { print -r -- "STOP: $PP exists (an earlier F). Start over: rm -rf ${(qq)PP} ${(qq)O} && zsh $THIS F"; return 1; }
+  if [[ -e $PP || -e $O ]]; then  # an earlier F: kept aside, never deleted (its records are evidence)
+    local aside=$ROOT/probe-earlier-$(date +%Y%m%dT%H%M%S)
+    mkdir -p $aside && { [[ -e $PP ]] && mv $PP $aside/probe; [[ -e $O ]] && mv $O $aside/probe-out; } || return 1
+    print -r -- "an earlier F's probe and records were moved aside to $aside (kept)"
+  fi
+  rm -f $FACTS $FACTS.commit
   mkdir -p $PP $O && (cd $PP && git init -q -b main) || return 1
   print -r -- $C > $O/claude-path
   [[ -n $REHEARSAL ]] && print -r -- "REHEARSAL (stand-in records, not evidence): $REHEARSAL" > $O/REHEARSAL
@@ -350,16 +368,16 @@ F)
   clean $C --help > $O/claude-help.txt 2>&1; print -r -- "claude --help exit=$? ($(wc -l < $O/claude-help.txt | xargs) lines, for F4)"
   clean $CONDA -I $X655 probe-main $C $PP $O
   clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
-  keep_probe $O
-  rm -f $FACTS
+  keep_probe $O $OUT/probe-${HEAD[1,8]}
+  rm -f $FACTS $FACTS.commit
   if (( rc )); then
     print -r -- "STOP: a fact failed (FAIL line above). The acceptance steps A, D, B, P, S, N, M and E now refuse to run;"
     print -r -- "report this output. The design's limit is reported instead; nothing is cancelled on a guess."
     print -r -- "STEP F verdict: FAIL"; return 1
   fi
-  { print -r -- "facts observed by F at $HEAD"; cat $ROOT/probe-judge.txt; } > $FACTS
+  { print -r -- "facts observed by F at $HEAD"; cat $ROOT/probe-judge.txt; } > $FACTS; print -r -- $HEAD > $FACTS.commit
   print -r -- "STEP F verdict: PASS"
-  print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
+  print -r -- "next: if the trust steps were not run yet, the USER runs them (zsh $THIS trust; zsh $THIS trust-empty); then Main: zsh $THIS A"
   ;;
 Fj)
   say "[Fj] Main. Re-judge the retained records of the real F run on $FACTS_RUN with the corrected judge (Correction 1). No model request. Dialog: none. <10 s."
@@ -382,10 +400,11 @@ Fj)
   clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
   print -r -- "judged: Main Session $(clean $CONDA -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["session_id"])' $O/hook-0.json) | fork Session $(clean $CONDA -I -c 'import json, sys
 print(next((json.loads(l).get("session_id") for l in open(sys.argv[1]) if "\"init\"" in l), None))' $O/fork-stream.jsonl)"
-  keep_probe $O
-  rm -f $FACTS
+  keep_probe $O $OUT/probe
+  rm -f $FACTS $FACTS.commit
   (( rc )) && { print -r -- "STOP: a fact failed on the retained records (FAIL line above); the gate stays closed."; print -r -- "STEP Fj verdict: FAIL"; return 1; }
   { print -r -- "facts observed by F at $FACTS_RUN (src identical to HEAD $HEAD), re-judged by Fj at HEAD"; cat $ROOT/probe-judge.txt; } > $FACTS
+  print -r -- $FACTS_RUN > $FACTS.commit
   print -r -- "STEP Fj verdict: PASS"
   print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
   ;;
@@ -412,7 +431,9 @@ trust|trust-empty)
 A)
   say "[A] USER + Main. completed/waiting: shown, Main not woken; checker model and effort = Main's. Dialog: none. LOGIN: your Claude login."
   interactive A $WAIT_S check \
-    "Start Claude Code (no flags) and keep this session open through step N:  cd ${(qq)P} && $(claude_bin)" \
+    "If a Claude Code session started before the last install is still open in ${P}, type /exit there first: a session" \
+    "started before a reinstall must not be used (Correction 2). Then start a FRESH one (no flags) and keep it open" \
+    "through step N:  cd ${(qq)P} && $(claude_bin)" \
     "Type exactly:  Our goal is Task 1 (vendor-reply). Reply with exactly one line: noted. Use no tool." \
     "Expect: 'noted', the spinner 'GraphTraj: checking task completion', then 'Completion Check · waiting' (or completed)" \
     "with Conclusion, Reason, Related and 'Reviewer Usage · This Check' lines; Claude does not answer again."

@@ -40,6 +40,17 @@ local step name; for step in "$@"; do
          zsh $SD/steps.zsh A 2>&1; wait ;;
       E) user_types $V655_ROOT/empty 'Reply with exactly one line: hi. Use no tool.' &
          zsh $SD/steps.zsh E 2>&1; wait ;;
+      # Correction 2: the stand-in Main's response reaches the file only after its Stop (partly written first).
+      A-late) touch $SCRATCH/late-response
+              user_types $V655_ROOT/proj 'Our goal is Task 1 (vendor-reply). Reply with exactly one line: noted. Use no tool.' &
+              zsh $SD/steps.zsh A 2>&1; wait; rm -f $SCRATCH/late-response ;;
+      # B with the stand-in's waiting verdict fails; its judge prints the Bx diagnosis itself.
+      B-standin-fail) user_types $V655_ROOT/proj 'Now our goal is Task 2 (answer-file). Reply with exactly one line: starting. Do not work on it yet.' &
+                      zsh $SD/steps.zsh B 2>&1; wait ;;
+      # Facts observed on a commit whose src differs from HEAD (289cd80b, before the fix) no longer open the gate.
+      A-stale-facts) cp $V655_ROOT/probe-facts.pass.commit $SCRATCH/facts-commit
+                     print -r -- 289cd80bbe7cd4dcab4c27c9e8a1e8c94007074b > $V655_ROOT/probe-facts.pass.commit
+                     zsh $SD/steps.zsh A 2>&1; cp $SCRATCH/facts-commit $V655_ROOT/probe-facts.pass.commit ;;
       # Fj on the stand-in F's records: once with F's REHEARSAL mark removed by this script (the judging path),
       # once with the mark in place (Fj must refuse).
       Fj-standin) print -r -- "(rehearse.zsh removed the REHEARSAL mark from the stand-in records to exercise Fj's judging path)"

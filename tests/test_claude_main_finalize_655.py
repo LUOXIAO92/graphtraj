@@ -523,6 +523,89 @@ def test_unrecorded_checker_is_stopped_by_the_next_stop(project: Project) -> Non
     assert execution['outcome'] == 'cancelled' and execution['cancellation']['terminated_pid'] == orphan.pid
 
 
+# ---------------------------------------------------------------- the response arrives after the Stop (correction 2)
+
+def late_turn(project: Project, prompt: str) -> str:
+    """Append the real run's record shape before the response (Bx): the prompt, two attachments, api-request
+    records and data-flow records. Return the response line Claude Code writes later."""
+    project.append({'type': 'user', 'promptId': 'p-late', 'permissionMode': 'auto',
+                    'message': {'role': 'user', 'content': prompt}},
+                   {'type': 'attachment', 'attachment': {'type': 'deferred_tools_delta'}},
+                   {'type': 'attachment', 'attachment': {'type': 'mcp_instructions_delta'}},
+                   {'type': 'api-request-blob', 'hash': 'h'}, {'type': 'api-request', 'id': 'r'},
+                   {'type': 'data-flow-records'})
+    return json.dumps({'sessionId': project.session, 'isSidechain': False, 'uuid': str(uuid.uuid4()),
+                       'type': 'assistant', 'effort': 'high', 'requestedModel': MODEL,
+                       'message': {'id': 'msg_late', 'model': MODEL, 'role': 'assistant',
+                                   'content': [{'type': 'text', 'text': 'starting'}]}}) + '\n'
+
+
+def test_a_response_written_after_the_stop_is_awaited(project: Project) -> None:
+    """The real B shape: Stop names its response before the file holds it; a partly written line completes later."""
+    project.options({'result': result()})
+    line = late_turn(project, 'Now our goal is Task 2. Reply with exactly one line: starting.')
+    process = project.start(last_assistant_message='starting', effort='xhigh', permission_mode='auto')
+    time.sleep(0.6)
+    with project.transcript.open('a') as stream:
+        stream.write(line[:40])  # partly written: not a record yet
+        stream.flush()
+        time.sleep(0.6)
+        stream.write(line[40:])
+    project.append({'type': 'system', 'subtype': 'stop_hook_summary'})
+    response = json.loads(process.stdout.read())
+    assert process.wait(60) == 0, process.stderr.read()
+    assert 'Completion Check · waiting' in response['systemMessage']
+    [call] = project.calls()
+    argv = call['argv']
+    # The event's own effort and mode are preferred to the transcript's.
+    assert argv[argv.index('--effort') + 1] == 'xhigh' and argv[argv.index('--permission-mode') + 1] == 'auto'
+    [check] = project.checks()
+    # The snapshot holds the final response, so the fork sees it.
+    content = project.transcript.read_bytes()
+    assert content.index(b'msg_late') < check['execution']['snapshot_offset'] <= len(content)
+
+
+def test_the_awaited_response_never_coming_is_a_visible_error(project: Project) -> None:
+    """The wait is bounded; its expiry is an error naming the wait, and no checker starts."""
+    late_turn(project, 'Reply starting.')
+    started = time.monotonic()
+    response = project.stop(last_assistant_message='starting')
+    assert 4.5 < time.monotonic() - started < 30
+    assert response['continue'] is False
+    assert 'no native model response after waiting 5 s for the response the Stop names' in response['stopReason']
+    assert project.calls() == []
+
+
+def test_no_named_response_and_none_in_the_file_errs_at_once(project: Project) -> None:
+    """A Stop that names no response does not wait."""
+    late_turn(project, 'Reply starting.')
+    started = time.monotonic()
+    response = project.stop()
+    assert time.monotonic() - started < 4.5
+    assert response['stopReason'].count('no native model response; its actual model is unknown') == 1
+    assert project.calls() == []
+
+
+def test_turn_waits_for_the_final_response_after_tool_work(tmp_path: Path) -> None:
+    """With earlier responses already written, the snapshot still waits for the final one the Stop names."""
+    session = str(uuid.uuid4())
+    path = tmp_path / 't.jsonl'
+    record = lambda **fields: json.dumps({'sessionId': session, **fields}) + '\n'
+    path.write_text(record(type='user', uuid='u1', message={'content': 'go'})
+                    + record(type='assistant', message={'id': 'm1', 'model': MODEL, 'content': [{'type': 'tool_use'}]})
+                    + record(type='user', message={'content': [{'type': 'tool_result'}]}))
+
+    def late() -> None:
+        time.sleep(0.5)
+        with path.open('a') as stream:
+            stream.write(record(type='assistant', effort='max',
+                                message={'id': 'm2', 'model': MODEL, 'content': [{'type': 'text', 'text': 'done'}]}))
+
+    threading.Thread(target=late).start()
+    turn = finalize.current_turn(path, session, last_message='done', wait=5)
+    assert turn['effort'] == 'max' and turn['offset'] == path.stat().st_size
+
+
 # ---------------------------------------------------------------- native records
 
 def test_turn_reads_the_last_real_response(tmp_path: Path) -> None:

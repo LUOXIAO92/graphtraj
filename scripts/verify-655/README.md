@@ -14,12 +14,22 @@ would see the Harness. Step 00 proves isolation: no ancestor of the project hold
 `CLAUDE.local.md`, `AGENTS.md` or `.claude` (`x655.py parents`). `setup` also applies
 `scripts/verify-common/claude_isolation.py settings` (its existing `/tmp/<name>-<id>` scope; no change needed).
 
-## Minimal sequence after Correction 1 (real run)
+## Sequence after Correction 2 (real run; src changed)
 
-Main already ran 00, install and setup (PASS) and F (F1-F3 PASS; F4 FAIL only by the old help-list judge) on
-5f52d291. From this HEAD run `zsh scripts/verify-655/steps.zsh Fj`, then trust, trust-empty, A, D, B, P, S, N, M, E,
-J and G. 00, install and setup are not repeated: Fj checks the venv (src identical), both projects and the base
-ancestry and prints that they need not be repeated (00 would also refuse, since ROOT exists).
+B failed on 289cd80b because Claude Code delivered Stop before the turn's final response was complete in the
+transcript file (step Bx; validation.md, Correction 2). The fix changes `src`, so the earlier facts no longer cover
+the code and Fj refuses, as designed. From this HEAD run: `install`, `F`, `A`, `D`, `B`, `P`, `S`, `N`, `M`, `E`,
+`J`, `G`.
+- 00, setup and the trust steps are not repeated: ROOT, both projects and their folder trust stay.
+- `install` rebuilds ROOT/venv for HEAD. `F` moves the earlier probe aside (kept) and observes the facts anew. The
+  gate refuses facts observed on a commit whose `src` differs from HEAD.
+- At `A` the USER types `/exit` in any Claude Code session started before the install, then starts a fresh one:
+  `cd /private/tmp/graphtraj-655/proj && claude`. That session stays open through `N`.
+- ROOT/proj's earlier records (A's check, D's replays, B's error) stay. Every acceptance judge counts only what
+  happened since its own mark; `J` lists everything.
+- If B fails again, its judge prints the Bx diagnosis itself.
+
+(Correction 1, now superseded: Fj re-judged the retained records of F on 5f52d291 without a new model request.)
 
 ## What each step proves
 
@@ -29,6 +39,7 @@ ancestry and prints that they need not be repeated (00 would also refuse, since 
 | install | Main | the wheels in ROOT/venv; the installed GraphTraj has `runtimes/claude/stop_hook.py` |
 | setup | Main | the product's `host configuration --write` puts exactly one completion-check Stop hook (timeout 600, statusMessage) into `.claude/settings.local.json`; probe Tasks 1 (blocked), 2 (ready), 3 (ready) through the public task CLI |
 | F | Main | facts the design relies on, judged before any acceptance step: F1 the product's own fork works from inside the live Main's Stop hook with a distinct Session: the probe hook runs under ROOT/venv and builds the argv with the candidate's `event_context` + `checker_argv` from that real Stop event and transcript, with the product's environment plus only the probe marker; the argv is printed with paths reduced to their names; F2 input sent during the hook appears in the Main transcript (`queue-operation` enqueue or `user`); F3 the hook's `timeout`/`statusMessage` fields are accepted (the hook outlasts the 60 s default); F4 `claude --help` of the same CLI lists every flag the product can pass (`--print --verbose --output-format --resume --fork-session --model --effort --permission-mode`; the probe turn may record no effort, so `--effort` is checked here) and, judged by behaviour (Correction 1), the fork exited 0 and its stream init `permissionMode` equals the Main's and the Stop event's; the help's `--permission-mode` choices are printed as INFO only (2.1.330 lists `manual`, not `default`, yet accepted `default`). STOP on any FAIL: the limit is then reported, nothing is cancelled on a guess |
+| Bx | Main | read only (Correction 2): the Main transcript's record shapes around its last Stop (type/subtype, isMeta, isSidechain, promptId, uuid/parentUuid, timestamp, model, content-part types, `_prompt`; no text beyond a 40-character prefix of user records), the Stop events, the turn start `current_turn` takes now, and whether the response is later than the Stop. B prints it on FAIL |
 | Fj | Main | re-judges the retained records of the real F run on 5f52d291 (`ROOT/probe-out`) with the same corrected judge, prints the Main and fork Sessions, copies the records into the Task's `realhost/probe`, writes the gate file only on PASS. Refuses missing records, a REHEARSAL mark, or a change since 5f52d291 to the code that produced them (`probe_hook`, `probe_main`) or to `src`. No model request, no dialog |
 | (gate) | — | the user decided these facts are confirmed only in the real run. A, D, B, P, S, N, M and E refuse to run unless F or Fj passed (`probe-facts.pass`; its first line, printed by each gated step, says on which commit the facts were observed): F1 is needed by A, D, B, P, S, N; F2 by S; F3 and F4 by all eight |
 | trust, trust-empty | USER | one folder-trust dialog each |

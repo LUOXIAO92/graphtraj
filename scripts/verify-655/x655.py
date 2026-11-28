@@ -614,6 +614,9 @@ def judge(step: str, project: Path, file: Path) -> int:
         print(f'unknown step {step}')
         return 2
     ok = all(condition for condition, _ in results)
+    if step == 'B' and not ok:
+        print('B FAILED: the record-shape diagnosis of the Main transcript around its last Stop (as step Bx):')
+        bx(project)
     print(f'RESULT 655 {step}: {"PASS" if ok else "FAIL"}')
     return 0 if ok else 1
 

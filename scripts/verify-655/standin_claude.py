@@ -37,18 +37,36 @@ def hooks(cwd: Path) -> list[str]:
 
 def turn(cwd: Path, session: str, text: str, answer: str, pending: list | None = None) -> None:
     transcript = PROJECTS / f'{session}.jsonl'
-    append(transcript, session, {'type': 'user', 'promptId': str(uuid.uuid4()), 'permissionMode': 'default',
+    prompt_id = str(uuid.uuid4())
+    append(transcript, session, {'type': 'user', 'promptId': prompt_id, 'permissionMode': 'default',
                                  'message': {'role': 'user', 'content': text}})
-    append(transcript, session, {'type': 'assistant', 'effort': 'medium', 'requestedModel': MODEL, 'message': {
-        'id': 'msg_' + uuid.uuid4().hex, 'model': MODEL, 'role': 'assistant',
-        'content': [{'type': 'text', 'text': answer}]}})
+    response = {'sessionId': session, 'isSidechain': False, 'uuid': str(uuid.uuid4()),
+                'timestamp': time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime()), 'type': 'assistant',
+                'effort': 'medium', 'requestedModel': MODEL, 'message': {
+                    'id': 'msg_' + uuid.uuid4().hex, 'model': MODEL, 'role': 'assistant',
+                    'content': [{'type': 'text', 'text': answer}]}}
+    # Rehearsal knob: the response reaches the file after the Stop, first partly written (655 correction 2, Bx).
+    late = (PROJECTS.parent / 'late-response').exists()
+    if not late:
+        with transcript.open('a') as stream:
+            stream.write(json.dumps(response) + '\n')
     event = {'hook_event_name': 'Stop', 'session_id': session, 'transcript_path': str(transcript), 'cwd': str(cwd),
-             'permission_mode': 'default', 'stop_hook_active': False}
+             'permission_mode': 'default', 'stop_hook_active': False, 'prompt_id': prompt_id,
+             'last_assistant_message': answer, 'effort': 'medium'}
     for command in hooks(cwd):
         process = subprocess.Popen(command, shell=True, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True)
         process.stdin.write(json.dumps(event))
         process.stdin.close()
+        if late:
+            line = json.dumps(response) + '\n'
+            with transcript.open('a') as stream:
+                time.sleep(0.5)
+                stream.write(line[:30])
+                stream.flush()
+                time.sleep(0.5)
+                stream.write(line[30:])
+            late = False
         while process.poll() is None:
             if pending:
                 pending.pop()

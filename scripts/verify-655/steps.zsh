@@ -389,6 +389,16 @@ print(next((json.loads(l).get("session_id") for l in open(sys.argv[1]) if "\"ini
   print -r -- "STEP Fj verdict: PASS"
   print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
   ;;
+Bx)
+  say "[Bx] Main, read only (Correction 2). Record shapes of the bound Main transcript around its last Stop (B), the Stop events, the turn start current_turn takes, and whether the response is later than the Stop. No message text beyond a 40-character prefix of user records. No model request. Dialog: none."
+  venv_ready || return 1
+  need $P/.claude/settings.local.json setup || return 1
+  x bx $P ${IDS[1]:-} | sed -e "s#$HOME#~#g" | tee $ROOT/Bx.txt; local rc=${pipestatus[1]}
+  mkdir -p $OUT && cp $ROOT/Bx.txt $OUT/Bx.txt
+  print -r -- "STEP Bx verdict: $( (( rc == 0 )) && print 'read (diagnosis above; copied to '$OUT/Bx.txt')' || print 'FAIL (records unreadable)')"
+  print -r -- "next: report this output to the Leader"
+  return $rc
+  ;;
 trust|trust-empty)
   local dir=$P; [[ $STEP == trust-empty ]] && dir=$PE
   say "[$STEP] USER, once per path $dir (Main cannot: it needs a terminal and a dialog). In a plain macOS Terminal:"
@@ -578,7 +588,7 @@ clean)
   rm -rf -- $ROOT $T && print -r -- "removed: $ROOT $T"
   print -r -- "STEP clean verdict: PASS"
   ;;
-*) print -r -- "usage: zsh $THIS 00|install|setup|F|Fj|trust|trust-empty|A|D|B|P|S|N|M|E|J|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
+*) print -r -- "usage: zsh $THIS 00|install|setup|F|Fj|Bx [session]|trust|trust-empty|A|D|B|P|S|N|M|E|J|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
 esac
 }
 

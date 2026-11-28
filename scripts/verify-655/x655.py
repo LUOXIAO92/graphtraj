@@ -640,6 +640,93 @@ def replay(project: Path) -> int:
     return 0
 
 
+def bx(project: Path, session: str | None = None) -> int:
+    """Correction 2: the bound Main transcript's record shapes around the last Stop, read only, no message text.
+
+    Prints every record from the second-to-last real prompt (finalize._prompt) to the end, the Stop events, the
+    record current_turn takes as the turn start now, and whether the turn's response exists and is later than
+    that Stop's received_at.
+    """
+    from datetime import datetime
+    from graphtraj.runtimes.claude import finalize
+
+    current = state(project)
+    events = [e for e in current['events'] if session in (None, e.get('session_id'))]
+    if not events:
+        print('Bx: no recorded Main Stop event')
+        return 1
+    last = events[-1]
+    session = last.get('session_id')
+    transcript = Path(last.get('transcript_path') or '')
+    print(f'Bx: Main Session {session}; transcript {Path(transcript).name} '
+          f'({transcript.stat().st_size if transcript.is_file() else "MISSING"} bytes now)')
+    print('Stop events of this Session (received_at, stop_hook_active, permission_mode):')
+    for event in events:
+        if event.get('session_id') == session:
+            print(f'  {event.get("received_at"):.3f} '
+                  f'({datetime.fromtimestamp(event["received_at"]).astimezone().isoformat(timespec="milliseconds")}) '
+                  f'active {event.get("stop_hook_active")} mode {event.get("permission_mode")}')
+    if not transcript.is_file():
+        return 1
+    all_records = records(transcript)
+    prompts = [index for index, record in enumerate(all_records) if finalize._prompt(record)]
+    begin = prompts[-2] if len(prompts) >= 2 else 0
+
+    def stamp(record: dict) -> float | None:
+        try:
+            return datetime.fromisoformat(str(record.get('timestamp')).replace('Z', '+00:00')).timestamp()
+        except ValueError:
+            return None
+
+    def parts(record: dict) -> str:
+        message = record.get('message')
+        content = message.get('content') if isinstance(message, dict) else None
+        if isinstance(content, str):
+            return 'str'
+        if isinstance(content, list):
+            return ','.join(str(part.get('type')) if isinstance(part, dict) else type(part).__name__ for part in content)
+        return '-'
+
+    print(f'records {begin}..{len(all_records) - 1} of {len(all_records)} (from the second-to-last real prompt):')
+    for index in range(begin, len(all_records)):
+        record = all_records[index]
+        message = record.get('message') if isinstance(record.get('message'), dict) else {}
+        prefix = ''
+        if record.get('type') == 'user':
+            text = finalize._text(record)
+            prefix = f' text[:40]={text[:40]!r}' if text is not None else ' text=<tool_result>'
+        print(f'  [{index}] {record.get("type")}/{record.get("subtype") or record.get("operation") or "-"} '
+              f'isMeta={record.get("isMeta")} isSidechain={record.get("isSidechain")} promptId={record.get("promptId")} '
+              f'uuid={record.get("uuid")} parent={record.get("parentUuid")} ts={record.get("timestamp")} '
+              f'model={message.get("model")} parts={parts(record)} _prompt={finalize._prompt(record)}'
+              f'{" attachment=" + str((record.get("attachment") or {}).get("type")) if record.get("type") == "attachment" else ""}'
+              f'{prefix}')
+    start = prompts[-1] if prompts else -1
+    print(f'current_turn would take record [{start}] as the turn start now')
+    responses = [index for index in range(start + 1, len(all_records)) if all_records[index].get('type') == 'assistant'
+                 and (all_records[index].get('message') or {}).get('model') not in (None, '<synthetic>')]
+    print(f'non-synthetic assistant records after it now: {responses}')
+    try:
+        finalize.current_turn(transcript, session)
+        print('current_turn now: OK')
+    except ValueError as error:
+        print(f'current_turn now: ValueError: {error}')
+    received = last.get('received_at')
+    later = []
+    for index, record in enumerate(all_records):
+        message = record.get('message') if isinstance(record.get('message'), dict) else {}
+        texts = [part.get('text', '') for part in message.get('content') or [] if isinstance(part, dict)
+                 and part.get('type') == 'text'] if isinstance(message.get('content'), list) else []
+        if record.get('type') == 'assistant' and any(text.strip().startswith('starting') for text in texts):
+            moment = stamp(record)
+            later.append(index)
+            print(f'the "starting" response: record [{index}] ts {record.get("timestamp")} ({moment}) vs the last Stop '
+                  f'received_at {received:.3f}: {"LATER than the Stop" if moment and moment > received else "before the Stop"}')
+    if not later:
+        print('the "starting" response: NOT in the transcript now')
+    return 0
+
+
 PRODUCERS = ('probe_hook', 'probe_main')
 
 
@@ -660,6 +747,8 @@ def producers_unchanged(old: Path) -> int:
 
 def main(argv: list[str]) -> int:
     command = argv[0] if argv else ''
+    if command == 'bx':
+        return bx(Path(argv[1]), argv[2] if len(argv) > 2 else None)
     if command == 'producers-unchanged':
         return producers_unchanged(Path(argv[1]))
     if command == 'parents':

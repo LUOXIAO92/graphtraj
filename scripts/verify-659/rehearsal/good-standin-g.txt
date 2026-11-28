@@ -1,0 +1,2 @@
+stand-in session (good) done: 16 lines, server exit 0
+EXIT 0

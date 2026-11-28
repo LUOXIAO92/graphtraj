@@ -1,0 +1,6 @@
+CHECK 659 cleanup-removed: PASS (<TMPDIR>/r659/root)
+CHECK 659 cleanup-removed: PASS (<TMPDIR>/r659/graftling-659)
+CHECK 659 cleanup-removed: PASS (<TMPDIR>/r659/graphtraj-659)
+
+VERDICT 659 cleanup: PASS (venv root and both projects removed; evidence kept in <TMPDIR>/r659/ev-subagent-unmarked/live)
+EXIT 0

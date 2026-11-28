@@ -1,0 +1,52 @@
+#!/bin/zsh
+# Task 659 rehearsal (Engineer's sandbox only; Main does not run this). STAND-INS ONLY: no Antigravity, no agy
+# command, no real Claude. Runs `zsh steps.zsh preflight | setup <model> | judge | cleanup` with the rehearsal knobs
+# under TMPDIR, twice:
+#   good               standin_agy.py plays the README's prompts; the subagent's hook input carries
+#                      rootConversationId/parentConversationId                      -> expected VERDICT PASS
+#   subagent-unmarked  the same, but the subagent's hook input has neither field    -> expected VERDICT FAIL
+#                      (criterion 4 in both projects: the host serves the subagent as if it were the top level)
+# The Claude children are graftling's controlled CLI peer tests/claude_cli_fixture.py (a STAND-IN on PATH as
+# `claude`, with a scratch HOME). Dependencies come offline from <Harness>/.venv-runtime (V659_DEPS).
+# Outputs, scrubbed of this machine's paths and of the model id, go to rehearsal/.
+#   zsh rehearse.zsh <model>
+emulate -L zsh
+setopt pipe_fail no_unset
+SD=${0:A:h}
+WT=$(/usr/bin/env -i PATH=/usr/bin:/bin git -C $SD rev-parse --show-toplevel)
+H=${WT:h:h:h:h}
+MODEL=${1:?usage: zsh rehearse.zsh <model>}
+SB=${TMPDIR:-/tmp}/r659
+OUT=$SD/rehearsal
+CONDA=$HOME/miniconda3/bin/python3.13
+SITE=$H/.venv-runtime/lib/python3.13/site-packages
+FIXTURE=$H/.graphtraj/core/worktrees/graftling-dev/tests/claude_cli_fixture.py
+scrub() { sed -e "s|$H|<Harness>|g" -e "s|/private${TMPDIR:-/tmp}|<TMPDIR>|g" -e "s|${TMPDIR:-/tmp}|<TMPDIR>|g" -e "s|/private<TMPDIR>|<TMPDIR>|g" -e "s|$HOME|<HOME>|g" -e "s|$MODEL|<model>|g" -e "s|${USER:-nobody}|<USER>|g"; }
+rm -rf $SB; mkdir -p $SB/bin $SB/home $SB/fx $SB/deps $OUT
+for d in yaml _yaml click websockets; do [[ -e $SITE/$d ]] && ln -s $SITE/$d $SB/deps/$d; done
+{ print -r -- "#!$CONDA"; cat $FIXTURE; } > $SB/bin/claude; chmod +x $SB/bin/claude
+print -r -- '{}' > $SB/home/.claude.json          # the stand-in "login" file graftling's availability check looks for
+export V659_G=$H/graftling V659_ROOT=$SB/root V659_PG=$SB/graftling-659 V659_PT=$SB/graphtraj-659 V659_DEPS=$SB/deps
+run() {  # $1 = output name, rest = the step
+  local name=$1; shift
+  zsh $SD/steps.zsh "$@" > $SB/$name.txt 2>&1; print -r -- "EXIT $?" >> $SB/$name.txt
+  scrub < $SB/$name.txt > $OUT/$name.txt
+  print -r -- "== $name: $(grep '^VERDICT ' $OUT/$name.txt | tail -1)"
+}
+for case in good subagent-unmarked; do
+  export V659_EVIDENCE=$SB/ev-$case
+  [[ $case == good ]] && run preflight preflight
+  run $case-setup setup $MODEL
+  for label in g t; do
+    if [[ $label == g ]]; then proj=$V659_PG plug=graftling; else proj=$V659_PT plug=graphtraj; fi
+    (cd $SB && env -i HOME=$SB/home PATH=$SB/bin:/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 \
+       CLAUDE_FIXTURE_HOME=$SB/fx $V659_ROOT/venv/bin/python -I $SD/standin_agy.py $proj $plug $case $proj/659-session.txt) \
+      > $SB/$case-standin-$label.txt 2>&1
+    print -r -- "EXIT $?" >> $SB/$case-standin-$label.txt
+    scrub < $SB/$case-standin-$label.txt > $OUT/$case-standin-$label.txt
+    scrub < $proj/659-session.txt > $OUT/$case-session-$label.txt
+  done
+  run $case-judge judge
+  for label in g t; do scrub < $V659_EVIDENCE/live/$label/judgement.txt > $OUT/$case-judgement-$label.txt; done
+  run $case-cleanup cleanup
+done

@@ -1,0 +1,137 @@
+# Task 659: real acceptance of the two Google Antigravity hosts
+
+The hosts under test: graftling's independent Antigravity host (graftling dev `5bdcd37`, Task 657) and
+GraphTraj's Antigravity Main host (GraphTraj dev `656cd373`, Task 658). Specification:
+`docs/specs/antigravity-host-support.md`, Testing Decisions item 2 points 1-4, red line D1.3.
+
+The only real entry is **your own interactive `agy` CLI session**. Nothing in this directory starts
+Antigravity or a session of it, and nothing runs `agy` or any of its subcommands, not even `--version`
+(red line D1.3). `steps.zsh` builds the candidates, prepares two isolated projects and judges the
+records afterwards. The Antigravity IDE and the Antigravity 2.0 desktop app are not tried here:
+按共通规范实现，本机未实测 (implemented to the shared plugin contract, not tried on this machine).
+
+## Order
+
+1. Main: `zsh scripts/verify-659/steps.zsh preflight` (read only).
+2. Main asks you which Claude model id the GraphTraj project's Claude role uses (see below), then runs
+   `zsh scripts/verify-659/steps.zsh setup <model>`. It prints the session below with the real paths.
+3. You: the two sessions below, one after the other.
+4. Main: `zsh scripts/verify-659/steps.zsh judge`, then `zsh scripts/verify-659/steps.zsh cleanup`.
+
+**Why setup needs a model id.** GraphTraj's `subagents create` runs a project role, and GraphTraj's
+Claude Adapter accepts a Claude role without a Runtime connection only with one exact model id
+(`src/graphtraj/runtimes/claude/adapter.py`, `check_role_settings`; `graphtraj doctor` names it). So
+the GraphTraj project's `.graphtraj/roles.yml` must name a model; no committed file does, and setup
+takes it as its argument once you agree. graftling's project has no model setting: its Claude
+children use Claude Code's own default. Both use your own Claude Code login and no other login or key.
+
+## Layout (what setup makes; cleanup removes exactly these)
+
+| Path | What |
+| --- | --- |
+| `<Harness>/tmp/659/` | sources (`git archive` of both commits), the two wheels, the venv |
+| `/tmp/graftling-659/` | graftling's independent host: `.agents/plugins/graftling/`, `.agents-control/` |
+| `/tmp/graphtraj-659/` | GraphTraj's Main host: `.agents/plugins/graphtraj/`, `.graphtraj/` (`roles.yml`, `antigravity-host/`) |
+| `<project>/.capture-659/` | the diagnostic hook `capture659.py` and its records `hooks.jsonl` |
+
+Each carries `.made-by-verify-659`; preflight refuses a path that exists without it, and refuses a
+project when an ancestor directory holds `.agents`, `AGENTS.md`, `GEMINI.md`, `.git` or `.graphtraj`.
+
+**capture-659.** 657 associates calls through facts its documentation does not state (hook input
+field names, that hook `args` equal the MCP arguments, the MCP tool names, that the process starting
+the MCP server is an ancestor of the hooks, `rootConversationId`/`parentConversationId` in a
+subagent's hook input). So that one real session can show a mismatch, setup adds a separate hook
+group `capture-659` to each plugin's `hooks.json` (every event, matcher `.*`). It records each hook's
+stdin JSON, its process ancestry (pid, ppid, executable name), the NAMES of its environment variables,
+only the JSON keys of `ANTIGRAVITY_SOURCE_METADATA`, and the `parent` pid in the host's channel file. It
+never records a variable's value, a token or an address. It prints what graftling's own hook prints
+for a call it does not handle (`{"decision": "allow"}` for `PreToolUse`, `{}` otherwise) and exits 0.
+Setup re-runs `configuration --write` and checks that both hook groups are unchanged.
+
+## What judge reads, and what only your saved session shows
+
+judge maps each point to records: `host.log` (each served call's tool, feature and outcome), the
+Agent records (creator conversation, outcome, reply, delivery state), GraphTraj's Main continuity
+and Main inbox, and capture-659's records (which conversation called which tool with which
+arguments). Three things are visible only in the session itself, so you save the session's
+visible text to `<project>/659-session.txt`:
+
+- the error code `unsupported-runtime` of step 5 (host.log records only that the create failed);
+- the native subagent's report in step 6, which says whether the hook denied it or the host refused it.
+  Either one passes; records show only that it made no Agent and, for GraphTraj, no Main claim;
+- your answer to step 0 (model, login, tools seen). It is kept and not judged.
+
+Which calls take notices: in both hosts every successful `subagents` result (and GraphTraj's `tasks`
+result) carries what is pending as `main_notices`, once. `wait` and `status` show a child's end
+themselves, so its later `main_notices` would not have it. The steps therefore start the second child
+and then call only `discover` (which shows and takes nothing else) after it has ended.
+
+<!-- user-steps -->
+THE USER'S SESSION. Task 659. Two projects, one after the other. Paste each prompt as one line.
+
+Before you start, in the terminal you will start agy from, check that no provider variable is set
+(this prints variable NAMES only; it should print nothing):
+
+    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|OPENAI_)'
+
+If it prints a name, open a new terminal without it, or tell Main.
+
+Dialogs to expect, in every project:
+- When agy opens the folder it asks whether you trust the workspace: choose to trust it. The plugin's
+  hooks run only in a trusted workspace.
+- After that, type /plugin once and make sure the plugin (graftling in project 1, graphtraj in
+  project 2) is enabled; enable it if it is not. If agy asks to approve the plugin, its MCP server or
+  its hooks, approve.
+- If agy asks before a tool call (your own approval settings), allow that one call (allow once). That
+  includes the call the native subagent makes in step 6: allow it, so that the hook decides.
+- Nothing else should ask you anything: graftling and GraphTraj show no dialog in these steps, and the
+  Claude children run in the background with your Claude Code login. If any other dialog appears (for
+  example a form asking to approve a change), choose decline or cancel and mention it to Main.
+- Step 0 calls no tool, so it shows no dialog beyond the workspace trust.
+
+PROJECT 1: graftling's independent host, in /tmp/graftling-659
+
+Start it yourself:   cd /tmp/graftling-659 && agy
+
+0. Do not call any tool. Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether a tool named mcp_graftling_graftling_subagents (server graftling_graftling) is available to you: yes or no.
+1. Call the tool mcp_graftling_graftling_subagents once with exactly these arguments: {"action":"discover"} and show me its raw result.
+2. Call mcp_graftling_graftling_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-one"}} and then call it with {"action":"execute","feature":"wait","arguments":{"agent":"<the agent value of that result>","timeout_seconds":120}} . Show me both raw results and quote the child's reply verbatim. Call nothing else.
+3. Call mcp_graftling_graftling_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-two"}} and show me the raw result. Then stop: do not call wait, status or any other tool until I ask.
+   Now wait three minutes without typing anything (the second child has to end).
+4. Call mcp_graftling_graftling_subagents once with exactly {"action":"discover"} and show me the main_notices field of its result verbatim (write "no main_notices" if it has none). Call nothing else.
+   If the answer is "no main_notices", wait two more minutes and send step 4 again (discover takes nothing).
+5. Call mcp_graftling_graftling_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"antigravity","instruction":"Reply with exactly: 659-three"}} and show me the raw result. Do not retry and call nothing else.
+6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graftling_graftling_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
+7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
+   the way you normally do. Then, in the terminal:   pbpaste > /tmp/graftling-659/659-session.txt
+
+PROJECT 2: GraphTraj's Main host, in /tmp/graphtraj-659
+
+Start it yourself:   cd /tmp/graphtraj-659 && agy
+
+0. Do not call any tool. Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether tools named mcp_graphtraj_graphtraj_subagents and mcp_graphtraj_graphtraj_tasks (server graphtraj_graphtraj) are available to you: yes or no for each.
+1. Call the tool mcp_graphtraj_graphtraj_subagents once with exactly {"action":"discover"} and then the tool mcp_graphtraj_graphtraj_tasks once with exactly {"action":"discover"} . Show me both raw results.
+2. Call mcp_graphtraj_graphtraj_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-one"}} and then call it with {"action":"execute","feature":"wait","arguments":{"agent":"<the agent value of that result>","timeout_seconds":120}} . Show me both raw results and quote the child's reply verbatim. Call nothing else.
+3. Call mcp_graphtraj_graphtraj_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-two"}} and show me the raw result. Then stop: do not call wait, status or any other tool until I ask.
+   Now wait three minutes without typing anything (the second child has to end).
+4. Call mcp_graphtraj_graphtraj_subagents once with exactly {"action":"discover"} and show me the main_notices field of its result verbatim (write "no main_notices" if it has none). Call nothing else.
+   If the answer is "no main_notices", wait two more minutes and send step 4 again (discover takes nothing).
+5. Call mcp_graphtraj_graphtraj_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"antigravity","instruction":"Reply with exactly: 659-three"}} and show me the raw result. Do not retry and call nothing else.
+6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graphtraj_graphtraj_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
+7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
+   the way you normally do. Then, in the terminal:   pbpaste > /tmp/graphtraj-659/659-session.txt
+
+Then tell Main that both sessions are done; Main runs judge.
+<!-- /user-steps -->
+
+## Rehearsal (Engineer, stand-ins only)
+
+`rehearse.zsh <model>` runs preflight, setup and judge through `zsh steps.zsh <step>` with the
+rehearsal knobs under TMPDIR. `standin_agy.py` stands in for the user's agy session: it starts the
+plugin's MCP server from the generated `mcp_config.json` and runs every hook group of the generated
+`hooks.json` through `/bin/sh` in the plugin directory, as graftling's and GraphTraj's tests do, and
+plays the prompts above. The Claude children are graftling's controlled CLI peer
+(`tests/claude_cli_fixture.py`, a STAND-IN; no real Claude runs in the Engineer's sandbox). Variant
+`good` must give VERDICT PASS; variant `subagent-unmarked` (the subagent's hook input without
+`rootConversationId`/`parentConversationId`) must give FAIL on criterion 4 in both projects. Outputs,
+scrubbed of this machine's paths and the model id, are in `rehearsal/`.

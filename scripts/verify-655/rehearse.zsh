@@ -22,7 +22,11 @@ T=${TMPDIR%/}
 user_types() {  # $1 project, $2.. lines: the stand-in USER, after the step has taken its mark
   local project=$1; shift
   sleep 4
-  local line; for line in "$@"; do $SCRATCH/bin/claude standin-turn $project $line; sleep 1; done
+  # A user's own Terminal: no GraphTraj or graftling member variables (this rehearsal itself may run as a member).
+  local line; for line in "$@"; do
+    env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 $SCRATCH/bin/claude standin-turn $project $line
+    sleep 1
+  done
 }
 local step name; for step in "$@"; do
   name=${REHEARSAL_NAME:-$step}

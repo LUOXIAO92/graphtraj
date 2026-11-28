@@ -213,7 +213,7 @@ def probe_hook(out: Path) -> None:
             'started': started}
     if os.environ.get('PROBE655_FORK') or (out / 'in-hook').exists():
         # The fork's own Stop, or a later Main turn: answer at once.
-        (out / f'hook-{count}.json').write_text(json.dumps(note))
+        (out / f'other-{time.time_ns()}.json').write_text(json.dumps(note))
         print('{}')
         return
     transcript = Path(event['transcript_path'])
@@ -279,8 +279,8 @@ def probe_judge(out: Path) -> int:
     print(f'F3 the Stop hook entry (timeout 600, statusMessage) ran {elapsed:.0f} s (> the 60 s default) and the '
           f'Main went on ({len(results)} results): {"PASS" if f3 else "FAIL"}')
     ok &= bool(f3)
-    forks = [json.loads(path.read_text()) for path in sorted(out.glob('hook-*.json'))]
-    own = [item for item in forks if item.get('fork_env')]
+    others = [json.loads(path.read_text()) for path in sorted(out.glob('other-*.json'))]
+    own = [item for item in others if item.get('fork_env')]
     print(f'INFO the fork ran the project Stop hook for itself: {len(own)} time(s) (fields {own[0]["fields"] if own else "-"})')
     print(f'probe facts: {"PASS" if ok else "FAIL"}')
     return 0 if ok else 1

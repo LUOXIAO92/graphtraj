@@ -1,0 +1,46 @@
+[00] Main. Read only (a scratch bare clone under TMPDIR, deleted at the end). Login: gh's stored login (auth status, account only), git credential helper (ls-remote). Network: GitHub. Dialog: none.
+CHECK 657 00 runs under zsh: PASS (zsh 5.9)
+CHECK 657 00 TMPDIR outside the Harness: PASS
+gh: warning: failed to load config: open <HOME>/.config/gh/config.yml: operation not permitted | 
+CHECK 657 00 gh auth status rc 0 (gh's stored login; P, W, X use it): FAIL
+
+### graftling repository <Harness>/graftling (read only)
+dev: 0dad0db948f5a7ec5f069b4910a8d19282634a1e | origin: https://github.com/LUOXIAO92/graftling.git
+CHECK 657 00 origin of <Harness>/graftling is https://github.com/LUOXIAO92/graftling.git: PASS
+CHECK 657 00 graftling dev = 0dad0db948f5a7ec5f069b4910a8d19282634a1e: PASS (0dad0db948f5a7ec5f069b4910a8d19282634a1e)
+
+### bundle <Harness>/.graphtraj/core/worktrees/657-graftling-antigravity-host/scripts/verify-657/graftling-657.bundle
+sha256: b7d4fa223f505ff13aa77cabbfa2236296705049637f2a200d15f8a90ae68648
+CHECK 657 00 bundle sha256 = b7d4fa223f505ff13aa77cabbfa2236296705049637f2a200d15f8a90ae68648: PASS
+CHECK 657 00 bundle verifies against <Harness>/graftling (prerequisite 0dad0db948f5a7ec5f069b4910a8d19282634a1e): PASS
+list-heads: 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a refs/heads/agent/657-graftling-antigravity-host
+CHECK 657 00 bundle head = 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a (agent/657-graftling-antigravity-host): PASS
+
+### the commit, read from a scratch bare clone under TMPDIR (objects borrowed from <Harness>/graftling, which is not written)
+5bdcd37a3f5aa65caa691ebea27af26593dc4a0a: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657) | author LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | committer LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | parent 0dad0db948f5a7ec5f069b4910a8d19282634a1e
+CHECK 657 00 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a is one commit on 0dad0db948f5a7ec5f069b4910a8d19282634a1e: PASS
+CHECK 657 00 author and committer are 89069722+LUOXIAO92@users.noreply.github.com: PASS
+changed files: CHANGELOG.md PUBLIC_API.md README.md docs/install/antigravity.md pyproject.toml src/graftling/antigravity/__init__.py src/graftling/antigravity/hook.py src/graftling/antigravity/host.py src/graftling/antigravity/plugin.py src/graftling/child_env.py src/graftling/claude/host.py src/graftling/codex/host.py src/graftling/config.py src/graftling/control.py src/graftling/dsh/host.py src/graftling/models.py src/graftling/pi/host.py tests/antigravity_standin.py tests/test_antigravity_host_657.py 
+CHECK 657 00 the commit changes exactly the 19 expected files (.github/workflows/windows.yml not among them): PASS
+CHECK 657 00 every test of newtests-657.txt is defined in tests/test_antigravity_host_657.py at 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a: PASS (33 node ids)
+CHECK 657 00 local agent/657-graftling-antigravity-host absent, 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a or its ancestor: PASS (absent)
+
+### GitHub https://github.com/LUOXIAO92/graftling.git (git ls-remote, read only)
+CHECK 657 00 git ls-remote https://github.com/LUOXIAO92/graftling.git: FAIL (fatal: unable to access 'https://github.com/LUOXIAO92/graftling.git/': Could not resolve host: github.com)
+
+### the Windows judgement's inputs (read only)
+CHECK 657 00 <Harness>/.graphtraj/core/worktrees/657-graftling-antigravity-host/scripts/verify-632/windows-expected.txt present: PASS
+PASS: <Harness>/.graphtraj/core/worktrees/657-graftling-antigravity-host/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
+CHECK 657 00 windows-expected.txt parses: PASS
+windows-expected.txt: this Worktree 1aae1d10eefa2cc681ed9633b42d39b307fc23c7 | GraphTraj dev 1aae1d10eefa2cc681ed9633b42d39b307fc23c7
+CHECK 657 00 windows-expected.txt identical to GraphTraj dev's (this Task owns no line in it): PASS
+CHECK 657 00 the judge's helpers present (wincheck.py, wincheck652.py, evidence653.py, wincheck657.py, newtests-657.txt): PASS
+
+----- summary for Main (00) -----
+evidence: <Harness>/.graphtraj/core/worktrees/657-graftling-antigravity-host/scripts/verify-657/evidence/live/00.txt
+CHECK 657 00 gh auth status rc 0 (gh's stored login; P, W, X use it): FAIL
+CHECK 657 00 git ls-remote https://github.com/LUOXIAO92/graftling.git: FAIL (fatal: unable to access 'https://github.com/LUOXIAO92/graftling.git/': Could not resolve host: github.com)
+VERDICT 657 00: FAIL (2 of 18 checks failed)
+
+==> next (paste as is): nothing: report <Harness>/.graphtraj/core/worktrees/657-graftling-antigravity-host/scripts/verify-657/evidence/live/00.txt to Task 657's Leader (do not run P)
+EXIT 1

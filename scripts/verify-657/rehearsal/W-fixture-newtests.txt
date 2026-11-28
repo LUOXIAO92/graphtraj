@@ -1,0 +1,35 @@
+--- the 657 tests on Windows: 33
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_preview_writes_nothing_and_write_is_idempotent
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_write_keeps_the_users_configuration
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_invalid_json_is_refused_and_nothing_is_written
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_the_data_root_variable_chooses_where_the_host_keeps_its_files
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call0-expected0]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call1-expected1]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call2-expected2]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call3-None]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call4-None]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call5-None]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call6-None]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call7-None]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_the_hook_matcher_covers_every_associated_name
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_hooked_conversation_calls_once_and_cleans_up
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_overlapping_calls_each_end_their_own_and_stop_drops_the_rest
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_call_before_any_hook_names_trust_and_the_plugin_once_in_host_log
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_an_antigravity_subagent_is_denied_before_its_call
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_hook_outside_the_hosts_antigravity_process_is_denied
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_hook_run_from_a_tool_call_is_denied
+  OK  SKIPPED (want posix-skip) tests/test_antigravity_host_657.py::test_the_host_refuses_a_tool_call_process_that_skips_the_hooks_own_check
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_managed_child_cannot_start_the_host[GRAFTLING_CONNECTION]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_managed_child_cannot_start_the_host[GRAPHTRAJ_CLI_CONNECTION]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_second_host_for_the_project_is_busy
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_a_cancelled_result_returns_its_notice_to_the_next_result_once
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_wait_takes_the_end_and_it_is_not_queued_again
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_create_and_models_refuse_antigravity_before_anything_starts[antigravity]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_create_and_models_refuse_antigravity_before_anything_starts[Antigravity]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_no_driver_may_be_registered_for_antigravity
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_connections_and_presets_naming_antigravity_are_invalid[connections:\n  ag:\n    runtime: antigravity\n]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_connections_and_presets_naming_antigravity_are_invalid[presets:\n  ag:\n    runtime: antigravity\n]
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_every_hosts_child_runtimes_refuse_antigravity
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_children_never_receive_antigravity_variables
+  OK  PASSED (want pass) tests/test_antigravity_host_657.py::test_codex_tool_shells_exclude_antigravity_variables
+NEWTESTS PASS 33 of 33 657 tests as required

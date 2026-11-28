@@ -3,7 +3,7 @@
 Run one step at a time with `zsh scripts/verify-655/steps.zsh <STEP>`. Each step waits for its own work and ends
 with its verdict and the next command. `steps.zsh`'s header lists logins, dialogs and times per step.
 
-Candidate: this Worktree's HEAD (GraphTraj dev `1bf77e87` + 655) with graftling dev `0dad0db` (unchanged by 655),
+Candidate: this Worktree's HEAD (GraphTraj dev `a0dec232` + 655) with graftling dev `0dad0db` (unchanged by 655),
 both as wheels in `/private/tmp/graphtraj-655/venv`. Production (`.venv-runtime`, the Harness `.claude`, `.codex`,
 `.mcp.json`) is only read.
 

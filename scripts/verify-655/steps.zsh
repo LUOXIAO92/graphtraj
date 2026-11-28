@@ -1,7 +1,7 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 655 Main-run steps: the completion check (Stop check) of a real Claude Code Main. Candidate = this Worktree's
-# HEAD (GraphTraj dev 1bf77e87 + 655) with graftling dev 0dad0db (unchanged by 655), both as WHEELS in ROOT/venv.
+# HEAD (GraphTraj dev a0dec232 + 655) with graftling dev 0dad0db (unchanged by 655), both as WHEELS in ROOT/venv.
 # Modelled on scripts/verify-641/steps.zsh (isolated ROOT, wheels, setup, host configuration --write, USER trust,
 # G/GR/SR/suite-base against Task 516's CURRENT definition). Production (<Harness>/.venv-runtime, the Harness
 # .claude/.codex/.mcp.json) is only read (click, PyYAML, websockets copied). Nothing is pushed. README.md says what
@@ -81,7 +81,7 @@ TASKDIR=655-claude-main-finish-check
 GREPO=$H/graftling                                  # read only
 GCOMMIT=0dad0db948f5a7ec5f069b4910a8d19282634a1e    # graftling dev (main = v0.11.0 + 654's test-only fix)
 GVERSION=0.11.0
-GTBASE=1bf77e8750513b7da6a2f99ad29efb9a12102ad7    # GraphTraj dev, this Task's base
+GTBASE=a0dec23255496e4f5aa8ad5f9f9ba8e000b8f45f    # GraphTraj dev, this Task's base
 HEAD=$(git -C $WT rev-parse HEAD)
 RTSP=$H/.venv-runtime/lib/python3.13/site-packages  # read only: deps are copied from here
 DEPS=(${=${V655_DEPS:-$RTSP}})

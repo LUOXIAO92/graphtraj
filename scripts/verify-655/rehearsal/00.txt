@@ -4,7 +4,7 @@ REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT 
 == [00] Main. Preflight; creates $TMPDIR/655r/graphtraj-655; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
 zsh 5.9 runs <Worktree>/scripts/verify-655/steps.zsh
 candidate HEAD 3e3f06d4f5676180ef5ecbb4c42430cfe7af318d (655 steps: F forks with the candidate's own checker_argv; F4 checks the CLI's help for eve)
-PASS: base GraphTraj 1bf77e87 is an ancestor of HEAD
+PASS: base GraphTraj a0dec232 is an ancestor of HEAD   [edited for the 526 rebase: this rehearsal ran against base 1bf77e87, whose tree a0dec232 has; not re-run]
 PASS: graftling 0dad0db948f5a7ec5f069b4910a8d19282634a1e present in <Harness>/graftling (wheel source)
 PASS: no uncommitted change in src, tests, steps.zsh, x655.py
 PASS: TMPDIR=$TMPDIR is outside the Harness <Harness>

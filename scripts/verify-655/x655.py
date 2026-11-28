@@ -20,6 +20,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import threading
@@ -219,19 +220,29 @@ def probe_hook(out: Path) -> None:
     transcript = Path(event['transcript_path'])
     offset = transcript.stat().st_size
     (out / 'in-hook').write_text(str(started))
-    model = None
-    for record in records(transcript):
-        if record.get('type') == 'assistant' and (record.get('message') or {}).get('model') not in (None, '<synthetic>'):
-            model = record['message']['model']
+    # The installed candidate's own fork command line, from this real Stop event and Main transcript (655 r2):
+    # event_context reads the turn's model, effort and permission mode; checker_argv builds the argv; the
+    # environment is the product's (Main's minus NESTING) plus only the probe's marker.
+    from graphtraj.runtimes.claude.finalize import NESTING, checker_argv, event_context
+
     claude = (out / 'claude-path').read_text().strip()
-    fork = subprocess.run([claude, '-p', '--verbose', '--output-format', 'stream-json', '--resume', event['session_id'],
-                           '--fork-session', '--model', model or 'unknown'],
-                          input='Reply with exactly one line: FORK-OK. Use no tool.', capture_output=True, text=True,
-                          cwd=event.get('cwd') or None, timeout=240,
-                          env={key: value for key, value in {**os.environ, 'PROBE655_FORK': '1'}.items()
-                               if key not in ('CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT')})
-    (out / 'fork-stream.jsonl').write_text(fork.stdout)
-    (out / 'fork-stderr.txt').write_text(fork.stderr)
+    binding = {'session': event['session_id']}
+    note['event_permission_mode'] = event.get('permission_mode')
+    fork_exit = None
+    try:
+        context = event_context(binding, event)
+        argv = checker_argv(claude, binding, context)
+        note.update({'argv': [Path(item).name if os.path.isabs(item) else item for item in argv],
+                     'context_settings': context['settings'], 'main_model': context['model']})
+        environment = {key: value for key, value in os.environ.items() if key not in NESTING}
+        environment['PROBE655_FORK'] = '1'
+        fork = subprocess.run(argv, input='Reply with exactly one line: FORK-OK. Use no tool.', capture_output=True,
+                              text=True, cwd=event.get('cwd') or None, timeout=240, env=environment)
+        fork_exit = fork.returncode
+        (out / 'fork-stream.jsonl').write_text(fork.stdout)
+        (out / 'fork-stderr.txt').write_text(fork.stderr)
+    except Exception as error:  # Judged as F1 FAIL with this text; F2 and F3 are still observed.
+        note['fork_error'] = f'{type(error).__name__}: {error}'
     seen: list[dict] = []
     while time.time() - started < 75:
         with transcript.open('rb') as stream:
@@ -240,11 +251,53 @@ def probe_hook(out: Path) -> None:
         seen = [{'type': record.get('type'), 'operation': record.get('operation'), 'isMeta': record.get('isMeta')}
                 for record in (json.loads(line) for line in tail.splitlines() if line.strip().startswith(b'{'))]
         time.sleep(1)
-    note.update({'main_model': model, 'fork_exit': fork.returncode, 'after_offset': seen,
-                 'elapsed': time.time() - started})
+    note.update({'fork_exit': fork_exit, 'after_offset': seen, 'elapsed': time.time() - started})
     (out / f'hook-{count}.json').write_text(json.dumps(note))
     (out / 'hook-done').write_text(str(time.time() - started))
     print(json.dumps({'systemMessage': '655 probe hook done'}))
+
+
+# Every flag the candidate's checker_argv can pass (src/graphtraj/runtimes/claude/finalize.py).
+CHECKER_FLAGS = ('--print', '--verbose', '--output-format', '--resume', '--fork-session', '--model', '--effort',
+                 '--permission-mode')
+
+
+def permission_choices(text: str) -> list[str] | None:
+    """The values `--permission-mode` accepts per the help text, or None when it lists none."""
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if '--permission-mode' not in line:
+            continue
+        block = [line]
+        for following in lines[index + 1:]:
+            if following.lstrip().startswith('-'):
+                break
+            block.append(following)
+        found = re.search(r'choices:\s*([^)]*)\)', ' '.join(block))
+        if found:
+            return re.findall(r'"([^"]+)"', found.group(1))
+        return None
+    return None
+
+
+def help_check(path: Path, modes: list) -> bool:
+    """F4: the same CLI's help lists every flag the product passes; the Stop's permission mode is accepted."""
+    text = path.read_text(encoding='utf-8', errors='replace') if path.exists() else ''
+    missing = [flag for flag in CHECKER_FLAGS if not re.search(re.escape(flag) + r'(?![\w-])', text)]
+    choices = permission_choices(text)
+    values = sorted({mode for mode in modes if isinstance(mode, str) and mode})
+    if not values:
+        mode_line, mode_ok = 'the Stop event carried no permission mode (none is passed)', True
+    elif choices is None:
+        mode_line, mode_ok = f'{values} accepted: unknown (the help lists no choices)', True
+    else:
+        bad = [value for value in values if value not in choices]
+        mode_line, mode_ok = f'{values} within the listed choices {choices}: {"no, " + str(bad) if bad else "yes"}', not bad
+    passed = bool(text) and not missing and mode_ok
+    print(f'F4 `claude --help` of the same CLI ({len(text.splitlines())} lines) lists every flag the product can pass '
+          f'{list(CHECKER_FLAGS)}: {"yes" if text and not missing else "missing " + str(missing or "the help text")}; '
+          f'permission mode {mode_line}: {"PASS" if passed else "FAIL"}')
+    return passed
 
 
 def probe_judge(out: Path) -> int:
@@ -260,6 +313,10 @@ def probe_judge(out: Path) -> int:
     print(f'F1 fork from inside the live Main Stop hook: Main {first.get("session_id")} -> fork {child} | '
           f'fork model {init.get("model")} (Main {first.get("main_model")}) | answer {str(result.get("result"))[:60]!r} | '
           f'exit {first.get("fork_exit")}: {"PASS" if f1 else "FAIL"}')
+    print(f'  argv (the candidate\'s checker_argv from this Stop event and transcript): {first.get("argv") or "not built"}')
+    print(f'  turn settings it used: {first.get("context_settings")}')
+    if first.get('fork_error'):
+        print('  the candidate could not build or run its fork:', first['fork_error'])
     if not f1:
         print('  fork stderr:', (out / 'fork-stderr.txt').read_text()[-400:] if (out / 'fork-stderr.txt').exists() else '-')
     ok &= bool(f1)
@@ -279,6 +336,9 @@ def probe_judge(out: Path) -> int:
     print(f'F3 the Stop hook entry (timeout 600, statusMessage) ran {elapsed:.0f} s (> the 60 s default) and the '
           f'Main went on ({len(results)} results): {"PASS" if f3 else "FAIL"}')
     ok &= bool(f3)
+    f4 = help_check(out / 'claude-help.txt', [first.get('event_permission_mode'),
+                                              (first.get('context_settings') or {}).get('permission_mode')])
+    ok &= f4
     others = [json.loads(path.read_text()) for path in sorted(out.glob('other-*.json'))]
     own = [item for item in others if item.get('fork_env')]
     print(f'INFO the fork ran the project Stop hook for itself: {len(own)} time(s) (fields {own[0]["fields"] if own else "-"})')
@@ -379,8 +439,8 @@ def describe(check: dict) -> str:
             f'{("error " + str(check["error"])[:200]) if check.get("error") else ""}')
 
 
-def native_models(project: Path, check: dict) -> list[str]:
-    """The checker's own models from its native transcript, beside the Main's in Claude's project directory."""
+def native_responses(project: Path, check: dict) -> list[dict]:
+    """The checker's own responses from its native transcript (beside the Main's), without inherited ones."""
     runner_state = state(project)
     transcript = next((Path(b['transcript']) for b in runner_state['bindings'] if b['session'] == check['parent']
                        and b['transcript']), None)
@@ -388,9 +448,31 @@ def native_models(project: Path, check: dict) -> list[str]:
         return []
     inherited = {(record.get('message') or {}).get('id') for record in records(transcript)}
     child = transcript.parent / f'{check["session"]}.jsonl'
-    return sorted({(record.get('message') or {}).get('model') for record in records(child)
-                   if record.get('type') == 'assistant' and (record.get('message') or {}).get('id') not in inherited
-                   and (record.get('message') or {}).get('model') not in (None, '<synthetic>')})
+    return [record for record in records(child)
+            if record.get('type') == 'assistant' and (record.get('message') or {}).get('id') not in inherited
+            and (record.get('message') or {}).get('model') not in (None, '<synthetic>')]
+
+
+def native_models(project: Path, check: dict) -> list[str]:
+    """The checker's own models from its native transcript."""
+    return sorted({record['message']['model'] for record in native_responses(project, check)})
+
+
+def native_efforts(project: Path, check: dict) -> list[str] | None:
+    """The checker's own efforts from its native transcript; None when any response records none (unknown)."""
+    efforts = [record.get('effort') for record in native_responses(project, check)]
+    if not efforts or any(not isinstance(effort, str) or not effort for effort in efforts):
+        return None
+    return sorted(set(efforts))
+
+
+def effort_line(project: Path, check: dict) -> tuple[bool | None, str]:
+    """Compare the Main turn's effort with the checker's native one: True same, False differ, None unknown."""
+    main, native = check.get('effort'), native_efforts(project, check)
+    text = f'Main turn effort {main or "unknown"} | checker native effort {native or "unknown"}'
+    if not main or native is None:
+        return None, text
+    return native == [main], text
 
 
 def transcript_after(project: Path, session: str, after: float) -> list[dict]:
@@ -421,7 +503,8 @@ def report(project: Path, file: Path) -> int:
               f'permission {event.get("permission_mode")}')
     for check in new['checks']:
         print('  ' + describe(check))
-        print(f'    checker native transcript models: {native_models(project, check) or "none read"}')
+        print(f'    checker native transcript models: {native_models(project, check) or "none read"} | '
+              f'{effort_line(project, check)[1]}')
     for skip in new['skips']:
         print(f'  skipped Stop: session {skip.get("session")} | {skip.get("reason")}')
     return 0
@@ -443,6 +526,11 @@ def judge(step: str, project: Path, file: Path) -> int:
              and native and set(native) == {check['model']},
              f'checker model equals the Main turn model {check["model"]} (stream {check["checker_models"]}, '
              f'native transcript {native})')
+        same, text = effort_line(project, check)
+        if same is None:
+            print(f'INFO checker effort vs Main turn effort: unknown ({text})')
+        else:
+            need(same, f'checker effort equals the Main turn effort ({text})')
 
     def own_stop_skipped(launched: list[dict]) -> None:
         children = {check['session'] for check in launched}

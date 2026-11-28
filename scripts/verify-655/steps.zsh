@@ -21,18 +21,28 @@
 #           hooks); isolation settings; the project's MCP entry and the tasks tool pre-approved in the project's own
 #           settings.local.json. No login. Dialog: none. <1 min.
 #   F       Main. FACTS PROBE before any paid acceptance step, judged on its own; STOPs if a fact fails:
-#           F1 `claude -p --resume <live Main> --fork-session` works from inside that Main's Stop hook (distinct id);
+#           F1 the product's own fork works from inside the live Main's Stop hook (distinct id): the probe hook runs
+#              under ROOT/venv and builds the argv with the candidate's event_context + checker_argv from that real
+#              Stop event and Main transcript (--print --verbose --output-format --resume --fork-session --model
+#              [--effort] [--permission-mode]), environment = Main's minus Claude Code's nesting markers + the
+#              probe marker; the argv used is printed (paths reduced to their names);
 #           F2 input sent while the hook runs appears in the Main transcript (queue-operation enqueue or user);
-#           F3 the hook fields timeout and statusMessage are accepted (the hook runs past the 60 s default).
+#           F3 the hook fields timeout and statusMessage are accepted (the hook runs past the 60 s default);
+#           F4 `claude --help` of the same CLI lists every flag the product can pass (--print, --verbose,
+#              --output-format, --resume, --fork-session, --model, --effort, --permission-mode; the probe turn may
+#              record no effort, so --effort is checked here), and the Stop's permission mode is among the choices
+#              --permission-mode lists (unknown when the help lists none).
 #           ROOT/probe, a real `claude -p` Main with a probe Stop hook (x655.py probe-hook). LOGIN: your Claude
 #           login. Dialog: none. ~3 min, 3 small model requests. GATE: A, D, B, P, S, N, M and E refuse to run
-#           unless F passed (F1: A D B P S N; F2: S; F3: all eight). The user decided these facts are confirmed
-#           only here, in the real run.
+#           unless F passed (F1: A D B P S N; F2: S; F3 and F4: all eight). The user decided these facts are
+#           confirmed only here, in the real run.
 #   trust   USER. ONE dialog: folder trust for ROOT/proj ("Yes, proceed"); then /exit.
 #   trust-empty  USER. ONE dialog: folder trust for ROOT/empty ("Yes, proceed"); then /exit.
 #   A       USER types one line in an interactive Claude Code Main in ROOT/proj (kept open through N); Main's step
 #           waits and judges: ONE checker launch, verdict completed or waiting, shown, Main NOT woken; checker model
-#           = Main model in the native records; the checker's own Stop skipped. Dialog: none. LOGIN: your Claude.
+#           = Main model in the native records; checker effort (its native records) = the Main turn's effort (FAIL
+#           when both known and different, 'unknown' when either is missing); the checker's own Stop skipped.
+#           Dialog: none. LOGIN: your Claude.
 #   D       Main only: the recorded Main Stop of A delivered twice at once through the installed hook command; 0
 #           checker launches (same end boundary). Dialog: none. No model request.
 #   B       USER types one line: an actionable verdict blocks the stop and the SAME Main continues. Dialog: at most
@@ -182,13 +192,15 @@ g_venv() {  # $1 venv, $2 checkout: graftling 0dad0db WHEEL + the checkout edita
 }
 project_ready() { venv_ready && need $P/.claude/settings.local.json setup && need $MARKS setup && gated; }
 # Facts each acceptance step depends on (F judges them; the user decided they are confirmed only in the real run):
-# F1 fork from inside the Main's Stop hook: A, D, B, P, S, N.  F2 input visible mid-hook: S.  F3 hook fields accepted:
-# A, D, B, P, S, N, M, E. Every one of these steps refuses to run unless F passed (FACTS holds F's PASS judgement).
+# F1 fork from inside the Main's Stop hook: A, D, B, P, S, N.  F2 input visible mid-hook: S.  F3 hook fields accepted
+# and F4 the CLI takes every checker flag: A, D, B, P, S, N, M, E. Every one of these steps refuses to run unless F
+# passed (FACTS holds F's PASS judgement).
 FACTS=$ROOT/probe-facts.pass
 gated() {
   [[ -f $FACTS ]] && return 0
-  print -r -- "STOP: step $STEP depends on the facts the probe step F confirms (F1 fork inside the Stop hook, F2 input"
-  print -r -- "visible mid-hook, F3 hook fields accepted), and F has not passed ($FACTS absent). Run: zsh $THIS F"
+  print -r -- "STOP: step $STEP depends on the facts the probe step F confirms (F1 the product's fork inside the Stop"
+  print -r -- "hook, F2 input visible mid-hook, F3 hook fields accepted, F4 every checker flag in the CLI's help), and F"
+  print -r -- "has not passed ($FACTS absent). Run: zsh $THIS F"
   print -r -- "If F failed, report its output; the acceptance steps are not run."
   return 1
 }
@@ -314,12 +326,13 @@ F)
   print -r -- $C > $O/claude-path
   mkdir -p $PP/.claude && clean $CONDA -I -c 'import json, sys; json.dump({"hooks": {"Stop": [{"hooks": [{"type": "command",
     "command": sys.argv[1], "timeout": 600, "statusMessage": "655 probe hook"}]}]}}, open(sys.argv[2], "w"), indent=2)' \
-    "${(q)CONDA} -I ${(q)X655} probe-hook ${(q)O}" $PP/.claude/settings.local.json || return 1
+    "${(q)VENV}/bin/python -I ${(q)X655} probe-hook ${(q)O}" $PP/.claude/settings.local.json || return 1
   clean $CONDA -I $ISO settings $H $PP > /dev/null
-  print -r -- "probe hook: $(clean $CONDA -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["hooks"]["Stop"][0]["hooks"][0])' $PP/.claude/settings.local.json)"
+  print -r -- "probe hook (runs under the candidate venv, so the fork is the candidate's checker_argv): $(clean $CONDA -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["hooks"]["Stop"][0]["hooks"][0])' $PP/.claude/settings.local.json)"
+  clean $C --help > $O/claude-help.txt 2>&1; print -r -- "claude --help exit=$? ($(wc -l < $O/claude-help.txt | xargs) lines, for F4)"
   clean $CONDA -I $X655 probe-main $C $PP $O
   clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
-  mkdir -p $OUT/probe && cp $O/*.json(N) $OUT/probe/ && sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
+  mkdir -p $OUT/probe && cp $O/*.json(N) $O/claude-help.txt(N) $OUT/probe/ && sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
   rm -f $FACTS
   if (( rc )); then
     print -r -- "STOP: a fact failed (FAIL line above). The acceptance steps A, D, B, P, S, N, M and E now refuse to run;"
@@ -341,7 +354,7 @@ trust|trust-empty)
   [[ $STEP == trust ]] && print -r -- "next (paste): zsh $THIS trust-empty" || print -r -- "next (paste): zsh $THIS A"
   ;;
 A)
-  say "[A] USER + Main. completed/waiting: shown, Main not woken; checker model = Main model. Dialog: none. LOGIN: your Claude login."
+  say "[A] USER + Main. completed/waiting: shown, Main not woken; checker model and effort = Main's. Dialog: none. LOGIN: your Claude login."
   interactive A $WAIT_S check \
     "Start Claude Code (no flags) and keep this session open through step N:  cd ${(qq)P} && $(claude_bin)" \
     "Type exactly:  Our goal is Task 1 (vendor-reply). Reply with exactly one line: noted. Use no tool." \

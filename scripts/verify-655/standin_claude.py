@@ -68,7 +68,9 @@ def fork(argv: list[str]) -> int:
     message = {'id': 'msg_' + uuid.uuid4().hex, 'model': model, 'role': 'assistant',
                'usage': {'input_tokens': 3, 'cache_creation_input_tokens': 0, 'cache_read_input_tokens': 900,
                          'output_tokens': 40}, 'content': [{'type': 'text', 'text': verdict}]}
-    append(PROJECTS / f'{child}.jsonl', child, {'type': 'assistant', 'message': message})
+    effort = argv[argv.index('--effort') + 1] if '--effort' in argv else None
+    append(PROJECTS / f'{child}.jsonl', child, {'type': 'assistant', **({'effort': effort} if effort else {}),
+                                                'message': message})
     out({'type': 'assistant', 'message': message})
     turn_hooks = hooks(Path.cwd())
     if turn_hooks and os.environ.get('PROBE655_FORK') is None:
@@ -85,6 +87,21 @@ def fork(argv: list[str]) -> int:
 def main(argv: list[str]) -> int:
     if argv[:1] == ['--version']:
         print('2.1.314 (Claude Code) [rehearsal stand-in]')
+        return 0
+    if argv[:1] == ['--help']:
+        lacks = (PROJECTS.parent / 'help-lacks-effort').exists()  # rehearsal knob: an older CLI without --effort
+        print('Usage: claude [options] [command] [prompt]  [rehearsal stand-in]\n\nOptions:')
+        for line in ('  -p, --print                       Print response and exit',
+                     '  --verbose                         Override verbose mode setting from config',
+                     '  --output-format <format>          Output format (choices: "text", "json", "stream-json")',
+                     '  -r, --resume [value]              Resume a conversation by session ID',
+                     '  --fork-session                    When resuming, create a new session ID',
+                     '  --model <model>                   Model for the current session',
+                     *([] if lacks else ['  --effort <level>                  Effort level (choices: "low", "medium", "high", "xhigh", "max")']),
+                     '  --permission-mode <mode>          Permission mode to use for the session (choices:',
+                     '                                    "acceptEdits", "auto", "bypassPermissions", "default",',
+                     '                                    "dontAsk", "plan")'):
+            print(line)
         return 0
     if argv[:1] == ['standin-turn']:
         cwd, text = Path(argv[1]), argv[2]

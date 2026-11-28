@@ -21,10 +21,10 @@ would see the Harness. Step 00 proves isolation: no ancestor of the project hold
 | 00 | Main | layout, zsh, base, isolation; one `claude -p` names the model and login |
 | install | Main | the wheels in ROOT/venv; the installed GraphTraj has `runtimes/claude/stop_hook.py` |
 | setup | Main | the product's `host configuration --write` puts exactly one completion-check Stop hook (timeout 600, statusMessage) into `.claude/settings.local.json`; probe Tasks 1 (blocked), 2 (ready), 3 (ready) through the public task CLI |
-| F | Main | facts the design relies on, judged before any acceptance step: F1 `--resume <live Main> --fork-session` works from inside that Main's Stop hook with a distinct Session; F2 input sent during the hook appears in the Main transcript (`queue-operation` enqueue or `user`); F3 the hook's `timeout`/`statusMessage` fields are accepted (the hook outlasts the 60 s default). STOP on any FAIL: the limit is then reported, nothing is cancelled on a guess |
-| (gate) | — | the user decided these three facts are confirmed only in the real run. A, D, B, P, S, N, M and E refuse to run unless F passed (F writes `probe-facts.pass`): F1 is needed by A, D, B, P, S, N; F2 by S; F3 by all eight |
+| F | Main | facts the design relies on, judged before any acceptance step: F1 the product's own fork works from inside the live Main's Stop hook with a distinct Session: the probe hook runs under ROOT/venv and builds the argv with the candidate's `event_context` + `checker_argv` from that real Stop event and transcript, with the product's environment plus only the probe marker; the argv is printed with paths reduced to their names; F2 input sent during the hook appears in the Main transcript (`queue-operation` enqueue or `user`); F3 the hook's `timeout`/`statusMessage` fields are accepted (the hook outlasts the 60 s default); F4 `claude --help` of the same CLI lists every flag the product can pass (`--print --verbose --output-format --resume --fork-session --model --effort --permission-mode`; the probe turn may record no effort, so `--effort` is checked here) and the Stop's permission mode is among the choices `--permission-mode` lists (`unknown` when the help lists none). STOP on any FAIL: the limit is then reported, nothing is cancelled on a guess |
+| (gate) | — | the user decided these facts are confirmed only in the real run. A, D, B, P, S, N, M and E refuse to run unless F passed (F writes `probe-facts.pass`): F1 is needed by A, D, B, P, S, N; F2 by S; F3 and F4 by all eight |
 | trust, trust-empty | USER | one folder-trust dialog each |
-| A | USER + Main | one waiting/completed check: one checker launch, shown, the Main is not woken; the checker's model equals the Main turn's model in both the checker's stream and its native transcript; the checker fork's own Stop is skipped before any paid work |
+| A | USER + Main | one waiting/completed check: one checker launch, shown, the Main is not woken; the checker's model equals the Main turn's model in both the checker's stream and its native transcript; the checker's effort from its native records equals the Main turn's effort (FAIL when both are known and differ, `unknown` when either is missing); the checker fork's own Stop is skipped before any paid work |
 | D | Main | the same end boundary delivered twice at once through the installed hook command starts no checker |
 | B | USER + Main | actionable: the stop is blocked and the same Main continues (`stop_hook_active`) |
 | P | USER + Main | `bind_main_finalize paused=true` from the Claude Main: no checker launch while paused (pause and an explanation), one after resume |
@@ -32,7 +32,7 @@ would see the Harness. Step 00 proves isolation: no ancestor of the project hold
 | N | USER + Main | a native (Task tool) subagent starts no check; the Main Stop starts one |
 | M | Main | a real Runner-launched Claude GraphTraj member (Task 3) starts no checker launch |
 | E | USER + Main | an empty task graph starts no checker; the brief completed message is shown without a usage line |
-| J | Main | all checks with their models and totals |
+| J | Main | all checks with their models, the Main turn's and the checker's native effort, and the totals |
 | G / GR / SR / suite-base | Main | full GraphTraj suite with no new failure against Task 516's current definition |
 | clean | Main | removes ROOT and the suite records under `<Harness>/tmp/655` |
 

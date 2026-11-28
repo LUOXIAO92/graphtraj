@@ -1,15 +1,13 @@
-$ zsh steps.zsh J   (rehearsal 2026-11-29T04:03:04)
+$ zsh steps.zsh J   (rehearsal 2026-11-29T04:16:49)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [J] Main, read only. Every recorded check of $TMPDIR/655r/graphtraj-655/proj with its models; the totals.
-venv: installed 6841f436; HEAD 8aa00a00 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
-since the mark: 3 Main Stop events, 1 checker launches, 2 skipped Stops
-  Main Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 stop_hook_active False permission default
-  Main Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 stop_hook_active False permission default
-  Main Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 stop_hook_active False permission default
-  checker dfc731ab-a3f3-427d-a1e7-37581b8ca086 | outcome completed | status waiting | Main model claude-opus-5-5 | checker models ['claude-opus-5-5'] | effort medium | provider anthropic | permission default | requests 1 | input 903 cached 900 | 
-    checker native transcript models: ['claude-opus-5-5']
-  skipped Stop: session 19798c7d-b5c0-4c15-808d-d75a1c05bb99 | this Claude Code runs as a child the subagents tool started.
-  skipped Stop: session dfc731ab-a3f3-427d-a1e7-37581b8ca086 | this Claude Code is a completion checker fork.
+since the mark: 3 Main Stop events, 1 checker launches, 1 skipped Stops
+  Main Stop: session 37a241d5-528f-48ab-a51d-fb2759ab4570 stop_hook_active False permission default
+  Main Stop: session 37a241d5-528f-48ab-a51d-fb2759ab4570 stop_hook_active False permission default
+  Main Stop: session 37a241d5-528f-48ab-a51d-fb2759ab4570 stop_hook_active False permission default
+  checker 4b47dacd-e3c7-49af-a6f0-6abda112c1db | outcome completed | status waiting | Main model claude-opus-5-5 | checker models ['claude-opus-5-5'] | effort medium | provider anthropic | permission default | requests 1 | input 903 cached 900 | 
+    checker native transcript models: ['claude-opus-5-5'] | Main turn effort medium | checker native effort ['medium']
+  skipped Stop: session 4b47dacd-e3c7-49af-a6f0-6abda112c1db | this Claude Code is a completion checker fork.
 STEP J verdict: read (see each step's RESULT)
 next (paste): TMPDIR=/tmp zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh G

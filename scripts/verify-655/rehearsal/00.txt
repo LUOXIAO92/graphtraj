@@ -1,9 +1,9 @@
-$ zsh steps.zsh 00   (rehearsal 2026-11-29T03:56:41)
+$ zsh steps.zsh 00   (rehearsal 2026-11-29T04:13:25)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [00] Main. Preflight; creates $TMPDIR/655r/graphtraj-655; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
 zsh 5.9 runs ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh
-candidate HEAD 6841f4363a0bb714c4e7892549f7274abf808141 (655 steps: 00 checks only the step files for uncommitted changes)
+candidate HEAD 3e3f06d4f5676180ef5ecbb4c42430cfe7af318d (655 steps: F forks with the candidate's own checker_argv; F4 checks the CLI's help for eve)
 PASS: base GraphTraj 1bf77e87 is an ancestor of HEAD
 PASS: graftling 0dad0db948f5a7ec5f069b4910a8d19282634a1e present in ~/workspace/you-are-a-product-architect-delivery/graftling (wheel source)
 PASS: no uncommitted change in src, tests, steps.zsh, x655.py

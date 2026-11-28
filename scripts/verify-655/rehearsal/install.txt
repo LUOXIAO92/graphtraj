@@ -1,9 +1,9 @@
-$ zsh steps.zsh install   (rehearsal 2026-11-29T03:56:42)
+$ zsh steps.zsh install   (rehearsal 2026-11-29T04:13:26)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
-== [install] Main. $TMPDIR/655r/graphtraj-655/venv: GraphTraj 6841f4363a0bb714c4e7892549f7274abf808141 (wheel) + graftling 0.11.0 (0dad0db948f5a7ec5f069b4910a8d19282634a1e wheel), offline. Dialog: none. No login.
+== [install] Main. $TMPDIR/655r/graphtraj-655/venv: GraphTraj 3e3f06d4f5676180ef5ecbb4c42430cfe7af318d (wheel) + graftling 0.11.0 (0dad0db948f5a7ec5f069b4910a8d19282634a1e wheel), offline. Dialog: none. No login.
 graphtraj $TMPDIR/655r/graphtraj-655/venv/lib/python3.13/site-packages/graphtraj/__init__.py | wheel: True | graftling 0.11.0 $TMPDIR/655r/graphtraj-655/venv/lib/python3.13/site-packages/graftling/__init__.py
-PASS: venv imports graphtraj 6841f4363a0bb714c4e7892549f7274abf808141 (wheel) and graftling (0dad0db948f5a7ec5f069b4910a8d19282634a1e wheel)
+PASS: venv imports graphtraj 3e3f06d4f5676180ef5ecbb4c42430cfe7af318d (wheel) and graftling (0dad0db948f5a7ec5f069b4910a8d19282634a1e wheel)
 PASS: installed GraphTraj has the 655 Claude Stop hook
 PASS: $TMPDIR/655r/graphtraj-655/venv/bin/graphtraj
 PASS: $TMPDIR/655r/graphtraj-655/venv/bin/agent-runner

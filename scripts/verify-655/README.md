@@ -22,6 +22,7 @@ would see the Harness. Step 00 proves isolation: no ancestor of the project hold
 | install | Main | the wheels in ROOT/venv; the installed GraphTraj has `runtimes/claude/stop_hook.py` |
 | setup | Main | the product's `host configuration --write` puts exactly one completion-check Stop hook (timeout 600, statusMessage) into `.claude/settings.local.json`; probe Tasks 1 (blocked), 2 (ready), 3 (ready) through the public task CLI |
 | F | Main | facts the design relies on, judged before any acceptance step: F1 `--resume <live Main> --fork-session` works from inside that Main's Stop hook with a distinct Session; F2 input sent during the hook appears in the Main transcript (`queue-operation` enqueue or `user`); F3 the hook's `timeout`/`statusMessage` fields are accepted (the hook outlasts the 60 s default). STOP on any FAIL: the limit is then reported, nothing is cancelled on a guess |
+| (gate) | — | the user decided these three facts are confirmed only in the real run. A, D, B, P, S, N, M and E refuse to run unless F passed (F writes `probe-facts.pass`): F1 is needed by A, D, B, P, S, N; F2 by S; F3 by all eight |
 | trust, trust-empty | USER | one folder-trust dialog each |
 | A | USER + Main | one waiting/completed check: one checker launch, shown, the Main is not woken; the checker's model equals the Main turn's model in both the checker's stream and its native transcript; the checker fork's own Stop is skipped before any paid work |
 | D | Main | the same end boundary delivered twice at once through the installed hook command starts no checker |

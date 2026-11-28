@@ -25,7 +25,9 @@
 #           F2 input sent while the hook runs appears in the Main transcript (queue-operation enqueue or user);
 #           F3 the hook fields timeout and statusMessage are accepted (the hook runs past the 60 s default).
 #           ROOT/probe, a real `claude -p` Main with a probe Stop hook (x655.py probe-hook). LOGIN: your Claude
-#           login. Dialog: none. ~3 min, 3 small model requests.
+#           login. Dialog: none. ~3 min, 3 small model requests. GATE: A, D, B, P, S, N, M and E refuse to run
+#           unless F passed (F1: A D B P S N; F2: S; F3: all eight). The user decided these facts are confirmed
+#           only here, in the real run.
 #   trust   USER. ONE dialog: folder trust for ROOT/proj ("Yes, proceed"); then /exit.
 #   trust-empty  USER. ONE dialog: folder trust for ROOT/empty ("Yes, proceed"); then /exit.
 #   A       USER types one line in an interactive Claude Code Main in ROOT/proj (kept open through N); Main's step
@@ -178,7 +180,18 @@ g_venv() {  # $1 venv, $2 checkout: graftling 0dad0db WHEEL + the checkout edita
   clean $V/bin/python -m pip install $PIP $S/wheels/graftling-*.whl && clean $V/bin/python -m pip install $PIP -e $2 > /dev/null || return 1
   print -r -- "$GCOMMIT $2 $(git -C $2 rev-parse HEAD)" > $V/installed
 }
-project_ready() { venv_ready && need $P/.claude/settings.local.json setup && need $MARKS setup; }
+project_ready() { venv_ready && need $P/.claude/settings.local.json setup && need $MARKS setup && gated; }
+# Facts each acceptance step depends on (F judges them; the user decided they are confirmed only in the real run):
+# F1 fork from inside the Main's Stop hook: A, D, B, P, S, N.  F2 input visible mid-hook: S.  F3 hook fields accepted:
+# A, D, B, P, S, N, M, E. Every one of these steps refuses to run unless F passed (FACTS holds F's PASS judgement).
+FACTS=$ROOT/probe-facts.pass
+gated() {
+  [[ -f $FACTS ]] && return 0
+  print -r -- "STOP: step $STEP depends on the facts the probe step F confirms (F1 fork inside the Stop hook, F2 input"
+  print -r -- "visible mid-hook, F3 hook fields accepted), and F has not passed ($FACTS absent). Run: zsh $THIS F"
+  print -r -- "If F failed, report its output; the acceptance steps are not run."
+  return 1
+}
 interactive() {  # $1 step, $2 deadline seconds, $3 wait kind, then the USER lines; marks, prints, waits, judges
   local step=$1 secs=$2 kind=$3; shift 3
   project_ready || return 1
@@ -307,7 +320,13 @@ F)
   clean $CONDA -I $X655 probe-main $C $PP $O
   clean $CONDA -I $X655 probe-judge $O | tee $ROOT/probe-judge.txt; local rc=${pipestatus[1]}
   mkdir -p $OUT/probe && cp $O/*.json(N) $OUT/probe/ && sed -e "s#$HOME#~#g" $ROOT/probe-judge.txt > $OUT/probe/judge.txt
-  (( rc )) && { print -r -- "STOP: a fact failed. Do not run the acceptance steps; report this output (Engineer reports the limit)."; print -r -- "STEP F verdict: FAIL"; return 1; }
+  rm -f $FACTS
+  if (( rc )); then
+    print -r -- "STOP: a fact failed (FAIL line above). The acceptance steps A, D, B, P, S, N, M and E now refuse to run;"
+    print -r -- "report this output. The design's limit is reported instead; nothing is cancelled on a guess."
+    print -r -- "STEP F verdict: FAIL"; return 1
+  fi
+  cp $ROOT/probe-judge.txt $FACTS
   print -r -- "STEP F verdict: PASS"
   print -r -- "next: the USER runs the trust steps (zsh $THIS trust; zsh $THIS trust-empty), then Main: zsh $THIS A"
   ;;

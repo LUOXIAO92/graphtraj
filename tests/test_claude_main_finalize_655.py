@@ -408,6 +408,12 @@ def test_same_boundary_and_notice_turns_reuse_the_result(project: Project) -> No
     project.turn('Please continue with 236.', 'Working.', tool=True)
     assert 'waiting' in project.stop()['systemMessage']
     assert len(project.calls()) == 2
+    # Each Main Stop is kept with its native fields only, beside the binding.
+    events = [json.loads(line) for path in project.root.glob('.graphtraj/**/finalize_*/stop-events.jsonl')
+              for line in path.read_text().splitlines()]
+    assert len(events) == 5 and {event['session_id'] for event in events} == {project.session}
+    assert set(events[0]) == {'hook_event_name', 'session_id', 'transcript_path', 'cwd', 'permission_mode',
+                              'stop_hook_active', 'received_at', 'pid'}
 
 
 def test_concurrent_stops_on_one_boundary_start_one_checker(project: Project) -> None:

@@ -23,6 +23,8 @@ from graphtraj.runtimes.claude.finalize import CHECKER_ENV
 
 # Every skipped Stop, one JSON line each, beside the Main bindings.
 SKIPS = 'claude-stop-skips.jsonl'
+# The native Stop fields kept per Main Stop (no message text).
+EVENT_FIELDS = ('hook_event_name', 'session_id', 'transcript_path', 'cwd', 'permission_mode', 'stop_hook_active')
 
 
 def _recorded(runner: Path, session: str) -> str | None:
@@ -90,7 +92,18 @@ def native_event(event: dict, project_root: Path | None = None) -> dict:
         connection = {'runtime': 'claude', 'session': session, 'runner': str(runner),
                       'transcript_path': event.get('transcript_path')}
         bind_session(connection, root, activity_source=event.get('transcript_path'))
+    _retain(binding.parent, event)
     return check_main_finalize(binding, event)
+
+
+def _retain(directory: Path, event: dict) -> None:
+    """Keep each Main Stop's native facts, so every checker launch has its Stop beside it."""
+    try:
+        with (directory / 'stop-events.jsonl').open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps({**{key: event.get(key) for key in EVENT_FIELDS if key in event},
+                                     'received_at': time.time(), 'pid': os.getpid()}, sort_keys=True) + '\n')
+    except OSError:
+        pass  # Evidence only; never changes the check.
 
 
 def main() -> None:

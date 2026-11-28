@@ -1,0 +1,55 @@
+# Task 655 — Claude Code Main completion check: Main's steps
+
+Run one step at a time with `zsh scripts/verify-655/steps.zsh <STEP>`. Each step waits for its own work and ends
+with its verdict and the next command. `steps.zsh`'s header lists logins, dialogs and times per step.
+
+Candidate: this Worktree's HEAD (GraphTraj dev `1bf77e87` + 655) with graftling dev `0dad0db` (unchanged by 655),
+both as wheels in `/private/tmp/graphtraj-655/venv`. Production (`.venv-runtime`, the Harness `.claude`, `.codex`,
+`.mcp.json`) is only read.
+
+## Why the projects live in `/private/tmp/graphtraj-655/`
+
+Claude Code merges the `.mcp.json`, instructions and skills of parent directories, so a project under the Harness
+would see the Harness. Step 00 proves isolation: no ancestor of the project holds `.mcp.json`, `CLAUDE.md`,
+`CLAUDE.local.md`, `AGENTS.md` or `.claude` (`x655.py parents`). `setup` also applies
+`scripts/verify-common/claude_isolation.py settings` (its existing `/tmp/<name>-<id>` scope; no change needed).
+
+## What each step proves
+
+| Step | Who | Proves (from real records; counted as actual checker launches) |
+|---|---|---|
+| 00 | Main | layout, zsh, base, isolation; one `claude -p` names the model and login |
+| install | Main | the wheels in ROOT/venv; the installed GraphTraj has `runtimes/claude/stop_hook.py` |
+| setup | Main | the product's `host configuration --write` puts exactly one completion-check Stop hook (timeout 600, statusMessage) into `.claude/settings.local.json`; probe Tasks 1 (blocked), 2 (ready), 3 (ready) through the public task CLI |
+| F | Main | facts the design relies on, judged before any acceptance step: F1 `--resume <live Main> --fork-session` works from inside that Main's Stop hook with a distinct Session; F2 input sent during the hook appears in the Main transcript (`queue-operation` enqueue or `user`); F3 the hook's `timeout`/`statusMessage` fields are accepted (the hook outlasts the 60 s default). STOP on any FAIL: the limit is then reported, nothing is cancelled on a guess |
+| trust, trust-empty | USER | one folder-trust dialog each |
+| A | USER + Main | one waiting/completed check: one checker launch, shown, the Main is not woken; the checker's model equals the Main turn's model in both the checker's stream and its native transcript; the checker fork's own Stop is skipped before any paid work |
+| D | Main | the same end boundary delivered twice at once through the installed hook command starts no checker |
+| B | USER + Main | actionable: the stop is blocked and the same Main continues (`stop_hook_active`) |
+| P | USER + Main | `bind_main_finalize paused=true` from the Claude Main: no checker launch while paused (pause and an explanation), one after resume |
+| S | USER + Main | input arriving during a running check cancels it silently (its native record is kept as the cancellation evidence); the next Stop checks |
+| N | USER + Main | a native (Task tool) subagent starts no check; the Main Stop starts one |
+| M | Main | a real Runner-launched Claude GraphTraj member (Task 3) starts no checker launch |
+| E | USER + Main | an empty task graph starts no checker; the brief completed message is shown without a usage line |
+| J | Main | all checks with their models and totals |
+| G / GR / SR / suite-base | Main | full GraphTraj suite with no new failure against Task 516's current definition |
+| clean | Main | removes ROOT and the suite records under `<Harness>/tmp/655` |
+
+## Permission mode of the checker
+
+The checker is `claude -p --resume <Main> --fork-session` in the Main's project with the Main turn's model, effort
+and permission mode (from the Stop event, else the turn's record). It loads the same settings files, so Main's own
+rules apply; nothing is added (no `--allowedTools`, `--settings`, `--mcp-config` or bypass flag). In `-p` a tool
+that would need approval is refused, so the checker can never widen Main's approval.
+
+## Turning the check off
+
+Remove the Stop entry naming `graphtraj.runtimes.claude.stop_hook` from `.claude/settings.local.json` (or set
+Claude Code's `"disableAllHooks": true`); `/hooks` shows it. A re-run of `configuration --write` adds it again and
+keeps every other hook entry.
+
+## Rehearsal
+
+`zsh scripts/verify-655/rehearse.zsh <step>...` runs the same entry with a stand-in `claude`
+(`standin_claude.py`); its outputs are in `rehearsal/` and are not evidence. The interactive steps are rehearsed
+with a stand-in USER that types into a stand-in Main, which runs the real configured hook of the candidate venv.

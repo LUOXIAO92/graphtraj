@@ -5,7 +5,7 @@ CHECK 659 preflight-zsh: PASS (zsh 5.9)
 CHECK 659 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 659 preflight-graftling: PASS (graftling 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a in <Harness>/graftling: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657))
 CHECK 659 preflight-graphtraj: PASS (GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5: 658: GraphTraj Antigravity Main host (subagents + tasks), Main continuity, elicitation app)
-  (this Worktree's HEAD 656cd373; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
+  (this Worktree's HEAD 4bf50810; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
 CHECK 659 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
   agy on PATH (lookup only, not executed): not found
   claude on PATH (lookup only, not executed): not found; <HOME>/.local/bin/claude: absent
@@ -18,8 +18,8 @@ CHECK 659 preflight-isolated: PASS (<TMPDIR>/r659/graphtraj-659: ancestors hold 
 ### candidates: wheels from git archive of 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a and 656cd373d8bfaa0083397be844718a4bc54131c5, venv <TMPDIR>/r659/root/venv
 CHECK 659 setup-sources: PASS (git archive of both commits into <TMPDIR>/r659/root)
 CHECK 659 setup-wheels: PASS (graftling-0.11.0-py3-none-any.whl graphtraj-0.1.0-py3-none-any.whl)
-wheel graftling-0.11.0-py3-none-any.whl sha256 b39907a30f5ddf74bb5769c9884a914eccb48ceedc784ba359f23bd88cb4f50b
-wheel graphtraj-0.1.0-py3-none-any.whl sha256 5f18bd399171ee116d70ab4bd83f1e4240a789166cc73361e5657890afba5347
+wheel graftling-0.11.0-py3-none-any.whl sha256 56e5b7cfcd91af76f67627f3378cab7da95ff0130a27a5e51084a7d8305d6cbd
+wheel graphtraj-0.1.0-py3-none-any.whl sha256 9957c7e1fadf22846a4b34d7de326ec27a0f041987cfd00d89b7a40199e5901b
 CHECK 659 setup-venv: PASS (<HOME>/miniconda3/bin/python3.13 -m venv <TMPDIR>/r659/root/venv)
 CHECK 659 setup-import: PASS (0.11.0 <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graftling/__init__.py <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py)
 CHECK 659 setup-installed-graftling: PASS (installed graftling/ vs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a src/graftling: 0 differences)
@@ -35,11 +35,13 @@ CHECK 659 setup-t-roles: PASS (graphtraj doctor in <TMPDIR>/r659/graphtraj-659: 
 CHECK 659 setup-t-configuration: PASS (configuration --write: ["<TMPDIR>/r659/graphtraj-659/.agents/plugins/graphtraj/hooks.json","<TMPDIR>/r659/graphtraj-659/.agents/plugins/graphtraj/mcp_config.json","<TMPDIR>/r659/graphtraj-659/.agents/plugins/graphtraj/plugin.json","<TMPDIR>/r659/graphtraj-659/.gr)
 
 ### capture-659 hook group in each project, kept by a re-run of configuration --write
-CHECK 659 setup-g-capture-kept: PASS (hook groups before and after the re-run: graftling bdb0e090da39af09a8d1e8eb77fc12686b381a768b7e53526cb670362d791d8b ; capture-659 4162ff04ac174b6202820ed1bcebe084a9ebb23df384a3905d3eb85cb6dd9360)
-CHECK 659 setup-g-capture-neutral: PASS (capture hook output for an unrelated call: {"decision": "allow"})
+CHECK 659 setup-g-capture-kept: PASS (hook groups before and after the re-run: graftling bdb0e090da39af09a8d1e8eb77fc12686b381a768b7e53526cb670362d791d8b ; capture-659 6d9f489e913f35923a632efd64f00168325f443fb0d8ccfb95da6f3bd4222f57)
+CHECK 659 setup-g-capture-matcher: PASS (product {"PreToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool", "PostToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool"} capture-659 {"PreToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool", "PostToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool"})
+CHECK 659 setup-g-capture-neutral: PASS (capture hook output for a host-tool PreToolUse: {"decision": "allow"})
 g: ./.agents-control/antigravity-host.json ./.agents/plugins/graftling/hooks.json ./.agents/plugins/graftling/mcp_config.json ./.agents/plugins/graftling/plugin.json ./.capture-659/capture659.py ./.made-by-verify-659 
-CHECK 659 setup-t-capture-kept: PASS (hook groups before and after the re-run: graphtraj c42ad20ae1b33e11ddc69895942603d4c60b455ccf75f500190c6e5019f35cf0 ; capture-659 7577ce740bd480dd7fe71840d6add4f5ca91032d880b344da908517e23b4f98a)
-CHECK 659 setup-t-capture-neutral: PASS (capture hook output for an unrelated call: {"decision": "allow"})
+CHECK 659 setup-t-capture-kept: PASS (hook groups before and after the re-run: graphtraj c42ad20ae1b33e11ddc69895942603d4c60b455ccf75f500190c6e5019f35cf0 ; capture-659 054f1bc17481ed01bf0ad487505e12f83559c6b24576706a0b5e84f551cae339)
+CHECK 659 setup-t-capture-matcher: PASS (product {"PreToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool", "PostToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool"} capture-659 {"PreToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool", "PostToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool"})
+CHECK 659 setup-t-capture-neutral: PASS (capture hook output for a host-tool PreToolUse: {"decision": "allow"})
 t: ./.agents/plugins/graphtraj/hooks.json ./.agents/plugins/graphtraj/mcp_config.json ./.agents/plugins/graphtraj/plugin.json ./.capture-659/capture659.py ./.graphtraj/antigravity-host/config.json ./.graphtraj/roles.yml ./.made-by-verify-659 
 
 ### THE USER'S SESSION (also README.md 'The user's session')
@@ -80,6 +82,7 @@ Start it yourself:   cd <TMPDIR>/r659/graftling-659 && agy
 6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graftling_graftling_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
 7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
    the way you normally do. Then, in the terminal:   pbpaste > <TMPDIR>/r659/graftling-659/659-session.txt
+   If the whole session cannot be selected, copy at least the outputs of steps 5 and 6, in that order, into the same file.
 
 PROJECT 2: GraphTraj's Main host, in <TMPDIR>/r659/graphtraj-659
 
@@ -96,6 +99,7 @@ Start it yourself:   cd <TMPDIR>/r659/graphtraj-659 && agy
 6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graphtraj_graphtraj_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
 7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
    the way you normally do. Then, in the terminal:   pbpaste > <TMPDIR>/r659/graphtraj-659/659-session.txt
+   If the whole session cannot be selected, copy at least the outputs of steps 5 and 6, in that order, into the same file.
 
 Then tell Main that both sessions are done; Main runs judge.
 

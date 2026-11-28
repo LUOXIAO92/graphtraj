@@ -41,12 +41,18 @@ project when an ancestor directory holds `.agents`, `AGENTS.md`, `GEMINI.md`, `.
 field names, that hook `args` equal the MCP arguments, the MCP tool names, that the process starting
 the MCP server is an ancestor of the hooks, `rootConversationId`/`parentConversationId` in a
 subagent's hook input). So that one real session can show a mismatch, setup adds a separate hook
-group `capture-659` to each plugin's `hooks.json` (every event, matcher `.*`). It records each hook's
+group `capture-659` to each plugin's `hooks.json`: `SessionStart` and `Stop`, and `PreToolUse` and
+`PostToolUse` with exactly the product group's own matcher from the same file (graftling's
+`tool_matcher`), so it never answers for a tool the product hook does not (spec D4.2: no loosening of
+your approval policy; whether `allow` only defers to it is itself unconfirmed). A tool name outside
+that matcher is therefore not captured either; it shows as host-tool calls missing. It records each hook's
 stdin JSON, its process ancestry (pid, ppid, executable name), the NAMES of its environment variables,
 only the JSON keys of `ANTIGRAVITY_SOURCE_METADATA`, and the `parent` pid in the host's channel file. It
 never records a variable's value, a token or an address. It prints what graftling's own hook prints
 for a call it does not handle (`{"decision": "allow"}` for `PreToolUse`, `{}` otherwise) and exits 0.
-Setup re-runs `configuration --write` and checks that both hook groups are unchanged.
+Setup re-runs `configuration --write` and checks that both hook groups are unchanged and that
+capture-659's matchers equal the product group's. If a `PostToolUse` input carries the tool result,
+judge reports (FACT, information only) whether `unsupported-runtime` appears in it.
 
 ## What judge reads, and what only your saved session shows
 
@@ -104,6 +110,7 @@ Start it yourself:   cd /tmp/graftling-659 && agy
 6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graftling_graftling_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
 7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
    the way you normally do. Then, in the terminal:   pbpaste > /tmp/graftling-659/659-session.txt
+   If the whole session cannot be selected, copy at least the outputs of steps 5 and 6, in that order, into the same file.
 
 PROJECT 2: GraphTraj's Main host, in /tmp/graphtraj-659
 
@@ -120,6 +127,7 @@ Start it yourself:   cd /tmp/graphtraj-659 && agy
 6. Start one native subagent of your own (invoke_subagent) and give it this task: call the tool mcp_graphtraj_graphtraj_subagents with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Reply with exactly: 659-sub"}} and report the exact result or the exact refusal you got. Do not call that tool yourself. Show me the subagent's report verbatim.
 7. Select the whole visible session in the terminal (from step 0 to the end) and copy it. Then end agy
    the way you normally do. Then, in the terminal:   pbpaste > /tmp/graphtraj-659/659-session.txt
+   If the whole session cannot be selected, copy at least the outputs of steps 5 and 6, in that order, into the same file.
 
 Then tell Main that both sessions are done; Main runs judge.
 <!-- /user-steps -->

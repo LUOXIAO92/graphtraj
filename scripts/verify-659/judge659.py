@@ -1,9 +1,12 @@
 """Task 659 helper for steps.zsh (standard library only; run with python -I). Reads files, never starts anything.
 
   add-capture <hooks.json> <python> <capture script> <record file> <channel file>
-        add (or replace) the hook group capture-659 in hooks.json: every event, matcher ".*"
+        add (or replace) the hook group capture-659 in hooks.json: every event; PreToolUse/PostToolUse with
+        exactly the product group's matchers (the names the product hook answers for, nothing more)
   groups <hooks.json>
         print one line per hook group: <name> <sha256 of its canonical JSON>
+  same-matchers <hooks.json>
+        print both groups' tool matchers; exit 0 only when capture-659's equal the product group's
   judge <label> <plugin> <server> <project> <session file> <out dir> <tool>...
         judge one project's retained records (layout from the label: g = graftling's independent host,
         t = GraphTraj's Main host), copy what was judged into <out dir>, print FACT and CHECK lines and
@@ -23,15 +26,32 @@ GROUP = 'capture-659'
 PROVIDER = re.compile(r'^(ANTHROPIC_|CLAUDE_CODE_USE_|OPENAI_)|(_API_KEY|_AUTH_TOKEN|_BASE_URL)$')
 
 
+def product_matchers(document: dict) -> dict:
+    """The PreToolUse/PostToolUse matchers of the one product hook group (graftling's tool_matcher)."""
+    [product] = [value for name, value in document.items() if name != GROUP]
+    return {event: product[event][0]['matcher'] for event in ('PreToolUse', 'PostToolUse')}
+
+
 def add_capture(hooks: Path, python: str, script: str, record: str, channel: str) -> None:
+    """Add capture-659 with exactly the product group's tool matchers, so it never answers for another tool."""
     document = json.loads(hooks.read_text(encoding='utf-8'))
+    matchers = product_matchers(document)
 
     def handler(event: str) -> dict:
         return {'type': 'command', 'timeout': 10,
                 'command': shlex.join([python, '-I', script, event, record, channel])}
-    document[GROUP] = {event: ([{'matcher': '.*', 'hooks': [handler(event)]}] if 'ToolUse' in event
+    document[GROUP] = {event: ([{'matcher': matchers[event], 'hooks': [handler(event)]}] if 'ToolUse' in event
                                else [handler(event)]) for event in EVENTS}
     hooks.write_text(json.dumps(document, indent=2) + '\n', encoding='utf-8')
+
+
+def same_matchers(hooks: Path) -> int:
+    """Print the product and capture-659 tool matchers; 0 when capture-659's equal the product's."""
+    document = json.loads(hooks.read_text(encoding='utf-8'))
+    product = product_matchers(document)
+    capture = {event: document[GROUP][event][0]['matcher'] for event in ('PreToolUse', 'PostToolUse')}
+    print(f'product {json.dumps(product)} capture-659 {json.dumps(capture)}')
+    return 0 if product == capture else 1
 
 
 def groups(hooks: Path) -> None:
@@ -158,6 +178,10 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
          f'{sorted({name for record in capture for name in record.get("env_names", []) if name.startswith("ANTIGRAVITY_")})}')
     fact(f'ANTIGRAVITY_SOURCE_METADATA keys: '
          f'{sorted({json.dumps(record.get("source_metadata_keys")) for record in capture})}')
+    post = [record for record in capture if record.get('event') == 'PostToolUse']
+    in_post = any('unsupported-runtime' in json.dumps(record.get('input'), ensure_ascii=False) for record in post)
+    fact(f'"unsupported-runtime" appears in a PostToolUse hook input (shows whether it carries the tool result; '
+         f'information only): {in_post} ({len(post)} PostToolUse inputs)')
     if any('capture_error' in record for record in capture):
         fact(f'capture errors: {sorted({record["capture_error"] for record in capture if "capture_error" in record})}')
 
@@ -285,6 +309,8 @@ if __name__ == '__main__':
         add_capture(Path(sys.argv[2]), *sys.argv[3:7])
     elif command == 'groups':
         groups(Path(sys.argv[2]))
+    elif command == 'same-matchers':
+        sys.exit(same_matchers(Path(sys.argv[2])))
     elif command == 'judge':
         label, plugin, server, project, session, out = sys.argv[2:8]
         sys.exit(judge(label, plugin, server, Path(project), Path(session), Path(out), sys.argv[8:]))

@@ -22,7 +22,7 @@
 #                  identical to its commit's source; creates both projects; GraphTraj's gets .graphtraj/roles.yml
 #                  (one role `claude`, worktree_access read; the README's documented path) checked by
 #                  `graphtraj doctor`; runs each host's public `configuration --write`; adds the diagnostic hook
-#                  group capture-659 (capture659.py) and re-runs `configuration --write` to show it is kept; prints
+#                  group capture-659 (capture659.py; tool events with exactly the product group's matchers) and re-runs `configuration --write` to show it is kept; prints
 #                  the user's session. Login: none. Dialog: none. ~1 min.
 #   judge          After the user's sessions (agy exited). Reads only product records and what setup arranged
 #                  (host.log, Agent records, GraphTraj's Main continuity and inbox, capture-659's records, the
@@ -201,9 +201,11 @@ role_tree:
     after=$(helper groups $hooks)
     [[ $before == $after && $after == *"$plug "* && $after == *'capture-659 '* ]]; r=$?
     ck $r setup-$v-capture-kept "hook groups before and after the re-run: ${after//$'\n'/ ; }"; (( fails += r ))
-    # the capture hook answers neutrally and exits 0 (run here with a stand-in event, then its record is removed)
-    out=$(print -r -- '{"conversationId":"setup-self-test","toolCall":{"name":"run_command","args":{}}}' | (cd $proj/.agents/plugins/$plug && clean $PY -I $proj/.capture-659/capture659.py PreToolUse $ROOT/capture-self-test.jsonl $channel)); r=$?
-    [[ $r == 0 && $out == '{"decision": "allow"}' ]]; r=$?; ck $r setup-$v-capture-neutral "capture hook output for an unrelated call: $out"; (( fails += r ))
+    # capture-659 matches exactly the tool names the product hook answers for (spec D4.2: it never answers for another tool)
+    out=$(helper same-matchers $hooks); r=$?; ck $r setup-$v-capture-matcher "$out"; (( fails += r ))
+    # the capture hook answers as the product hook does for its own tool and exits 0 (stand-in event; record removed)
+    out=$(print -r -- "{\"conversationId\":\"setup-self-test\",\"toolCall\":{\"name\":\"mcp_${plug}_${plug}_subagents\",\"args\":{\"action\":\"discover\"}}}" | (cd $proj/.agents/plugins/$plug && clean $PY -I $proj/.capture-659/capture659.py PreToolUse $ROOT/capture-self-test.jsonl $channel)); r=$?
+    [[ $r == 0 && $out == '{"decision": "allow"}' ]]; r=$?; ck $r setup-$v-capture-neutral "capture hook output for a host-tool PreToolUse: $out"; (( fails += r ))
     rm -f $ROOT/capture-self-test.jsonl
     print -r -- "$v: $(cd $proj && find . -type f | grep -v '/__pycache__/' | sort | tr '\n' ' ')" | tee -a $EV/setup-facts.txt
   done

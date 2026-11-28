@@ -10,4 +10,4 @@ since the mark: 3 Main Stop events, 1 checker launches, 1 skipped Stops
     checker native transcript models: ['claude-opus-5-5'] | Main turn effort medium | checker native effort ['medium']
   skipped Stop: session 4b47dacd-e3c7-49af-a6f0-6abda112c1db | this Claude Code is a completion checker fork.
 STEP J verdict: read (see each step's RESULT)
-next (paste): TMPDIR=/tmp zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh G
+next (paste): TMPDIR=/tmp zsh <Worktree>/scripts/verify-655/steps.zsh G

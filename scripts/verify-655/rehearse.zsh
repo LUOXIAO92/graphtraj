@@ -4,11 +4,14 @@
 # (standin_claude.py) answers instead of Claude Code; for the interactive steps this script types the USER's lines
 # into a stand-in Main (`standin-turn`), which runs the project's real configured Stop hook (the candidate's
 # graphtraj.runtimes.claude.stop_hook from ROOT/venv), whose checker launch is the stand-in fork.
-# Console output goes to rehearsal/<step>.txt with the home and temporary directories replaced by ~ and $TMPDIR.
+# Console output goes to rehearsal/<step>.txt with the temporary directory, this Worktree, the Harness and the home
+# directory replaced by $TMPDIR, <Worktree>, <Harness> and ~.
 # usage: zsh rehearse.zsh <step>...    (interactive steps A, D, E use the stand-in USER below)
 emulate -L zsh
 setopt pipe_fail
 SD=${0:A:h}
+WT=$(git -C $SD rev-parse --show-toplevel)          # the Worktree; scrubbed to <Worktree> in the outputs
+H=${WT:h:h:h:h}                                     # the Harness; scrubbed to <Harness> (as 653/654 do)
 CONDA=$HOME/miniconda3/bin/python3.13
 SCRATCH=${TMPDIR:-/tmp}/655r
 mkdir -p $SD/rehearsal $SCRATCH/bin $SCRATCH/projects
@@ -39,6 +42,7 @@ local step name; for step in "$@"; do
          zsh $SD/steps.zsh E 2>&1; wait ;;
       *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
     esac
-  } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$HOME#~#g" -e "s#${USER:-nobody}#<user>#g" \
+  } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$WT#<Worktree>#g" -e "s#$H#<Harness>#g" \
+          -e "s#$HOME#~#g" -e "s#${USER:-nobody}#<user>#g" \
     | tee $SD/rehearsal/$name.txt
 done

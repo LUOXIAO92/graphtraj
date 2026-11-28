@@ -19,4 +19,4 @@ PASS: the empty task graph started no checker (0)
 PASS: the Main Stop reached the hook (1)
 RESULT 655 E: PASS
 STEP E verdict: PASS
-next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh J
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh J

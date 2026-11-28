@@ -3,7 +3,7 @@ credential scrub: removed from this script's environment (names only): CLOUDSDK_
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $TMPDIR/655r/graphtraj-655/probe with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min.
 venv: installed 6841f436; HEAD 62a51b91 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
-probe hook: {'type': 'command', 'command': '~/miniconda3/bin/python3.13 -I ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
+probe hook: {'type': 'command', 'command': '~/miniconda3/bin/python3.13 -I <Worktree>/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
 probe Main exit 0; 5 stream lines in $TMPDIR/655r/graphtraj-655/probe-out/main-stream.jsonl
 F1 fork from inside the live Main Stop hook: Main 467270c7-7dbb-4398-9284-faad36e40ba9 -> fork None | fork model None (Main claude-opus-5-5) | answer 'None' | exit 2: FAIL
   fork stderr: error: unknown option --fork-session (rehearsal knob)

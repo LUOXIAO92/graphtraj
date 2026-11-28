@@ -2,7 +2,7 @@ $ zsh steps.zsh F   (rehearsal 2026-11-29T04:15:06)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
 REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
 == [F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $TMPDIR/655r/graphtraj-655/probe with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min.
-probe hook (runs under the candidate venv, so the fork is the candidate's checker_argv): {'type': 'command', 'command': '$TMPDIR/655r/graphtraj-655/venv/bin/python -I ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
+probe hook (runs under the candidate venv, so the fork is the candidate's checker_argv): {'type': 'command', 'command': '$TMPDIR/655r/graphtraj-655/venv/bin/python -I <Worktree>/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
 claude --help exit=0 (13 lines, for F4)
 probe Main exit 0; 5 stream lines in $TMPDIR/655r/graphtraj-655/probe-out/main-stream.jsonl
 F1 fork from inside the live Main Stop hook: Main a99a18e5-3e9d-40d6-9728-ad1724bade84 -> fork 1e5e8657-8404-4a76-a9e6-44558097e836 | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
@@ -14,4 +14,4 @@ F4 `claude --help` of the same CLI (13 lines) lists every flag the product can p
 INFO the fork ran the project Stop hook for itself: 1 time(s) (fields ['cwd', 'hook_event_name', 'session_id', 'stop_hook_active', 'transcript_path'])
 probe facts: PASS
 STEP F verdict: PASS
-next: the USER runs the trust steps (zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh trust; zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh trust-empty), then Main: zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh A
+next: the USER runs the trust steps (zsh <Worktree>/scripts/verify-655/steps.zsh trust; zsh <Worktree>/scripts/verify-655/steps.zsh trust-empty), then Main: zsh <Worktree>/scripts/verify-655/steps.zsh A

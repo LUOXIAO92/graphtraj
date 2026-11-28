@@ -48,4 +48,4 @@ To turn the check off later (documented): remove the entry naming graphtraj.runt
 in .claude/settings.local.json, or set "disableAllHooks": true; Claude Code's /hooks shows it.
 writes: $TMPDIR/655r/graphtraj-655 only. dialog: none.
 STEP setup verdict: PASS
-next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh F
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh F

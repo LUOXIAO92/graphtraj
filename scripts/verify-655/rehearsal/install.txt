@@ -9,4 +9,4 @@ PASS: $TMPDIR/655r/graphtraj-655/venv/bin/graphtraj
 PASS: $TMPDIR/655r/graphtraj-655/venv/bin/agent-runner
 writes: $TMPDIR/655r/graphtraj-655/venv and $TMPDIR/655r/graphtraj-655/venv-src only. dialog: none.
 STEP install verdict: PASS
-next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh setup
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh setup

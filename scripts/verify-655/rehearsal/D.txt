@@ -12,4 +12,4 @@ since the mark: 2 Main Stop events, 0 checker launches, 0 skipped Stops
 PASS: the same boundary delivered twice started no checker (0 launches)
 RESULT 655 D: PASS
 STEP D verdict: PASS
-next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh B
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh B

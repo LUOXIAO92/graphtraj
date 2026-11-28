@@ -27,4 +27,4 @@ PASS: no checker launch belongs to a checker fork (no recursion)
 PASS: the Main was not woken: no Main response after the check started (0)
 RESULT 655 A: PASS
 STEP A verdict: PASS
-next (paste): zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh D
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh D

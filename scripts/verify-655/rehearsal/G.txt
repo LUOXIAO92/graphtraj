@@ -24,7 +24,7 @@ G record: $TMPDIR/655r/T/G-20261129T040433
 shard totals:
   7 passed, 791 deselected in 3.36s
   23 passed, 496 deselected in 12.42s
-516 current definition (task.yml current_definition): ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
   (no FAILED/ERROR lines)
   rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-2.log: exit 5
   rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-3.log: exit 5
@@ -32,4 +32,4 @@ shard totals:
   rehearsal filter, nothing collected: ABNORMAL $TMPDIR/655r/T/G-20261129T040433/shards/shard-5.log: exit 5
 
 RESULT 655 G: PASS | exit 1 | known non-blocking ids: 0 | NEW ids: 0 | REHEARSAL (not evidence)
-next: report RESULT 655 G (record $TMPDIR/655r/T/G-20261129T040433); then: zsh ~/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/655-claude-main-finish-check/scripts/verify-655/steps.zsh clean
+next: report RESULT 655 G (record $TMPDIR/655r/T/G-20261129T040433); then: zsh <Worktree>/scripts/verify-655/steps.zsh clean

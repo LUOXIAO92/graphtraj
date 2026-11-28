@@ -209,8 +209,8 @@ case $STEP in
   local base=$(git -C $WT rev-parse -q --verify "${GTBASE[1,8]}^{commit}" 2>/dev/null)
   [[ -n $base ]] && git -C $WT merge-base --is-ancestor $base $HEAD && pass "base GraphTraj ${GTBASE[1,8]} is an ancestor of HEAD" || fail "base ${GTBASE[1,8]} is not an ancestor of HEAD"
   git -C $GREPO cat-file -e "$GCOMMIT^{commit}" 2>/dev/null && pass "graftling $GCOMMIT present in $GREPO (wheel source)" || fail "graftling $GCOMMIT missing in $GREPO"
-  local dirty=$(git -C $WT status --porcelain -- src tests scripts/verify-655 pyproject.toml)
-  [[ -z $dirty ]] && pass "no uncommitted change in src, tests, scripts/verify-655" || fail "uncommitted changes: $dirty"
+  local dirty=$(git -C $WT status --porcelain -- src tests $SD/steps.zsh $X655 pyproject.toml)
+  [[ -z $dirty ]] && pass "no uncommitted change in src, tests, steps.zsh, x655.py" || fail "uncommitted changes: $dirty"
   outside && pass "TMPDIR=$PYTEST_TMP is outside the Harness $H" || OK=0
   [[ ${ROOT:A} != ${H:A}(|/*) ]] && pass "ROOT $ROOT is outside the Harness" || fail "ROOT $ROOT is inside the Harness"
   mkdir -p $P && clean $CONDA -I $X655 parents $P && pass "no ancestor of $P holds Claude Code instructions, MCP or .claude" \

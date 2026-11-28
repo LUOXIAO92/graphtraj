@@ -162,12 +162,44 @@ class ClaudeRuntimeAdapter:
     """Bind Claude child Sessions to the common Runner lifecycle and controls."""
 
     finalize_usage = staticmethod(finalize_usage)
-    verify_finalize_main = staticmethod(unsupported)
-    finalize_hook = staticmethod(unsupported)
-    finalize_event = staticmethod(unsupported)
-    check_main_finalize = staticmethod(unsupported)
-    finalize_response = staticmethod(unsupported)
     parent_host_status = staticmethod(unsupported)
+
+    # The Claude Code Main's completion check (655): its native Stop hook and fork.
+    def verify_finalize_main(self, connection: dict) -> str:
+        """Verify the Session a trusted Claude host or Stop event names."""
+        from graphtraj.runtimes.claude.finalize import verify_main
+
+        return verify_main(connection)
+
+    def finalize_hook(self, path: Path, binding: dict) -> dict:
+        """Return the settings Stop hook material without installing it."""
+        from graphtraj.runtimes.claude.finalize import hook
+
+        return hook(path, binding)
+
+    def finalize_event(self, binding: dict, event: dict) -> dict | None:
+        """Confirm the bound Main's own Stop and fix its snapshot."""
+        from graphtraj.runtimes.claude.finalize import event_context
+
+        return event_context(binding, event)
+
+    def check_main_finalize(self, binding: dict, context: dict, prompt: str, created: Any) -> dict | None:
+        """Reuse a valid result or run one native fork checker."""
+        from graphtraj.runtimes.claude.finalize import check
+
+        return check(binding, context, prompt, created)
+
+    def finalize_response(self, result: dict | None, continued: bool) -> dict:
+        """Claude Code reads the same Stop output fields as Codex."""
+        from graphtraj.runtimes.codex.finalize import response
+
+        return response(result, continued)
+
+    def end_stale_check(self, binding: dict, child: str) -> dict | None:
+        """Stop a checker whose hook ended before recording it."""
+        from graphtraj.runtimes.claude.finalize import end_stale_check
+
+        return end_stale_check(binding, child)
 
     def current_host_connection(self) -> None:
         """The native Main host supplies its connection per call, not this Adapter."""

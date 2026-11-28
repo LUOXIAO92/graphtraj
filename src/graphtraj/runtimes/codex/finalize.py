@@ -260,10 +260,7 @@ def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
     invalidate it. Unreadable input or execution evidence never establishes a
     reusable result.
     """
-    from graphtraj.configuration.project_configuration import load_project_configuration
-    from graphtraj.graph.task_index import read_index
-    from graphtraj.execution.runner_status import NativeCaller, runtime_caller, status_tree
-    from graphtraj.workspace.runner_project import discover_runner_directory
+    from graphtraj.execution.main_finalize import boundary_facts
 
     transcript = context.get('transcript_path')
     if not transcript:
@@ -290,25 +287,11 @@ def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
                     waiting.update(line.encode())
                 elif record.get('type') == 'event_msg' and payload.get('type') == 'user_message':
                     waiting.update(line.encode())
-        project = load_project_configuration(Path(binding['cwd']))
-        index = read_index(project.state)
-        with runtime_caller(discover_runner_directory(Path(binding['cwd'])),
-                            NativeCaller(binding['session'], binding['connection'])):
-            status = status_tree(Path(binding['cwd']))
-        if not status.succeeded:
+        facts = boundary_facts(binding)
+        if facts is None:
             return None
-        agents = status.document['agents']
-        if any(agent.get('activity') not in ('running', 'idle') for agent in agents):
-            return None  # An unconfirmed execution cannot justify an old release.
-        activities = [{key: agent[key] for key in (
-            'alias', 'parent', 'children', 'session', 'execution_id',
-            'activity', 'last_outcome', 'retire_status',
-        ) if key in agent} for agent in agents]
-        # A member's next execution that ends the same way leaves Main the same
-        # options; only its identifier changes with each notice-producing run.
-        member_facts = [{key: value for key, value in activity.items() if key != 'execution_id'}
-                        for activity in activities]
-        settings = {key: value for key, value in context.get('settings', {}).items()
+        index, activities, member_facts = facts
+        settings ={key: value for key, value in context.get('settings', {}).items()
                     if key != 'check_usage_baseline'}
         digest.update(json.dumps({
             'context': {**{key: value for key, value in context.items() if key != 'continued'},

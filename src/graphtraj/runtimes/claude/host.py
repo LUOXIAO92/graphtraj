@@ -202,13 +202,21 @@ def adoption_material(root: Path, claude: Path) -> dict[str, object]:
     text. Nothing is written or trusted here: Claude Code loads the plugin
     directory under ``.claude/skills/`` and its own project MCP approval and
     trust prompts decide adoption. The host configuration names the Claude
-    CLI that must launch this host.
+    CLI that must launch this host. ``.claude/settings.local.json`` also gets
+    the Main's completion-check Stop hook beside any Stop hooks already there.
     """
     # Keep the user's stable launcher (for example ~/.local/bin/claude), not the
     # versioned file it selects now: serve resolves it when it checks its parent,
     # so a Claude Code self-update does not invalidate this configuration.
+    from graphtraj.runtimes.claude.finalize import settings_hooks
+
     root, claude = root.resolve(), Path(os.path.abspath(claude))
     config = root / '.graphtraj' / 'claude-host' / 'config.json'
+    settings = root / '.claude' / 'settings.local.json'
+    try:
+        existing = json.loads(settings.read_text(encoding='utf-8')).get('hooks')
+    except (OSError, ValueError, AttributeError):
+        existing = None  # write_adoption refuses an unreadable file, naming it.
     plugin = root / '.claude' / 'skills' / 'graphtraj-claude-host'
     python = Path(sys.executable)
     kept = kept_host_paths(config, root, {'root': str(root),
@@ -222,10 +230,13 @@ def adoption_material(root: Path, claude: Path) -> dict[str, object]:
             'command': str(python),
             'args': ['-m', 'graphtraj.runtimes.claude.host', 'serve', '--config', str(config)],
         }}},
-        (root / '.claude' / 'settings.local.json').as_posix(): {'env': {
+        # The Main's completion check is Claude Code's own Stop hook (655); the
+        # user's other hooks stay. Removing this entry, or Claude Code's
+        # disableAllHooks, turns the check off.
+        settings.as_posix(): {'env': {
             'GRAFTLING_CLAUDE_HOST_PYTHON': str(python),
             'GRAFTLING_CLAUDE_HOST_CONFIG': str(config),
-        }},
+        }, 'hooks': settings_hooks(existing)},
         **claude_host_plugin(plugin, 'graphtraj-claude-host',
                              'GraphTraj Main host context for the subagents and tasks MCP entries.', ADDED_TOOLS,
                              server=SERVER['name']),

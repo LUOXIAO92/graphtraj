@@ -89,6 +89,18 @@ def write_json(path: Path, document: object) -> None:
     path.write_text(json.dumps(document), encoding='utf-8')
 
 
+def stop_hook(entry: Entry) -> list[dict]:
+    """The Stop hook entry the graphtraj host adds to settings.local.json (655); graftling adds none."""
+    if entry.module != 'graphtraj.runtimes.claude.host':
+        return []
+    import shlex
+    from pathlib import PureWindowsPath
+
+    python = f'"{PureWindowsPath(sys.executable).as_posix()}"' if os.name == 'nt' else shlex.quote(sys.executable)
+    return [{'hooks': [{'type': 'command', 'command': f'{python} -m graphtraj.runtimes.claude.stop_hook',
+                        'timeout': 600, 'statusMessage': 'GraphTraj: checking task completion'}]}]
+
+
 def read_json(path: Path) -> dict:
     """Read one written JSON file."""
     return json.loads(path.read_text(encoding='utf-8'))
@@ -116,9 +128,14 @@ def test_rerun_updates_only_what_the_command_owns(entry: Entry, project: Path, t
                        'env': {'LANGUAGE': 'zh'}},
         },
     })
+    mine = {'Stop': [{'hooks': [{'type': 'command', 'command': 'echo mine'}]}],
+            'PreToolUse': [{'matcher': 'Bash', 'hooks': [{'type': 'command', 'command': 'echo pre'}]}]}
+    # An older copy of the completion-check hook is replaced, not repeated (655).
+    stale = {'hooks': [{'type': 'command', 'command': '/stale/python -m graphtraj.runtimes.claude.stop_hook'}]}
     write_json(project / '.claude/settings.local.json', {
         'env': {'KEEP': '1', 'GRAFTLING_CLAUDE_HOST_PYTHON': '/stale/python'},
         'permissions': {'allow': ['Bash(ls)']},
+        'hooks': {**mine, 'Stop': [*mine['Stop'], stale]},
     })
     write_json(project / entry.config, {
         'root': str(data), 'cwd': str(project), 'claude': '/stale/claude',
@@ -140,6 +157,7 @@ def test_rerun_updates_only_what_the_command_owns(entry: Entry, project: Path, t
         'env': {'KEEP': '1', 'GRAFTLING_CLAUDE_HOST_PYTHON': sys.executable,
                 'GRAFTLING_CLAUDE_HOST_CONFIG': str(project / entry.config)},
         'permissions': {'allow': ['Bash(ls)']},
+        'hooks': {**mine, 'Stop': [*mine['Stop'], *(stop_hook(entry) or [stale])]},
     }
     assert read_json(project / entry.config) == {
         'root': str(data), 'cwd': str(project), 'claude': '/new/claude',
@@ -268,7 +286,8 @@ def test_first_install_content_is_unchanged(entry: Entry, project: Path) -> None
             'command': sys.executable, 'args': host_arguments(entry, project)}}}, indent=2) + '\n',
         '.claude/settings.local.json': json.dumps({'env': {
             'GRAFTLING_CLAUDE_HOST_PYTHON': sys.executable,
-            'GRAFTLING_CLAUDE_HOST_CONFIG': str(config)}}, indent=2) + '\n',
+            'GRAFTLING_CLAUDE_HOST_CONFIG': str(config)},
+            **({'hooks': {'Stop': stop_hook(entry)}} if stop_hook(entry) else {})}, indent=2) + '\n',
         f'{plugin}/.claude-plugin/plugin.json': json.dumps(
             {'name': entry.plugin, 'version': '1', 'description': entry.description}, indent=2) + '\n',
         f'{plugin}/hooks/hooks.json': json.dumps({'modules': ['./host_context.mjs']}, indent=2) + '\n',

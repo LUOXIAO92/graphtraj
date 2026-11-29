@@ -769,7 +769,8 @@ B) print "[B] Main, before the push. Builds both wheels with $CONDA (--no-index 
     ck $? "B the graphtraj wheel's graphtraj/ files equal git archive ${TARGET[1,8]}"
     dsk=$(unzip -Z1 $twhl | grep -cE '(^|/)desktop/|\.tsx$|\.css$'); print -r -- "graphtraj wheel entries from desktop/ (.tsx, .css): $dsk"
     [[ $dsk == 0 ]]; ck $? "B the graphtraj wheel ships nothing from desktop/src"
-    unzip -Z1 $twhl | grep -qx 'graphtraj/runtimes/antigravity/host.py' && unzip -Z1 $twhl | grep -qx 'graphtraj/runtimes/claude/stop_hook.py'
+    wl=(${(f)"$(unzip -Z1 $twhl)"})   # read whole: grep -q under pipe_fail would fail unzip's write
+    (( ${wl[(Ie)graphtraj/runtimes/antigravity/host.py]} && ${wl[(Ie)graphtraj/runtimes/claude/stop_hook.py]} ))
     ck $? "B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook"
     clean $CONDA -I -c 'import sys, tomllib, zipfile
 from pathlib import Path

@@ -11,7 +11,7 @@ CHECK 660 00 local agent/660-graftling-0.12.0 absent or the release commit: PASS
 CHECK 660 00 GitHub main = 67b0fe9aacc868c9c6b5a2818adc8449514221c4: PASS
 CHECK 660 00 GitHub v0.12.0 absent: PASS
 CHECK 660 00 GitHub dev (ebf20b4e02ebc9507e0bd6abcee172a83e36abe6) is ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 or its ancestor, so rp fast-forwards it: PASS
-CHECK 660 00 GitHub agent/660-graftling-0.12.0 absent or the release commit (P pushes it, fast-forward only): PASS (absent)
+CHECK 660 00 GitHub agent/660-graftling-0.12.0 absent or the release commit (P pushes it, fast-forward only): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
 CHECK 660 00 bundle sha256 = a815a31a2f313894d9f3b2d0cd11d2e825292ddc9e02a3f892d3c1cf1e859f12: PASS
 CHECK 660 00 bundle verifies against <SCRATCH>/g (its prerequisite ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 is there): PASS
 CHECK 660 00 bundle head = 84795a34af07b1ea62972cda3676b41b48bb5e48 (agent/660-graftling-0.12.0): PASS
@@ -59,11 +59,11 @@ CHECK 660 B graphtraj Requires-Dist other than graftling identical to 653s wheel
 CHECK 660 B graphtraj requires graftling graftling<0.13,>=0.12.0: includes 0.12.0, excludes 0.11.0 and 0.13.0: PASS
 CHECK 660 B no build/ or __pycache__ in the graphtraj wheel: PASS
 CHECK 660 B <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0 and <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80 hold the wheels with SHA256SUMS and COMMIT: PASS
-CHECK 660 GR the record's candidate fad9c388 is the adoption commit 1cfc1a80 (only scripts/adopt-660/ differs): PASS
+CHECK 660 GR the record's candidate ff72aca3 is the adoption commit 1cfc1a80 (only scripts/adopt-660/ differs): PASS
 CHECK 660 GR the record's graftling wheel is v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
 CHECK 660 GR test interpreter imports graftling 0.12.0 (graftling.__version__ and metadata): PASS (0.12.0)
 CHECK 660 GR test interpreter's graftling 0.12.0's code is in <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
-CHECK 660 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-660-G-20261129T184043)
+CHECK 660 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-660-G-20261129T205532)
 CHECK 660 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS
 CHECK 660 GR G record (v0.12.0 wheel) has no new failure and no ABNORMAL shard: PASS
 CHECK 660 rp remote main == v0.12.0^{} == 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
@@ -71,7 +71,7 @@ CHECK 660 rp remote dev == local dev (84795a34af07b1ea62972cda3676b41b48bb5e48):
 CHECK 660 gh GitHub main = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
 CHECK 660 gh GitHub dev = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
 CHECK 660 gh GitHub v0.12.0^{} = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
-CHECK 660 gh GitHub v0.12.0 is the local annotated tag object: PASS (remote dd66d9b0c5b06e5235374e60fb9291730491a7e6, local dd66d9b0c5b06e5235374e60fb9291730491a7e6)
+CHECK 660 gh GitHub v0.12.0 is the local annotated tag object: PASS (remote f7ca452c231f7f813d3308b34abef7be2870846c, local f7ca452c231f7f813d3308b34abef7be2870846c)
 CHECK 660 C5 uv tool install rc 0: PASS
 CHECK 660 C5 uv tool dir is <SCRATCH>/uvtool-660/tools: PASS
 CHECK 660 C5 graftling.__version__ and importlib.metadata version are 0.12.0: PASS
@@ -180,7 +180,7 @@ CHECK 593 [member 660-x@advisor] no old-name call (mcp__graphtraj__agents, mcp__
 CHECK 660 Nr member called mcp__graphtraj__subagents without error (rec593.py above): PASS
 CHECK 660 Nr the member's reply quotes the child's model claude-opus-5-5: PASS
 CHECK 660 Nr swarm result has agent: PASS (ag-member-1)
-CHECK 660 A no member Worker or swarm batch runs: PASS
+CHECK 660 A no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS
 CHECK 660 A the 4 Antigravity host files are present (I wrote them): PASS
 CHECK 660 A the Antigravity host files still equal V's prediction: PASS
 CHECK 660 A no Antigravity host serves the Harness now (no live channel): PASS
@@ -191,8 +191,8 @@ CHECK 660 Ar the Antigravity host served subagents status: PASS (served ok: [('s
 CHECK 660 Ar the agy session made only read calls (no create, send, resume, interrupt, reply, retire, swarm, ...): PASS (other calls: none)
 CHECK 660 Ar Main continuity unchanged: no Antigravity claim: PASS (last claim now {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'}; before {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
 CHECK 660 Ar the Claude Main 11111111-2222-3333-4444-555555555660 is still the current Main: PASS ({'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
-CHECK 660 Ar no Agent was created and no Agent record's content changed: PASS (new none; content changed none)
-CHECK 660 Ar no member execution started or was resumed (no Runner session file new or changed): PASS (new none; changed none)
+CHECK 660 Ar no Agent was created and no Agent record changed beyond a read's housekeeping (no new execution, no other field): PASS (new none; changed none)
+CHECK 660 Ar no member execution was started or resumed by the agy session (a Runner member Session changed while the Antigravity host served a control call, or one dispatched from antigravity): PASS (none)
 CHECK 660 Ar no notice was queued for the agy conversation (no new Main inbox with records): PASS (new inboxes with records: none)
 CHECK 660 Ar a notice for the Claude Main is still addressed to it (route_notice, read only): PASS ({'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660'})
 CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
@@ -204,8 +204,8 @@ RESULT 660 G/GR: PASS | 52 passed, 3775 deselected | exit: 1 | known non-blockin
 
 ### production now
 graphtraj graftling: 0.1.0 0.12.0
-graphtraj direct_url: {"archive_info": {"hash": "sha256=384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d", "hashes": {"sha256": "384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
-graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea", "hashes": {"sha256": "1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+graphtraj direct_url: {"archive_info": {"hash": "sha256=29959d125ae50d722f3b251a19f72d9f24c81f71a56e0e044d6f7b12cefab87e", "hashes": {"sha256": "29959d125ae50d722f3b251a19f72d9f24c81f71a56e0e044d6f7b12cefab87e"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=81ffe0c2b2b5f0a2f901692a7d6d0d7de62a694aaf53abc8b7589e1a3c58b2bb", "hashes": {"sha256": "81ffe0c2b2b5f0a2f901692a7d6d0d7de62a694aaf53abc8b7589e1a3c58b2bb"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
 CHECK 660 done production graphtraj from wheels-1cfc1a80, graftling 0.12.0 from wheels-0.12.0: PASS
 steps without a raw file: none | CHECK PASS 201 | CHECK not passed 0
 CHECK 660 done every step ran and every CHECK passed: PASS

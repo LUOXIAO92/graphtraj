@@ -3,15 +3,18 @@ host.log <SCRATCH>/project/.graphtraj/antigravity-host/host.log: 3 calls since t
 CHECK 660 Ar the Antigravity host served tasks task_graph: PASS (served ok: [('subagents', 'status'), ('tasks', 'task_graph')])
 CHECK 660 Ar the Antigravity host served subagents status: PASS (served ok: [('subagents', 'status'), ('tasks', 'task_graph')])
 CHECK 660 Ar the agy session made only read calls (no create, send, resume, interrupt, reply, retire, swarm, ...): FAIL (other calls: [('subagents', 'create')])
-CHECK 660 Ar Main continuity unchanged: no Antigravity claim: FAIL (last claim now {'runtime': 'antigravity', 'session': '61530e1b-d1bf-49dd-96ec-c301d4a210f8', 'entry': 'antigravity:first-control'}; before {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
-CHECK 660 Ar the Claude Main 11111111-2222-3333-4444-555555555660 is still the current Main: FAIL ({'runtime': 'antigravity', 'session': '61530e1b-d1bf-49dd-96ec-c301d4a210f8', 'entry': 'antigravity:first-control'})
+CHECK 660 Ar Main continuity unchanged: no Antigravity claim: FAIL (last claim now {'runtime': 'antigravity', 'session': 'd7d5389e-7882-485a-bbde-e9a048994896', 'entry': 'antigravity:first-control'}; before {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
+CHECK 660 Ar the Claude Main 11111111-2222-3333-4444-555555555660 is still the current Main: FAIL ({'runtime': 'antigravity', 'session': 'd7d5389e-7882-485a-bbde-e9a048994896', 'entry': 'antigravity:first-control'})
 RECOVERY: the agy session claimed Main. The open Claude Code process cannot take control back (main-continued). The USER /exits the Claude Main and runs claude --continue; its first control call claims Main again and the notices queued for the agy conversation move to it.
-CHECK 660 Ar no Agent was created and no Agent record's content changed: PASS (new none; content changed none)
-CHECK 660 Ar no member execution started or was resumed (no Runner session file new or changed): FAIL (new ['sessions/660-x@advisor/execution.yml']; changed none)
+what A's snapshot holds, and where the live Claude Main's own activity writes (correction 1):
+  in the snapshot: <SCRATCH>/project/.graphtraj/runner/main-sessions/continuity.jsonl, <SCRATCH>/project/.graphtraj/runner/main-sessions/inbox/*.jsonl and .cursor, .graphtraj/swarm/control/agents/*.json, every file under <SCRATCH>/project/.graphtraj/runner/sessions/, .graphtraj/antigravity-host/host.log
+  NOT in it: the Claude Main's Stop hook and checker records <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_<sha>/ (session.yml, stop-events.jsonl, checks/<child>/), claude-stop-skips.jsonl, and the Claude transcripts (outside the project). The Claude Main's inbox and its cursor are in it, as information only.
+CHECK 660 Ar no Agent was created and no Agent record changed beyond a read's housekeeping (no new execution, no other field): PASS (new none; changed none)
+CHECK 660 Ar no member execution was started or resumed by the agy session (a Runner member Session changed while the Antigravity host served a control call, or one dispatched from antigravity): FAIL ({'660-x@advisor': ['execution.yml']})
 CHECK 660 Ar no notice was queued for the agy conversation (no new Main inbox with records): PASS (new inboxes with records: none)
 the Claude Main inbox efb7de7dd4e7936ac6008fb84946b98c2c33371c7c98a7064df9861a35f04f36.jsonl: before None, now None (lines, cursor; information)
-CHECK 660 Ar a notice for the Claude Main is still addressed to it (route_notice, read only): FAIL ({'runtime': 'antigravity', 'session': '61530e1b-d1bf-49dd-96ec-c301d4a210f8'})
-[Main 11111111-2222-3333-4444-555555555660] scanned 1 file(s); split: after 2026-11-29T09:41:36Z (1795945296)
+CHECK 660 Ar a notice for the Claude Main is still addressed to it (route_notice, read only): FAIL ({'runtime': 'antigravity', 'session': 'd7d5389e-7882-485a-bbde-e9a048994896'})
+[Main 11111111-2222-3333-4444-555555555660] scanned 1 file(s); split: after 2026-11-29T11:56:27Z (1795953387)
 [Main 11111111-2222-3333-4444-555555555660] calls at or before the split (not judged): {'mcp__graphtraj__subagents': 2, 'mcp__graphtraj__tasks': 1}
 [Main 11111111-2222-3333-4444-555555555660] undated calls (no record time in any file): none
 [Main 11111111-2222-3333-4444-555555555660] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []

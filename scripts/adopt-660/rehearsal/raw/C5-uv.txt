@@ -3,8 +3,8 @@ Downloading cpython-3.14.7-macos-aarch64-none (download) (25.3MiB)
 Resolved 3 packages in 67ms
    Building graftling @ git+file://<SCRATCH>/origin.git@84795a34af07b1ea62972cda3676b41b48bb5e48
       Built graftling @ git+file://<SCRATCH>/origin.git@84795a34af07b1ea62972cda3676b41b48bb5e48
-Prepared 3 packages in 315ms
-Installed 3 packages in 3ms
+Prepared 3 packages in 327ms
+Installed 3 packages in 4ms
  + graftling==0.12.0 (from git+file://<SCRATCH>/origin.git@84795a34af07b1ea62972cda3676b41b48bb5e48)
  + pyyaml==6.0.4
  + websockets==16.1.1

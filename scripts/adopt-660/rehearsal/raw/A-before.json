@@ -12,6 +12,9 @@
  "agents_raw": {
   "ag-1.json": "f9dffc6169330fed83d659442ae29893c9eed1cd41360d93146c2ca97fe7876d"
  },
+ "agents_ident": {
+  "ag-1.json": "d769f46f2accbe06b7920656bf483a0ba91a05b52a5ed37f2ce53a8ea07fc5ac"
+ },
  "sessions": {},
  "host_log_size": 0
 }

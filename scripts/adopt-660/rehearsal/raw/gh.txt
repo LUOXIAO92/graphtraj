@@ -1,5 +1,5 @@
-GitHub: 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/dev | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/main | dd66d9b0c5b06e5235374e60fb9291730491a7e6	refs/tags/v0.12.0 | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/tags/v0.12.0^{}
+GitHub: 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/dev | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/main | f7ca452c231f7f813d3308b34abef7be2870846c	refs/tags/v0.12.0 | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/tags/v0.12.0^{}
 CHECK 660 gh GitHub main = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
 CHECK 660 gh GitHub dev = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
 CHECK 660 gh GitHub v0.12.0^{} = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
-CHECK 660 gh GitHub v0.12.0 is the local annotated tag object: PASS (remote dd66d9b0c5b06e5235374e60fb9291730491a7e6, local dd66d9b0c5b06e5235374e60fb9291730491a7e6)
+CHECK 660 gh GitHub v0.12.0 is the local annotated tag object: PASS (remote f7ca452c231f7f813d3308b34abef7be2870846c, local f7ca452c231f7f813d3308b34abef7be2870846c)

@@ -1,9 +1,11 @@
 members_idle [A]: Task 660's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
-guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
-guard: zombies (information): 0
-guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+a_guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/runner/sessions/660-x@advisor tok 1
+a_guard: zombies (information): 0
+a_guard: the live Claude Main's own host (NON-BLOCKING, information): pid 15330, parent 15320: claude --continue (ps FIXTURE: the live Claude Main)
+a_guard: BLOCKING 0 (nothing else uses <SCRATCH>/project/.venv-runtime)
 members_idle [A]: no member execution is active: PASS
-CHECK 660 A no member Worker or swarm batch runs: PASS
+CHECK 660 A no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS
 CHECK 660 A the 4 Antigravity host files are present (I wrote them): PASS
 EQUAL   .agents/plugins/graphtraj/hooks.json
 EQUAL   .agents/plugins/graphtraj/mcp_config.json

@@ -254,7 +254,7 @@ adopt)
   AS=$STOPS/a-stray; mkdir -p $AS && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $AS/ || exit 1
   print -l -- $LIVEMAIN "15400 15320 S $FRT/bin/python -P -m graphtraj.runtimes.antigravity.host serve --config $FH/.graphtraj/antigravity-host/config.json (ps FIXTURE: a stray Antigravity host)" > $SB/ps.txt
   run $AS "STOP: A with the live Main's host AND a stray Antigravity host using production (expected STOP)" zsh $S A
-  print -l -- $LIVEMAIN "15500 15320 S+ $FRT/bin/python -m graphtraj.runtimes.claude.host serve --config $FH/.graphtraj/claude-host/config.json (ps FIXTURE: a SECOND Claude host)" > $SB/ps.txt
+  print -l -- $LIVEMAIN "15500 15320 S+ $FRT/bin/python -m graphtraj.runtimes.claude.host serve --config $FH/.graphtraj/claude-host/config.json" > $SB/ps.txt
   AS2=$STOPS/a-second-host; mkdir -p $AS2 && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $AS2/ || exit 1
   run $AS2 "STOP: A with a second Claude host (expected STOP: none exempt)" zsh $S A
   print -l -- $LIVEMAIN > $SB/ps.txt

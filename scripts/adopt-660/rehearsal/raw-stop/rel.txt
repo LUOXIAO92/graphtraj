@@ -1,2 +1,2 @@
-before: dev cba20054f3df301fe24c859e4cbdaada41c245cc (in <SCRATCH>/gdev) | main 67b0fe9aacc868c9c6b5a2818adc8449514221c4 (in <SCRATCH>/g) | v0.12.0 absent
-STOP: graftling dev is cba20054f3df301fe24c859e4cbdaada41c245cc, no longer ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 (moved since dispatch: cba2005 dev moved (rehearsal);). Requirement 2 needs dev AND main at the release commit, so rel does not merge. Nothing changed. Main tells the Leader.
+before: dev e2eb8f2e2eb40bffee94bace3a9d2ff23e80ca2e (in <SCRATCH>/gdev) | main 67b0fe9aacc868c9c6b5a2818adc8449514221c4 (in <SCRATCH>/g) | v0.12.0 absent
+STOP: graftling dev is e2eb8f2e2eb40bffee94bace3a9d2ff23e80ca2e, no longer ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 (moved since dispatch: e2eb8f2 dev moved (rehearsal);). Requirement 2 needs dev AND main at the release commit, so rel does not merge. Nothing changed. Main tells the Leader.

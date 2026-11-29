@@ -29,3 +29,10 @@ Paste each prompt as one line:
 
 Then Main, in the Claude Main (arguments INLINE, never arguments_file):
 [A-c] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print only whether it returned an error.
+
+FOR MAIN (correction 1), between A and Ar:
+- After printing this, Main ENDS ITS TURN and does nothing in the project until the USER says "agy closed": no
+  subagents or tasks call, no step, no Bash in the Harness.
+- The turn end runs 655's completion check (a real checker fork). If it comes back actionable and Main is continued,
+  Main only acknowledges that it is waiting for the USER's agy check and ends the turn again; it starts nothing.
+- After "agy closed": [A-c] (above), then: zsh <Harness>/.graphtraj/core/worktrees/660-antigravity-release-and-adoption/scripts/adopt-660/steps.zsh Ar

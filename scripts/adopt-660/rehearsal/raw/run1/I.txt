@@ -3,9 +3,9 @@ guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
 guard: zombies (information): 0
 guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
 members_idle [I]: no member execution is active: PASS
-I start 2026-11-29 18:41:23
+I start 2026-11-29 20:56:13
 other backups before the install (never written):
-  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795945230 | entries 3
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953320 | entries 3
 
 ### backup: venv (manifest + cp -Rp), hook copy, entry files (mode 600), the tools R needs; COMPLETE marker
 manifest <SCRATCH>/scr/backup/venv.manifest: 1009 entries
@@ -39,8 +39,8 @@ Installing collected packages: graphtraj, graftling
 
 Successfully installed graftling-0.12.0 graphtraj-0.1.0
 CHECK 660 I one pip install of both wheels (graphtraj 1cfc1a80, graftling v0.12.0): PASS
-graphtraj direct_url: {"archive_info": {"hash": "sha256=384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d", "hashes": {"sha256": "384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
-graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea", "hashes": {"sha256": "1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+graphtraj direct_url: {"archive_info": {"hash": "sha256=29959d125ae50d722f3b251a19f72d9f24c81f71a56e0e044d6f7b12cefab87e", "hashes": {"sha256": "29959d125ae50d722f3b251a19f72d9f24c81f71a56e0e044d6f7b12cefab87e"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=81ffe0c2b2b5f0a2f901692a7d6d0d7de62a694aaf53abc8b7589e1a3c58b2bb", "hashes": {"sha256": "81ffe0c2b2b5f0a2f901692a7d6d0d7de62a694aaf53abc8b7589e1a3c58b2bb"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
 CHECK 660 I graphtraj direct_url is wheels-1cfc1a80: PASS
 CHECK 660 I graftling direct_url is wheels-0.12.0: PASS
 CHECK 660 I graftling 0.11.0 dist-info gone: PASS
@@ -101,5 +101,5 @@ CHECK 660 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python 
 CHECK 660 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
 CHECK 660 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
 other backups after the install:
-  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795945230 | entries 3
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953320 | entries 3
 CHECK 660 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS

@@ -12,6 +12,14 @@
  "agents_raw": {
   "ag-1.json": "901bde782dcba44cc6fa3d083bc98579de01baa0e87e9c1773d5ef9242d04a42"
  },
- "sessions": {},
- "host_log_size": 877
+ "agents_ident": {
+  "ag-1.json": "d769f46f2accbe06b7920656bf483a0ba91a05b52a5ed37f2ce53a8ea07fc5ac"
+ },
+ "sessions": {
+  "sessions/660-x@advisor/budget-timer.yml": [
+   15,
+   1795953382478544063
+  ]
+ },
+ "host_log_size": 876
 }

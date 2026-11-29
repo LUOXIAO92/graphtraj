@@ -4,9 +4,9 @@ Worktree: <Harness>/.graphtraj/core/worktrees/659-antigravity-host-real-acceptan
 CHECK 659 preflight-zsh: PASS (zsh 5.9)
 CHECK 659 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 659 preflight-graftling: PASS (graftling base 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a in <Harness>/graftling: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657))
-CHECK 659 preflight-bundle: PASS (graftling-659.bundle sha256 0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747 (expected 0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747), verifies against <Harness>/graftling (needs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a), head 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b agent/659-antigravity-host-real-acceptance)
+CHECK 659 preflight-bundle: PASS (graftling-659.bundle sha256 09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e (expected 09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e), verifies against <Harness>/graftling (needs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a), head ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 agent/659-antigravity-host-real-acceptance)
 CHECK 659 preflight-graphtraj: PASS (GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5: 658: GraphTraj Antigravity Main host (subagents + tasks), Main continuity, elicitation app)
-  (this Worktree's HEAD 74d03915; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
+  (this Worktree's HEAD 153d6a91; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
 CHECK 659 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
   agy on PATH (lookup only, not executed): not found
   claude on PATH (lookup only, not executed): not found; <HOME>/.local/bin/claude: absent

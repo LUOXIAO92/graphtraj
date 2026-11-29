@@ -1,10 +1,16 @@
 # Task 659: real acceptance of the two Google Antigravity hosts
 
 The hosts under test: graftling's independent Antigravity host and GraphTraj's Antigravity Main host
-(GraphTraj dev `656cd373`, Task 658). The graftling installed is `75f2b6da`: 657's host on graftling dev
-`5bdcd37` plus 659's two fixes. `eead6ddc` handles agy's `toolSummary`; `75f2b6da` makes the host serve
-only the agy session's first conversation, which denies a native subagent. Both come in
-`graftling-659.bundle`, sha256 `0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747`, range
+(GraphTraj dev `656cd373`, Task 658). The graftling installed is `ebf20b4e`: 657's host on graftling dev
+`5bdcd37` plus 659's three fixes:
+- `eead6ddc` handles agy's `toolSummary`;
+- `75f2b6da` makes the host serve only the agy session's first conversation, which denies a native
+  subagent;
+- `ebf20b4e` lets that conversation's first prompted `PreToolUse` bind it too, because agy can run
+  `SessionStart` before the host listens.
+
+All three come in `graftling-659.bundle`, sha256
+`09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e`, range
 `5bdcd37..agent/659-antigravity-host-real-acceptance`. Specification:
 `docs/specs/antigravity-host-support.md`, Testing Decisions item 2 points 1-4, red line D1.3.
 
@@ -23,8 +29,11 @@ records afterwards. The Antigravity IDE and the Antigravity 2.0 desktop app are 
 4. Main: `zsh scripts/verify-659/steps.zsh judge`, then `zsh scripts/verify-659/steps.zsh cleanup`.
 
 setup can run again over the projects and venv it made (no agy session may be open in them): it
-removes both projects first, so judge sees only the new session. Keep an earlier session's records
-before re-running (Main kept the first run's in the Task's `realhost/evidence-g1/`).
+removes both projects first, so judge sees only the new session. judge's copies in
+`evidence/live/` survive a re-run: setup and judge rename an earlier run's `g`, `t` and
+`setup-facts.txt` to `<name>.before-<time>` and never remove or overwrite them. The projects
+themselves are not kept, so copy anything else you need first (Main kept the earlier runs in the
+Task's `realhost/`).
 
 **The first real session (graftling 5bdcd37).** Every host call was refused with `authority-denied`
 ("No matching current native call association"). agy adds a `toolSummary` to the hook's tool arguments,
@@ -36,7 +45,12 @@ confirmed and contradicted.
 agy process. Its hook input had no parent marker and an empty `lastUserInput`. With only the
 `toolSummary` fix it would have been served, and in GraphTraj would have claimed Main. graftling
 `75f2b6da` serves only the first conversation whose `SessionStart` reached the host with your prompt.
-**So do not start a second conversation inside agy during these steps.** It would be denied as well
+
+**Second run (graftling 75f2b6da).** Project 1 passed every check, the subagent included. In project 2,
+agy ran the top-level `SessionStart` before GraphTraj's host listened. The hook does not wait, so that
+start never reached the host, nothing was bound, and every call was denied. graftling `ebf20b4e` also
+binds at the first `PreToolUse` that carries your prompt; a subagent's hooks carry none. The second
+run's records are in the Task's `realhost/` (r2). **So do not start a second conversation inside agy during these steps.** It would be denied as well
 (a documented limit). If you need a fresh conversation, exit agy and start it again.
 
 **Why setup needs a model id.** GraphTraj's `subagents create` runs a project role, and GraphTraj's
@@ -176,8 +190,12 @@ the same projects and venv. The expected verdicts:
   real session;
 - `prev-graftling` (graftling eead6ddc, `V659_GRAFTLING=prev`): FAIL on criterion 4 in both projects.
   The real-shape subagent is served and makes an Agent, and in GraphTraj claims Main;
-- `good` (the bundle's head): PASS.
+- `r2-graftling` (graftling 75f2b6da, `V659_GRAFTLING=r2`): FAIL in both projects. The stand-in runs the
+  top-level `SessionStart` before the server starts, as the second run did, so nothing is bound;
+- `good` (the bundle's head): PASS. A second judge run over the same evidence renames the first one aside
+  (`good-evidence-listing.txt`).
 
-The native subagent is the one step 6 really produced: its own conversation in the same process, no
-parent marker, an empty `lastUserInput`. Outputs, scrubbed of this machine's paths and the model id,
+The native subagent is the one step 6 and the second run really produced: its own conversation in the
+same process, no parent marker, an empty `lastUserInput`. The top-level `SessionStart` runs before the
+host listens. Outputs, scrubbed of this machine's paths and the model id,
 are in `rehearsal/`.

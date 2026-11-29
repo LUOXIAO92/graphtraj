@@ -2,7 +2,8 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 659 Main-run steps: prepare, and afterwards judge, the real acceptance of Google Antigravity's two hosts in the
 # user's OWN interactive `agy` CLI session: graftling's independent host (graftling GNEW = 657's host on dev GBASE plus
-# 659's two fixes, GPREV for agy's toolSummary and GNEW serving only the agy session's first conversation, from
+# 659's three fixes: GPREV for agy's toolSummary, GR2 serving only the agy session's first conversation, and GNEW
+# binding that conversation at its first prompted PreToolUse too (SessionStart may run before the host listens), from
 # graftling-659.bundle next to this file) and
 # GraphTraj's Main host (GraphTraj TCOMMIT, Task 658). The user's session itself is in README.md ("The user's
 # session"); setup prints it with the real paths.
@@ -47,11 +48,13 @@
 # Credentials: every started process gets an ALLOWLIST environment (clean(): HOME USER PATH TERM TMPDIR LANG);
 # cred_guard STOPs if a credential- or provider-like name is in it (names only; GEMINI_, GOOGLE_ and ANTIGRAVITY_
 # included). No step reads or writes a credential or the user's Antigravity or Claude settings.
-# Evidence: scripts/verify-659/evidence/ (git-ignored by scripts/verify-659/.gitignore); no tracked file changes.
+# Evidence: scripts/verify-659/evidence/ (git-ignored by scripts/verify-659/.gitignore); no tracked file changes. A
+# re-run of setup or judge renames an earlier run's evidence (<name>.before-<time>); nothing removes or overwrites it.
 # Rehearsal knobs (Engineer only; Main leaves them unset): V659_G (graftling repository), V659_ROOT (venv root),
 # V659_PG, V659_PT (the projects), V659_EVIDENCE (evidence root), V659_DEPS (a directory holding the dependencies,
-# used offline through a .pth file instead of PyPI), V659_GRAFTLING=base|prev (install GBASE, which the
-# first real session ran, or GPREV, which serves a native subagent, instead of the bundle's GNEW).
+# used offline through a .pth file instead of PyPI), V659_GRAFTLING=base|prev|r2 (install GBASE, which
+# the first real session ran, GPREV, which serves a native subagent, or GR2, which the second real session ran and
+# which needs SessionStart to reach the host, instead of the bundle's GNEW).
 # No zsh special parameter name is used as a variable (path is used only as zsh's PATH array).
 emulate -L zsh
 setopt pipe_fail no_unset extended_glob
@@ -68,13 +71,15 @@ CONDA=$HOME/miniconda3/bin/python3.13               # builds the wheels and crea
 G=${V659_G:-$H/graftling}
 GBASE=5bdcd37a3f5aa65caa691ebea27af26593dc4a0a      # graftling dev: 657's Antigravity host
 GPREV=eead6ddcc6aba5f175407305a54e2320929e0aeb      # 659's first fix (agy's toolSummary), parent GBASE
-GNEW=75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b       # 659's second fix (one served conversation), parent GPREV; BUNDLE's head
+GR2=75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b        # 659's second fix (one served conversation), parent GPREV
+GNEW=ebf20b4e02ebc9507e0bd6abcee172a83e36abe6       # 659's third fix (a prompted PreToolUse binds too), parent GR2; BUNDLE's head
 GBRANCH=agent/659-antigravity-host-real-acceptance
 BUNDLE=$SD/graftling-659.bundle
-BSHA=0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747
+BSHA=09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e
 GCOMMIT=$GNEW                                       # what setup installs
 [[ ${V659_GRAFTLING:-} == base ]] && GCOMMIT=$GBASE # rehearsal only: the graftling the first real session ran
 [[ ${V659_GRAFTLING:-} == prev ]] && GCOMMIT=$GPREV # rehearsal only: toolSummary fixed, native subagent served
+[[ ${V659_GRAFTLING:-} == r2 ]] && GCOMMIT=$GR2     # rehearsal only: binds only at SessionStart (the second real run)
 TCOMMIT=656cd373d8bfaa0083397be844718a4bc54131c5    # GraphTraj dev: 658's Antigravity Main host (657 at f33d8ba3)
 ROOT=${V659_ROOT:-$H/tmp/659}
 VENV=$ROOT/venv
@@ -90,6 +95,11 @@ GCHANNEL=$PG/.agents-control/live/channel.json
 TCHANNEL=$PT/.graphtraj/antigravity-host/live/channel.json
 
 next() { print -- "\n==> next (paste as is): $*"; }
+keep_aside() {  # an earlier run's evidence is renamed, never removed or overwritten
+  [[ -e $1 ]] || return 0
+  local aside=$1.before-$(date +%Y%m%dT%H%M%S)
+  mv $1 $aside && print -r -- "evidence of an earlier run kept as $aside"
+}
 say()  { print -- "\n### $*"; }
 clean() {
   env -i HOME=$HOME USER=${USER:-} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"
@@ -167,15 +177,15 @@ setup)
   [[ $MODEL == [A-Za-z0-9._:-]## ]] || { print -r -- "STOP: setup needs one argument: the Claude model id the user agreed (see preflight's NOTE)"; print -r -- ''; print -r -- "VERDICT 659 setup: FAIL (no model given; nothing was changed)"; exit 2; }
   preflight || { print -r -- ''; print -r -- "VERDICT 659 setup: FAIL (preflight failed; nothing was changed)"; exit 1; }
   fails=0
-  mkdir -p $EV; : > $EV/setup-facts.txt
+  mkdir -p $EV; keep_aside $EV/setup-facts.txt; : > $EV/setup-facts.txt
   say "candidates: wheels from git archive of $GCOMMIT and $TCOMMIT, venv $VENV"
   mark $ROOT; rm -rf $ROOT/graftling.git $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels $VENV; mkdir -p $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels
   # The bundle is fetched into a scratch bare clone that borrows $G's objects; $G's refs are never written.
   gg clone -q --bare --shared --template= $G $ROOT/graftling.git \
     && gg -C $ROOT/graftling.git fetch -q $BUNDLE "refs/heads/${GBRANCH}:refs/heads/${GBRANCH}"; r=$?
   [[ $r == 0 && $(gg -C $ROOT/graftling.git rev-parse "refs/heads/$GBRANCH" 2>/dev/null) == $GNEW \
-     && $(gg -C $ROOT/graftling.git rev-list "$GBASE..$GNEW" 2>/dev/null | tr '\n' ' ') == "$GNEW $GPREV " ]]; r=$?
-  ck $r setup-bundle "bundle fetched into $ROOT/graftling.git: $GBRANCH = $GNEW; $GBASE..$GNEW is exactly $GPREV, $GNEW"; (( fails += r ))
+     && $(gg -C $ROOT/graftling.git rev-list "$GBASE..$GNEW" 2>/dev/null | tr '\n' ' ') == "$GNEW $GR2 $GPREV " ]]; r=$?
+  ck $r setup-bundle "bundle fetched into $ROOT/graftling.git: $GBRANCH = $GNEW; $GBASE..$GNEW is exactly $GPREV, $GR2, $GNEW"; (( fails += r ))
   gg -C $ROOT/graftling.git archive $GCOMMIT | tar -x -C $ROOT/src-graftling && gg -C $WT archive $TCOMMIT | tar -x -C $ROOT/src-graphtraj; r=$?
   ck $r setup-sources "git archive of graftling $GCOMMIT and GraphTraj $TCOMMIT into $ROOT"; (( fails += r ))
   for v in $ROOT/src-graftling $ROOT/src-graphtraj; do
@@ -262,7 +272,7 @@ judge)
     if [[ $v == g ]]; then proj=$PG plug=graftling channel=$GCHANNEL tools=(subagents)
     else proj=$PT plug=graphtraj channel=$TCHANNEL tools=(subagents tasks); fi
     say "judge $v: $proj"
-    rm -rf $EV/$v; mkdir -p $EV/$v
+    keep_aside $EV/$v; mkdir -p $EV/$v
     [[ -d $proj && ! -e $channel ]]; r=$?
     ck $r ${v}0-ended "project present, host channel gone (the session ended): $([[ -e $channel ]] && print 'channel LIVE' || print gone)"; (( fails += r ))
     helper judge $v $plug $plug $proj $proj/659-session.txt $EV/$v $tools 2>&1 | tee $EV/$v/judgement.txt

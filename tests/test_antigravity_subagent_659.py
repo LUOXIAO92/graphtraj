@@ -60,3 +60,27 @@ def test_a_native_subagent_cannot_be_served_or_claim_main(tmp_path: Path) -> Non
         assert current_main(runner)['session'] == top
     finally:
         assert host.end() == 0, host.log()
+
+
+def test_a_sessionstart_that_never_reached_the_host_still_lets_main_in_and_keeps_the_subagent_out(tmp_path: Path) -> None:
+    """659 r2: agy ran the top-level SessionStart before this host listened, so it never reached the host. The
+    first prompted PreToolUse binds the conversation and its control call claims Main; the native subagent that
+    follows (empty lastUserInput, its start reaching the host) is denied and claims nothing."""
+    project, home = graphtraj_project(tmp_path)
+    runner = runner_directory(project)
+    host = StandInAntigravity(project, home, {})
+    try:
+        top, sub = str(uuid4()), str(uuid4())
+        control = execute('interrupt', agent='leader@l1')
+        decision, status = call(host, top, 'the user prompt', execute('status'))
+        assert decision == {'decision': 'allow'} and not status['isError'], status
+        decision, _ = call(host, top, 'the user prompt', control)
+        assert decision == {'decision': 'allow'}
+        assert (current_main(runner)['runtime'], current_main(runner)['session']) == ('antigravity', top)
+        assert host.hook('SessionStart', agy('SessionStart', sub, project, '')) == {}
+        decision, result = call(host, sub, '', control)
+        assert decision['decision'] == 'deny' and 'not the top-level conversation' in decision['reason'], decision
+        assert result['structuredContent']['error']['code'] == 'authority-denied'
+        assert current_main(runner)['session'] == top
+    finally:
+        assert host.end() == 0, host.log()

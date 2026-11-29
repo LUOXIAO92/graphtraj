@@ -13,10 +13,14 @@ README's prompts of the user's session for that project and writes what the user
 Hook inputs have the shape the real agy CLI session sent (Task 659 capture): the same keys,
 toolCall {args, id, name} with agy's toolSummary added to args (not to the MCP arguments),
 PostToolUse with error, and Stop after every turn. The native subagent is the real one: its own
-conversation in the same process, the same keys, no parent marker, an empty lastUserInput.
+conversation in the same process, the same keys, no parent marker, an empty lastUserInput. As in
+659's second real run, the top-level SessionStart runs before the host listens (here: before the
+server starts), so it reaches no host.
 
-variant is a label only (the sequence is the same); the rehearsal runs it against three graftlings:
-         good            the bundle's head: judge must PASS
+variant is a label only (the sequence is the same); the rehearsal runs it against four graftlings:
+         good            the bundle's head ebf20b4e: judge must PASS
+         r2-graftling    75f2b6da (V659_GRAFTLING=r2): nothing is bound, every call is denied, as
+                         in project 2 of the second real run; judge FAILs
          prev-graftling  eead6ddc (V659_GRAFTLING=prev): the subagent is served, judge FAILs criterion 4
          old-graftling   5bdcd37 (V659_GRAFTLING=base): every call refused, as in the first real session
 """
@@ -42,8 +46,7 @@ def say(text: str) -> None:
     session_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
-server = subprocess.Popen([entry['command'], *entry['args']], cwd=entry['cwd'], stdin=subprocess.PIPE,
-                          stdout=subprocess.PIPE, text=True)
+server = None
 replies, lock, changed = {}, threading.Lock(), threading.Condition()
 
 
@@ -56,7 +59,14 @@ def read() -> None:
             changed.notify_all()
 
 
-threading.Thread(target=read, daemon=True).start()
+def start_server() -> None:
+    """Start the plugin's MCP server as agy does, and read its replies."""
+    global server
+    server = subprocess.Popen([entry['command'], *entry['args']], cwd=entry['cwd'], stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, text=True)
+    threading.Thread(target=read, daemon=True).start()
+
+
 counter = [0]
 
 
@@ -128,10 +138,13 @@ def execute(feature: str, **arguments) -> dict:
 
 
 top, sub = str(uuid.uuid4()), str(uuid.uuid4())
+# 659 r2: agy ran the top-level SessionStart before the host listened, so it reached no host. Here it runs
+# before the server even starts, which makes that deterministic; only the first prompted PreToolUse can bind.
+run_hooks('SessionStart', base('SessionStart', top))
+start_server()
 rpc('initialize', {'protocolVersion': '2025-06-18', 'capabilities': {}})
 listed = [tool['name'] for tool in rpc('tools/list', {})['result']['tools']]
 say(f'(stand-in) tools listed by the server: {listed}')
-run_hooks('SessionStart', base('SessionStart', top))
 turn_end(top)                                    # step 0: no tool call
 call(top, 'subagents', {'action': 'discover'})
 if plugin == 'graphtraj':

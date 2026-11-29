@@ -3,4 +3,6 @@ graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_cal
 graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
 graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_native_subagent_without_any_parent_marker_is_denied_and_never_served
 graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_only_the_first_conversation_of_the_agy_session_is_served
-graftling 5bdcd37: 5 failed, 33 passed in 10.64s
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_sessionstart_before_the_host_listens_still_lets_the_top_level_conversation_in
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_subagent_calling_before_its_parent_reached_the_host_binds_nothing
+graftling 5bdcd37: 7 failed, 33 passed in 10.01s

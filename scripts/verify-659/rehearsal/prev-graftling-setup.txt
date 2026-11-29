@@ -4,10 +4,10 @@ Worktree: <Harness>/.graphtraj/core/worktrees/659-antigravity-host-real-acceptan
 CHECK 659 preflight-zsh: PASS (zsh 5.9)
 CHECK 659 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 659 preflight-graftling: PASS (graftling base 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a in <Harness>/graftling: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657))
-CHECK 659 preflight-bundle: PASS (graftling-659.bundle sha256 0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747 (expected 0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747), verifies against <Harness>/graftling (needs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a), head 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b agent/659-antigravity-host-real-acceptance)
-  REHEARSAL: V659_GRAFTLING=prev, setup installs graftling eead6ddcc6aba5f175407305a54e2320929e0aeb instead of the bundle's 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b
+CHECK 659 preflight-bundle: PASS (graftling-659.bundle sha256 09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e (expected 09c97ffce89c33173851367e81083f87dc343e87227790ae0ab28e5d7733128e), verifies against <Harness>/graftling (needs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a), head ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 agent/659-antigravity-host-real-acceptance)
+  REHEARSAL: V659_GRAFTLING=prev, setup installs graftling eead6ddcc6aba5f175407305a54e2320929e0aeb instead of the bundle's ebf20b4e02ebc9507e0bd6abcee172a83e36abe6
 CHECK 659 preflight-graphtraj: PASS (GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5: 658: GraphTraj Antigravity Main host (subagents + tasks), Main continuity, elicitation app)
-  (this Worktree's HEAD 74d03915; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
+  (this Worktree's HEAD 153d6a91; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
 CHECK 659 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
   agy on PATH (lookup only, not executed): not found
   claude on PATH (lookup only, not executed): not found; <HOME>/.local/bin/claude: absent
@@ -20,11 +20,11 @@ CHECK 659 preflight-no-live-host: PASS (<TMPDIR>/r659/graftling-659/.agents-cont
 CHECK 659 preflight-no-live-host: PASS (<TMPDIR>/r659/graphtraj-659/.graphtraj/antigravity-host/live/channel.json absent)
 
 ### candidates: wheels from git archive of eead6ddcc6aba5f175407305a54e2320929e0aeb and 656cd373d8bfaa0083397be844718a4bc54131c5, venv <TMPDIR>/r659/root/venv
-CHECK 659 setup-bundle: PASS (bundle fetched into <TMPDIR>/r659/root/graftling.git: agent/659-antigravity-host-real-acceptance = 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b; 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a..75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b is exactly eead6ddcc6aba5f175407305a54e2320929e0aeb, 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b)
+CHECK 659 setup-bundle: PASS (bundle fetched into <TMPDIR>/r659/root/graftling.git: agent/659-antigravity-host-real-acceptance = ebf20b4e02ebc9507e0bd6abcee172a83e36abe6; 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a..ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 is exactly eead6ddcc6aba5f175407305a54e2320929e0aeb, 75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b, ebf20b4e02ebc9507e0bd6abcee172a83e36abe6)
 CHECK 659 setup-sources: PASS (git archive of graftling eead6ddcc6aba5f175407305a54e2320929e0aeb and GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5 into <TMPDIR>/r659/root)
 CHECK 659 setup-wheels: PASS (graftling-0.11.0-py3-none-any.whl graphtraj-0.1.0-py3-none-any.whl)
-wheel graftling-0.11.0-py3-none-any.whl sha256 eb71596238b606fd38a8e18e7e0a315bc383db6a966bf0942f5b154e8c0cee62
-wheel graphtraj-0.1.0-py3-none-any.whl sha256 460994de020de3661f9e897f9676593e36c4ef930745d4f8104b12eb5e5dc2df
+wheel graftling-0.11.0-py3-none-any.whl sha256 57fe82e3431abdc0b3bd0c71fcc6144796129200753ebcb132f5fbc2a009757d
+wheel graphtraj-0.1.0-py3-none-any.whl sha256 ce513151b86accff94a8dd0042da14b5d2312ca372f410865c476d841d2b1892
 CHECK 659 setup-venv: PASS (<HOME>/miniconda3/bin/python3.13 -m venv <TMPDIR>/r659/root/venv)
 CHECK 659 setup-import: PASS (0.11.0 <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graftling/__init__.py <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py)
 CHECK 659 setup-installed-graftling: PASS (installed graftling/ vs eead6ddcc6aba5f175407305a54e2320929e0aeb src/graftling: 0 differences)

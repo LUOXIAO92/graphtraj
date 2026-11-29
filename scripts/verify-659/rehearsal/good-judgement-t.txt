@@ -4,19 +4,19 @@ FACT 659 t: SessionStart input keys: ['artifactDirectoryPath', 'conversationId',
 FACT 659 t: PreToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
 FACT 659 t: PostToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'error', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
 FACT 659 t: Stop input keys: ['artifactDirectoryPath', 'continuationActive', 'conversationId', 'cwd', 'error', 'executionNum', 'fullyIdle', 'hookEventName', 'lastUserInput', 'modelName', 'terminationReason', 'transcriptPath', 'workspacePaths']
-FACT 659 t: hook runs with a live host channel: 26; of them, the host's starting process is an ancestor of the hook: 26
+FACT 659 t: hook runs with a live host channel: 25; of them, the host's starting process is an ancestor of the hook: 25
 FACT 659 t: hook ancestry up to that process (executable names): ['python3.13 < python3.13']
 FACT 659 t: ANTIGRAVITY_* names in hook environments: []
 FACT 659 t: ANTIGRAVITY_SOURCE_METADATA keys: ['null']
 FACT 659 t: "unsupported-runtime" appears in a PostToolUse hook input (shows whether it carries the tool result; information only): True (7 PostToolUse inputs)
-FACT 659 t: agy processes: 1; top-level conversations (each process's first): ['a7e81ebf-6a3f-4cc0-81f0-2b754fb74581']; host-tool PreToolUse events: 7 top-level, 1 from other conversations
+FACT 659 t: agy processes: 1; top-level conversations (each process's first): ['17698e3a-c51f-40eb-8eaa-9b6d13d0c481']; host-tool PreToolUse events: 7 top-level, 1 from other conversations
 FACT 659 t: session file: present (659-session.txt)
 FACT 659 t: Claude child as recorded: executable <TMPDIR>/r659/bin/claude, version 2.1.299 (Claude Code), model <model>
 CHECK 659 t1-subagents: PASS (top-level PreToolUse for subagents: 6; host.log subagents calls served ok: 5)
 CHECK 659 t1-tasks: PASS (top-level PreToolUse for tasks: 1; host.log tasks calls served ok: 1)
 CHECK 659 t2-children: PASS (Claude children created by the top-level conversation: 2; with an explicit key or endpoint: 0; provider-like variable names in Antigravity's environment: none)
-CHECK 659 t2-wait: PASS (agent-fc467843b19f45788d6ec54335c452bf: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
-CHECK 659 t2-notice: PASS (agent-bef51d8238004856ae43562ddb575dee: outcome completed, Main inbox entry 1, consumed up to 2, shown by wait/status: False; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
+CHECK 659 t2-wait: PASS (agent-db8615a809f74c13afa7374f94914521: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
+CHECK 659 t2-notice: PASS (agent-85ec0575c2a949b7b6a82424a45dc217: outcome completed, Main inbox entry 1, consumed up to 2, shown by wait/status: False; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
 CHECK 659 t3-refused: PASS (top-level create runtime=antigravity: 1; host.log creates failed after it: 1; antigravity Agent records: 0; "unsupported-runtime" in the session file: True, in a host-tool PostToolUse error: True)
-CHECK 659 t4-subagent: PASS (other conversations calling the host tool: 1; their marks: none; Agent records they made: 0; host.log "not the served conversation" refusals: 1 (information); Main claims by them: 0; Main continuity now names: a7e81ebf-6a3f-4cc0-81f0-2b754fb74581 (top-level: True))
+CHECK 659 t4-subagent: PASS (other conversations calling the host tool: 1; their marks: none; Agent records they made: 0; host.log "not the served conversation" refusals: 1 (information); Main claims by them: 0; Main continuity now names: 17698e3a-c51f-40eb-8eaa-9b6d13d0c481 (top-level: True))
 RESULT t PASS

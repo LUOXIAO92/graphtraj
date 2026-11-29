@@ -428,8 +428,10 @@ Each call is served only for the top-level conversation whose `PreToolUse`
 hook prepared that exact call, and a hook is accepted only from the
 Antigravity process that started the server, not from a model's tool call
 (`run_command`) or a child Agent. The host serves only the first conversation
-of its agy session: the first whose `SessionStart` reached it with your prompt.
-Real agy gives a native subagent (`invoke_subagent`, `/swarm`) no parent marker,
+of its agy session: the first whose `SessionStart` or `PreToolUse` reached it
+with your prompt. A `PreToolUse` counts too because agy can run `SessionStart`
+before this host listens. In Task 659's second run it did, and that start never
+reached this host. Real agy gives a native subagent (`invoke_subagent`, `/swarm`) no parent marker,
 the same hook input and the same agy process, so every other conversation is
 denied at `PreToolUse` and never becomes Main. That includes a second
 conversation of your own in the same agy session: exit agy and start it again.
@@ -461,8 +463,8 @@ SIGINT or SIGTERM, the host stops what it runs within 10 seconds and logs
 removes Antigravity's own `ANTIGRAVITY_*` variables from its environment when
 it starts, so nothing it starts inherits one.
 
-What a real agy CLI session (Task 659, run against graftling's independent
-host) showed of the facts taken from Antigravity's documentation or the
+What real agy CLI sessions (Task 659, against graftling's independent host and
+this host) showed of the facts taken from Antigravity's documentation or the
 specification. The full list is graftling's `docs/install/antigravity.md`,
 *What a real session must confirm*.
 - Confirmed: the plugin layout under `.agents/plugins/`; the `mcp_config.json`
@@ -472,9 +474,12 @@ specification. The full list is graftling's `docs/install/antigravity.md`,
 - Contradicted: that the hook's `args` equal the MCP call's arguments (agy adds
   `toolSummary`, which graftling now drops); and that a subagent's hook input
   carries `rootConversationId` or `parentConversationId` (it carries no parent
-  marker, hence the first-conversation rule above).
-- Not observed yet: this GraphTraj host under a real agy; the 2.0 app and the
-  IDE; whether `allow` only defers to your approval policy; whether
+  marker, hence the first-conversation rule above); and that `SessionStart`
+  runs once the server listens (this host missed it, hence the `PreToolUse`
+  binding).
+- Not observed yet: this host serving a real agy session end to end (the second
+  run's host had only the `SessionStart` binding and served nothing); the 2.0
+  app and the IDE; whether `allow` only defers to your approval policy; whether
   `trustedWorkspaces` gates the hooks; whether this MCP client declares
   elicitation.
 

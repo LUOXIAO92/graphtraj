@@ -1,4 +1,4 @@
-product guard: HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+product guard: HEAD 39f8cf68c1c7d2fd82e6988bb95fae210b515f5b | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
 CHECK 662 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 
 ### graphtraj: git archive 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 -> <SCRATCH>/scr/tsrc
@@ -26,4 +26,4 @@ graphtraj-0.1.0-py3-none-any.whl: OK
 CHECK 662 B <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112 holds the wheel with SHA256SUMS and COMMIT 4c33c112: PASS
 reused graftling wheel: graftling-0.12.0-py3-none-any.whl sha256 55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76 | COMMIT v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48
 CHECK 662 B the reused graftling wheel is 660's v0.12.0 wheel (sha256 55d941007e026aa6..., from git archive 84795a34), the one production runs: PASS
-wheel sha256: graphtraj 46d65a59c728d2a615c61c6f991c61297bcf7977decff36a94e2eb722f3b4224  graphtraj-0.1.0-py3-none-any.whl
+wheel sha256: graphtraj 164cf35d6f7cfc404413b47e4842c5c81b4611eb3c882ebffe2f9d343173ab7e  graphtraj-0.1.0-py3-none-any.whl

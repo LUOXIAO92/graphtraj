@@ -1,5 +1,5 @@
 graphtraj-0.1.0-py3-none-any.whl: OK
-product guard: HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+product guard: HEAD 39f8cf68c1c7d2fd82e6988bb95fae210b515f5b | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
 CHECK 662 V product guard: PASS
 CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)

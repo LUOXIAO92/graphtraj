@@ -3,9 +3,9 @@ TMPDIR=/tmp/claude-501 (outside the Harness)
 CHECK 662 00 TMPDIR outside the Harness: PASS
 
 ### GraphTraj: TARGET, dev and this Worktree's HEAD
-TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | GraphTraj dev 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8
+TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | GraphTraj dev 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | HEAD 39f8cf68c1c7d2fd82e6988bb95fae210b515f5b
 CHECK 662 00 GraphTraj dev is TARGET 4c33c112 (661 correction 2): PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
-product guard: HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+product guard: HEAD 39f8cf68c1c7d2fd82e6988bb95fae210b515f5b | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
 CHECK 662 00 HEAD differs from TARGET only under scripts/adopt-662/ and is clean: PASS
 graphtraj changes 1cfc1a80 (production) .. 4c33c112 under src, manuals, pyproject.toml (information): manuals/task-delivery/references/command-inputs.md src/graphtraj/graph/task_graph.py src/graphtraj/interfaces/tools.py 
 
@@ -41,7 +41,7 @@ CHECK 662 00 the 4 Antigravity plugin files at the Harness root (660) are presen
   <SCRATCH>/project/.graphtraj/antigravity-host/live/channel.json (a live Antigravity host): absent | .agents/skills: a directory (1 files; never touched)
 
 ### backups under <SCRATCH>/project/tmp (information; never written; I and done require them unchanged)
-  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962340 | entries 3
+  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962399 | entries 3
 CHECK 662 00 backup <SCRATCH>/scr/backup absent: PASS
 CHECK 662 00 Task 662 ready (current_definition 20261129T230511.788073+0900.md exists): PASS
 

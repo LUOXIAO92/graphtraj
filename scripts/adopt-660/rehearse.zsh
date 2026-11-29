@@ -14,7 +14,7 @@
 #   FAKE PRODUCTION (fixture, built by the real product): $FH with .venv-runtime = 653's REAL graphtraj wheel (afaaca41)
 #     + 653's REAL graftling 0.11.0 wheel + production's click, PyYAML and websockets (copied read only); `graphtraj
 #     setup` and the 653 product's own `configuration --write` (hook copy and the 3 entries, no Stop hook yet).
-#     Task state: copies (task.yml, definitions) of Tasks 660 and 516. FIXTURES: another backup tmp/653/backup,
+#     Task state: copies (task.yml, definitions) of every Task, so the Task graph is production's and valid. FIXTURES: another backup tmp/653/backup,
 #     .agents/skills/fixture/SKILL.md, a Main continuity record naming the Claude Main.
 #   STUBS (fixtures): `claude` (--version; -p answers a stream-json init + READY-660) and `ps` (prints $SB/ps.txt).
 #   The Claude Main's turn end: the REAL Stop hook command that I wrote into settings.local.json, run with a Stop event
@@ -146,7 +146,10 @@ EOF
   for c in $FH/.graphtraj/config.yml(N) $FH/.graphtraj/core/config.yml(N); do
     $CONDA -I -c 'import sys; p = sys.argv[1]; t = open(p).read(); open(p, "w").write(t.replace("state: .graphtraj/state", "state: .graphtraj/core/state"))' $c; done
   (cd $FH && cl $FRT/bin/python -m graphtraj.runtimes.claude.host configuration --project $FH --claude $SB/stub/claude --write) > /dev/null || exit 1
-  for t in $T660 $T516; do mkdir -p $FST/$t && cp -p $REALSTATE/tasks/$t/task.yml $FST/$t/ && cp -Rp $REALSTATE/tasks/$t/definitions $FST/$t/ || exit 1; done
+  # Every Task's task.yml and definitions (read only), so the fake Task graph has production's shape and is valid.
+  for d in $REALSTATE/tasks/*(N/); do t=${d:t}; [[ -f $d/task.yml ]] || continue
+    mkdir -p $FST/$t && cp -p $d/task.yml $FST/$t/ && { [[ ! -d $d/definitions ]] || cp -Rp $d/definitions $FST/$t/; } || exit 1; done
+  print -r -- "fake Task state: $(print -l $FST/*/task.yml | grep -c .) Tasks (task.yml + definitions copied from the real state)"
   mkdir -p $FH/tmp/653/backup && print "other backup 653 (FIXTURE)" > $FH/tmp/653/backup/NOTE && touch $FH/tmp/653/backup/COMPLETE
   mkdir -p $FH/.agents/skills/fixture && print "# skill (FIXTURE; must stay untouched)" > $FH/.agents/skills/fixture/SKILL.md
   FR=$($FRT/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.workspace.runner_project import discover_runner_directory as d; print(d(Path(sys.argv[1])))' $FH); MS=$FR/main-sessions; mkdir -p $MS $FR/sessions

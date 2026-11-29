@@ -1258,8 +1258,8 @@ A) need_main; print "[A] Main first (read only: a snapshot of the project state 
     [[ ! -e $AGHOST/live/channel.json ]]; ck $? "A no Antigravity host serves the Harness now (no live channel)"
     clean $CONDA -I $SD/ag660.py snapshot $H $R/A-before.json; ck $? "A snapshot of Main continuity, Main inboxes, Agent records and Runner session files ($R/A-before.json)"
     date +%s > $R/A-start.epoch
-  } 2>&1 | tee $R/A.txt
-  grep -q ': FAIL' $R/A.txt && { print "\nA STOP (see above). The USER does not start agy. Hand $R/A.txt to the Team."; exit 1; }
+  } 2>&1 | tee $R/A.txt; rc=${pipestatus[1]}
+  (( rc == 0 )) && ! grep -q ': FAIL' $R/A.txt || { print "\nA STOP (see above). The USER does not start agy. Hand $R/A.txt to the Team."; exit 1; }
   cat <<EOF2 | tee $R/A-user.txt
 
 THE USER'S agy CHECK. Task 660, step A. Read only: two calls; nothing in the project changes.
@@ -1303,8 +1303,8 @@ Ar) need_main; print "[Ar] Main, read only, after the USER closed agy and Main d
     clean $CONDA -I $S593/rec593.py calls "Main $MAIN" --after $(<$R/A-start.epoch) --need subagents $files
     ck $? "Ar the Claude Main called mcp__graphtraj__subagents after the agy session without error ([A-c]; rec593.py above)"
     stop_evidence Ar $R/A-start.epoch
-  } 2>&1 | tee $R/Ar.txt
-  grep -q ': FAIL' $R/Ar.txt && { print "\nAr FAIL (see above; a RECOVERY line says how the Claude Main takes control back). Hand $R/Ar.txt to the Team."; exit 1; }
+  } 2>&1 | tee $R/Ar.txt; rc=${pipestatus[1]}
+  (( rc == 0 )) && ! grep -q ': FAIL' $R/Ar.txt || { print "\nAr FAIL (see above; a RECOVERY line says how the Claude Main takes control back). Hand $R/Ar.txt to the Team."; exit 1; }
   print "Success: every 'CHECK 660 Ar ...: PASS' (both read calls served; no claim, no Agent, no member execution; the Claude Main works and still receives its notices)."
   next "zsh $THIS done" ;;
 

@@ -53,12 +53,12 @@ run() { local out=$1 tag=$2; shift 2; print; print -r -- "######## rehearsal: $t
 now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 tl() {  # FIXTURE transcript lines: $1 = id, $2 = tool name, $3 = input json, $4 = result text (json-escaped)
   local t=$(now)
-  print -r -- '{"type":"assistant","timestamp":"'$t'","message":{"content":[{"type":"tool_use","id":"'$1'","name":"'$2'","input":'$3'}]}}' >> $SB/projects/-fake/$MAINID.jsonl
-  print -r -- '{"type":"user","timestamp":"'$t'","message":{"content":[{"type":"tool_result","tool_use_id":"'$1'","content":[{"type":"text","text":'$4'}]}]}}' >> $SB/projects/-fake/$MAINID.jsonl
+  print -r -- '{"type":"assistant","sessionId":"'$MAINID'","timestamp":"'$t'","message":{"content":[{"type":"tool_use","id":"'$1'","name":"'$2'","input":'$3'}]}}' >> $SB/projects/-fake/$MAINID.jsonl
+  print -r -- '{"type":"user","sessionId":"'$MAINID'","timestamp":"'$t'","message":{"content":[{"type":"tool_result","tool_use_id":"'$1'","content":[{"type":"text","text":'$4'}]}]}}' >> $SB/projects/-fake/$MAINID.jsonl
 }
 turn_end() {  # the Claude Main's turn end: the REAL Stop hook command from settings.local.json, as Claude Code runs it
   local t=$(now) cmd
-  print -r -- '{"type":"assistant","timestamp":"'$t'","message":{"content":[{"type":"text","text":"Turn done (fixture)."}]}}' >> $SB/projects/-fake/$MAINID.jsonl
+  print -r -- '{"type":"assistant","sessionId":"'$MAINID'","timestamp":"'$t'","message":{"content":[{"type":"text","text":"Turn done (fixture)."}]}}' >> $SB/projects/-fake/$MAINID.jsonl
   cmd=$($CONDA -I -c 'import json, sys; d = json.load(open(sys.argv[1])); print(next(h["command"] for e in d["hooks"]["Stop"] for h in e["hooks"] if "graphtraj.runtimes.claude.stop_hook" in h["command"]))' $FH/.claude/settings.local.json)
   print -r -- "## FIXTURE turn end of the Claude Main: \$ $cmd  (stdin: a Stop event of Session $MAINID)"
   print -r -- '{"hook_event_name":"Stop","session_id":"'$MAINID'","transcript_path":"'$SB/projects/-fake/$MAINID.jsonl'","cwd":"'$FH'","permission_mode":"default","stop_hook_active":false,"last_assistant_message":"Turn done (fixture)."}' \

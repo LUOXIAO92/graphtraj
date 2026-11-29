@@ -96,7 +96,7 @@ rm -rf $SB $OUTD; mkdir -p $SB/stub $SB/projects/-fake $RAW $STOPS
   FR=$(fr); MS=$FR/main-sessions; mkdir -p $MS $FR/sessions
   print -r -- "fake production's Runner directory (the product's): ${FR#$FH/}"
   print -r -- '{"at": 1795247325.0, "connection": {"runtime": "claude", "session": "'$MAINID'"}, "entry": "claude:first-control", "previous": null, "runtime": "claude", "session": "'$MAINID'"}' > $MS/continuity.jsonl
-  B=$(bind); mkdir -p $B/checks/0000fixture && print -r -- "runtime: claude (FIXTURE: an earlier checker before the pause)" > $B/checks/0000fixture/session.yml
+  B=$(bind); mkdir -p $B/checks/0000fixture && print -l "runtime: claude" "session: 00000000-0000-0000-0000-000000000662" "parent: $MAINID" "summary_issue: '661'" "# FIXTURE: an earlier checker, before the pause" > $B/checks/0000fixture/session.yml
   print -l "runtime: claude" "session: $MAINID" "connection:" "  runtime: claude" "  session: $MAINID" "  runner: $FR" "summary_issue: '661'" "cwd: $FH" \
     "user_pause:" "  paused: true" "  revision: 1" "activity:" "  trace_file: $SB/projects/-fake/$MAINID.jsonl" > $B/session.yml
   print -r -- '{"cwd": "'$FH'", "hook_event_name": "Stop", "permission_mode": "auto", "pid": 1, "received_at": 1795961147.8, "session_id": "'$MAINID'", "stop_hook_active": false}' > $B/stop-events.jsonl

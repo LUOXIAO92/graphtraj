@@ -184,9 +184,24 @@ def blocks(record: dict) -> list[dict]:
     return [b for b in content if isinstance(b, dict)] if isinstance(content, list) else []
 
 
-def calls(home: Path, project: Path, after: float, step: str) -> list[dict]:
-    """Every tasks-tool task_graph call after the mark, with its result record and any later answer."""
-    found = []
+def moment(record: dict) -> float | None:
+    """A record's own timestamp (Claude Code writes ISO 8601 with Z) as epoch seconds, or None."""
+    from datetime import datetime
+
+    try:
+        return datetime.fromisoformat(str(record.get('timestamp')).replace('Z', '+00:00')).timestamp()
+    except ValueError:
+        return None
+
+
+def calls(home: Path, project: Path, after: float, step: str) -> tuple[list[dict], list[str]]:
+    """Task_graph calls whose tool_use record is timed after the mark, with their results and later answers.
+
+    One session's transcript holds C's call and later F's, so a file modified after the mark is not enough: each
+    tool_use counts only by its own record's timestamp. A candidate tool_use without a parseable timestamp is
+    returned in the second list (named, never silently counted), and so is its result.
+    """
+    found, untimed = [], []
     for path in transcripts(home, project, after):
         items = records(path)
         uses = {}
@@ -194,17 +209,26 @@ def calls(home: Path, project: Path, after: float, step: str) -> list[dict]:
             for block in blocks(record):
                 if block.get('type') == 'tool_use' and str(block.get('name', '')).endswith('__tasks') \
                         and (block.get('input') or {}).get('feature') == 'task_graph':
-                    uses[block.get('id')] = {'path': path, 'use': block, 'index': index, 'result': None,
-                                             'record': None, 'answer': None}
+                    stamp = moment(record)
+                    if stamp is None:
+                        untimed.append(f'{tilde(str(path))} record {index} tool_use {block.get("id")} '
+                                       f'timestamp {record.get("timestamp")!r}')
+                    elif stamp > after:
+                        uses[block.get('id')] = {'path': path, 'use': block, 'index': index, 'at': stamp,
+                                                 'result': None, 'record': None, 'answer': None}
                 if block.get('type') == 'tool_result' and block.get('tool_use_id') in uses:
                     uses[block['tool_use_id']].update(result=block, record=record, result_index=index)
         for call in uses.values():
             if call['result'] is not None:
-                later = [b.get('text') for r in items[call['result_index'] + 1:] if r.get('type') == 'assistant'
-                         for b in blocks(r) if b.get('type') == 'text' and b.get('text')]
+                later = []
+                for r in items[call['result_index'] + 1:]:
+                    if r.get('type') == 'user' and isinstance((r.get('message') or {}).get('content'), str):
+                        break  # the USER's next line: a later step's turn
+                    later += [b.get('text') for b in blocks(r) if r.get('type') == 'assistant'
+                              and b.get('type') == 'text' and b.get('text')]
                 call['answer'] = later[-1] if later else None
             found.append(call)
-    return found
+    return sorted(found, key=lambda call: call['at']), untimed
 
 
 def text_of(content) -> str:
@@ -248,7 +272,12 @@ def wait(home: Path, project: Path, mark: Path, step: str, seconds: float) -> in
     deadline = time.time() + seconds
     seen = None
     while time.time() < deadline:
-        done = [c for c in calls(home, project, after, step) if c['result'] is not None]
+        timed, untimed = calls(home, project, after, step)
+        if untimed:
+            print(f'{time.strftime("%H:%M:%S")} a task_graph tool_use record has no parseable timestamp; '
+                  f'judging now: {untimed}')
+            return 0
+        done = [c for c in timed if c['result'] is not None]
         if done and done[-1]['answer'] is not None:
             print(f'{time.strftime("%H:%M:%S")} the task_graph result and Main\'s answer are in the transcript')
             return 0
@@ -268,10 +297,14 @@ def judge(step: str, home: Path, project: Path, mark: Path, out: Path) -> int:
     after = float(mark.read_text())
     out.mkdir(parents=True, exist_ok=True)
     checks: list[tuple[str, bool]] = []
-    found = calls(home, project, after, step)
-    print(f'FACT transcripts after the mark: {[tilde(str(p)) for p in transcripts(home, project, after)]}')
-    print(f'FACT task_graph calls after the mark: {len(found)}')
-    checks.append(('exactly one task_graph call after the mark', len(found) == 1))
+    found, untimed = calls(home, project, after, step)
+    print(f'FACT transcripts modified after the mark: {[tilde(str(p)) for p in transcripts(home, project, after)]}')
+    print(f'FACT task_graph tool_use records timed after the mark ({time.strftime("%H:%M:%S", time.localtime(after))}): '
+          f'{len(found)} at {[time.strftime("%H:%M:%S", time.localtime(c["at"])) for c in found]}')
+    for item in untimed:
+        print(f'FACT task_graph tool_use WITHOUT a parseable timestamp (not counted): {item}')
+    checks.append(('every task_graph tool_use record in these transcripts has a parseable timestamp', not untimed))
+    checks.append(('exactly one task_graph call timed after the mark', len(found) == 1))
     if not found:
         return verdict(step, checks)
     call = found[-1]

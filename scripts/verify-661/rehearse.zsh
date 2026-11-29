@@ -4,6 +4,8 @@
 # evidence. The stand-in `claude` (standin_claude.py) answers 00's `claude -p`; for C and F this script plays the
 # USER: after the step has taken its mark it runs `claude standin-turn <project> <step>`, which calls the real
 # candidate MCP server from the project's .mcp.json and writes native-like transcript records where the step reads.
+# All turns (C-base, C, F, F-untimed) append to ONE session transcript, as the USER's one open session does, so each
+# judge must count only the calls timed after its own mark.
 # Console output goes to rehearsal/<step>.txt with the temporary directory, this Worktree, the Harness and the home
 # directory replaced by $TMPDIR, <Worktree>, <Harness> and ~.
 # usage: zsh rehearse.zsh <step>...
@@ -24,7 +26,8 @@ export V661_PYTEST_ARGS=${V661_PYTEST_ARGS:-"-k 'test_current_view or test_hot_r
 T=${TMPDIR%/}
 user_types() {  # $1 step: the stand-in USER, after the step has taken its mark
   sleep 4
-  env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 $SCRATCH/bin/claude standin-turn $V661_ROOT/proj $1
+  env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 STANDIN_UNTIMED=${STANDIN_UNTIMED:-} \
+    $SCRATCH/bin/claude standin-turn $V661_ROOT/proj $1
 }
 local step; for step in "$@"; do
   {
@@ -37,6 +40,8 @@ local step; for step in "$@"; do
               print -r -- "{\"mcpServers\": {\"graphtraj\": {\"command\": \"$REHEARSE_BASE_MCP\", \"args\": []}}}" > $M
               print -r -- "(rehearse.zsh: .mcp.json now names the BASE server $REHEARSE_BASE_MCP)"
               user_types C & zsh $SD/steps.zsh C 2>&1; wait; cp $SCRATCH/mcp.json.saved $M ;;
+      # The stand-in writes F's tool_use record without a timestamp: the judge must name it and FAIL.
+      F-untimed) (STANDIN_UNTIMED=1 user_types F) & zsh $SD/steps.zsh F 2>&1; wait ;;
       *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
     esac
   } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$WT#<Worktree>#g" -e "s#$H#<Harness>#g" \

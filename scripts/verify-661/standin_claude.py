@@ -4,8 +4,11 @@ It answers `--version`, a one-line `-p` (stream-json init and result), an intera
 exits), and `standin-turn <project> <C|F>`: the rehearsal's stand-in for the USER's line in an interactive Main.
 That turn starts the project's own .mcp.json server (the candidate's graphtraj-mcp), calls the tasks tool's
 task_graph with the step's arguments over MCP stdio, and writes native-like transcript records under
-$STANDIN_HOME/projects/<project slug>/<session>.jsonl. A result over STANDIN_LIMIT characters (default 100000) is
-saved to <session>/tool-results/<id>.txt with a notice, as Claude Code does for an over-limit result.
+$STANDIN_HOME/projects/<project slug>/<session>.jsonl. Every turn in one project appends to the SAME session
+transcript, as the USER's one open Claude Code session does from C through F. Records carry millisecond ISO
+timestamps; STANDIN_UNTIMED=1 writes the turn's tool_use record without one (the judge must name it and FAIL).
+A result over STANDIN_LIMIT characters (default 100000) is saved to <session>/tool-results/<id>.txt with a
+notice, as Claude Code does for an over-limit result.
 What it cannot prove: Claude Code's real display limit, its real record shapes, and the model choosing the call.
 """
 import json
@@ -24,14 +27,19 @@ ARGUMENTS = {'C': {'view': 'current', 'details': ['660']}, 'F': {'view': 'full'}
 
 
 def stamp() -> str:
-    return time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime())
+    now = time.time()
+    return time.strftime('%Y-%m-%dT%H:%M:%S', time.gmtime(now)) + f'.{int(now % 1 * 1000):03d}Z'
 
 
 def append(path: Path, session: str, record: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    line = {'sessionId': session, 'isSidechain': False, 'uuid': str(uuid.uuid4()), 'timestamp': stamp(), **record}
+    content = record.get('message', {}).get('content')
+    if os.environ.get('STANDIN_UNTIMED') == '1' and isinstance(content, list) \
+            and any(block.get('type') == 'tool_use' for block in content):
+        del line['timestamp']
     with path.open('a') as stream:
-        stream.write(json.dumps({'sessionId': session, 'isSidechain': False, 'uuid': str(uuid.uuid4()),
-                                 'timestamp': stamp(), **record}) + '\n')
+        stream.write(json.dumps(line) + '\n')
 
 
 def mcp_call(project: Path, arguments: dict) -> dict:
@@ -66,8 +74,14 @@ def mcp_call(project: Path, arguments: dict) -> dict:
 
 def turn(project: Path, step: str) -> None:
     project = project.resolve()
-    session = str(uuid.uuid4())
     folder = HOME / 'projects' / re.sub(r'[^A-Za-z0-9]', '-', str(project))
+    # One interactive session per project, as the USER keeps one Claude Code open from C through F: every turn
+    # appends to the same transcript, so F's file also holds C's earlier call.
+    current = HOME / 'standin-session' / folder.name
+    if not current.exists():
+        current.parent.mkdir(parents=True, exist_ok=True)
+        current.write_text(str(uuid.uuid4()))
+    session = current.read_text().strip()
     transcript = folder / f'{session}.jsonl'
     append(transcript, session, {'type': 'user', 'cwd': str(project),
                                  'message': {'role': 'user', 'content': f'(stand-in USER line for step {step})'}})

@@ -1,0 +1,8 @@
+NEW     .agents/plugins/graphtraj/hooks.json
+NEW     .agents/plugins/graphtraj/mcp_config.json
+NEW     .agents/plugins/graphtraj/plugin.json
+NEW     .graphtraj/antigravity-host/config.json
+directories --write creates: .agents/plugins .agents/plugins/graphtraj .graphtraj/antigravity-host
+mcp_config graphtraj: <SCRATCH>/project/.venv-runtime/bin/python -P -m graphtraj.runtimes.antigravity.host serve --config <SCRATCH>/project/.graphtraj/antigravity-host/config.json | cwd <SCRATCH>/project | tools ['subagents', 'tasks']
+hooks.json groups: {'graphtraj': ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']}
+host config: {"channel_file": "<SCRATCH>/project/.graphtraj/antigravity-host/live/channel.json", "cwd": "<SCRATCH>/project", "root": "<SCRATCH>/project"}

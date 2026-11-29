@@ -1,0 +1,1 @@
+dialog expected at claude --continue: none (the hook copy and .mcp.json are unchanged; the Stop hook is a project settings hook, which 655's real runs loaded without a dialog). If the graphtraj-claude-host plugin/hooks trust dialog appears anyway (as at 653): trust it and tell Main; any other dialog: Esc and tell Main

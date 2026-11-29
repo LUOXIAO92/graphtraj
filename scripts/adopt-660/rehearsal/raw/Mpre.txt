@@ -1,0 +1,9 @@
+CHECK 660 Mpre the Windows workflow passed (CHECK 660 win Windows workflow on the release commit 84795a34af07b1ea62972cda3676b41b48bb5e48 (W): PASS ((run 46114515028 attempt 2 on 84795a34af07b1ea62972cda3): PASS
+CHECK 660 Mpre G/GR passed (RESULT 660 G/GR: PASS | 52 passed, 3775 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 0 | ABNORMAL shards: 0 | test interpreter graftling: 0.12.0): PASS
+CHECK 660 Mpre V passed: PASS
+CHECK 660 Mpre rp passed: PASS
+CHECK 660 Mpre gh passed: PASS
+CHECK 660 Mpre C5 passed: PASS
+members_idle [Mpre]: Task 660's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+members_idle [Mpre]: no member execution is active: PASS
+CHECK 660 Mpre no member Worker or swarm batch runs: PASS

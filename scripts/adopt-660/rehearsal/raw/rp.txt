@@ -1,0 +1,12 @@
+Windows: CHECK 660 win Windows workflow on the release commit 84795a34af07b1ea62972cda3676b41b48bb5e48 (W): PASS ((run 46114515028 attempt 2 on 84795a34af07b1ea62972cda3676b41b48bb5e48; windows-tests: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1101 tests: 833 passed, 0 failed as listed, 0 hangs as listed, 224 POSIX-only skips, 44 environment skips; 652 tests: 44 of 44 652 tests passed; dsh-windows-tests: every step succeeded; claude-real-entry: every step succeeded; real Claude Code: 5 items passed with real Claude Code 2.1.314 (Claude Code); evidence: windows-tests attempt 2,claude-real-entry attempt 1,dsh-windows-tests attempt 1; https://github.com/LUOXIAO92/graftling/actions/runs/46114515028 (FIXTURE run object: Main real 653 records + 660 macOS per-file fixtures)))
+G/GR: RESULT 660 G/GR: PASS | 52 passed, 3775 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 0 | ABNORMAL shards: 0 | test interpreter graftling: 0.12.0
+origin: <SCRATCH>/origin.git
+remote before: ebf20b4e02ebc9507e0bd6abcee172a83e36abe6	refs/heads/dev | 67b0fe9aacc868c9c6b5a2818adc8449514221c4	refs/heads/main
+will push: dev 84795a34af07b1ea62972cda3676b41b48bb5e48, main 84795a34af07b1ea62972cda3676b41b48bb5e48, refs/tags/v0.12.0 (dd66d9b0c5b06e5235374e60fb9291730491a7e6) (fast-forward only, --atomic, no force)
+To <SCRATCH>/origin.git
+   ebf20b4..84795a3  dev -> dev
+   67b0fe9..84795a3  main -> main
+ * [new tag]         v0.12.0 -> v0.12.0
+remote now: 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/dev | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/heads/main | 84795a34af07b1ea62972cda3676b41b48bb5e48	refs/tags/v0.12.0^{}
+CHECK 660 rp remote main == v0.12.0^{} == 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rp remote dev == local dev (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS

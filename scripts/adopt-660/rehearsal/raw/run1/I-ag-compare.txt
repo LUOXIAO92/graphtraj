@@ -1,0 +1,4 @@
+EQUAL   .agents/plugins/graphtraj/hooks.json
+EQUAL   .agents/plugins/graphtraj/mcp_config.json
+EQUAL   .agents/plugins/graphtraj/plugin.json
+EQUAL   .graphtraj/antigravity-host/config.json

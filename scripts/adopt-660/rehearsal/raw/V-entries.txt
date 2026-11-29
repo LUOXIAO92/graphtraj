@@ -1,0 +1,6 @@
+SAME    .mcp.json
+    graphtraj.env kept: [] | other servers (names): []
+CHANGES .claude/settings.local.json
+    hooks.Stop: before="<absent>" after=[{"hooks": [{"type": "command", "command": "<SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.stop_hook", "timeout": 600, "statusMessage": "GraphTraj: checking task completion"}]}]
+SAME    .graphtraj/claude-host/config.json
+predictions written to <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/ventries

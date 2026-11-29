@@ -1,0 +1,8 @@
+unchanged: .claude/skills/graphtraj-claude-host/ (3 files), .mcp.json, .graphtraj/claude-host/config.json
+changed:   .claude/settings.local.json (hooks.Stop)
+new: .agents/plugins/graphtraj/plugin.json
+new: .agents/plugins/graphtraj/mcp_config.json
+new: .agents/plugins/graphtraj/hooks.json
+new: .graphtraj/antigravity-host/config.json
+new directories: .agents/plugins .agents/plugins/graphtraj .graphtraj/antigravity-host
+at run time the host adds .graphtraj/antigravity-host/host.log and live/ (R removes .graphtraj/antigravity-host when it was absent before I)

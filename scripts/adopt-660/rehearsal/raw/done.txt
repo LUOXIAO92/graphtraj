@@ -1,0 +1,211 @@
+CHECK 660 00 runs under zsh: PASS (zsh 5.9)
+CHECK 660 00 this uv's 'uv tool install --help' lists --managed-python: PASS
+CHECK 660 00 TMPDIR outside the Harness: PASS
+CHECK 660 00 <SCRATCH>/uvtool-660 absent: PASS
+CHECK 660 00 gh auth status rc 0 (gh's stored login; P, W, X read and dispatch the Actions run with it): PASS
+CHECK 660 00 graftling is pre-rel (dev = ebf20b4e, main = 67b0fe9a = v0.11.0, v0.12.0 absent) or exactly post-rel (dev = main = 84795a34, v0.12.0 annotated, noreply tagger, peels to 84795a34, rel's message and version): PASS (post-rel)
+CHECK 660 00 origin of <SCRATCH>/g is <SCRATCH>/origin.git: PASS
+CHECK 660 00 dev is checked out in <SCRATCH>/gdev and main in <SCRATCH>/g: PASS
+CHECK 660 00 both worktrees clean (git status --porcelain empty): PASS
+CHECK 660 00 local agent/660-graftling-0.12.0 absent or the release commit: PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+CHECK 660 00 GitHub main = 67b0fe9aacc868c9c6b5a2818adc8449514221c4: PASS
+CHECK 660 00 GitHub v0.12.0 absent: PASS
+CHECK 660 00 GitHub dev (ebf20b4e02ebc9507e0bd6abcee172a83e36abe6) is ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 or its ancestor, so rp fast-forwards it: PASS
+CHECK 660 00 GitHub agent/660-graftling-0.12.0 absent or the release commit (P pushes it, fast-forward only): PASS (absent)
+CHECK 660 00 bundle sha256 = a815a31a2f313894d9f3b2d0cd11d2e825292ddc9e02a3f892d3c1cf1e859f12: PASS
+CHECK 660 00 bundle verifies against <SCRATCH>/g (its prerequisite ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 is there): PASS
+CHECK 660 00 bundle head = 84795a34af07b1ea62972cda3676b41b48bb5e48 (agent/660-graftling-0.12.0): PASS
+CHECK 660 00 84795a34af07b1ea62972cda3676b41b48bb5e48 is one commit on ebf20b4e02ebc9507e0bd6abcee172a83e36abe6: PASS
+CHECK 660 00 release commit author and committer are 89069722+LUOXIAO92@users.noreply.github.com: PASS
+CHECK 660 00 the release commit changes exactly the 8 release files: the 4 version files, CHANGELOG.md, PUBLIC_API.md, README.md and docs/install/antigravity.md (so windows.yml and the tests are GBASE's): PASS
+CHECK 660 00 CHANGELOG at 84795a34af07b1ea62972cda3676b41b48bb5e48 starts '## 0.12.0 (incompatible)' and has no '## Unreleased': PASS
+CHECK 660 00 README's first install line at 84795a34af07b1ea62972cda3676b41b48bb5e48 is C5's tagless command: PASS
+CHECK 660 00 windows-expected.txt parses (<Harness>/.graphtraj/core/worktrees/660-antigravity-release-and-adoption/scripts/verify-632/windows-expected.txt): PASS
+CHECK 660 00 660's new-tests.txt is readable (44 node ids: 652's and 657/659's; each must PASS on Windows): PASS
+CHECK 660 00 production is graphtraj 0.1.0 (653's wheels-afaaca41) + graftling 0.11.0 (653's wheels-0.11.0): PASS
+CHECK 660 00 653's wheels-afaaca41 (R's graphtraj) verifies, sha256 08aa2b29d34ec2d8...: PASS
+CHECK 660 00 653's wheels-0.11.0 (R's graftling) verifies, sha256 037a2c1d895dac77...: PASS
+CHECK 660 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 660 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no agents): PASS
+CHECK 660 00 backup <SCRATCH>/scr/backup absent: PASS
+CHECK 660 00 TARGET 1cfc1a80 = GraphTraj dev 56326b02 + pyproject.toml (range "graftling>=0.12.0,<0.13",); HEAD differs from TARGET only under scripts/adopt-660/; clean: PASS
+CHECK 660 00 Task 660 ready (current_definition 20261129T032420.384621+0900.md exists): PASS
+CHECK 660 00 claude -p answers READY-660 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
+CHECK 660 00 Main's Session id found: PASS
+CHECK 660 win Windows workflow on the release commit 84795a34af07b1ea62972cda3676b41b48bb5e48 (W): PASS ((run 46114515028 attempt 2 on 84795a34af07b1ea62972cda3676b41b48bb5e48; windows-tests: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1101 tests: 833 passed, 0 failed as listed, 0 hangs as listed, 224 POSIX-only skips, 44 environment skips; 652 tests: 44 of 44 652 tests passed; dsh-windows-tests: every step succeeded; claude-real-entry: every step succeeded; real Claude Code: 5 items passed with real Claude Code 2.1.314 (Claude Code); evidence: windows-tests attempt 2,claude-real-entry attempt 1,dsh-windows-tests attempt 1; https://github.com/LUOXIAO92/graftling/actions/runs/46114515028 (FIXTURE run object: Main real 653 records + 660 macOS per-file fixtures)))
+CHECK 660 rel v0.12.0 peels to 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rel graftling main == dev == v0.12.0^{} == 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rel v0.12.0 is an annotated tag with the noreply tagger: PASS
+CHECK 660 rel v0.12.0 message names Antigravity, incompatible and the user's decision 20261129T180754.573774+0900: PASS
+CHECK 660 rel version at v0.12.0 is 0.12.0: PASS (__version__ = "0.12.0")
+CHECK 660 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 660 B archive version strings (__init__.py and the 3 json) all 0.12.0: PASS
+CHECK 660 B CHANGELOG heading '## 0.12.0 (incompatible)' and no '## Unreleased': PASS
+CHECK 660 B PUBLIC_API records the 0.12.0 classification (incompatible) and GraphTraj's range: PASS
+CHECK 660 B no 'unreleased' marker left in the archive's documents: PASS (none)
+CHECK 660 B graftling wheel reports 0.12.0 (METADATA, __init__.py, the 3 json): PASS
+CHECK 660 B graftling console scripts are exactly subagents, subagents-mcp: PASS
+CHECK 660 B graftling wheel equals git archive v0.12.0: PASS
+CHECK 660 B the graftling wheel's files equal git archive v0.12.0: PASS
+CHECK 660 B graftling wheel 0.12.0's code is in <SCRATCH>/scr/wheelview/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+CHECK 660 B no build/ or __pycache__ in the graftling wheel: PASS
+CHECK 660 B graphtraj wheel equals git archive 1cfc1a80: PASS
+CHECK 660 B the graphtraj wheel's graphtraj/ files equal git archive 1cfc1a80: PASS
+CHECK 660 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 660 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+CHECK 660 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 660 B graphtraj entry_points.txt identical to 653s wheels-afaaca41: PASS
+CHECK 660 B graphtraj Requires-Dist other than graftling identical to 653s wheels-afaaca41: PASS
+CHECK 660 B graphtraj requires graftling graftling<0.13,>=0.12.0: includes 0.12.0, excludes 0.11.0 and 0.13.0: PASS
+CHECK 660 B no build/ or __pycache__ in the graphtraj wheel: PASS
+CHECK 660 B <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0 and <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80 hold the wheels with SHA256SUMS and COMMIT: PASS
+CHECK 660 GR the record's candidate fad9c388 is the adoption commit 1cfc1a80 (only scripts/adopt-660/ differs): PASS
+CHECK 660 GR the record's graftling wheel is v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+CHECK 660 GR test interpreter imports graftling 0.12.0 (graftling.__version__ and metadata): PASS (0.12.0)
+CHECK 660 GR test interpreter's graftling 0.12.0's code is in <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+CHECK 660 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-660-G-20261129T184043)
+CHECK 660 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS
+CHECK 660 GR G record (v0.12.0 wheel) has no new failure and no ABNORMAL shard: PASS
+CHECK 660 rp remote main == v0.12.0^{} == 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rp remote dev == local dev (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS
+CHECK 660 gh GitHub main = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 gh GitHub dev = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 gh GitHub v0.12.0^{} = 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 gh GitHub v0.12.0 is the local annotated tag object: PASS (remote dd66d9b0c5b06e5235374e60fb9291730491a7e6, local dd66d9b0c5b06e5235374e60fb9291730491a7e6)
+CHECK 660 C5 uv tool install rc 0: PASS
+CHECK 660 C5 uv tool dir is <SCRATCH>/uvtool-660/tools: PASS
+CHECK 660 C5 graftling.__version__ and importlib.metadata version are 0.12.0: PASS
+CHECK 660 C5 sys.prefix is <SCRATCH>/uvtool-660/tools/graftling: PASS
+CHECK 660 C5 tool environment base interpreter is uv-managed (under <SCRATCH>/uvtool-660/python): PASS (uv-managed)
+CHECK 660 C5 installed commit (direct_url commit_id) is the release commit 84795a34af07b1ea62972cda3676b41b48bb5e48 (GitHub main): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+CHECK 660 C5 <SCRATCH>/uvtool-660/bin/subagents --help rc 0: PASS
+CHECK 660 C5 <SCRATCH>/uvtool-660/bin/subagents-mcp exists: PASS (#!<SCRATCH>/uvtool-660/tools/graftling/bin/python)
+CHECK 660 C5 installed 0.12.0's code is in <SCRATCH>/uvtool-660/tools/graftling/lib/python3.14/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+CHECK 660 V product guard: PASS
+CHECK 660 V scratch venv pip check (graphtraj's range accepts 0.12.0): PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+CHECK 660 V one graftling 0.12.0 from the wheel in the scratch venv (onegraft.py): PASS
+CHECK 660 V scratch venv 0.12.0's code is in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+CHECK 660 V scratch venv bin has subagents, subagents-mcp, graphtraj-mcp: PASS
+CHECK 660 V the regenerated hook copy is byte-identical to production's (plugin.json, hooks/hooks.json, hooks/host_context.mjs): PASS
+CHECK 660 V the regenerated host_context.mjs names SERVER graphtraj, TOOL subagents, TOOLS [TOOL, "tasks"] and PLUGIN null: PASS
+CHECK 660 V configuration --write keeps .mcp.json and claude-host/config.json (SAME) and changes only hooks.* of .claude/settings.local.json: PASS
+CHECK 660 V the predicted Stop hook runs production's python -m graphtraj.runtimes.claude.stop_hook (655): PASS
+CHECK 660 V the product predicts the 4 Antigravity host files: PASS
+CHECK 660 V the plugin's server: production's python -P -m graphtraj.runtimes.antigravity.host serve, cwd the Harness, tools subagents and tasks: PASS
+CHECK 660 V the plugin's hooks: group graphtraj with SessionStart, PreToolUse, PostToolUse, Stop: PASS
+CHECK 660 V the host configuration: root and cwd the Harness, its own channel: PASS
+CHECK 660 V isolated project <SCRATCH>/vproject (own git, graphtraj setup): PASS
+CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 V-scratch MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 660 V-scratch graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 V-scratch subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 V-scratch subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 660 V-scratch 617's q617.py mcp (still holds on 0.12.0): discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 660 Codex hooks entry of <SCRATCH>/scr/vvenv names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 660 Codex hooks entry of <SCRATCH>/scr/vvenv runs (neutral event answers {}): PASS ({})
+CHECK 660 Mpre the Windows workflow passed (CHECK 660 win Windows workflow on the release commit 84795a34af07b1ea62972cda3676b41b48bb5e48 (W): PASS ((run 46114515028 attempt 2 on 84795a34af07b1ea62972cda3): PASS
+CHECK 660 Mpre G/GR passed (RESULT 660 G/GR: PASS | 52 passed, 3775 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 0 | ABNORMAL shards: 0 | test interpreter graftling: 0.12.0): PASS
+CHECK 660 Mpre V passed: PASS
+CHECK 660 Mpre rp passed: PASS
+CHECK 660 Mpre gh passed: PASS
+CHECK 660 Mpre C5 passed: PASS
+CHECK 660 Mpre no member Worker or swarm batch runs: PASS
+CHECK 660 I entry files unchanged since V: PASS
+CHECK 660 I one pip install of both wheels (graphtraj 1cfc1a80, graftling v0.12.0): PASS
+CHECK 660 I graphtraj direct_url is wheels-1cfc1a80: PASS
+CHECK 660 I graftling direct_url is wheels-0.12.0: PASS
+CHECK 660 I graftling 0.11.0 dist-info gone: PASS
+CHECK 660 I installed graphtraj equals the 1cfc1a80 wheel: PASS
+CHECK 660 I installed graphtraj files equal the wheel: PASS
+CHECK 660 I installed graftling equals the v0.12.0 wheel: PASS
+CHECK 660 I installed graftling files equal the wheel: PASS
+CHECK 660 I share/graphtraj/manuals equals git archive 1cfc1a80's manuals (7 product files): PASS
+CHECK 660 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 660 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/project/.venv-runtime vs <SCRATCH>/project/.venv-runtime)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+CHECK 660 I one graftling 0.12.0 in production (onegraft.py): PASS
+CHECK 660 I production reports graphtraj 0.1.0 and graftling 0.12.0: PASS
+CHECK 660 I production 0.12.0's code is in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+CHECK 660 I configuration --write rc 0: PASS
+CHECK 660 I the hook copy equals V's validated regeneration (<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/vplug/graphtraj-claude-host): PASS
+CHECK 660 I the hook copy is byte-identical to the backup (V predicted no change): PASS
+CHECK 660 I .mcp.json byte-identical to the backup (V predicted SAME): PASS
+CHECK 660 I .graphtraj/claude-host/config.json byte-identical to the backup (V predicted SAME): PASS
+CHECK 660 I .claude/settings.local.json equals V's prediction (655's Stop hook added, every other key kept): PASS
+CHECK 660 I Antigravity host configuration --write rc 0 (output: <SCRATCH>/out/raw/I-ag-configuration.txt): PASS
+CHECK 660 I the 4 Antigravity host files equal V's prediction (ag660.py compare above): PASS
+CHECK 660 I .agents/skills untouched (manifest before and after): PASS
+CHECK 593 I-production MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 I-production MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 660 I-production graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 I-production subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 I-production subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 660 I-production 617's q617.py mcp (still holds on 0.12.0): discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 660 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 660 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
+CHECK 660 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
+CHECK 660 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 660 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+CHECK 660 Mr the Claude Main's Stop hook (655) ran at a Main turn end since I-install-end.epoch (stop-events.jsonl) and skipped none of its Stops: PASS
+CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
+CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
+CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
+CHECK 576 child without tools ran Bash and replied DONE-660 (member quotes the last_message): PASS (<SCRATCH>/out/raw/N-reply.txt)
+CHECK 576 a Bash tool_use running echo n660-tool is in a Session archive: PASS (<SCRATCH>/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
+CHECK one child execution (create; 499 sends nothing else): PASS (1)
+CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
+CHECK execution ex-1 notification delivered: PASS (delivered)
+CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<SCRATCH>/out/raw/N-main-notice.txt)
+CHECK 477 no parent input pushed for waited execution ex-1: PASS
+CHECK 660 Nr 593's record checks ran (their CHECK lines above): PASS
+CHECK 660 Nr Main got exactly one completed notice of the member: PASS (1)
+CHECK 593 [member 660-x@advisor] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [member 660-x@advisor] no old-name call (mcp__graphtraj__agents, mcp__agents__*): PASS (0 in the window, 0 undated)
+CHECK 660 Nr member called mcp__graphtraj__subagents without error (rec593.py above): PASS
+CHECK 660 Nr the member's reply quotes the child's model claude-opus-5-5: PASS
+CHECK 660 Nr swarm result has agent: PASS (ag-member-1)
+CHECK 660 A no member Worker or swarm batch runs: PASS
+CHECK 660 A the 4 Antigravity host files are present (I wrote them): PASS
+CHECK 660 A the Antigravity host files still equal V's prediction: PASS
+CHECK 660 A no Antigravity host serves the Harness now (no live channel): PASS
+CHECK 660 A snapshot of Main continuity, Main inboxes, Agent records and Runner session files (<SCRATCH>/out/raw/A-before.json): PASS
+CHECK 660 Ar agy is closed (no live Antigravity host channel): PASS
+CHECK 660 Ar the Antigravity host served tasks task_graph: PASS (served ok: [('subagents', 'status'), ('tasks', 'task_graph')])
+CHECK 660 Ar the Antigravity host served subagents status: PASS (served ok: [('subagents', 'status'), ('tasks', 'task_graph')])
+CHECK 660 Ar the agy session made only read calls (no create, send, resume, interrupt, reply, retire, swarm, ...): PASS (other calls: none)
+CHECK 660 Ar Main continuity unchanged: no Antigravity claim: PASS (last claim now {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'}; before {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
+CHECK 660 Ar the Claude Main 11111111-2222-3333-4444-555555555660 is still the current Main: PASS ({'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'})
+CHECK 660 Ar no Agent was created and no Agent record's content changed: PASS (new none; content changed none)
+CHECK 660 Ar no member execution started or was resumed (no Runner session file new or changed): PASS (new none; changed none)
+CHECK 660 Ar no notice was queued for the agy conversation (no new Main inbox with records): PASS (new inboxes with records: none)
+CHECK 660 Ar a notice for the Claude Main is still addressed to it (route_notice, read only): PASS ({'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660'})
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] no old-name call (mcp__graphtraj__agents, mcp__agents__*) after the split: PASS (0 in the window, 0 undated)
+CHECK 660 Ar the Claude Main called mcp__graphtraj__subagents after the agy session without error ([A-c]; rec593.py above): PASS
+CHECK 660 Ar the Claude Main's Stop hook (655) ran at a Main turn end since A-start.epoch (stop-events.jsonl) and skipped none of its Stops: PASS
+REPORT 660 C5 base interpreter: <SCRATCH>/uvtool-660/python/cpython-3.14.7-macos-aarch64-none/bin/python3.14 (uv-managed) | uv-managed Pythons: cpython-3.14.7-macos-aarch64-none 
+RESULT 660 G/GR: PASS | 52 passed, 3775 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 0 | ABNORMAL shards: 0 | test interpreter graftling: 0.12.0
+
+### production now
+graphtraj graftling: 0.1.0 0.12.0
+graphtraj direct_url: {"archive_info": {"hash": "sha256=384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d", "hashes": {"sha256": "384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea", "hashes": {"sha256": "1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 660 done production graphtraj from wheels-1cfc1a80, graftling 0.12.0 from wheels-0.12.0: PASS
+steps without a raw file: none | CHECK PASS 201 | CHECK not passed 0
+CHECK 660 done every step ran and every CHECK passed: PASS

@@ -1,0 +1,46 @@
+--- the 652 tests that must pass on Windows: 44
+  PASSED tests/test_claude_host_messages_652.py::test_host_names_the_unloaded_plugin_and_a_nested_caller
+  PASSED tests/test_claude_host_messages_652.py::test_marketplace_module_on_native_windows_names_configuration_write[project]
+  PASSED tests/test_claude_host_messages_652.py::test_marketplace_module_on_native_windows_names_configuration_write[data-root]
+  PASSED tests/test_claude_windows_647.py::test_mod_starts_a_windows_venvs_base_interpreter
+  PASSED tests/test_claude_windows_647.py::test_marketplace_launcher_refuses_under_a_windows_sh
+  PASSED tests/test_antigravity_host_657.py::test_preview_writes_nothing_and_write_is_idempotent
+  PASSED tests/test_antigravity_host_657.py::test_write_keeps_the_users_configuration
+  PASSED tests/test_antigravity_host_657.py::test_invalid_json_is_refused_and_nothing_is_written
+  PASSED tests/test_antigravity_host_657.py::test_the_data_root_variable_chooses_where_the_host_keeps_its_files
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call0-expected0]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call1-expected1]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call2-expected2]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call3-None]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call4-None]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call5-None]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call6-None]
+  PASSED tests/test_antigravity_host_657.py::test_only_this_plugins_server_tool_is_associated[call7-None]
+  PASSED tests/test_antigravity_host_657.py::test_the_hook_matcher_covers_every_associated_name
+  PASSED tests/test_antigravity_host_657.py::test_a_hooked_conversation_calls_once_and_cleans_up
+  PASSED tests/test_antigravity_host_657.py::test_overlapping_calls_each_end_their_own_and_stop_drops_the_rest
+  PASSED tests/test_antigravity_host_657.py::test_a_call_before_any_hook_names_trust_and_the_plugin_once_in_host_log
+  PASSED tests/test_antigravity_host_657.py::test_an_antigravity_subagent_is_denied_before_its_call
+  PASSED tests/test_antigravity_host_657.py::test_a_hook_outside_the_hosts_antigravity_process_is_denied
+  PASSED tests/test_antigravity_host_657.py::test_a_hook_run_from_a_tool_call_is_denied
+  PASSED tests/test_antigravity_host_657.py::test_a_managed_child_cannot_start_the_host[GRAFTLING_CONNECTION]
+  PASSED tests/test_antigravity_host_657.py::test_a_managed_child_cannot_start_the_host[GRAPHTRAJ_CLI_CONNECTION]
+  PASSED tests/test_antigravity_host_657.py::test_a_second_host_for_the_project_is_busy
+  PASSED tests/test_antigravity_host_657.py::test_a_cancelled_result_returns_its_notice_to_the_next_result_once
+  PASSED tests/test_antigravity_host_657.py::test_wait_takes_the_end_and_it_is_not_queued_again
+  PASSED tests/test_antigravity_host_657.py::test_create_and_models_refuse_antigravity_before_anything_starts[antigravity]
+  PASSED tests/test_antigravity_host_657.py::test_create_and_models_refuse_antigravity_before_anything_starts[Antigravity]
+  PASSED tests/test_antigravity_host_657.py::test_no_driver_may_be_registered_for_antigravity
+  PASSED tests/test_antigravity_host_657.py::test_connections_and_presets_naming_antigravity_are_invalid[connections:\n  ag:\n    runtime: antigravity\n]
+  PASSED tests/test_antigravity_host_657.py::test_connections_and_presets_naming_antigravity_are_invalid[presets:\n  ag:\n    runtime: antigravity\n]
+  PASSED tests/test_antigravity_host_657.py::test_every_hosts_child_runtimes_refuse_antigravity
+  PASSED tests/test_antigravity_host_657.py::test_children_never_receive_antigravity_variables
+  PASSED tests/test_antigravity_host_657.py::test_codex_tool_shells_exclude_antigravity_variables
+  PASSED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
+  PASSED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
+  PASSED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
+  PASSED tests/test_antigravity_agy_659.py::test_a_native_subagent_without_any_parent_marker_is_denied_and_never_served
+  PASSED tests/test_antigravity_agy_659.py::test_only_the_first_conversation_of_the_agy_session_is_served
+  PASSED tests/test_antigravity_agy_659.py::test_a_sessionstart_before_the_host_listens_still_lets_the_top_level_conversation_in
+  PASSED tests/test_antigravity_agy_659.py::test_a_subagent_calling_before_its_parent_reached_the_host_binds_nothing
+NEWTESTS PASS 44 of 44 652 tests passed

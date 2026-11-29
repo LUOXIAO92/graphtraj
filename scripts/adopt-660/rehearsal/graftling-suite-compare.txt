@@ -1,0 +1,17 @@
+# graftling full suite, failures on GBASE ebf20b4e vs the release commit 84795a34 (FAILED/ERROR node ids)
+## only on the release commit:
+## only on GBASE:
+## on both (node missing from the suite's clean PATH /usr/bin:/bin; graftling-node-rerun.txt: both files pass with node on PATH):
+FAILED tests/test_claude_main_display.py::test_sent_and_received_messages_are_placed_rows_with_markdown
+FAILED tests/test_claude_main_display.py::test_without_placed_rows_the_log_fallback_remains
+FAILED tests/test_claude_marketplace_plugin.py::test_configuration_write_registers_graftling_and_drops_its_old_agents_entry
+FAILED tests/test_claude_marketplace_plugin.py::test_host_plugin_handles_only_its_servers_tools[graphtraj]
+FAILED tests/test_claude_marketplace_plugin.py::test_host_plugin_handles_only_its_servers_tools[None]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[ancestor]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[default]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[descendant]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[foreign]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[same]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[set]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[sibling]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[without]

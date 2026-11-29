@@ -1,0 +1,17 @@
+{
+ "continuity": "352725c60ec1a8ea2fffa8a37388268abd651598337e3846536eb66c8686e492",
+ "last_claim": {
+  "runtime": "claude",
+  "session": "11111111-2222-3333-4444-555555555660",
+  "entry": "claude:first-control"
+ },
+ "inbox": {},
+ "agents": {
+  "ag-1.json": "c1d868199c97d019850168167078f448ef4645c1015fc37529c25a1d6c1ff65e"
+ },
+ "agents_raw": {
+  "ag-1.json": "f9dffc6169330fed83d659442ae29893c9eed1cd41360d93146c2ca97fe7876d"
+ },
+ "sessions": {},
+ "host_log_size": 0
+}

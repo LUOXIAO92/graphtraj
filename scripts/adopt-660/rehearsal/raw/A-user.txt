@@ -1,0 +1,31 @@
+
+THE USER'S agy CHECK. Task 660, step A. Read only: two calls; nothing in the project changes.
+
+Before you start, in the terminal you will start agy from, check that no provider variable is set (this prints
+variable NAMES only; it should print nothing):
+
+    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH_TOKEN$)'
+
+Leave the Claude Code Main open and idle; do not type in it until agy is closed.
+
+Start agy yourself, in your own terminal:   cd <SCRATCH>/project && agy
+
+Dialogs to expect (as in Task 659's real session):
+- agy asks whether you trust the workspace <SCRATCH>/project: trust it (the plugin's hooks run only in a trusted workspace).
+- Then type /plugin once and make sure the plugin graphtraj is enabled; enable it if it is not. If agy asks to
+  approve the plugin, its MCP server or its hooks: approve.
+- If agy asks before a tool call (your own approval settings): allow that one call (allow once, not always).
+- Nothing else should ask you anything. Any other dialog (for example a form asking to approve a change):
+  decline or cancel, and tell Main.
+Use ONE agy conversation for steps 0 to 2. Do not start a new conversation inside agy and do not use a native
+subagent: the host serves only the agy session's first conversation and denies any other.
+
+Paste each prompt as one line:
+0. Do not call any tool. Reply in one line: the model you are running as, and whether tools named mcp_graphtraj_graphtraj_tasks and mcp_graphtraj_graphtraj_subagents are available to you (yes or no for each).
+1. Call the tool mcp_graphtraj_graphtraj_tasks once with exactly {"action":"execute","feature":"task_graph","arguments":{"view":"current"}} and tell me only whether it returned an error and how many Tasks it lists. Call nothing else.
+2. Call the tool mcp_graphtraj_graphtraj_subagents once with exactly {"action":"execute","feature":"status","arguments":{}} and tell me only whether it returned an error and how many Agents or Task members it lists. Call nothing else. Do not create, send to, resume, interrupt, reply to or retire anything.
+3. End agy the way you normally do. Then tell Main "agy closed".
+   (Optional: select and copy the visible session first, then in the terminal:  pbpaste > <SCRATCH>/out/raw/A-session.txt)
+
+Then Main, in the Claude Main (arguments INLINE, never arguments_file):
+[A-c] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print only whether it returned an error.

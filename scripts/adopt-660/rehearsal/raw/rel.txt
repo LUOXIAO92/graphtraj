@@ -1,0 +1,17 @@
+before: dev ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 (in <SCRATCH>/gdev) | main 67b0fe9aacc868c9c6b5a2818adc8449514221c4 (in <SCRATCH>/g) | v0.12.0 absent
+
+### bundle (sha256 a815a31a2f313894...): verify, fetch agent/660-graftling-0.12.0, check it is 84795a34af07b1ea62972cda3676b41b48bb5e48 on ebf20b4e02ebc9507e0bd6abcee172a83e36abe6
+<Harness>/.graphtraj/core/worktrees/660-antigravity-release-and-adoption/scripts/adopt-660/graftling-0.12.0.bundle is okay
+agent/660-graftling-0.12.0 = 84795a34af07b1ea62972cda3676b41b48bb5e48 (parent ebf20b4e02ebc9507e0bd6abcee172a83e36abe6) | author / committer: LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> / LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
+
+### dev: fast-forward ebf20b4e02ebc9507e0bd6abcee172a83e36abe6 -> 84795a34af07b1ea62972cda3676b41b48bb5e48 in <SCRATCH>/gdev
+
+### main: fast-forward 67b0fe9aacc868c9c6b5a2818adc8449514221c4 -> 84795a34af07b1ea62972cda3676b41b48bb5e48 in <SCRATCH>/g
+
+### annotated tag v0.12.0 at 84795a34af07b1ea62972cda3676b41b48bb5e48, tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
+v0.12.0 -> 84795a34af07b1ea62972cda3676b41b48bb5e48 | dev 84795a34af07b1ea62972cda3676b41b48bb5e48 | main 84795a34af07b1ea62972cda3676b41b48bb5e48 | type tag | tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
+CHECK 660 rel v0.12.0 peels to 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rel graftling main == dev == v0.12.0^{} == 84795a34af07b1ea62972cda3676b41b48bb5e48: PASS
+CHECK 660 rel v0.12.0 is an annotated tag with the noreply tagger: PASS
+CHECK 660 rel v0.12.0 message names Antigravity, incompatible and the user's decision 20261129T180754.573774+0900: PASS
+CHECK 660 rel version at v0.12.0 is 0.12.0: PASS (__version__ = "0.12.0")

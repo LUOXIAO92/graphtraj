@@ -1,0 +1,3 @@
+EVIDENCE windows-tests: ATTEMPT 2 graftling-windows-junit-84795a34af07b1ea62972cda3676b41b48bb5e48-2 | ran in attempt 2 (started_at 2026-11-28T06:22:03Z >= run_started_at 2026-11-28T06:21:58Z)
+EVIDENCE claude-real-entry: ATTEMPT 1 graftling-claude-real-entry-84795a34af07b1ea62972cda3676b41b48bb5e48-1 | did not run in attempt 2 (started_at 2026-11-28T05:59:17Z < run_started_at 2026-11-28T06:21:58Z); carried over with conclusion success from attempt 1
+EVIDENCE dsh-windows-tests: ATTEMPT 1 | did not run in attempt 2 (started_at 2026-11-28T05:59:17Z < run_started_at 2026-11-28T06:21:58Z); carried over with conclusion success; judged from the jobs API

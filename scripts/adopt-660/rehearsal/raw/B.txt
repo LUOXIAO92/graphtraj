@@ -1,0 +1,53 @@
+product guard: HEAD fad9c388c37a78836e56669ba1d1abf0065f6f72 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+CHECK 660 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+
+### graftling: git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48) -> <SCRATCH>/scr/gsrc
+  src/graftling/__init__.py: __version__ = "0.12.0"
+  src/graftling/claude-plugin/.claude-plugin/plugin.json:   "version": "0.12.0",
+  src/graftling/dsh/package.json:   "version": "0.12.0",
+  src/graftling/pi/package.json:   "version": "0.12.0",
+CHECK 660 B archive version strings (__init__.py and the 3 json) all 0.12.0: PASS
+CHANGELOG first heading: ## 0.12.0 (incompatible)
+CHECK 660 B CHANGELOG heading '## 0.12.0 (incompatible)' and no '## Unreleased': PASS
+CHECK 660 B PUBLIC_API records the 0.12.0 classification (incompatible) and GraphTraj's range: PASS
+CHECK 660 B no 'unreleased' marker left in the archive's documents: PASS (none)
+graftling wheel: graftling-0.12.0-py3-none-any.whl
+  METADATA Version: 0.12.0
+  graftling/__init__.py: __version__ = "0.12.0"
+  graftling/claude-plugin/.claude-plugin/plugin.json:   "version": "0.12.0",
+  graftling/dsh/package.json:   "version": "0.12.0",
+  graftling/pi/package.json:   "version": "0.12.0",
+CHECK 660 B graftling wheel reports 0.12.0 (METADATA, __init__.py, the 3 json): PASS
+  [console_scripts]: subagents subagents-mcp 
+CHECK 660 B graftling console scripts are exactly subagents, subagents-mcp: PASS
+graftling graftling-0.12.0-py3-none-any.whl vs <SCRATCH>/scr/gsrc/src: files 111 same=111 differing=0 | expected none | expected but equal: none
+CHECK 660 B graftling wheel equals git archive v0.12.0: PASS
+CHECK 660 B the graftling wheel's files equal git archive v0.12.0: PASS
+  0.12.0 marker in <SCRATCH>/scr/wheelview/graftling: __init__.py version 0.12.0 x1 | antigravity/plugin.py antigravity_plugin x1 | antigravity/host.py StandaloneCalls x1, 'prompted' x13 | child_env.py is_antigravity_name x1
+CHECK 660 B graftling wheel 0.12.0's code is in <SCRATCH>/scr/wheelview/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
+graftling wheel build/ or __pycache__/ entries: 0
+CHECK 660 B no build/ or __pycache__ in the graftling wheel: PASS
+
+### graphtraj: git archive 1cfc1a80da23fd642bd7d6541b363549ce776deb -> <SCRATCH>/scr/tsrc
+graphtraj wheel: graphtraj-0.1.0-py3-none-any.whl
+graphtraj graphtraj-0.1.0-py3-none-any.whl vs <SCRATCH>/scr/tsrc/src: files 147 same=147 differing=0 | expected none | expected but equal: none
+CHECK 660 B graphtraj wheel equals git archive 1cfc1a80: PASS
+CHECK 660 B the graphtraj wheel's graphtraj/ files equal git archive 1cfc1a80: PASS
+graphtraj wheel entries from desktop/ (.tsx, .css): 0
+CHECK 660 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 660 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+data files in the pyproject: 7 | in the wheel: 7 | differing or missing: 0
+data files changed since production (653s wheels-afaaca41; information): []
+Requires-Dist: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15'] | 653 wheel: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.12,>=0.10.0', 'websockets<17,>=15']
+CHECK 660 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 660 B graphtraj entry_points.txt identical to 653s wheels-afaaca41: PASS
+CHECK 660 B graphtraj Requires-Dist other than graftling identical to 653s wheels-afaaca41: PASS
+CHECK 660 B graphtraj requires graftling graftling<0.13,>=0.12.0: includes 0.12.0, excludes 0.11.0 and 0.13.0: PASS
+graphtraj wheel build/ or __pycache__/ entries: 0
+CHECK 660 B no build/ or __pycache__ in the graphtraj wheel: PASS
+
+### the wheels G, V and I install: <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0 and <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80
+graftling-0.12.0-py3-none-any.whl: OK
+graphtraj-0.1.0-py3-none-any.whl: OK
+CHECK 660 B <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0 and <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80 hold the wheels with SHA256SUMS and COMMIT: PASS
+wheel sha256: graftling 1648efa918fea085e3e199372b76dc9ca706cd2ddc7d77408b52291477b5e1ea  graftling-0.12.0-py3-none-any.whl | graphtraj 384fc7b826d2882548ea4ef7cd210d85afddd9d7ca02857422c68e91aec88e3d  graphtraj-0.1.0-py3-none-any.whl

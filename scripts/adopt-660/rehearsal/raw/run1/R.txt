@@ -1,0 +1,22 @@
+members_idle [R]: Task 660's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [R]: no member execution is active: PASS
+
+SAME entries=1009 differences=0 (<SCRATCH>/project/.venv-runtime)
+CHECK 660 R venv equals the pre-install bytes: PASS
+
+SAME entries=5 differences=0 (<SCRATCH>/project/.claude/skills/graphtraj-claude-host)
+CHECK 660 R hook copy restored: PASS
+<SCRATCH>/project/.mcp.json: OK
+<SCRATCH>/project/.claude/settings.local.json: OK
+<SCRATCH>/project/.graphtraj/claude-host/config.json: OK
+CHECK 660 R entry files restored: PASS
+Antigravity host files against the backup:  as recorded
+CHECK 660 R the Antigravity host files are as before I (absent ones absent, present ones byte-identical): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=08aa2b29d34ec2d801318c4aeb6d88eeaba012c2cf2902c0952a3f9fee940c71", "hashes": {"sha256": "08aa2b29d34ec2d801318c4aeb6d88eeaba012c2cf2902c0952a3f9fee940c71"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/653-graftling-0-11-0-release-and-production-adoption/adoption/wheels-afaaca41/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.11.0 direct_url: {"archive_info": {"hash": "sha256=037a2c1d895dac77eee2c7e758e74a32ae653269468bf9f48f13d32ed2a712ee", "hashes": {"sha256": "037a2c1d895dac77eee2c7e758e74a32ae653269468bf9f48f13d32ed2a712ee"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/653-graftling-0-11-0-release-and-production-adoption/adoption/wheels-0.11.0/graftling-0.11.0-py3-none-any.whl"}
+CHECK 660 R graphtraj from 653's wheels-afaaca41 again (sha256 08aa2b29d34ec2d8... in direct_url): PASS
+CHECK 660 R graftling 0.11.0 from 653's wheel again (sha256 037a2c1d895dac77... in direct_url): PASS
+CHECK 660 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)

@@ -1,0 +1,22 @@
+$ zsh steps.zsh Fj-standin   (rehearsal 2026-11-29T04:34:20)
+(rehearse.zsh removed the REHEARSAL mark from the stand-in records to exercise Fj's judging path)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [Fj] Main. Re-judge the retained records of the real F run on 5f52d291d61ce740cd7d6fed1b463be19788cb29 with the corrected judge (Correction 1). No model request. Dialog: none. <10 s.
+record producers ['probe_hook', 'probe_main'] in x655.py: unchanged since the run that made them
+PASS: src and pyproject.toml of HEAD 9e47dd3d equal 5f52d291d61ce740cd7d6fed1b463be19788cb29's (the candidate the probe hook forked with)
+venv: installed 244cb589; HEAD 9e47dd3d has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+PASS: base GraphTraj a0dec232 is an ancestor of HEAD (00's base check holds)
+00, install and setup need not be repeated: their ROOT, venv (src identical) and projects are in place (checks above).
+F1 fork from inside the live Main Stop hook: Main 002ac5d5-c959-489f-9ccf-280a9ce1a451 -> fork 2e6e95e0-77fc-42cb-85a7-9648f119dfc5 | fork model claude-opus-5-5 (Main claude-opus-5-5) | answer 'FORK-OK' | exit 0: PASS
+  argv (the candidate's checker_argv from this Stop event and transcript): ['claude', '--print', '--verbose', '--output-format', 'stream-json', '--resume', '002ac5d5-c959-489f-9ccf-280a9ce1a451', '--fork-session', '--model', 'claude-opus-5-5', '--effort', 'medium', '--permission-mode', 'default']
+  turn settings it used: {'effort': 'medium', 'requested_model': 'claude-opus-5-5', 'permission_mode': 'default', 'provider': 'anthropic'}
+F2 input sent during the hook (sent) appears in the Main transcript as: ['queue-operation:enqueue']: PASS
+F3 the Stop hook entry (timeout 600, statusMessage) ran 75 s (> the 60 s default) and the Main went on (2 results): PASS
+F4 `claude --help` of the same CLI (13 lines) lists every flag the product can pass ['--print', '--verbose', '--output-format', '--resume', '--fork-session', '--model', '--effort', '--permission-mode']: yes; permission mode by behaviour: fork exit 0, fork init 'default', Main init 'default', Stop event 'default': same: PASS
+INFO this CLI's help lists --permission-mode choices ['acceptEdits', 'auto', 'bypassPermissions', 'manual', 'dontAsk', 'plan']; the fork was given 'default' (not listed) and its init reports 'default'
+INFO the fork ran the project Stop hook for itself: 1 time(s) (fields ['cwd', 'hook_event_name', 'session_id', 'stop_hook_active', 'transcript_path'])
+probe facts: PASS
+judged: Main Session 002ac5d5-c959-489f-9ccf-280a9ce1a451 | fork Session 2e6e95e0-77fc-42cb-85a7-9648f119dfc5
+STEP Fj verdict: PASS
+next: the USER runs the trust steps (zsh <Worktree>/scripts/verify-655/steps.zsh trust; zsh <Worktree>/scripts/verify-655/steps.zsh trust-empty), then Main: zsh <Worktree>/scripts/verify-655/steps.zsh A

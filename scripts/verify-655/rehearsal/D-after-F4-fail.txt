@@ -1,0 +1,8 @@
+$ zsh steps.zsh D   (rehearsal 2026-11-29T04:14:56)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [D] Main only. The recorded Main Stop of A delivered twice at once through the installed hook command. Dialog: none. No model request expected.
+STOP: step D depends on the facts the probe step F confirms (F1 the product's fork inside the Stop
+hook, F2 input visible mid-hook, F3 hook fields accepted, F4 every checker flag in the CLI's help), and F
+has not passed ($TMPDIR/655r/graphtraj-655/probe-facts.pass absent). Run: zsh <Worktree>/scripts/verify-655/steps.zsh F
+If F failed, report its output; the acceptance steps are not run.

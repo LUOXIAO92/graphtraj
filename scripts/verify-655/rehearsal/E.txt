@@ -1,0 +1,22 @@
+$ zsh steps.zsh E   (rehearsal 2026-11-29T04:02:29)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [E] USER + Main. Empty task graph: no checker, the brief completed message. Dialog: none.
+venv: installed 6841f436; HEAD 8aa00a00 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+mark: 0 checks, 0 skips, 0 Main Stop events, bindings []
+USER, in the Claude Code Main running in $TMPDIR/655r/graphtraj-655/empty (start it if needed: cd '$TMPDIR/655r/graphtraj-655/empty' && $TMPDIR/655r/bin/claude):
+  If the Claude Code session in $TMPDIR/655r/graphtraj-655/proj is still open, type /exit there. Then:  cd '$TMPDIR/655r/graphtraj-655/empty' && $TMPDIR/655r/bin/claude
+  Type exactly:  Reply with exactly one line: hi. Use no tool.
+  Expect: 'hi', then 'Completion Check · completed' with 'The task graph has no local Task; no checker ran.' and NO
+  'Reviewer Usage' line. Then type /exit.
+This step waits up to 300 s for the records (quiet:30), then judges. Do not type anything else meanwhile.
+04:02:30 new since the mark: Main Stops 0, checker launches 0 (ended 0), skips 0
+04:02:34 new since the mark: Main Stops 1, checker launches 0 (ended 0), skips 0
+{"type": "system", "subtype": "hook_response", "output": "{\"systemMessage\": \"Completion Check \u00b7 completed\\nConclusion \u00b7 Main may end this turn: the project has no local Task to check.\\nReason \u00b7 The task graph has no local Task; no checker ran.\"}\n"}
+since the mark: 1 Main Stop events, 0 checker launches, 0 skipped Stops
+  Main Stop: session 39a6f6a4-d4bf-4d81-811f-8230f20a90a4 stop_hook_active False permission default
+PASS: the empty task graph started no checker (0)
+PASS: the Main Stop reached the hook (1)
+RESULT 655 E: PASS
+STEP E verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh J

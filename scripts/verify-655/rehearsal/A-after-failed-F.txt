@@ -1,0 +1,11 @@
+$ zsh steps.zsh A   (rehearsal 2026-11-29T04:08:08)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [A] USER + Main. completed/waiting: shown, Main not woken; checker model = Main model. Dialog: none. LOGIN: your Claude login.
+venv: installed 6841f436; HEAD 62a51b91 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+STOP: step A depends on the facts the probe step F confirms (F1 fork inside the Stop hook, F2 input
+visible mid-hook, F3 hook fields accepted), and F has not passed ($TMPDIR/655r/graphtraj-655/probe-facts.pass absent). Run: zsh <Worktree>/scripts/verify-655/steps.zsh F
+If F failed, report its output; the acceptance steps are not run.
+STEP A verdict: FAIL
+next: report the FAIL lines above
+{"type": "system", "subtype": "hook_response", "output": "{\"systemMessage\": \"Completion Check \u00b7 waiting\\nConclusion \u00b7 Main may end this turn.\\nReason \u00b7 Stand-in verdict (rehearsal).\\nRelated \u00b7 1\\nReviewer Usage \u00b7 This Check \u00b7 Input 903 total \u00b7 Requests 1 (largest input 903) \u00b7 Cached 900 (99.7%) \u00b7 Output 40 (Reasoning unknown) \u00b7 Tools 0\"}\n"}

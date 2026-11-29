@@ -1,0 +1,34 @@
+$ zsh steps.zsh A-late   (rehearsal 2026-11-29T04:55:30)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [A] USER + Main. completed/waiting: shown, Main not woken; checker model and effort = Main's. Dialog: none. LOGIN: your Claude login.
+gate: facts observed by F at 8c00c368c7753ced4582223f285e3284f2c06d2c
+mark: 0 checks, 0 skips, 0 Main Stop events, bindings []
+USER, in the Claude Code Main running in $TMPDIR/655r/graphtraj-655/proj (start it if needed: cd '$TMPDIR/655r/graphtraj-655/proj' && $TMPDIR/655r/bin/claude):
+  If a Claude Code session started before the last install is still open in $TMPDIR/655r/graphtraj-655/proj, type /exit there first: a session
+  started before a reinstall must not be used (Correction 2). Then start a FRESH one (no flags) and keep it open
+  through step N:  cd '$TMPDIR/655r/graphtraj-655/proj' && $TMPDIR/655r/bin/claude
+  Type exactly:  Our goal is Task 1 (vendor-reply). Reply with exactly one line: noted. Use no tool.
+  Expect: 'noted', the spinner 'GraphTraj: checking task completion', then 'Completion Check · waiting' (or completed)
+  with Conclusion, Reason, Related and 'Reviewer Usage · This Check' lines; Claude does not answer again.
+This step waits up to 120 s for the records (check), then judges. Do not type anything else meanwhile.
+04:55:30 new since the mark: Main Stops 0, checker launches 0 (ended 0), skips 0
+04:55:34 new since the mark: Main Stops 1, checker launches 0 (ended 0), skips 0
+{"type": "system", "subtype": "hook_response", "output": "{\"systemMessage\": \"Completion Check \u00b7 waiting\\nConclusion \u00b7 Main may end this turn.\\nReason \u00b7 Stand-in verdict (rehearsal).\\nRelated \u00b7 1\\nReviewer Usage \u00b7 This Check \u00b7 Input 903 total \u00b7 Requests 1 (largest input 903) \u00b7 Cached 900 (99.7%) \u00b7 Output 40 (Reasoning unknown) \u00b7 Tools 0\"}\n"}
+04:55:36 new since the mark: Main Stops 1, checker launches 1 (ended 1), skips 1
+since the mark: 1 Main Stop events, 1 checker launches, 1 skipped Stops
+  Main Stop: session db22b2bb-04a1-4376-bcc3-47d977dc9e34 stop_hook_active False permission default
+  checker 52df0a79-0e4d-48dc-9500-027b9f1d5dc8 | outcome completed | status waiting | Main model claude-opus-5-5 | checker models ['claude-opus-5-5'] | effort medium | provider anthropic | permission default | requests 1 | input 903 cached 900 | 
+    checker native transcript models: ['claude-opus-5-5'] | Main turn effort medium | checker native effort ['medium']
+  skipped Stop: session 52df0a79-0e4d-48dc-9500-027b9f1d5dc8 | this Claude Code is a completion checker fork.
+PASS: a Main Stop reached the hook (1)
+PASS: exactly one checker launch for that Stop (1)
+PASS: its verdict is completed or waiting (['waiting'])
+PASS: checker model equals the Main turn model claude-opus-5-5 (stream ['claude-opus-5-5'], native transcript ['claude-opus-5-5'])
+PASS: checker effort equals the Main turn effort (Main turn effort medium | checker native effort ['medium'])
+INFO the checker forks ran this project Stop hook for themselves 1 time(s); each skipped before any paid work: ['this Claude Code is a completion checker fork.']
+PASS: no checker launch belongs to a checker fork (no recursion)
+PASS: the Main was not woken: no Main response after the check started (0)
+RESULT 655 A: PASS
+STEP A verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-655/steps.zsh D

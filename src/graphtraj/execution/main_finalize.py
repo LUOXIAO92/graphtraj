@@ -35,9 +35,18 @@ def bind_main_finalize(summary_issue: str, cwd: Path, paused: bool | None = None
         raise ValueError('A summary Issue reference is required.')
     connection = current_host_connection()
     if connection is None:
+        # The Claude Main host binds its verified Session to this call only
+        # (``claude.host.main_calls``); no model argument or environment does.
+        from graphtraj.execution.runner_connection import current_parent_connection
+
+        host = current_parent_connection()
+        if isinstance(host, dict) and host.get('runtime') == 'claude':
+            connection = dict(host)
+    if connection is None:
         raise RunnerError('unsupported-operation', 'The current native Main host is unavailable.')
-    if paused is not None and connection['runtime'] != 'codex':
-        raise RunnerError('unsupported-operation', 'Explicit user pause is supported by the Codex Stop hook.')
+    if paused is not None and connection['runtime'] not in ('codex', 'claude'):
+        raise RunnerError('unsupported-operation',
+                          'Explicit user pause is supported by the Codex and Claude Code Stop hooks.')
     return bind_session(connection, cwd, summary_issue, paused=paused)
 
 
@@ -174,6 +183,37 @@ def no_task_result(binding: dict) -> dict[str, Any] | None:
     return {'status': 'completed',
             'conclusion': 'Main may end this turn: the project has no local Task to check.',
             'reason': 'The task graph has no local Task; no checker ran.', 'nodes': []}
+
+
+def boundary_facts(binding: dict) -> tuple[dict, list, list] | None:
+    """Return the Task index, member activities and their notice-stable facts.
+
+    These are the project facts a reusable completion result rests on. None
+    means an unconfirmed execution, which never justifies reuse; unreadable
+    sources raise to the caller, which then establishes no boundary.
+    """
+    from graphtraj.graph.task_index import read_index
+    from graphtraj.execution.runner_status import NativeCaller, runtime_caller, status_tree
+
+    project = load_project_configuration(Path(binding['cwd']))
+    index = read_index(project.state)
+    with runtime_caller(discover_runner_directory(Path(binding['cwd'])),
+                        NativeCaller(binding['session'], binding['connection'])):
+        status = status_tree(Path(binding['cwd']))
+    if not status.succeeded:
+        return None
+    agents = status.document['agents']
+    if any(agent.get('activity') not in ('running', 'idle') for agent in agents):
+        return None  # An unconfirmed execution cannot justify an old release.
+    activities = [{key: agent[key] for key in (
+        'alias', 'parent', 'children', 'session', 'execution_id',
+        'activity', 'last_outcome', 'retire_status',
+    ) if key in agent} for agent in agents]
+    # A member's next execution that ends the same way leaves Main the same
+    # options; only its identifier changes with each notice-producing run.
+    member_facts = [{key: value for key, value in activity.items() if key != 'execution_id'}
+                    for activity in activities]
+    return index, activities, member_facts
 
 
 def bind_checker(binding_file: Path, binding: dict, child: str) -> Path:

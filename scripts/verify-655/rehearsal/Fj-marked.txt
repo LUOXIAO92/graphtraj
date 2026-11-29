@@ -1,0 +1,6 @@
+$ zsh steps.zsh Fj-marked   (rehearsal 2026-11-29T04:34:20)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [Fj] Main. Re-judge the retained records of the real F run on 5f52d291d61ce740cd7d6fed1b463be19788cb29 with the corrected judge (Correction 1). No model request. Dialog: none. <10 s.
+STOP: $TMPDIR/655r/graphtraj-655/probe-out carries a REHEARSAL mark (REHEARSAL (stand-in records, not evidence): marked by rehearse.zsh); stand-in records are not evidence. Run: zsh <Worktree>/scripts/verify-655/steps.zsh F
+ls: $TMPDIR/655r/graphtraj-655/probe-facts.pass: No such file or directory

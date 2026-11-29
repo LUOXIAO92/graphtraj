@@ -1,0 +1,17 @@
+$ zsh steps.zsh F   (rehearsal 2026-11-29T04:06:52)
+credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD
+REHEARSAL (not acceptance evidence): V655_PYTEST_ARGS V655_T V655_OUT V655_ROOT V655_NO_PS V655_WAIT_S V655_CLAUDE
+== [F] Main. Facts probe (judged on its own; STOP on any FAIL): a real claude -p Main in $TMPDIR/655r/graphtraj-655/probe with a probe Stop hook. LOGIN: your Claude login. Dialog: none. ~3 min.
+venv: installed 6841f436; HEAD 62a51b91 has identical src/ and pyproject.toml: reusing $TMPDIR/655r/graphtraj-655/venv
+probe hook: {'type': 'command', 'command': '~/miniconda3/bin/python3.13 -I <Worktree>/scripts/verify-655/x655.py probe-hook $TMPDIR/655r/graphtraj-655/probe-out', 'timeout': 600, 'statusMessage': '655 probe hook'}
+probe Main exit 0; 5 stream lines in $TMPDIR/655r/graphtraj-655/probe-out/main-stream.jsonl
+F1 fork from inside the live Main Stop hook: Main 467270c7-7dbb-4398-9284-faad36e40ba9 -> fork None | fork model None (Main claude-opus-5-5) | answer 'None' | exit 2: FAIL
+  fork stderr: error: unknown option --fork-session (rehearsal knob)
+
+F2 input sent during the hook (sent) appears in the Main transcript as: ['queue-operation:enqueue']: PASS
+F3 the Stop hook entry (timeout 600, statusMessage) ran 75 s (> the 60 s default) and the Main went on (2 results): PASS
+INFO the fork ran the project Stop hook for itself: 0 time(s) (fields -)
+probe facts: FAIL
+STOP: a fact failed (FAIL line above). The acceptance steps A, D, B, P, S, N, M and E now refuse to run;
+report this output. The design's limit is reported instead; nothing is cancelled on a guess.
+STEP F verdict: FAIL

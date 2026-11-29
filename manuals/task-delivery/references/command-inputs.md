@@ -25,6 +25,27 @@ MCP entry is unavailable or failing; use block-style YAML for fallback files.
 Discover migration and host-maintenance capabilities when needed. An absent MCP
 feature can justify its public CLI fallback; other operations still use MCP.
 
+## Pass long arguments in a file
+
+MCP discovers features first and returns a selected feature's schema only when
+requested. For long arguments, write them once to a UTF-8 JSON file holding the
+arguments object (at most 1 MiB) and call `execute` with `arguments_file`
+instead of, or beside, `arguments`; inline `arguments` replace the file's
+top-level fields.
+
+The file must lie inside the caller's own workspace (the project for Main, its
+Worktree for a member; a relative path starts there) and outside `.graphtraj`.
+Links are resolved first, and a path that resolves elsewhere is refused; a
+refusal names only the path.
+
+A rejected call lists every input problem at once, the schema's and the
+feature's own checks together, as `error.errors` items `{path, reason}` under
+the code `invalid-input`. Fix the file and call again. `describe` repeats this
+usage.
+
+The `graphtraj-tool` JSON-lines process is an internal host bridge for the
+desktop and event delivery, not another model tool.
+
 ## Register a missing Task
 
 Execute MCP `task_register` with:
@@ -134,7 +155,7 @@ Execute MCP `task_revise` with:
   execution_budget:
     estimated_minutes:
       total: 105
-    revision_reason: 45 minutes moved to Task 343 by the recorded decision.
+    revision_reason: 45 minutes moved to another Task by the recorded decision.
     # remaining existing budget fields unchanged
   ---
   ```

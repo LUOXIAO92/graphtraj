@@ -34,8 +34,7 @@ OLD_LABEL = re.compile(r"\bagents (·|→|host\b|review|notice|context|tool\b|en
 ALLOWED = [
     # The .mcp.json server key configuration --write wrote before 514, removed on re-run.
     ('src/graphtraj/runtimes/claude/host.py', "OLD_SERVER = 'agents'"),
-    ('README.md', 'an `agents` entry that starts this host'),
-    ('README.md', 'any other `agents` entry stays'),
+    ('guides/hosts/claude-code.md', 'removes an older `agents` server entry that starts this host'),
     # Pi still displays Sessions whose server key was agents (before 514).
     ('src/graphtraj/runtimes/pi/extension.mjs', "displayServers: ['graphtraj', 'agents']"),
     ('src/graphtraj/runtimes/pi/extension.mjs', "'graftling', 'graphtraj', 'agents']"),
@@ -48,14 +47,6 @@ ALLOWED = [
     # Migration recognises the names old DSH tool configuration used.
     ('src/graphtraj/workspace/agent_migration.py', "in {None, '', 'graphtraj', 'agents', 'tasks'}"),
     ('src/graphtraj/workspace/agent_migration.py', "in {'graphtraj', 'agents', 'tasks'}"),
-    # The README's history: the old name, the graftling 0.7.0 row, and Task 580's observation.
-    ('README.md', '(named `agents` before'),
-    ('README.md', 'row started no agents host'),
-    ('README.md', 'the continuity claim is written and `mcp__graphtraj__agents`'),
-    ('README.md', 'Two agents hosts and two `agents` tools'),
-    ('README.md', '`mcp__graftling__agents` next to `mcp__graphtraj__agents`'),
-    ('README.md', '`mcp__graftling__agents` is recorded only under'),
-    ('README.md', "GraphTraj's `agents` and `tasks` do not list it"),
     # The plural word of the Agent count in the desktop footer (Task 627's pluralisation), not the tool.
     ('desktop/src/Activity.tsx', "activity.agents.length === 1 ? 'agent' : 'agents'"),
     # The plural word of the member count in the desktop inspector's Team heading (Task 627), not the tool.
@@ -64,10 +55,11 @@ ALLOWED = [
 
 
 def production_files() -> list[Path]:
-    """Shipped sources, manifests, Skills, manuals, README and the desktop UI; not history."""
-    files = [ROOT / 'pyproject.toml', ROOT / 'README.md']
+    """Shipped sources, manifests, Skills, manuals, user guides, READMEs and the desktop UI; not history."""
+    files = [ROOT / 'pyproject.toml', ROOT / 'README.md', ROOT / 'desktop/README.md']
     for base, suffixes in (('src/graphtraj', {'.py', '.mjs', '.json', '.yml', '.toml', '.md'}),
                            ('skills', {'.md'}), ('plugins', {'.md', '.json'}), ('manuals', {'.md'}),
+                           ('guides', {'.md'}),
                            ('desktop/src', {'.ts', '.tsx'}), ('desktop/electron', {'.ts'})):
         for path in sorted((ROOT / base).rglob('*')):
             if (path.is_file() and not path.is_symlink() and path.suffix in suffixes

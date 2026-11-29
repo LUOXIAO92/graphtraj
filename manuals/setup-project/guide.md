@@ -98,6 +98,15 @@ of the complete catalog: each named entry is replaced whole, or removed by
 Denied review or a changed revision leaves the original catalog intact.
 Saving configuration does not start, stop or reconfigure existing Agents.
 
+### Claude model versions
+
+For a Claude Code role, select the exact model `claude-opus-5-5` and
+`reasoning_effort: high` in the role, or save an explicit model entry through
+`graphtraj connections` and reference it from `graphtraj roles organize`.
+Discovery returns native catalog metadata; it does not test account access.
+Claude's `opus` alias is not a version pin. Other model IDs require an explicit
+connection; GraphTraj does not substitute a model or effort.
+
 ## Apply and check
 
 Apply authorized configuration and guidance changes using existing project

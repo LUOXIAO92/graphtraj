@@ -1,4 +1,4 @@
-product guard: HEAD ff72aca3183194f65add56257e1505bda1e8a18b | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+product guard: HEAD 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
 CHECK 660 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 
 ### graftling: git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48) -> <SCRATCH>/scr/gsrc
@@ -50,4 +50,4 @@ CHECK 660 B no build/ or __pycache__ in the graphtraj wheel: PASS
 graftling-0.12.0-py3-none-any.whl: OK
 graphtraj-0.1.0-py3-none-any.whl: OK
 CHECK 660 B <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0 and <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80 hold the wheels with SHA256SUMS and COMMIT: PASS
-wheel sha256: graftling 81ffe0c2b2b5f0a2f901692a7d6d0d7de62a694aaf53abc8b7589e1a3c58b2bb  graftling-0.12.0-py3-none-any.whl | graphtraj 29959d125ae50d722f3b251a19f72d9f24c81f71a56e0e044d6f7b12cefab87e  graphtraj-0.1.0-py3-none-any.whl
+wheel sha256: graftling 74ec79d82c006182213b99a14b292f82ba86ff002aeba15c025eddd75ff3f029  graftling-0.12.0-py3-none-any.whl | graphtraj 10e5470b9f59278bfe7e22b474a0118c55741e6c05db76ebb232502bae3447c3  graphtraj-0.1.0-py3-none-any.whl

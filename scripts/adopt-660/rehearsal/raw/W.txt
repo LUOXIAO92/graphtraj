@@ -1,5 +1,5 @@
 waiting in this process for run 46114515028 (completion bound 30s, poll 1s)
-  [20:55:31] run 46114515028: completed success
+  [20:57:28] run 46114515028: completed success
 --- run 46114515028 | attempt 2 | workflow_dispatch | conclusion success (information only) | head 84795a34af07b1ea62972cda3676b41b48bb5e48 | https://github.com/LUOXIAO92/graftling/actions/runs/46114515028 (FIXTURE run object: Main real 653 records + 660 macOS per-file fixtures)
 artifacts of run 46114515028: graftling-claude-real-entry-84795a34af07b1ea62972cda3676b41b48bb5e48-1 graftling-windows-junit-84795a34af07b1ea62972cda3676b41b48bb5e48-1 graftling-windows-junit-84795a34af07b1ea62972cda3676b41b48bb5e48-2
 EVIDENCE windows-tests: ATTEMPT 2 graftling-windows-junit-84795a34af07b1ea62972cda3676b41b48bb5e48-2 | ran in attempt 2 (started_at 2026-11-28T06:22:03Z >= run_started_at 2026-11-28T06:21:58Z)

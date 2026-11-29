@@ -1,4 +1,4 @@
-the failed run being set aside: run1 | backup <SCRATCH>/scr/backup (I start 2026-11-29 20:56:13)
+the failed run being set aside: run1 | backup <SCRATCH>/scr/backup (I start 2026-11-29 20:58:08)
 CHECK 660 I0 <SCRATCH>/scr/backup has COMPLETE and INSTALL-STARTED (an I whose install began): PASS
 CHECK 660 I0 R's record <SCRATCH>/out/raw/R.txt exists and every CHECK in it passed: PASS (7 CHECK lines, 0 FAIL)
 
@@ -14,7 +14,7 @@ graphtraj direct_url: {"archive_info": {"hash": "sha256=08aa2b29d34ec2d801318c4a
 graftling 0.11.0 direct_url: {"archive_info": {"hash": "sha256=037a2c1d895dac77eee2c7e758e74a32ae653269468bf9f48f13d32ed2a712ee", "hashes": {"sha256": "037a2c1d895dac77eee2c7e758e74a32ae653269468bf9f48f13d32ed2a712ee"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/653-graftling-0-11-0-release-and-production-adoption/adoption/wheels-0.11.0/graftling-0.11.0-py3-none-any.whl"}
 CHECK 660 I0 graphtraj from 653's wheels-afaaca41 and graftling 0.11.0 from 653's wheel: PASS
 CHECK 660 I0 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
-MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T205634 (after-install snapshots inside: after-install-20261129T205632 )
+MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T205828 (after-install snapshots inside: after-install-20261129T205826 )
 MOVED to <SCRATCH>/out/raw/run1/: I.txt I.ok I-ag-compare.txt I-ag-configuration.txt I-configuration.txt I-install-end.epoch I-install-start.epoch I-plugin-vs-V.diff R.txt
 CHECK 660 I0 backup and run1 records set aside; <SCRATCH>/scr/backup and the current I/R records are absent: PASS
-  I0 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953320 | entries 3
+  I0 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953438 | entries 3

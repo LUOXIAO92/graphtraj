@@ -1,6 +1,6 @@
 graftling-0.12.0-py3-none-any.whl: OK
 graphtraj-0.1.0-py3-none-any.whl: OK
-product guard: HEAD ff72aca3183194f65add56257e1505bda1e8a18b | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+product guard: HEAD 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
 CHECK 660 V product guard: PASS
 graftling v0.11.0..v0.12.0 in the files the hook copy is written from (expected: none): none
 graphtraj afaaca41..1cfc1a80 under src/graphtraj/runtimes/claude, runtimes/antigravity and plugins (information; 655, 658): src/graphtraj/runtimes/antigravity/__init__.py src/graphtraj/runtimes/antigravity/adapter.py src/graphtraj/runtimes/antigravity/host.py src/graphtraj/runtimes/claude/adapter.py src/graphtraj/runtimes/claude/finalize.py src/graphtraj/runtimes/claude/host.py src/graphtraj/runtimes/claude/mcp.py src/graphtraj/runtimes/claude/stop_hook.py 

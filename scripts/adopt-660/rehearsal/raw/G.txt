@@ -1,13 +1,13 @@
 TMPDIR=/tmp/claude-501 (outside the Harness)
-product guard: HEAD ff72aca3183194f65add56257e1505bda1e8a18b | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
-pytest temp root: <TMPDIR>/adopt-660-G-20261129T205532 (TMPDIR=/tmp/claude-501, outside the Harness)
+product guard: HEAD 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+pytest temp root: <TMPDIR>/adopt-660-G-20261129T205730 (TMPDIR=/tmp/claude-501, outside the Harness)
 launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
-candidate: ff72aca3183194f65add56257e1505bda1e8a18b | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
+candidate: 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
 python: <SCRATCH>/scr/gvenv-660/bin/python
 test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
 test interpreter graftling: 0.12.0 <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling
 REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_antigravity_main_host_658 or test_antigravity_subagent_659 or test_claude_main_finalize_655 or test_the_mcp_server_lists_subagents_and_tasks_only or test_intent_queries_find_create
-record: <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/G-20261129T205532
-20:55:35 waiting for another suite: 88 
-20:55:37 started (6 shards; this step waits for them)
-20:55:58 ended (all shards ended: exit=1)
+record: <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/G-20261129T205730
+20:57:32 waiting for another suite: 88 
+20:57:34 started (6 shards; this step waits for them)
+20:57:54 ended (all shards ended: exit=1)

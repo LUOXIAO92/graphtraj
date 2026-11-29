@@ -1,2 +1,2 @@
-product guard: HEAD 8df1ee69dbe3bd64824f22bb84d80ecee09f1598 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: tests/test_tool_name_592.py | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+product guard: HEAD a6521fa00ce719bcb0526873430ba3ce3e14c7c2 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: tests/test_tool_name_592.py | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
 STOP: product guard (above)

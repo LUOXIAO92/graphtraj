@@ -5,6 +5,45 @@ User decisions (Worldline):
 - `20261129T180754.573774+0900`: the version is **0.12.0**, recorded as **incompatible** because of the `ANTIGRAVITY_*` removal (precedent 433), not because of the new host. GraphTraj's range is `graftling>=0.12.0,<0.13`.
 - `20261127T190418.319112+0900`: the long-term authority to push agent branches and run the Windows workflow. P, W and X rely on it.
 
+## Correction 1 (Main's real A STOPped on the live Claude Main's own host)
+
+**Cause.**
+- `members_idle A` ran 593-653's strict `guard()`, under which every process naming `$RT/` blocks.
+- A runs, by design, with the Claude Main open. So the Main's own MCP host blocked: pid 15330, `<RT>/bin/python -m graphtraj.runtimes.claude.host serve --config <HOSTCFG>`, child of `claude --continue`.
+- There were 0 member Workers or swarm batches.
+- The rehearsal's ps fixture had no live Main during A.
+
+**Fix (only `scripts/adopt-660/`; the product, TARGET, bundle, wheels and every other step are unchanged).**
+
+1. **A uses `a_guard`.** It is guard with one exception, printed as information: the live Claude Main's own host.
+   - The exempt process is exactly `$RT/bin/python -m graphtraj.runtimes.claude.host serve --config $HOSTCFG`, the command the product writes into `.mcp.json` (`claude/host.py` `adoption_material`), whose parent is a `claude` process. That parent is exempt too.
+   - Only one such host is exempt. Two hosts exempt none.
+   - Every other process naming `$RT/`, `$HOSTCFG` or Main's id still BLOCKS: a second Claude host, an Antigravity host, a runner_worker, a pytest, and so on. Budget timers stay non-blocking.
+   - The member Worker and swarm batch check is unchanged. I and R keep the strict `guard`.
+2. **Ar counts only what agy's host and conversation can cause** (`ag660.py judge`, read only). Between A and Ar the live Main's turn ends, 655's Stop hook runs a real checker, and Main makes its [A-c] call.
+   - **Where the live Main's own activity writes.** The Stop hook and checker records (`<runner>/main-sessions/finalize_<sha>/` `session.yml`, `stop-events.jsonl`, `checks/<child>/`, and `claude-stop-skips.jsonl`) and the Claude transcripts are NOT in A's snapshot. The Claude Main's own inbox and cursor are in it, as information only. Ar prints this list.
+   - **Continuity:** a claim by antigravity FAILs. The Claude Main's own calls write no claim, because it is already the current Main.
+   - **Agent records:** a new Agent FAILs, and so does a change to anything but a read's own housekeeping. Housekeeping is graftling `_locked`/`_reconcile`: ending an execution whose owner died, releasing a dead wait or push holder, settling delivery. Any Main's status does it, [A-c] included. A new execution (a send or resume) or any other field FAILs. Housekeeping and byte-only rewrites are `INFO`.
+   - **Runner member Sessions:** `budget-timer.yml*` and `parent-notices.jsonl` (the Runner's budget timer and parent-notice delivery) are `INFO`. Any other member Session activity FAILs when the Antigravity host served a control call, or when the member's `mapping.yml` names an `antigravity` parent, because only then can agy have caused it. Otherwise it is `INFO`, naming the member and its parent runtime, for Main to judge; for example, a budget notice can resume an idle parent member.
+   - **Notices and host.log:** a notice queued for the agy conversation FAILs, and so does any host.log call beyond the reads.
+3. **A tells Main what to do between A and Ar.** After printing, Main ends its turn and does nothing in the project until the USER says "agy closed". If the Stop check is actionable and Main is continued, Main only acknowledges that it is waiting and ends the turn again. Then [A-c], then Ar. The USER's text is otherwise unchanged.
+
+**Rehearsed.**
+- A with a ps fixture holding `claude --continue`, its host child and a budget timer: **A PASS**, with `a_guard: the live Claude Main's own host (NON-BLOCKING, information): pid 15330, parent 15320`.
+- The same plus a stray `<RT>` Antigravity host: **A STOP** (`raw-stop/a-stray/`).
+- The same plus a second, identical Claude host: **A STOP**, "2 found … exempts none" (`raw-stop/a-second-host/`).
+- Between A and Ar: the REAL Stop hook run twice (after A, and after [A-c]; its checker is the stub claude) and a budget-timer write. Then **Ar PASS**: budget-timer.yml is INFO, Stop events since A: 2.
+- **The woken-session STOP still FAILs** (a control call, the antigravity claim, the member file attributed to agy, route_notice).
+- **done: 201 CHECK PASS, 0 not passed.**
+
+**What Main reruns.** Nothing before A is rerun; A overwrites its own snapshot.
+1. `zsh <Worktree>/scripts/adopt-660/steps.zsh A`.
+2. Main ends its turn and waits.
+3. The USER's agy session, as printed.
+4. [A-c].
+5. `zsh <Worktree>/scripts/adopt-660/steps.zsh Ar`.
+6. `zsh <Worktree>/scripts/adopt-660/steps.zsh done`.
+
 **Red line (spec D1.3).** Nothing here starts Antigravity, a session of it, or any `agy` subcommand. The only agy is the USER's own interactive `agy`, which the USER starts in their own terminal in step A. The rehearsal stands in for it with `standin660.py`.
 
 ## The Harness root's Claude Main and GraphTraj's Antigravity host (answered from the code)

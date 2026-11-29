@@ -1,25 +1,25 @@
 G record: <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/G-99999999T999999-fixture
-product guard: HEAD ff72aca3183194f65add56257e1505bda1e8a18b | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
-  run.txt: pytest temp root: <TMPDIR>/adopt-660-G-20261129T205532 (TMPDIR=/tmp/claude-501, outside the Harness)
+product guard: HEAD 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+  run.txt: pytest temp root: <TMPDIR>/adopt-660-G-20261129T205730 (TMPDIR=/tmp/claude-501, outside the Harness)
   run.txt: launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
-  run.txt: candidate: ff72aca3183194f65add56257e1505bda1e8a18b | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
+  run.txt: candidate: 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
   run.txt: python: <SCRATCH>/scr/gvenv-660/bin/python
   run.txt: test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
   run.txt: test interpreter graftling: 0.12.0 <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling
   run.txt: REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_antigravity_main_host_658 or test_antigravity_subagent_659 or test_claude_main_finalize_655 or test_the_mcp_server_lists_subagents_and_tasks_only or test_intent_queries_find_create
-CHECK 660 GR the record's candidate ff72aca3 is the adoption commit 1cfc1a80 (only scripts/adopt-660/ differs): PASS
+CHECK 660 GR the record's candidate 3cea282b is the adoption commit 1cfc1a80 (only scripts/adopt-660/ differs): PASS
 CHECK 660 GR the record's graftling wheel is v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
 test interpreter graftling: 0.12.0 | dependencies line: | graftling 0.12.0 |
 CHECK 660 GR test interpreter imports graftling 0.12.0 (graftling.__version__ and metadata): PASS (0.12.0)
   0.12.0 marker in <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling: __init__.py version 0.12.0 x1 | antigravity/plugin.py antigravity_plugin x1 | antigravity/host.py StandaloneCalls x1, 'prompted' x13 | child_env.py is_antigravity_name x1
 CHECK 660 GR test interpreter's graftling 0.12.0's code is in <SCRATCH>/scr/gvenv-660/lib/python3.13/site-packages/graftling (version; 657's antigravity package and ANTIGRAVITY_* name test; 659's prompted): PASS
-CHECK 660 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-660-G-20261129T205532)
+CHECK 660 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-660-G-20261129T205730)
 CHECK 660 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS
 totals: 52 passed, 3775 deselected | exit: 1
 516 current definition (task.yml current_definition): <SCRATCH>/project/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
 known non-blocking ids: ONLY those in 516's current definition
   NEW: tests/test_runtime_distribution.py::test_wheels_have_separate_owners
-  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/G-20261129T205532/shards/shard-5.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/G-20261129T205730/shards/shard-5.log: exit 5
   shard timeouts ('timed out after' lines): 0
 CHECK 660 GR G record (v0.12.0 wheel) has no new failure and no ABNORMAL shard: FAIL (1 NEW ids: run SR)
 RESULT 660 G/GR: FAIL | 52 passed, 3775 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 1 | ABNORMAL shards: 0 | test interpreter graftling: 0.12.0

@@ -60,7 +60,7 @@ production bin: subagents subagents-mcp graphtraj-mcp agent-runner
 CHECK 660 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no agents): PASS
 
 ### backups under <SCRATCH>/project/tmp (information; none is required; never written)
-  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953320 | entries 3
+  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795953438 | entries 3
 
 ### GraphTraj's Antigravity host at the Harness root (information; I writes these through the product, R removes the ones absent now)
   .agents/plugins/graphtraj/plugin.json: absent
@@ -72,7 +72,7 @@ CHECK 660 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no 
 CHECK 660 00 backup <SCRATCH>/scr/backup absent: PASS
 
 ### this Worktree <Harness>/.graphtraj/core/worktrees/660-antigravity-release-and-adoption (GraphTraj adoption commit 1cfc1a80 + scripts/adopt-660/)
-product guard: HEAD ff72aca3183194f65add56257e1505bda1e8a18b | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
+product guard: HEAD 3cea282bd7c75ba2b9fad60af6ff2986d4fd66e3 | TARGET 1cfc1a80's parent 56326b02 (DEV0 56326b02) | git diff 56326b02 1cfc1a80: pyproject.toml | changes since 1cfc1a80 outside scripts/adopt-660/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 1cfc1a80: "graftling>=0.12.0,<0.13",
 CHECK 660 00 TARGET 1cfc1a80 = GraphTraj dev 56326b02 + pyproject.toml (range "graftling>=0.12.0,<0.13",); HEAD differs from TARGET only under scripts/adopt-660/; clean: PASS
 graphtraj product changes afaaca41 (production) .. 1cfc1a80 (information): pyproject.toml src/graphtraj/configuration/project_roles.py src/graphtraj/configuration/runtime_connections.py src/graphtraj/execution/agent_driver.py src/graphtraj/execution/main_continuity.py src/graphtraj/execution/main_finalize.py src/graphtraj/runtimes/antigravity/__init__.py src/graphtraj/runtimes/antigravity/adapter.py src/graphtraj/runtimes/antigravity/host.py src/graphtraj/runtimes/claude/adapter.py src/graphtraj/runtimes/claude/finalize.py src/graphtraj/runtimes/claude/host.py src/graphtraj/runtimes/claude/mcp.py src/graphtraj/runtimes/claude/stop_hook.py src/graphtraj/runtimes/codex/finalize.py src/graphtraj/runtimes/runtime_adapter.py | desktop/src files changed: 0 (not in the graphtraj wheel; B checks)
 CHECK 660 00 Task 660 ready (current_definition 20261129T032420.384621+0900.md exists): PASS

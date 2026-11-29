@@ -1,0 +1,14 @@
+Main transcripts read: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555660.jsonl
+[Main 11111111-2222-3333-4444-555555555660] scanned 1 file(s); split: after 2026-11-29T11:58:09Z (1795953489)
+[Main 11111111-2222-3333-4444-555555555660] calls at or before the split (not judged): none
+[Main 11111111-2222-3333-4444-555555555660] undated calls (no record time in any file): none
+[Main 11111111-2222-3333-4444-555555555660] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []
+[Main 11111111-2222-3333-4444-555555555660] calls of mcp__graphtraj__tasks after the split: 1; ok 1; others: []
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555660] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+INFO 593 [Main 11111111-2222-3333-4444-555555555660] old-name calls after the split: none
+CHECK 660 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+[Mr] tool calls after the split (3): ['ToolSearch', 'mcp__graphtraj__subagents', 'mcp__graphtraj__tasks']
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__subagents", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+the Claude Main's Stop binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_efb7de7dd4e7936ac6008fb84946b98c2c33371c7c98a7064df9861a35f04f36: session.yml present | Stop events since I-install-end.epoch: 1 | completion checks recorded: 0 | skipped Stops of this Session since then: 0
+CHECK 660 Mr the Claude Main's Stop hook (655) ran at a Main turn end since I-install-end.epoch (stop-events.jsonl) and skipped none of its Stops: PASS

@@ -1,0 +1,18 @@
+members_idle [A]: Task 660's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+a_guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/runner/sessions/660-x@advisor tok 1
+a_guard: zombies (information): 0
+a_guard: Claude Main host serving <SCRATCH>/project/.graphtraj/claude-host/config.json with a claude parent: 2 found (exactly one is exempt; 2 > 1 exempts none)
+a_guard: BLOCKING 2 (processes using <SCRATCH>/project/.venv-runtime, <SCRATCH>/project/.graphtraj/claude-host/config.json or Main 11111111-2222-3333-4444-555555555660 other than the live Main's own host; wait for them, never kill):
+  15330 15320 S+ <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+15500 15320 S+ <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+CHECK 660 A no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): FAIL
+CHECK 660 A the 4 Antigravity host files are present (I wrote them): PASS
+EQUAL   .agents/plugins/graphtraj/hooks.json
+EQUAL   .agents/plugins/graphtraj/mcp_config.json
+EQUAL   .agents/plugins/graphtraj/plugin.json
+EQUAL   .graphtraj/antigravity-host/config.json
+CHECK 660 A the Antigravity host files still equal V's prediction: PASS
+CHECK 660 A no Antigravity host serves the Harness now (no live channel): PASS
+snapshot: last claim {'runtime': 'claude', 'session': '11111111-2222-3333-4444-555555555660', 'entry': 'claude:first-control'} | inboxes 0 | Agent records 1 | Runner session files 0 | host.log 0 bytes
+CHECK 660 A snapshot of Main continuity, Main inboxes, Agent records and Runner session files (<SCRATCH>/out/raw-stop/a-second-host/A-before.json): PASS

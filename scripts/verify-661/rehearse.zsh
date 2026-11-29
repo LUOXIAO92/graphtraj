@@ -5,7 +5,9 @@
 # USER: after the step has taken its mark it runs `claude standin-turn <project> <step>`, which calls the real
 # candidate MCP server from the project's .mcp.json and writes native-like transcript records where the step reads.
 # All turns (C-base, C, F, F-untimed) append to ONE session transcript, as the USER's one open session does, so each
-# judge must count only the calls timed after its own mark.
+# judge must count only the calls timed after its own mark. Each turn also writes untimed api-request-blob and
+# last-prompt records, as the real session did (correction 2); Cj re-judges C's retained mark; C-14417762 runs
+# correction 1's judge on that layout (it FAILs, as Main's real C did).
 # Console output goes to rehearsal/<step>.txt with the temporary directory, this Worktree, the Harness and the home
 # directory replaced by $TMPDIR, <Worktree>, <Harness> and ~.
 # usage: zsh rehearse.zsh <step>...
@@ -15,7 +17,7 @@ SD=${0:A:h}
 WT=$(git -C $SD rev-parse --show-toplevel)
 H=${WT:h:h:h:h}
 CONDA=$HOME/miniconda3/bin/python3.13
-SCRATCH=${TMPDIR:-/tmp}/661r
+SCRATCH=${REHEARSE_SCRATCH:-${TMPDIR:-/tmp}/661r}   # must be absent or empty for a run from scratch
 mkdir -p $SD/rehearsal $SCRATCH/bin
 print -r -- "#!/bin/sh
 STANDIN_HOME=$SCRATCH/claude-home exec $CONDA -I $SD/standin_claude.py \"\$@\"" > $SCRATCH/bin/claude

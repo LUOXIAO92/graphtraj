@@ -194,41 +194,61 @@ def moment(record: dict) -> float | None:
         return None
 
 
-def calls(home: Path, project: Path, after: float, step: str) -> tuple[list[dict], list[str]]:
-    """Task_graph calls whose tool_use record is timed after the mark, with their results and later answers.
+def calls(home: Path, project: Path, after: float, step: str) -> tuple[list[dict], list[str], dict[str, int]]:
+    """Task_graph calls made by the Main after the mark, with their results and later answers.
 
-    One session's transcript holds C's call and later F's, so a file modified after the mark is not enough: each
-    tool_use counts only by its own record's timestamp. A candidate tool_use without a parseable timestamp is
-    returned in the second list (named, never silently counted), and so is its result.
+    A call is a tool_use block in a main-chain record of type 'assistant' (not isSidechain); its result is the
+    tool_result block with that id in a record of type 'user'. Claude Code also writes other record types that
+    repeat the tool_use (api-request-blob, the next API request; last-prompt, ...), without a timestamp: they are
+    never calls, only counted in the third value, by type. One session's transcript holds C's call and later F's,
+    so an assistant tool_use counts only by its own record's timestamp (after the mark); an assistant tool_use
+    without a parseable timestamp is returned in the second list (named, never silently counted).
     """
-    found, untimed = [], []
+    found, untimed, others = [], [], {}
     for path in transcripts(home, project, after):
         items = records(path)
         uses = {}
         for index, record in enumerate(items):
+            kind = record.get('type')
+            if kind != 'assistant' or record.get('isSidechain'):
+                if kind != 'user' and 'task_graph' in json.dumps(record):
+                    label = 'assistant (sidechain)' if kind == 'assistant' else str(kind)
+                    others[label] = others.get(label, 0) + 1
+                if kind == 'user':
+                    for block in blocks(record):
+                        if block.get('type') == 'tool_result' and block.get('tool_use_id') in uses:
+                            uses[block['tool_use_id']].update(result=block, record=record, result_index=index)
+                continue
             for block in blocks(record):
                 if block.get('type') == 'tool_use' and str(block.get('name', '')).endswith('__tasks') \
                         and (block.get('input') or {}).get('feature') == 'task_graph':
                     stamp = moment(record)
                     if stamp is None:
-                        untimed.append(f'{tilde(str(path))} record {index} tool_use {block.get("id")} '
+                        untimed.append(f'{tilde(str(path))} record {index} (assistant) tool_use {block.get("id")} '
                                        f'timestamp {record.get("timestamp")!r}')
                     elif stamp > after:
                         uses[block.get('id')] = {'path': path, 'use': block, 'index': index, 'at': stamp,
                                                  'result': None, 'record': None, 'answer': None}
-                if block.get('type') == 'tool_result' and block.get('tool_use_id') in uses:
-                    uses[block['tool_use_id']].update(result=block, record=record, result_index=index)
         for call in uses.values():
             if call['result'] is not None:
                 later = []
                 for r in items[call['result_index'] + 1:]:
-                    if r.get('type') == 'user' and isinstance((r.get('message') or {}).get('content'), str):
+                    if r.get('type') == 'user' and user_line(r):
                         break  # the USER's next line: a later step's turn
-                    later += [b.get('text') for b in blocks(r) if r.get('type') == 'assistant'
-                              and b.get('type') == 'text' and b.get('text')]
+                    if r.get('type') == 'assistant' and not r.get('isSidechain'):
+                        later += [b.get('text') for b in blocks(r) if b.get('type') == 'text' and b.get('text')]
                 call['answer'] = later[-1] if later else None
             found.append(call)
-    return sorted(found, key=lambda call: call['at']), untimed
+    return sorted(found, key=lambda call: call['at']), untimed, others
+
+
+def user_line(record: dict) -> bool:
+    """A user record that is a typed line, not a tool result."""
+    content = (record.get('message') or {}).get('content')
+    if isinstance(content, str):
+        return True
+    return isinstance(content, list) and bool(content) and not any(
+        isinstance(b, dict) and b.get('type') == 'tool_result' for b in content)
 
 
 def text_of(content) -> str:
@@ -272,9 +292,9 @@ def wait(home: Path, project: Path, mark: Path, step: str, seconds: float) -> in
     deadline = time.time() + seconds
     seen = None
     while time.time() < deadline:
-        timed, untimed = calls(home, project, after, step)
+        timed, untimed, _ = calls(home, project, after, step)  # other record types never end the wait
         if untimed:
-            print(f'{time.strftime("%H:%M:%S")} a task_graph tool_use record has no parseable timestamp; '
+            print(f'{time.strftime("%H:%M:%S")} an assistant task_graph tool_use record has no parseable timestamp; '
                   f'judging now: {untimed}')
             return 0
         done = [c for c in timed if c['result'] is not None]
@@ -297,13 +317,17 @@ def judge(step: str, home: Path, project: Path, mark: Path, out: Path) -> int:
     after = float(mark.read_text())
     out.mkdir(parents=True, exist_ok=True)
     checks: list[tuple[str, bool]] = []
-    found, untimed = calls(home, project, after, step)
+    found, untimed, others = calls(home, project, after, step)
     print(f'FACT transcripts modified after the mark: {[tilde(str(p)) for p in transcripts(home, project, after)]}')
-    print(f'FACT task_graph tool_use records timed after the mark ({time.strftime("%H:%M:%S", time.localtime(after))}): '
+    print(f'FACT assistant task_graph tool_use records timed after the mark '
+          f'({time.strftime("%H:%M:%S", time.localtime(after))}): '
           f'{len(found)} at {[time.strftime("%H:%M:%S", time.localtime(c["at"])) for c in found]}')
+    print(f'FACT other records mentioning task_graph in these files (any time; never calls; information only): '
+          f'{sum(others.values())} {others}')
     for item in untimed:
-        print(f'FACT task_graph tool_use WITHOUT a parseable timestamp (not counted): {item}')
-    checks.append(('every task_graph tool_use record in these transcripts has a parseable timestamp', not untimed))
+        print(f'FACT assistant task_graph tool_use WITHOUT a parseable timestamp (not counted): {item}')
+    checks.append(('every assistant task_graph tool_use record in these transcripts has a parseable timestamp',
+                   not untimed))
     checks.append(('exactly one task_graph call timed after the mark', len(found) == 1))
     if not found:
         return verdict(step, checks)

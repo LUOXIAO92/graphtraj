@@ -40,7 +40,14 @@ local step; for step in "$@"; do
               print -r -- "{\"mcpServers\": {\"graphtraj\": {\"command\": \"$REHEARSE_BASE_MCP\", \"args\": []}}}" > $M
               print -r -- "(rehearse.zsh: .mcp.json now names the BASE server $REHEARSE_BASE_MCP)"
               user_types C & zsh $SD/steps.zsh C 2>&1; wait; cp $SCRATCH/mcp.json.saved $M ;;
-      # The stand-in writes F's tool_use record without a timestamp: the judge must name it and FAIL.
+      # 14417762's judge (correction 1, which Main's real C ran) on C's retained mark in this layout: it takes the
+      # untimed api-request-blob copy for a call and FAILs, as the real C did.
+      C-14417762) git -C $WT show 14417762:scripts/verify-661/x661.py > $SCRATCH/x661-14417762.py
+                  print -r -- "\$ (14417762's x661.py) judge C <claude home> <proj> marks/C.mark"
+                  env -i PATH=/usr/bin:/bin HOME=$HOME LANG=en_US.UTF-8 $V661_ROOT/venv/bin/python -I \
+                    $SCRATCH/x661-14417762.py judge C $V661_CLAUDE_HOME $V661_ROOT/proj $V661_ROOT/marks/C.mark \
+                    $SCRATCH/judge-14417762 2>&1 ;;
+      # The stand-in writes F's ASSISTANT tool_use record without a timestamp: the judge must name it and FAIL.
       F-untimed) (STANDIN_UNTIMED=1 user_types F) & zsh $SD/steps.zsh F 2>&1; wait ;;
       *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
     esac

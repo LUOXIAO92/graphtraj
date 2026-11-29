@@ -11,7 +11,7 @@
 # ROOT is /private/tmp/graphtraj-661 (AGENTS.md /tmp/<name>-<id>), NOT under the Harness: Claude Code merges the
 # .mcp.json, instructions and skills of parent directories. 00 proves no ancestor of the project holds .mcp.json,
 # CLAUDE.md, CLAUDE.local.md, AGENTS.md or .claude. The state copy stays only in ROOT; clean removes it.
-# Run one step at a time:  zsh <this file> <STEP>     order: 00, install, setup, trust, C, F, G, clean
+# Run one step at a time:  zsh <this file> <STEP>     order: 00, install, setup, trust, C, [Cj], F, G, clean
 #   00      Main. ROOT absent; zsh; HEAD, base b14dd41a, graftling v0.12.0; no uncommitted change; TMPDIR outside
 #           the Harness; ancestors isolated; `claude --version`; ONE one-line `claude -p` (no MCP, no tool) names
 #           its model and login. LOGIN: your Claude login. Dialog: none. ~30 s.
@@ -24,7 +24,16 @@
 #   trust   USER. ONE dialog: folder trust for ROOT/proj ('Yes, proceed'); then /exit. No login beyond yours.
 #   C       USER starts Claude Code in ROOT/proj and types ONE line (task_graph {"view":"current","details":["660"]});
 #           the step waits (bounded) and judges from the native transcript. LOGIN: your Claude login. Dialog: none.
-#           ~1-3 min, one small model turn.
+#           ~1-3 min, one small model turn. A call is a tool_use in a main-chain 'assistant' record timed after
+#           the step's mark; its result is the tool_result in a 'user' record. Other record types that repeat it
+#           (api-request-blob, last-prompt, ...) are only counted in a FACT line.
+#   Cj      Main, read only (correction 2). Re-judges C's RETAINED mark (ROOT/marks/C.mark, never rewritten)
+#           against the transcript with this HEAD's judge; writes judge-C.txt and C-document.json into realhost
+#           as C does (an earlier judge-C.txt is kept aside). The USER types nothing: the C call already in the
+#           open session is judged. Refuses without the mark or when ROOT/venv's src differs from HEAD.
+#           No login. Dialog: none. <10 s.
+# SEQUENCE AFTER CORRECTION 2 (C already typed on 14417762; src unchanged): Cj, then F (the USER types F's line
+#           in the SAME open session), then G, clean. 00, install, setup, trust and C are not repeated.
 #   F       USER types ONE line in the same session (task_graph {"view":"full"}); the step judges that it holds
 #           every Task of the copy (reading the file Claude Code saves an over-limit result to). LOGIN: your Claude
 #           login. Dialog: none. ~1-3 min.
@@ -175,9 +184,15 @@ interactive() {  # $1 step (C or F): marks, prints the USER's line, waits, judge
   print -r -- "settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends."
   print -r -- "This step waits up to $WAIT_S s for the call, its result and the answer in Claude Code's native transcript."
   x wait $CLAUDE_HOME $P $MARKS/$step.mark $step $WAIT_S
-  mkdir -p $ROOT/judge-$step
+  judge_step $step
+}
+judge_step() {  # $1 step (C or F): judge the transcript against $MARKS/<step>.mark; keep the evidence in $OUT
+  local step=$1 rc f; local -a kept
+  rm -rf -- $ROOT/judge-$step && mkdir -p $ROOT/judge-$step || return 1
   x judge $step $CLAUDE_HOME $P $MARKS/$step.mark $ROOT/judge-$step | tee $ROOT/judge-$step.txt; rc=${pipestatus[1]}
-  mkdir -p $OUT && sed -e "s#$HOME#~#g" $ROOT/judge-$step.txt > $OUT/judge-$step.txt && cp $ROOT/judge-$step/*(N.) $OUT/
+  mkdir -p $OUT && sed -e "s#$HOME#~#g" $ROOT/judge-$step.txt > $OUT/judge-$step.txt || return 1
+  kept=($ROOT/judge-$step/*(N.))
+  (( $#kept )) && cp $kept $OUT/
   [[ -n $REHEARSAL ]] && print -r -- "REHEARSAL (stand-in records, not evidence): $REHEARSAL" >> $OUT/judge-$step.txt
   return $rc
 }
@@ -289,6 +304,18 @@ C)
   interactive C $LINE_C
   finish C $? "zsh $THIS F"
   ;;
+Cj)
+  say "[Cj] Main, read only. Re-judges C's RETAINED mark ($MARKS/C.mark) against the native transcript with this HEAD's judge: the C call already in the open session; the USER types nothing. No model request. Dialog: none. <10 s."
+  venv_ready || return 1
+  [[ -s $MARKS/C.mark ]] || { print -r -- "STOP: $MARKS/C.mark is missing: no C to re-judge (run: zsh $THIS C)"; return 1; }
+  print -r -- "C's mark: $(date -r ${$(<$MARKS/C.mark)%.*} '+%Y-%m-%d %H:%M:%S') (kept; Cj never rewrites it)"
+  if [[ -e $OUT/judge-C.txt ]]; then  # the earlier judgement stays as evidence
+    local aside=$OUT/judge-C-before-Cj-$(date +%Y%m%dT%H%M%S).txt
+    mv $OUT/judge-C.txt $aside && print -r -- "earlier judgement kept as $aside"
+  fi
+  judge_step C
+  finish Cj $? "zsh $THIS F   (then type F's line in the SAME open Claude Code session)"
+  ;;
 F)
   say "[F] USER + Main. view full through the real MCP entry holds every Task of the copy. LOGIN: your Claude login. Dialog: none."
   interactive F $LINE_F
@@ -385,7 +412,7 @@ clean)
   [[ ! -e $ROOT && ! -e $T ]] && print -r -- "STEP clean verdict: PASS" || { print -r -- "STEP clean verdict: FAIL (left: $(ls -d $ROOT $T 2>/dev/null))"; return 1; }
   print -r -- "next: report the step results to the Leader"
   ;;
-*) print -r -- "usage: zsh $THIS 00|install|setup|trust|C|F|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
+*) print -r -- "usage: zsh $THIS 00|install|setup|trust|C|Cj|F|G|GR|SR|suite-base --from <file>|clean"; return 2 ;;
 esac
 }
 

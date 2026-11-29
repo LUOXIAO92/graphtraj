@@ -6,7 +6,9 @@ That turn starts the project's own .mcp.json server (the candidate's graphtraj-m
 task_graph with the step's arguments over MCP stdio, and writes native-like transcript records under
 $STANDIN_HOME/projects/<project slug>/<session>.jsonl. Every turn in one project appends to the SAME session
 transcript, as the USER's one open Claude Code session does from C through F. Records carry millisecond ISO
-timestamps; STANDIN_UNTIMED=1 writes the turn's tool_use record without one (the judge must name it and FAIL).
+timestamps; STANDIN_UNTIMED=1 writes the turn's ASSISTANT tool_use record without one (the judge must name it and
+FAIL). Like the real session (661 correction 2), each turn also writes untimed records of other types: an
+api-request-blob carrying the same tool_use (before the assistant record) and a last-prompt record.
 A result over STANDIN_LIMIT characters (default 100000) is saved to <session>/tool-results/<id>.txt with a
 notice, as Claude Code does for an over-limit result.
 What it cannot prove: Claude Code's real display limit, its real record shapes, and the model choosing the call.
@@ -40,6 +42,13 @@ def append(path: Path, session: str, record: dict) -> None:
         del line['timestamp']
     with path.open('a') as stream:
         stream.write(json.dumps(line) + '\n')
+
+
+def untimed(path: Path, record: dict) -> None:
+    """A record of another type, written without a timestamp, as Claude Code does."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('a') as stream:
+        stream.write(json.dumps(record) + '\n')
 
 
 def mcp_call(project: Path, arguments: dict) -> dict:
@@ -87,8 +96,16 @@ def turn(project: Path, step: str) -> None:
                                  'message': {'role': 'user', 'content': f'(stand-in USER line for step {step})'}})
     use = 'toolu_' + uuid.uuid4().hex[:24]
     call = {'action': 'execute', 'feature': 'task_graph', 'arguments': ARGUMENTS[step]}
-    append(transcript, session, {'type': 'assistant', 'message': {'model': MODEL, 'role': 'assistant', 'content': [
-        {'type': 'tool_use', 'id': use, 'name': 'mcp__graphtraj__tasks', 'input': call}]}})
+    tool_use = {'type': 'tool_use', 'id': use, 'name': 'mcp__graphtraj__tasks', 'input': call}
+    # As in the real session f2ae3058 (661 correction 2): untimed records of other types repeat the call. An
+    # api-request-blob carrying the same tool_use is written BEFORE the assistant record; a last-prompt record
+    # names the USER's line. Neither is a call.
+    untimed(transcript, {'type': 'api-request-blob', 'sessionId': session,
+                         'message': {'role': 'assistant', 'content': [tool_use]}})
+    untimed(transcript, {'type': 'last-prompt', 'sessionId': session,
+                         'lastPrompt': f'(stand-in USER line for step {step}: task_graph)'})
+    append(transcript, session, {'type': 'assistant', 'message': {'model': MODEL, 'role': 'assistant',
+                                                                  'content': [tool_use]}})
     reply = mcp_call(project, ARGUMENTS[step])
     text = '\n'.join(part.get('text', '') for part in reply.get('content', []))
     if len(text) > LIMIT:

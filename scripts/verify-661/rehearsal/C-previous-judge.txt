@@ -1,0 +1,8 @@
+$ (977df7c2's x661.py) judge C <claude home> <proj> marks/C.mark   (rehearsal: the same one-session transcript after C, F and F-untimed)
+FACT transcripts after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl']
+FACT task_graph calls after the mark: 4
+FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "full"}}
+CHECK C: FAIL exactly one task_graph call after the mark
+CHECK C: FAIL arguments inline and exactly {"view": "current", "details": ["660"]}
+CHECK C: FAIL coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome
+RESULT C FAIL

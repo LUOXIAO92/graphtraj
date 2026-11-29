@@ -1,4 +1,4 @@
-$ zsh steps.zsh trust   (rehearsal 2026-11-29T21:43:25)
+$ zsh steps.zsh trust   (rehearsal 2026-11-29T22:15:37)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [trust] USER, once for $TMPDIR/661r/graphtraj-661/proj (Main cannot: it needs a terminal and a dialog). In a plain macOS Terminal:

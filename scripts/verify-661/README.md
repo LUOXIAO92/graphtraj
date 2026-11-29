@@ -39,8 +39,12 @@ directories. Step 00 proves no ancestor of the project holds `.mcp.json`, `CLAUD
 | clean | Main | ROOT (venv, project, state copy) and `<Harness>/tmp/661` removed |
 
 C is judged from Claude Code's native transcript (`~/.claude/projects/<project slug>/<session>.jsonl`, read only).
-It finds the `mcp__graphtraj__tasks` tool_use with feature `task_graph` after the step's mark, and its
-tool_result. Then it:
+C and F run in the same Claude Code session, so F's transcript also holds C's call. The judge therefore counts a
+`mcp__graphtraj__tasks` tool_use with feature `task_graph` only when the record's own `timestamp` is after the
+step's mark. It also takes that call's tool_result and Main's answer up to the USER's next line. A candidate
+tool_use record without a parseable timestamp is never counted silently: it is printed as a FACT line, and the
+CHECK "every task_graph tool_use record ... has a parseable timestamp" FAILs. Exactly one call must be timed after
+the mark. Then the judge:
 
 - reports the result bytes as Claude Code recorded them, the document bytes as compact JSON, and whether Claude
   Code showed the result inline or saved it to a file (CHECK: inline);
@@ -78,15 +82,21 @@ Expected dialogs in C and F: none. If a dialog appears, press Esc and tell Main 
 
 ## Rehearsal (Engineer, not evidence)
 
-`zsh scripts/verify-661/rehearse.zsh 00 install setup trust C-base C F G SR clean`, run from an empty `$TMPDIR/661r`
+`zsh scripts/verify-661/rehearse.zsh 00 install setup trust C-base C F F-untimed G SR clean`, run from an empty `$TMPDIR/661r`
 with `REHEARSE_BASE_MCP` naming the `graphtraj-mcp` of a venv that holds base `b14dd41a`. Each step runs through
 the same entry Main uses. `V661_*` variables point ROOT, records and Claude Code's home at the scratch directory,
 so every step prints REHEARSAL. The outputs are in `rehearsal/<step>.txt`.
 
 - The stand-in `claude` (`standin_claude.py`) answers 00's `claude -p`. For C and F it plays the USER: it starts
   the project's own `.mcp.json` server (the real candidate `graphtraj-mcp`), calls `task_graph` over MCP stdio and
-  writes native-like transcript records. A result over 100,000 characters is saved to a `tool-results/` file with
-  a notice.
+  writes native-like transcript records with millisecond timestamps. Like the USER's one open session, every
+  turn (C-base, C, F, F-untimed) appends to ONE session transcript. A result over 100,000 characters is saved to
+  a `tool-results/` file with a notice.
+- In that shared file, C, F and F-untimed each count only the one call timed after their own mark.
+  `C-previous-judge.txt` reruns the judge of 977df7c2 (before correction 1) on C's mark in the same file. It
+  counts 4 calls and FAILs, which is the defect correction 1 fixes.
+- `F-untimed`: the stand-in writes F's tool_use record without a timestamp. The judge names that record in a
+  FACT line and FAILs.
 - `C-base` points `.mcp.json` at the base server. The judge FAILS it: 162,544 bytes, 137 Tasks, saved to a file,
   no `history`. The candidate passes with 7,960 bytes, 4 Tasks, inline.
 - G ran real tests that use the repository fixtures through the same entry: `-k 'test_current_view or

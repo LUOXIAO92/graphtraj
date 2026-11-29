@@ -1,9 +1,9 @@
-$ zsh steps.zsh 00   (rehearsal 2026-11-29T21:43:14)
+$ zsh steps.zsh 00   (rehearsal 2026-11-29T22:15:26)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [00] Main. Preflight; creates $TMPDIR/661r/graphtraj-661; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
 zsh 5.9 runs <Worktree>/scripts/verify-661/steps.zsh
-candidate HEAD 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f (661: verify-661 steps (isolated Claude Code Main on a local copy of the Harness Task state)
+candidate HEAD 78c7477bb5598df230447e416306a31cb1307235 (661 correction 1: C/F judges count only task_graph calls timed after their mark; stand-in )
 PASS: base GraphTraj b14dd41a is an ancestor of HEAD
 PASS: graftling v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48 present in <Harness>/graftling (wheel source)
 PASS: no uncommitted change in src, tests, pyproject.toml, steps.zsh, x661.py

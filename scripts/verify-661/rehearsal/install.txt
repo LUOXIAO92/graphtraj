@@ -1,9 +1,9 @@
-$ zsh steps.zsh install   (rehearsal 2026-11-29T21:43:15)
+$ zsh steps.zsh install   (rehearsal 2026-11-29T22:15:27)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
-== [install] Main. $TMPDIR/661r/graphtraj-661/venv: GraphTraj 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f (wheel) + graftling 0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48 wheel), offline. Dialog: none. No login.
+== [install] Main. $TMPDIR/661r/graphtraj-661/venv: GraphTraj 78c7477bb5598df230447e416306a31cb1307235 (wheel) + graftling 0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48 wheel), offline. Dialog: none. No login.
 graphtraj $TMPDIR/661r/graphtraj-661/venv/lib/python3.13/site-packages/graphtraj/__init__.py | wheel: True | graftling 0.12.0 $TMPDIR/661r/graphtraj-661/venv/lib/python3.13/site-packages/graftling/__init__.py
-PASS: venv imports graphtraj 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f (wheel) and graftling 0.12.0 (wheel)
+PASS: venv imports graphtraj 78c7477bb5598df230447e416306a31cb1307235 (wheel) and graftling 0.12.0 (wheel)
 PASS: installed GraphTraj has 661's history item
 PASS: $TMPDIR/661r/graphtraj-661/venv/bin/graphtraj-mcp
 writes: $TMPDIR/661r/graphtraj-661/venv and $TMPDIR/661r/graphtraj-661/venv-src only. dialog: none.

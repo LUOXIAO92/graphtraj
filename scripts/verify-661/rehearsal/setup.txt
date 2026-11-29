@@ -1,4 +1,4 @@
-$ zsh steps.zsh setup   (rehearsal 2026-11-29T21:43:20)
+$ zsh steps.zsh setup   (rehearsal 2026-11-29T22:15:32)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [setup] Main. $TMPDIR/661r/graphtraj-661/proj via public graphtraj setup; LOCAL COPY of the Harness Task state as its state; MCP entry. Dialog: none. No login.

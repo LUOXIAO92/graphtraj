@@ -1,4 +1,4 @@
-$ zsh steps.zsh F   (rehearsal 2026-11-29T21:43:38)
+$ zsh steps.zsh F   (rehearsal 2026-11-29T22:15:50)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [F] USER + Main. view full through the real MCP entry holds every Task of the copy. LOGIN: your Claude login. Dialog: none.
@@ -11,16 +11,17 @@ Call the graphtraj tasks tool once with action "execute", feature "task_graph" a
 Dialog: none expected (the graphtraj MCP entry and the tasks tool are pre-approved in the project's own
 settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends.
 This step waits up to 120 s for the call, its result and the answer in Claude Code's native transcript.
-stand-in turn F: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/f760af58-446e-424b-9acc-acafa027b1fd.jsonl
-21:43:44 the task_graph result and Main's answer are in the transcript
-FACT transcripts after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/f760af58-446e-424b-9acc-acafa027b1fd.jsonl']
-FACT task_graph calls after the mark: 1
+stand-in turn F: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl
+22:15:56 the task_graph result and Main's answer are in the transcript
+FACT transcripts modified after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl']
+FACT task_graph tool_use records timed after the mark (22:15:50): 1 at ['22:15:54']
 FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "full"}}
-FACT tool_result: 263 bytes as Claude Code recorded it | is_error False | over-limit notice: True | saved file named: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/f760af58-446e-424b-9acc-acafa027b1fd/tool-results/toolu_e2ccc992f8704f97b751f3dd.txt']
-FACT document read from: the file Claude Code saved ($TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/f760af58-446e-424b-9acc-acafa027b1fd/tool-results/toolu_e2ccc992f8704f97b751f3dd.txt)
+FACT tool_result: 263 bytes as Claude Code recorded it | is_error False | over-limit notice: True | saved file named: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957/tool-results/toolu_633bcaca8e124d82879c51a4.txt']
+FACT document read from: the file Claude Code saved ($TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957/tool-results/toolu_633bcaca8e124d82879c51a4.txt)
 FACT Main's answer: Stand-in answer: the call returned.
 FACT returned document: 1176518 bytes as compact JSON | 568 tasks | view full | scope None
-CHECK F: PASS exactly one task_graph call after the mark
+CHECK F: PASS every task_graph tool_use record in these transcripts has a parseable timestamp
+CHECK F: PASS exactly one task_graph call timed after the mark
 CHECK F: PASS arguments inline and exactly {"view": "full"}
 CHECK F: PASS the result is not an error and holds a task_graph document
 CHECK F: PASS view full holds every Task of the copy (568)

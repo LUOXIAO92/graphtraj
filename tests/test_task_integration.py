@@ -93,7 +93,7 @@ def test_main_integrates_an_accepted_candidate_and_unlocks_only_satisfied_depend
     assert not any("@m" in path.name for path in state.rglob("*"))
     assert run_process(["git", "merge-base", "--is-ancestor", candidate, "HEAD"], cwd=worktrees / "dev").returncode == 0
     assert not (worktrees / "dev/LATER.txt").exists()
-    graph = yaml.safe_load(run_process([str(installed_commands.product), "task", "graph"], cwd=root).stdout)
+    graph = yaml.safe_load(run_process([str(installed_commands.product), "task", "graph", "--view", "full"], cwd=root).stdout)
     assert [item["task_id"] for item in graph["tasks"] if item["ready"]] == ["84", "85"]
     assert [item["status"] for item in graph["tasks"]] == ["integrated", "ready", "ready", "pending"]
     events = [json.loads(line) for shard in (state / "worldline").glob("*.jsonl") for line in shard.read_text().splitlines()]
@@ -483,7 +483,7 @@ def test_configured_document_conflict_requires_common_result_and_validation(
             with pytest.raises(RunnerError, match='active conflict assignment'):
                 send_instruction(alias, 'More work', root, (yaml.safe_load(checked.stdout)['event_id'],))
 
-    graph = yaml.safe_load(run_process([str(installed_commands.product), 'task', 'graph'], cwd=root).stdout)
+    graph = yaml.safe_load(run_process([str(installed_commands.product), 'task', 'graph', '--view', 'full'], cwd=root).stdout)
     assert any(item['ready'] for item in graph['tasks']) == (outcome == 'resolved')
     assert run_process(['git', 'merge-base', '--is-ancestor', candidate, 'HEAD'], cwd=dev).returncode == (1 if conflict == 'textual' and outcome == 'prose-only' else 0)
 
@@ -604,7 +604,7 @@ def test_shared_integration_enforces_task_authority_and_returns_retained_outcome
     assert event["validation_command"] == list(command)
     assert result["evidence"] in event["evidence_refs"]
     assert (root / result["evidence"]).is_file()
-    node = read_graph(state)["tasks"][0]
+    node = read_graph(state, "full")["tasks"][0]
     assert node["status"] == result["status"]
     if validation_exit == 0:
         assert node["delivery"][0]["event_id"] == result["event_id"]
@@ -1017,7 +1017,7 @@ def test_v2_file_delivery_keeps_acceptance_and_enables_summary_completion(
     result = run_process([str(installed_commands.product), "task", "complete",
                           "--completion-file", str(request)], cwd=root)
     assert result.returncode == 0, result.stderr
-    graph = run_process([str(installed_commands.product), "task", "graph", "--details", "83"], cwd=root)
+    graph = run_process([str(installed_commands.product), "task", "graph", "--view", "full", "--details", "83"], cwd=root)
     document = yaml.safe_load(graph.stdout)
     nodes = {node["task_id"]: node for node in document["tasks"]}
     assert nodes["82"]["status"] == nodes["83"]["status"] == "integrated"

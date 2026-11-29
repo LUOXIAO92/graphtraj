@@ -228,7 +228,7 @@ def test_cleaned_task_reopens_with_fresh_member_and_preserved_history(
     evidence = root / '.graphtraj/state/tasks/268-failed-start'
     retained = {path: path.read_bytes() for path in (evidence / 'teams/1').rglob('*') if path.is_file()}
     original_batch = batch.read_bytes()
-    graph = run_process([str(installed_commands.product), 'task', 'graph'], cwd=root, env=env)
+    graph = run_process([str(installed_commands.product), 'task', 'graph', '--view', 'full'], cwd=root, env=env)
     previous = yaml.safe_load(graph.stdout)['tasks'][0]
     definition = {**_task('268', 'failed-start'), 'schema_version': 2, 'parent_id': None,
                   'disposition': 'active', 'replaced_by': [], 'retirement_reason': None,

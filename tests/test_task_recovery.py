@@ -482,7 +482,7 @@ def test_cancelled_task_is_not_recoverable(
             refused = command(installed_commands, root, env, *args)
             assert refused.returncode == 1, refused.stdout + refused.stderr
         assert all(path.read_bytes() == content for path, content in retained.items())
-        graph = run_process([str(installed_commands.product), 'task', 'graph'], cwd=root, env=env)
+        graph = run_process([str(installed_commands.product), 'task', 'graph', '--view', 'full'], cwd=root, env=env)
         record = yaml.safe_load(graph.stdout)['tasks'][0]
         assert record['status'] == 'implementing' and not record['active'] and not record['ready']
         assert Path(task['worktree_path']).exists()

@@ -1,0 +1,22 @@
+members_idle [R]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [R]: no member execution is active: PASS
+
+SAME entries=1021 differences=0 (<SCRATCH>/project/.venv-runtime)
+CHECK 662 R venv equals the pre-install bytes: PASS
+
+SAME entries=5 differences=0 (<SCRATCH>/project/.claude/skills/graphtraj-claude-host)
+CHECK 662 R hook copy restored: PASS
+<SCRATCH>/project/.mcp.json: OK
+<SCRATCH>/project/.claude/settings.local.json: OK
+<SCRATCH>/project/.graphtraj/claude-host/config.json: OK
+CHECK 662 R entry files restored: PASS
+Antigravity host files against the backup:  as recorded
+CHECK 662 R the Antigravity host files are as before I (absent ones absent, present ones byte-identical): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 R graphtraj from 660's wheels-1cfc1a80 again (sha256 9f01550665cf2bbf... in direct_url): PASS
+CHECK 662 R graftling 0.12.0 from 660's wheel (sha256 55d941007e026aa6... in direct_url): PASS
+CHECK 662 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)

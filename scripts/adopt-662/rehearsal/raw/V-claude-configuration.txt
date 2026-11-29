@@ -1,0 +1,8 @@
+[
+  "<SCRATCH>/scr/vpredict/.claude/settings.local.json",
+  "<SCRATCH>/scr/vpredict/.claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json",
+  "<SCRATCH>/scr/vpredict/.claude/skills/graphtraj-claude-host/hooks/hooks.json",
+  "<SCRATCH>/scr/vpredict/.claude/skills/graphtraj-claude-host/hooks/host_context.mjs",
+  "<SCRATCH>/scr/vpredict/.graphtraj/claude-host/config.json",
+  "<SCRATCH>/scr/vpredict/.mcp.json"
+]

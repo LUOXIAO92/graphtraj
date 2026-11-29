@@ -1,0 +1,1 @@
+dialog expected at claude --continue: none (V predicts the hook copy, .mcp.json and settings.local.json UNCHANGED). If the graphtraj-claude-host plugin/hooks trust dialog appears anyway: trust it and tell Main; any other dialog: Esc and tell Main

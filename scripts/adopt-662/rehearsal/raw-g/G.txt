@@ -1,0 +1,13 @@
+TMPDIR=/tmp/claude-501 (outside the Harness)
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+pytest temp root: <TMPDIR>/adopt-662-G-20261129T232320 (TMPDIR=/tmp/claude-501, outside the Harness)
+launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
+candidate: f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
+python: <SCRATCH>/scr/gvenv-662/bin/python
+test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+test interpreter graftling: 0.12.0 <SCRATCH>/scr/gvenv-662/lib/python3.13/site-packages/graftling
+REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_current_view or test_hot_read_uses_the_index
+record: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320
+23:23:22 waiting for another suite: 88 
+23:23:24 started (6 shards; this step waits for them)
+23:23:30 ended (all shards ended: exit=1)

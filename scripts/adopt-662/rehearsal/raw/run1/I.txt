@@ -1,0 +1,92 @@
+members_idle [I]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [I]: no member execution is active: PASS
+I start 2026-11-29 23:23:36
+other backups before the install (never written):
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+
+### backup: venv (manifest + cp -Rp), hook copy, entry files (mode 600), the Antigravity files, the tools R needs; COMPLETE marker
+manifest <SCRATCH>/scr/backup/venv.manifest: 1021 entries
+
+SAME entries=1021 differences=0 (<SCRATCH>/scr/backup/venv)
+manifest <SCRATCH>/scr/backup/plugin.manifest: 5 entries
+Antigravity files absent before I (R removes them): | absent directories: | present (copied): 0
+manifest <SCRATCH>/scr/backup/skills.manifest: 2 entries
+backup COMPLETE: <SCRATCH>/scr/backup (kept until the user releases it)
+CHECK 662 I entry and Antigravity files unchanged since V: PASS
+CHECK 662 I graftling unchanged since 00 (before the install): PASS
+members_idle [I-before-pip]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [I-before-pip]: no member execution is active: PASS
+graphtraj-0.1.0-py3-none-any.whl: OK
+
+### ONE pip install --force-reinstall --no-deps --no-index graphtraj-0.1.0-py3-none-any.whl (graphtraj only)
+Processing <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl
+Installing collected packages: graphtraj
+  Attempting uninstall: graphtraj
+    Found existing installation: graphtraj 0.1.0
+    Uninstalling graphtraj-0.1.0:
+      Successfully uninstalled graphtraj-0.1.0
+Successfully installed graphtraj-0.1.0
+CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 I graphtraj direct_url is wheels-4c33c112: PASS
+graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
+CHECK 662 I graftling byte-identical to 00 (RECORD, direct_url = 660's wheels-0.12.0, package files): PASS
+CHECK 662 I installed graphtraj equals the 4c33c112 wheel: PASS
+CHECK 662 I installed graphtraj files equal the wheel: PASS
+diff -r archive manuals vs <SCRATCH>/project/.venv-runtime/share/graphtraj/manuals (the marker excepted): none
+CHECK 662 I share/graphtraj/manuals equals git archive 4c33c112's manuals (7 product files): PASS
+CHECK 662 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
+production graphtraj graftling: 0.1.0 0.12.0
+CHECK 662 I production reports graphtraj 0.1.0 and graftling 0.12.0: PASS
+  661 marker in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 I production 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: PASS
+
+### the Claude host's configuration --write and the Antigravity host's configuration --project <Harness> --write ONLY through the product (never by hand)
+CHECK 662 I Claude host configuration --write rc 0 (<SCRATCH>/out/raw/I-configuration.txt): PASS
+CHECK 662 I Antigravity host configuration --write rc 0 (<SCRATCH>/out/raw/I-ag-configuration.txt): PASS
+EQUAL   .agents/plugins/graphtraj/hooks.json
+EQUAL   .agents/plugins/graphtraj/mcp_config.json
+EQUAL   .agents/plugins/graphtraj/plugin.json
+EQUAL   .claude/settings.local.json
+EQUAL   .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/hooks.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+EQUAL   .graphtraj/antigravity-host/config.json
+EQUAL   .graphtraj/claude-host/config.json
+EQUAL   .mcp.json
+CHECK 662 I every file both writes produced equals V's prediction (10 files; above): PASS
+CHECK 662 I the hook copy is byte-identical to the backup (V predicted UNCHANGED): PASS
+CHECK 662 I .agents/skills untouched (manifest before and after): PASS
+
+### real entries of production (run in the isolated <SCRATCH>/vproject)
+I-production server: <SCRATCH>/project/.venv-runtime/bin/graphtraj-mcp | serverInfo: {'name': 'graphtraj', 'version': '0.1.0'} | tools: ['subagents', 'tasks']
+I-production tools/call agents: {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Unknown tool: agents"}}
+CHECK 593 I-production MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 I-production MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 I-production graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+I-production server: <SCRATCH>/project/.venv-runtime/bin/graphtraj-mcp | tools: ['subagents', 'tasks']
+I-production subagents discover query 'start an agent': error False | features ['create']
+CHECK 617 I-production subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+I-production subagents discover query 'list models': error False | features ['models']
+CHECK 617 I-production subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 I-production 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+Codex hooks entry configuration: ['<SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.codex.stop_hook'] ['SessionEnd', 'SessionStart', 'Stop']
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
+CHECK 662 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+other backups after the install:
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS

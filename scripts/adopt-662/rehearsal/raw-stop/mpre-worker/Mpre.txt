@@ -1,0 +1,6 @@
+CHECK 662 Mpre B passed: PASS
+CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0): PASS
+CHECK 662 Mpre V passed: PASS
+members_idle [Mpre]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 1
+  77 1 S <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.execution.runner_worker <SCRATCH>/project/.graphtraj/core/runner/sessions/999-x@engineer/launch.yml
+CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): FAIL

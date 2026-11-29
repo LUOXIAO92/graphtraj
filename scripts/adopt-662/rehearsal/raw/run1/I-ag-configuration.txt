@@ -1,0 +1,6 @@
+[
+  "<SCRATCH>/project/.agents/plugins/graphtraj/hooks.json",
+  "<SCRATCH>/project/.agents/plugins/graphtraj/mcp_config.json",
+  "<SCRATCH>/project/.agents/plugins/graphtraj/plugin.json",
+  "<SCRATCH>/project/.graphtraj/antigravity-host/config.json"
+]

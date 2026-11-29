@@ -1,0 +1,22 @@
+G record: <Harness>/.graphtraj/core/state/tasks/661-task-graph-current-view-folds-root-history/realhost/G-20261129T223510
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+  run.txt: pytest temp root: /private/tmp/verify-661-G-20261129T223510 (TMPDIR=/tmp, outside the Harness)
+  run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+  run.txt: candidate: 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0)
+  run.txt: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+shard logs: 6 | test run id: 0f43449162dc4e11 (shard n carries PYTEST_GRAPHTRAJ_RUN=0f43449162dc4e11-<n>)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+totals: 1 failed, 3779 passed, 48 skipped | exit: 1
+516 current definition (task.yml current_definition): <SCRATCH>/project/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+known non-blocking ids: ONLY those in 516's current definition
+  known (516): tests/test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+  shard timeouts ('timed out after' lines): 0
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0

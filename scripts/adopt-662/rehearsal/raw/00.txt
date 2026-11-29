@@ -1,0 +1,63 @@
+CHECK 662 00 runs under zsh: PASS (zsh 5.9)
+TMPDIR=/tmp/claude-501 (outside the Harness)
+CHECK 662 00 TMPDIR outside the Harness: PASS
+
+### GraphTraj: TARGET, dev and this Worktree's HEAD
+TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | GraphTraj dev 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539
+CHECK 662 00 GraphTraj dev is TARGET 4c33c112 (661 correction 2): PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 00 HEAD differs from TARGET only under scripts/adopt-662/ and is clean: PASS
+graphtraj changes 1cfc1a80 (production) .. 4c33c112 under src, manuals, pyproject.toml (information): manuals/task-delivery/references/command-inputs.md src/graphtraj/graph/task_graph.py src/graphtraj/interfaces/tools.py 
+
+### production <SCRATCH>/project/.venv-runtime (read only)
+production graphtraj graftling: 0.1.0 0.12.0
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 00 production is graphtraj 0.1.0 from 660's wheels-1cfc1a80 (sha256 9f015506) + graftling 0.12.0 from 660's wheels-0.12.0 (sha256 55d94100): PASS
+CHECK 662 00 660's wheels-1cfc1a80 (R's graphtraj) verifies (SHA256SUMS, sha256, COMMIT): PASS
+CHECK 662 00 660's wheels-0.12.0 (graftling, kept) verifies (SHA256SUMS, sha256, COMMIT v0.12.0 84795a34): PASS
+graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
+CHECK 662 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 00 production bin has subagents, subagents-mcp, graphtraj-mcp: PASS
+
+### the Claude host, Codex and the Antigravity plugin at the Harness root (present; I rewrites them only through the product)
+CHECK 662 00 the Claude hook copy (3 files), .mcp.json, settings.local.json and claude-host/config.json are present: PASS
+  6b39c8beb8e5d45e132bec4b741ecaba6429afc0b925ef9a9111ae2e0c9eb461  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+  02299ad72cd0f6316f21f1fccc367b7a4a8e9985e45e9bc4b30b97810f55e9fe  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/hooks/hooks.json
+  ca13e022a2e263a9b635da3e31baea516867694661561dc9e7db923b10f5326b  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+  c91e98fe6d4b76527b85ac88895fa5b474b22470985d93bd1d3efb6e6d7cd6ab  <SCRATCH>/project/.mcp.json
+  8765cf1fe49b426f70f070a27d313d3656b9533316662a1aabe808285d1a2454  <SCRATCH>/project/.claude/settings.local.json
+  758e73789b8fd4323f648d24f60de89eab698b2342f6976f9f748be410e2fa1e  <SCRATCH>/project/.graphtraj/claude-host/config.json
+  e81aeed5a9273abd7c5427173fb18e524b40e856698f0191b155e0b0d85e20a0  <SCRATCH>/project/.agents/plugins/graphtraj/plugin.json
+  c8b239ae7994c2f36aa0c25c6f7b58f01586fde9e830c1a5ed14e2aa80ddd2fb  <SCRATCH>/project/.agents/plugins/graphtraj/mcp_config.json
+  f6be3bb022bc8e22d21c83fa8bcbf7e078a4fd788996349ff8e1865f96942007  <SCRATCH>/project/.agents/plugins/graphtraj/hooks.json
+  aeb4b9b8595c790748e7eca3e910ae2bdd4df8522916464443cd2a81f564517f  <SCRATCH>/project/.graphtraj/antigravity-host/config.json
+settings.local.json Stop hook(s): <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.stop_hook
+CHECK 662 00 655's Stop hook is in settings.local.json (production's python -m graphtraj.runtimes.claude.stop_hook): PASS
+.mcp.json graphtraj: <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+CHECK 662 00 .mcp.json's graphtraj server is production's Claude host serving <SCRATCH>/project/.graphtraj/claude-host/config.json: PASS
+Codex hooks (information; V and I run the product's Codex hooks entry in <SCRATCH>/vproject as 660): <SCRATCH>/project/.codex/hooks.json absent
+CHECK 662 00 the 4 Antigravity plugin files at the Harness root (660) are present: PASS
+  <SCRATCH>/project/.graphtraj/antigravity-host/live/channel.json (a live Antigravity host): absent | .agents/skills: a directory (1 files; never touched)
+
+### backups under <SCRATCH>/project/tmp (information; never written; I and done require them unchanged)
+  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 00 backup <SCRATCH>/scr/backup absent: PASS
+CHECK 662 00 Task 662 ready (current_definition 20261129T230511.788073+0900.md exists): PASS
+
+### Claude: version and one claude -p probe (the Claude login the user approved, named in Task 662's definition (production adoption))
+claude: <SCRATCH>/stub/claude -> <SCRATCH>/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
+claude -p probe: model claude-opus-5-5 | apiKeySource none | answer 'READY-662 claude-opus-5-5 (stub, rehearsal fixture)' (stream: <SCRATCH>/scr/00-probe.jsonl)
+CHECK 662 00 claude -p answers READY-662 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
+
+### Main's Session (I, M, Mr need it) and its PAUSED completion check (read only)
+no host serving <SCRATCH>/project/.graphtraj/claude-host/config.json found by ps
+source: newest transcript 11111111-2222-3333-4444-555555555662.jsonl
+MAIN=11111111-2222-3333-4444-555555555662 (saved to <SCRATCH>/scr/main.session)
+CHECK 662 00 Main's Session id found: PASS
+binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 00 the Main's completion check is PAUSED (user_pause.paused true); snapshot <SCRATCH>/scr/pause-00.txt: PASS (user_pause={"paused": true, "revision": 1} summary_issue="661")
+checker directories now: 1 (names in <SCRATCH>/scr/checks-00.txt) | Stop events recorded: 1
+what the Stop hook does while paused (from the code): While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. Before that it may record an earlier, unrecorded check as ended (_recover_stale_checks). So no new checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks.
+members_idle [00]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+members_idle [00]: no member execution is active: PASS

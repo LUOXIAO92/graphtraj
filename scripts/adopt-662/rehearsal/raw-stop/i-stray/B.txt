@@ -1,0 +1,29 @@
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+
+### graphtraj: git archive 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 -> <SCRATCH>/scr/tsrc
+graphtraj wheel: graphtraj-0.1.0-py3-none-any.whl
+graphtraj graphtraj-0.1.0-py3-none-any.whl vs <SCRATCH>/scr/tsrc/src: files 147 same=147 differing=0 | expected none | expected but equal: none
+CHECK 662 B graphtraj wheel equals git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel's graphtraj/ files equal git archive 4c33c112: PASS
+graphtraj wheel entries from desktop/ (.tsx, .css): 0
+CHECK 662 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 662 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+  661 marker in <SCRATCH>/scr/twheelview/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 B graphtraj wheel 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/twheelview/graphtraj: PASS
+data files in the pyproject: 7 | in the wheel: 7 | differing or missing: 0
+data files changed since production (660s wheels-1cfc1a80; information): ['share/graphtraj/manuals/task-delivery/references/command-inputs.md'] | removed: []
+Requires-Dist: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15'] | 660 wheel: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15']
+CHECK 662 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 662 B graphtraj entry_points.txt identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj Requires-Dist identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj requires ['graftling<0.13,>=0.12.0'] (range graftling>=0.12.0,<0.13): PASS
+graphtraj wheel build/ or __pycache__/ entries: 0
+CHECK 662 B no build/ or __pycache__ in the graphtraj wheel: PASS
+
+### the graphtraj wheel V and I install: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112; graftling stays 660's <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0
+graphtraj-0.1.0-py3-none-any.whl: OK
+CHECK 662 B <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112 holds the wheel with SHA256SUMS and COMMIT 4c33c112: PASS
+reused graftling wheel: graftling-0.12.0-py3-none-any.whl sha256 55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76 | COMMIT v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48
+CHECK 662 B the reused graftling wheel is 660's v0.12.0 wheel (sha256 55d941007e026aa6..., from git archive 84795a34), the one production runs: PASS
+wheel sha256: graphtraj 65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b  graphtraj-0.1.0-py3-none-any.whl

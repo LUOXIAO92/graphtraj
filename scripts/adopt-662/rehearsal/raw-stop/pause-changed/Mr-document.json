@@ -1,0 +1,111 @@
+{
+ "schema_version": 2,
+ "revision": 0,
+ "view": "current",
+ "tasks": [
+  {
+   "task_id": "493",
+   "title": "agents 独立版达到首次公开发布（续）",
+   "status": "integrated",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "502",
+   "task_name": "claude-native-host-test-intermittent-failures",
+   "title": "【测试】低优先级偶发测试失败清单（test_claude_native_host.py 宿主输出为空等）",
+   "parent_id": "493",
+   "status": "integrated",
+   "disposition": "active",
+   "active": true,
+   "dependencies": [],
+   "replaced_by": [],
+   "current_definition": "definitions/20261118T010107.820791+0900.md",
+   "current_candidate": "eda05b1fae01fef6ae0cef731c2913c16a20b560",
+   "children": [],
+   "progress": {
+    "total": 0,
+    "completed": 0
+   },
+   "delivery": [],
+   "ready": false,
+   "outcome": "completed",
+   "folded": {}
+  },
+  {
+   "task_id": "516",
+   "task_name": "low-priority-flaky-tests",
+   "title": "【测试】低优先级偶发测试失败清单（接替 502）",
+   "parent_id": null,
+   "status": "pending",
+   "disposition": "active",
+   "active": true,
+   "dependencies": [
+    "502"
+   ],
+   "replaced_by": [],
+   "current_definition": "definitions/20261125T162952.084209+0900.md",
+   "current_candidate": null,
+   "children": [],
+   "progress": {
+    "total": 0,
+    "completed": 0
+   },
+   "delivery": [],
+   "ready": true,
+   "outcome": "pending",
+   "folded": {}
+  },
+  {
+   "task_id": "661",
+   "title": "【GraphTraj/Task 图】默认 current 视图折叠与当前工作无关的已完成顶层 Task",
+   "status": "integrated",
+   "outcome": "completed"
+  },
+  {
+   "task_id": "662",
+   "task_name": "production-adoption-661",
+   "title": "【生产采用】GraphTraj dev 4c33c112（含 661 默认视图修正）采用到生产",
+   "parent_id": null,
+   "status": "implementing",
+   "disposition": "active",
+   "active": true,
+   "dependencies": [
+    "661"
+   ],
+   "replaced_by": [],
+   "current_definition": "definitions/20261129T230511.788073+0900.md",
+   "current_candidate": null,
+   "children": [],
+   "progress": {
+    "total": 0,
+    "completed": 0
+   },
+   "delivery": [],
+   "ready": false,
+   "outcome": "implementing",
+   "folded": {}
+  }
+ ],
+ "edges": [
+  {
+   "source": "502",
+   "target": "516",
+   "kind": "dependency"
+  },
+  {
+   "source": "661",
+   "target": "662",
+   "kind": "dependency"
+  }
+ ],
+ "scope": null,
+ "history": {
+  "tasks": 133,
+  "outcomes": {
+   "completed": 126,
+   "cancelled": 5,
+   "superseded": 2
+  },
+  "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."
+ }
+}

@@ -1,0 +1,11 @@
+CHECK 662 Mpre B passed: PASS
+CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0): PASS
+CHECK 662 Mpre V passed: PASS
+members_idle [Mpre]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+a_guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/core/runner/sessions/662-x@advisor 
+a_guard: zombies (information): 0
+a_guard: the live Claude Main's own host (NON-BLOCKING, information): pid 15330, parent 15320: claude --continue (ps FIXTURE: the live Claude Main)
+a_guard: BLOCKING 0 (nothing else uses <SCRATCH>/project/.venv-runtime)
+members_idle [Mpre]: no member execution is active: PASS
+CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS

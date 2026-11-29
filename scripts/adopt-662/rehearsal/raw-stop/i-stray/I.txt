@@ -1,0 +1,7 @@
+members_idle [I]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/core/runner/sessions/662-x@advisor 
+guard: zombies (information): 0
+guard: BLOCKING 1 (processes using <SCRATCH>/project/.venv-runtime or Main 11111111-2222-3333-4444-555555555662; wait for them, never kill):
+  15330 15320 S+ <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+STOP: a member or a process using production still runs (above). Nothing changed; wait for it, then rerun I (never kill it).

@@ -1,0 +1,1077 @@
+## setup: STUB claude and ps
+## setup: FAKE PRODUCTION <SCRATCH>/project (fixture built by the real product from 660's graphtraj 1cfc1a80 and graftling 0.12.0 wheels)
+fake Task state: 569 Tasks (task.yml + definitions copied from the real state)
+fake production's Runner directory (the product's): .graphtraj/runner
+FIXTURE paused binding (shaped as the real one): .graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml: runtime: claude session: 11111111-2222-3333-4444-555555555662 connection:   runtime: claude   session: 11111111-2222-3333-4444-555555555662   runner: <SCRATCH>/project/.graphtraj/runner summary_issue: '661' cwd: <SCRATCH>/project user_pause:   paused: true   revision: 1 activity:   trace_file: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555662.jsonl 
+fake production: graphtraj 0.1.0 graftling 0.12.0 | pip check: WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found. | settings.local.json hooks: ['Stop'] | Antigravity files: <SCRATCH>/project/.agents/plugins/graphtraj: hooks.json mcp_config.json plugin.json  <SCRATCH>/project/.graphtraj/antigravity-host: config.json  | other backups (fixture): <SCRATCH>/project/tmp/653/backup 
+
+## script hygiene
+steps.zsh: assigned names 192 | special names among them: PATH path HOME TERM LANG | other than the intended (clean()'s env -i pass-throughs; path = the PATH array): none
+rehearse.zsh: assigned names 62 | special names among them: HOME PATH LANG PS2 | other than the intended (clean()'s env -i pass-throughs; path = the PATH array): PS2
+$NAME: followed by a letter (zsh modifier trap) in steps.zsh: 0 occurrences
+zsh -n steps.zsh: (empty = OK) | zsh -n rehearse.zsh: (empty = OK)
+user environment details in scripts/adopt-662 (home, user name): (empty = none)
+agy invocations in scripts/adopt-662: 0(expected: 0)
+git diff 4c33c112 HEAD --name-only outside scripts/adopt-662/: (= none)
+write calls to the Main binding in steps.zsh (bind_main_finalize, resume, a write to session.yml): 0(expected: 0)
+
+######## rehearsal: 00
+[00] Main. Read only, apart from creating <SCRATCH>/scr (main.session, cc.version, pause-00.txt, checks-00.txt, graftling-00.txt, oldbk-00.txt, the probe's stream). Login: yes, one claude -p probe with the Claude login the user approved, named in Task 662's definition (production adoption). Network: Claude only. Dialog: none.
+CHECK 662 00 runs under zsh: PASS (zsh 5.9)
+TMPDIR=/tmp/claude-501 (outside the Harness)
+CHECK 662 00 TMPDIR outside the Harness: PASS
+
+### GraphTraj: TARGET, dev and this Worktree's HEAD
+TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | GraphTraj dev 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539
+CHECK 662 00 GraphTraj dev is TARGET 4c33c112 (661 correction 2): PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 00 HEAD differs from TARGET only under scripts/adopt-662/ and is clean: PASS
+graphtraj changes 1cfc1a80 (production) .. 4c33c112 under src, manuals, pyproject.toml (information): manuals/task-delivery/references/command-inputs.md src/graphtraj/graph/task_graph.py src/graphtraj/interfaces/tools.py 
+
+### production <SCRATCH>/project/.venv-runtime (read only)
+production graphtraj graftling: 0.1.0 0.12.0
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 00 production is graphtraj 0.1.0 from 660's wheels-1cfc1a80 (sha256 9f015506) + graftling 0.12.0 from 660's wheels-0.12.0 (sha256 55d94100): PASS
+CHECK 662 00 660's wheels-1cfc1a80 (R's graphtraj) verifies (SHA256SUMS, sha256, COMMIT): PASS
+CHECK 662 00 660's wheels-0.12.0 (graftling, kept) verifies (SHA256SUMS, sha256, COMMIT v0.12.0 84795a34): PASS
+graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
+CHECK 662 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 00 production bin has subagents, subagents-mcp, graphtraj-mcp: PASS
+
+### the Claude host, Codex and the Antigravity plugin at the Harness root (present; I rewrites them only through the product)
+CHECK 662 00 the Claude hook copy (3 files), .mcp.json, settings.local.json and claude-host/config.json are present: PASS
+  6b39c8beb8e5d45e132bec4b741ecaba6429afc0b925ef9a9111ae2e0c9eb461  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+  02299ad72cd0f6316f21f1fccc367b7a4a8e9985e45e9bc4b30b97810f55e9fe  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/hooks/hooks.json
+  ca13e022a2e263a9b635da3e31baea516867694661561dc9e7db923b10f5326b  <SCRATCH>/project/.claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+  c91e98fe6d4b76527b85ac88895fa5b474b22470985d93bd1d3efb6e6d7cd6ab  <SCRATCH>/project/.mcp.json
+  8765cf1fe49b426f70f070a27d313d3656b9533316662a1aabe808285d1a2454  <SCRATCH>/project/.claude/settings.local.json
+  758e73789b8fd4323f648d24f60de89eab698b2342f6976f9f748be410e2fa1e  <SCRATCH>/project/.graphtraj/claude-host/config.json
+  e81aeed5a9273abd7c5427173fb18e524b40e856698f0191b155e0b0d85e20a0  <SCRATCH>/project/.agents/plugins/graphtraj/plugin.json
+  c8b239ae7994c2f36aa0c25c6f7b58f01586fde9e830c1a5ed14e2aa80ddd2fb  <SCRATCH>/project/.agents/plugins/graphtraj/mcp_config.json
+  f6be3bb022bc8e22d21c83fa8bcbf7e078a4fd788996349ff8e1865f96942007  <SCRATCH>/project/.agents/plugins/graphtraj/hooks.json
+  aeb4b9b8595c790748e7eca3e910ae2bdd4df8522916464443cd2a81f564517f  <SCRATCH>/project/.graphtraj/antigravity-host/config.json
+settings.local.json Stop hook(s): <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.stop_hook
+CHECK 662 00 655's Stop hook is in settings.local.json (production's python -m graphtraj.runtimes.claude.stop_hook): PASS
+.mcp.json graphtraj: <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+CHECK 662 00 .mcp.json's graphtraj server is production's Claude host serving <SCRATCH>/project/.graphtraj/claude-host/config.json: PASS
+Codex hooks (information; V and I run the product's Codex hooks entry in <SCRATCH>/vproject as 660): <SCRATCH>/project/.codex/hooks.json absent
+CHECK 662 00 the 4 Antigravity plugin files at the Harness root (660) are present: PASS
+  <SCRATCH>/project/.graphtraj/antigravity-host/live/channel.json (a live Antigravity host): absent | .agents/skills: a directory (1 files; never touched)
+
+### backups under <SCRATCH>/project/tmp (information; never written; I and done require them unchanged)
+  00 kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 00 backup <SCRATCH>/scr/backup absent: PASS
+CHECK 662 00 Task 662 ready (current_definition 20261129T230511.788073+0900.md exists): PASS
+
+### Claude: version and one claude -p probe (the Claude login the user approved, named in Task 662's definition (production adoption))
+claude: <SCRATCH>/stub/claude -> <SCRATCH>/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
+claude -p probe: model claude-opus-5-5 | apiKeySource none | answer 'READY-662 claude-opus-5-5 (stub, rehearsal fixture)' (stream: <SCRATCH>/scr/00-probe.jsonl)
+CHECK 662 00 claude -p answers READY-662 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
+
+### Main's Session (I, M, Mr need it) and its PAUSED completion check (read only)
+no host serving <SCRATCH>/project/.graphtraj/claude-host/config.json found by ps
+source: newest transcript 11111111-2222-3333-4444-555555555662.jsonl
+MAIN=11111111-2222-3333-4444-555555555662 (saved to <SCRATCH>/scr/main.session)
+CHECK 662 00 Main's Session id found: PASS
+binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 00 the Main's completion check is PAUSED (user_pause.paused true); snapshot <SCRATCH>/scr/pause-00.txt: PASS (user_pause={"paused": true, "revision": 1} summary_issue="661")
+checker directories now: 1 (names in <SCRATCH>/scr/checks-00.txt) | Stop events recorded: 1
+what the Stop hook does while paused (from the code): While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. Before that it may record an earlier, unrecorded check as ended (_recover_stale_checks). So no new checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks.
+members_idle [00]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+members_idle [00]: no member execution is active: PASS
+
+----- summary for Main (00) -----
+CHECK 662 00 runs under zsh: PASS (zsh 5.9)
+CHECK 662 00 TMPDIR outside the Harness: PASS
+TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | GraphTraj dev 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539
+CHECK 662 00 GraphTraj dev is TARGET 4c33c112 (661 correction 2): PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 00 HEAD differs from TARGET only under scripts/adopt-662/ and is clean: PASS
+production graphtraj graftling: 0.1.0 0.12.0
+CHECK 662 00 production is graphtraj 0.1.0 from 660's wheels-1cfc1a80 (sha256 9f015506) + graftling 0.12.0 from 660's wheels-0.12.0 (sha256 55d94100): PASS
+CHECK 662 00 660's wheels-1cfc1a80 (R's graphtraj) verifies (SHA256SUMS, sha256, COMMIT): PASS
+CHECK 662 00 660's wheels-0.12.0 (graftling, kept) verifies (SHA256SUMS, sha256, COMMIT v0.12.0 84795a34): PASS
+CHECK 662 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 00 production bin has subagents, subagents-mcp, graphtraj-mcp: PASS
+CHECK 662 00 the Claude hook copy (3 files), .mcp.json, settings.local.json and claude-host/config.json are present: PASS
+CHECK 662 00 655's Stop hook is in settings.local.json (production's python -m graphtraj.runtimes.claude.stop_hook): PASS
+CHECK 662 00 .mcp.json's graphtraj server is production's Claude host serving <SCRATCH>/project/.graphtraj/claude-host/config.json: PASS
+CHECK 662 00 the 4 Antigravity plugin files at the Harness root (660) are present: PASS
+CHECK 662 00 backup <SCRATCH>/scr/backup absent: PASS
+CHECK 662 00 Task 662 ready (current_definition 20261129T230511.788073+0900.md exists): PASS
+claude: <SCRATCH>/stub/claude -> <SCRATCH>/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
+claude -p probe: model claude-opus-5-5 | apiKeySource none | answer 'READY-662 claude-opus-5-5 (stub, rehearsal fixture)' (stream: <SCRATCH>/scr/00-probe.jsonl)
+CHECK 662 00 claude -p answers READY-662 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
+MAIN=11111111-2222-3333-4444-555555555662 (saved to <SCRATCH>/scr/main.session)
+CHECK 662 00 Main's Session id found: PASS
+binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 00 the Main's completion check is PAUSED (user_pause.paused true); snapshot <SCRATCH>/scr/pause-00.txt: PASS (user_pause={"paused": true, "revision": 1} summary_issue="661")
+members_idle [00]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+members_idle [00]: no member execution is active: PASS
+-----
+Success: every 'CHECK 662 00 ...: PASS'.
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh B
+######## exit=0 (00)
+
+######## rehearsal: B
+[B] Main. Builds the graphtraj wheel with <HOME>/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation) from git archive TARGET 4c33c112 -> <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112; graftling is NOT built: 660's wheels-0.12.0 stays. No network, no login. Dialog: none.
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+
+### graphtraj: git archive 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 -> <SCRATCH>/scr/tsrc
+graphtraj wheel: graphtraj-0.1.0-py3-none-any.whl
+graphtraj graphtraj-0.1.0-py3-none-any.whl vs <SCRATCH>/scr/tsrc/src: files 147 same=147 differing=0 | expected none | expected but equal: none
+CHECK 662 B graphtraj wheel equals git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel's graphtraj/ files equal git archive 4c33c112: PASS
+graphtraj wheel entries from desktop/ (.tsx, .css): 0
+CHECK 662 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 662 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+  661 marker in <SCRATCH>/scr/twheelview/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 B graphtraj wheel 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/twheelview/graphtraj: PASS
+data files in the pyproject: 7 | in the wheel: 7 | differing or missing: 0
+data files changed since production (660s wheels-1cfc1a80; information): ['share/graphtraj/manuals/task-delivery/references/command-inputs.md'] | removed: []
+Requires-Dist: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15'] | 660 wheel: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15']
+CHECK 662 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 662 B graphtraj entry_points.txt identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj Requires-Dist identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj requires ['graftling<0.13,>=0.12.0'] (range graftling>=0.12.0,<0.13): PASS
+graphtraj wheel build/ or __pycache__/ entries: 0
+CHECK 662 B no build/ or __pycache__ in the graphtraj wheel: PASS
+
+### the graphtraj wheel V and I install: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112; graftling stays 660's <SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0
+graphtraj-0.1.0-py3-none-any.whl: OK
+CHECK 662 B <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112 holds the wheel with SHA256SUMS and COMMIT 4c33c112: PASS
+reused graftling wheel: graftling-0.12.0-py3-none-any.whl sha256 55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76 | COMMIT v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48
+CHECK 662 B the reused graftling wheel is 660's v0.12.0 wheel (sha256 55d941007e026aa6..., from git archive 84795a34), the one production runs: PASS
+wheel sha256: graphtraj 65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b  graphtraj-0.1.0-py3-none-any.whl
+
+----- summary for Main (B) -----
+CHECK 662 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 662 B graphtraj wheel equals git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel's graphtraj/ files equal git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 662 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+CHECK 662 B graphtraj wheel 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/twheelview/graphtraj: PASS
+data files in the pyproject: 7 | in the wheel: 7 | differing or missing: 0
+data files changed since production (660s wheels-1cfc1a80; information): ['share/graphtraj/manuals/task-delivery/references/command-inputs.md'] | removed: []
+Requires-Dist: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15'] | 660 wheel: ['PyYAML<7,>=6', 'click<9,>=8.1', 'graftling<0.13,>=0.12.0', 'websockets<17,>=15']
+CHECK 662 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 662 B graphtraj entry_points.txt identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj Requires-Dist identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj requires ['graftling<0.13,>=0.12.0'] (range graftling>=0.12.0,<0.13): PASS
+CHECK 662 B no build/ or __pycache__ in the graphtraj wheel: PASS
+CHECK 662 B <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112 holds the wheel with SHA256SUMS and COMMIT 4c33c112: PASS
+reused graftling wheel: graftling-0.12.0-py3-none-any.whl sha256 55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76 | COMMIT v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48
+CHECK 662 B the reused graftling wheel is 660's v0.12.0 wheel (sha256 55d941007e026aa6..., from git archive 84795a34), the one production runs: PASS
+wheel sha256: graphtraj 65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b  graphtraj-0.1.0-py3-none-any.whl
+-----
+Success: every 'CHECK 662 B ...: PASS'.
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh GR    (reuses 661's full suite on exactly 4c33c112; if it does not pass, the fallback is: zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh G)
+######## exit=0 (B)
+
+######## rehearsal: GR (reuses Task 661's REAL record, read only)
+[GR] Main, read only. Judges REUSED: Task 661's full suite on exactly TARGET 4c33c112: candidate, graftling, temp root, launch environment, totals, every FAILED/ERROR id and ABNORMAL shard against Task 516's CURRENT definition ONLY. No login. Dialog: none.
+G record: <Harness>/.graphtraj/core/state/tasks/661-task-graph-current-view-folds-root-history/realhost/G-20261129T223510
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+  run.txt: pytest temp root: /private/tmp/verify-661-G-20261129T223510 (TMPDIR=/tmp, outside the Harness)
+  run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+  run.txt: candidate: 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0)
+  run.txt: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+shard logs: 6 | test run id: 0f43449162dc4e11 (shard n carries PYTEST_GRAPHTRAJ_RUN=0f43449162dc4e11-<n>)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+totals: 1 failed, 3779 passed, 48 skipped | exit: 1
+516 current definition (task.yml current_definition): <SCRATCH>/project/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+known non-blocking ids: ONLY those in 516's current definition
+  known (516): tests/test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+  shard timeouts ('timed out after' lines): 0
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+
+----- summary for Main (GR) -----
+G record: <Harness>/.graphtraj/core/state/tasks/661-task-graph-current-view-folds-root-history/realhost/G-20261129T223510
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+totals: 1 failed, 3779 passed, 48 skipped | exit: 1
+  known (516): tests/test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+-----
+RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh V
+######## exit=0 (GR (reuses Task 661's REAL record, read only))
+
+## STOP: GR on a scratch COPY of 661's record in which test_wheels_have_separate_owners's PASSED line is replaced by a FAILED line (FIXTURE: a NEW failure)
+fixture lines: FAILED tests/test_runtime_distribution.py::test_wheels_have_separate_owners - AssertionError (FIXTURE);
+
+######## rehearsal: STOP: GR with a NEW failure (fixture copy)
+[GR] Main, read only. Judges REUSED: Task 661's full suite on exactly TARGET 4c33c112: candidate, graftling, temp root, launch environment, totals, every FAILED/ERROR id and ABNORMAL shard against Task 516's CURRENT definition ONLY. No login. Dialog: none.
+G record: <SCRATCH>/g661-fixture
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+  run.txt: pytest temp root: /private/tmp/verify-661-G-20261129T223510 (TMPDIR=/tmp, outside the Harness)
+  run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+  run.txt: candidate: 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0)
+  run.txt: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+shard logs: 6 | test run id: 0f43449162dc4e11 (shard n carries PYTEST_GRAPHTRAJ_RUN=0f43449162dc4e11-<n>)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+totals: 1 failed, 3779 passed, 48 skipped | exit: 1
+516 current definition (task.yml current_definition): <SCRATCH>/project/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+known non-blocking ids: ONLY those in 516's current definition
+  NEW: tests/test_runtime_distribution.py::test_wheels_have_separate_owners
+  known (516): tests/test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+  shard timeouts ('timed out after' lines): 0
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: FAIL (1 NEW ids)
+
+----- summary for Main (GR) -----
+G record: <SCRATCH>/g661-fixture
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+totals: 1 failed, 3779 passed, 48 skipped | exit: 1
+  NEW: tests/test_runtime_distribution.py::test_wheels_have_separate_owners
+  known (516): tests/test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: FAIL (1 NEW ids)
+-----
+RESULT 662 G/GR: FAIL | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 1 | ABNORMAL shards: 0
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh G    (FALLBACK: Main starts it as a BACKGROUND command; the reuse did not pass; hand <SCRATCH>/out/raw-stop/gr-new/GR.txt to the Team as well)
+######## exit=1 (STOP: GR with a NEW failure (fixture copy))
+\n## G FALLBACK (own output directory raw-g): the step's own process starts at 23:23:19; it must exit only after its shards end, then 'GR g'
+
+######## rehearsal: G fallback (-k: REAL tests incl. a repository fixture and 661's current-view tests)
+[G] FALLBACK only (GR's reuse of 661's suite did not pass). Main STARTS THIS STEP IN THE BACKGROUND ITSELF (Runtime background command). Full GraphTraj suite of this Worktree's HEAD (editable; = TARGET 4c33c112 outside scripts/adopt-662/) + 660's v0.12.0 wheel (production's graftling), 6 shards through scripts/run_test_shards.py with -rA; pytest temp under TMPDIR=/tmp/claude-501 (outside the Harness; checked). Serial queue: waits while another suite runs. This process waits for the shards, then runs 'GR g' and exits; its LAST lines are the verdict and the next command. ~25-30 min. No login, no network. Dialog: none.
+TMPDIR=/tmp/claude-501 (outside the Harness)
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+pytest temp root: <TMPDIR>/adopt-662-G-20261129T232320 (TMPDIR=/tmp/claude-501, outside the Harness)
+launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
+candidate: f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
+python: <SCRATCH>/scr/gvenv-662/bin/python
+test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+test interpreter graftling: 0.12.0 <SCRATCH>/scr/gvenv-662/lib/python3.13/site-packages/graftling
+REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_current_view or test_hot_read_uses_the_index
+record: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320
+23:23:22 waiting for another suite: 88 
+23:23:24 started (6 shards; this step waits for them)
+23:23:30 ended (all shards ended: exit=1)
+
+### G: the suite has ended; 'GR g' judges its record
+[GR] Main, read only. Judges this Task's own G record (fallback): candidate, graftling, temp root, launch environment, totals, every FAILED/ERROR id and ABNORMAL shard against Task 516's CURRENT definition ONLY. No login. Dialog: none.
+G record: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+  run.txt: pytest temp root: <TMPDIR>/adopt-662-G-20261129T232320 (TMPDIR=/tmp/claude-501, outside the Harness)
+  run.txt: launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
+  run.txt: candidate: f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0, graftling-0.12.0-py3-none-any.whl)
+  run.txt: python: <SCRATCH>/scr/gvenv-662/bin/python
+  run.txt: test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+  run.txt: test interpreter graftling: 0.12.0 <SCRATCH>/scr/gvenv-662/lib/python3.13/site-packages/graftling
+  run.txt: REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_current_view or test_hot_read_uses_the_index
+CHECK 662 GR the record's candidate f80b76dc is TARGET 4c33c112 (only scripts/adopt-662/ differs): PASS
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-662-G-20261129T232320)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (HOME USER PATH TERM TMPDIR LANG)
+shard logs: 6 | test run id: 4010e57876e34751 (shard n carries PYTEST_GRAPHTRAJ_RUN=4010e57876e34751-<n>)
+totals: 4 passed, 3824 deselected | exit: 1
+516 current definition (task.yml current_definition): <SCRATCH>/project/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+known non-blocking ids: ONLY those in 516's current definition
+  (no FAILED/ERROR lines)
+  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320/shards/shard-0.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320/shards/shard-1.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320/shards/shard-3.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320/shards/shard-4.log: exit 5
+  shard timeouts ('timed out after' lines): 0
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+
+----- summary for Main (GR) -----
+G record: <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/G-20261129T232320
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+CHECK 662 GR the record's candidate f80b76dc is TARGET 4c33c112 (only scripts/adopt-662/ differs): PASS
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+test interpreter line: test interpreter dependencies: click 8.5.0 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (<TMPDIR>/adopt-662-G-20261129T232320)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (HOME USER PATH TERM TMPDIR LANG)
+totals: 4 passed, 3824 deselected | exit: 1
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+-----
+RESULT 662 G/GR: PASS | this Task's own G record (fallback) | 4 passed, 3824 deselected | exit: 1 | known non-blocking ids: 0 | NEW ids: 0 | ABNORMAL shards: 0
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh V
+######## exit=0 (G fallback (-k: REAL tests incl. a repository fixture and 661's current-view tests))
+## G: the step's process exited at 23:23:30
+
+######## rehearsal: V
+[V] Main. Before the install, outside production: a scratch venv (<SCRATCH>/scr/vvenv) with the NEW graphtraj wheel + 660's graftling wheel + production's click, yaml and websockets; then the product's own prediction of EVERY file I writes: a scratch project (<SCRATCH>/scr/vpredict) holding copies of production's hook copy, 3 Claude entries and 4 Antigravity files (production paths mapped to the scratch ones), where the NEW wheel runs the Claude host configuration --write and the Antigravity host configuration --project <scratch> --write; the result, mapped back, is the prediction (<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/vpred), compared with production. The real MCP and Codex entries in an isolated project (<SCRATCH>/vproject). Writes nothing in <SCRATCH>/project outside <SCRATCH>/scr and <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption. No login. Dialog: none. ~1 min.
+graphtraj-0.1.0-py3-none-any.whl: OK
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 V product guard: PASS
+CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+503 layout: PASS (0 failed)
+CHECK 662 V one graftling 0.12.0 from 660's wheel in the scratch venv (onegraft.py): PASS
+  661 marker in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 V scratch venv 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: PASS
+
+### the scratch project <SCRATCH>/scr/vpredict: production's files, production paths (<SCRATCH>/project/.venv-runtime, <SCRATCH>/project) mapped to the scratch ones (<SCRATCH>/scr/vvenv, <SCRATCH>/scr/vpredict)
+inputs (10): .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+
+### the NEW wheel's Claude host configuration --write and Antigravity host configuration --write in <SCRATCH>/scr/vpredict
+CHECK 662 V Claude host configuration --write in the scratch project rc 0 (<SCRATCH>/out/raw/V-claude-configuration.txt): PASS
+CHECK 662 V Antigravity host configuration --project <scratch> --write rc 0 (<SCRATCH>/out/raw/V-ag-configuration.txt): PASS
+files in the scratch project after both writes (10); new ones: .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+CHECK 662 V the prediction names no scratch path (all mapped back to <SCRATCH>/project and <SCRATCH>/project/.venv-runtime): PASS (none)
+
+### THE FILES I WRITES (V's prediction against production now)
+UNCHANGED .agents/plugins/graphtraj/hooks.json
+UNCHANGED .agents/plugins/graphtraj/mcp_config.json
+UNCHANGED .agents/plugins/graphtraj/plugin.json
+UNCHANGED .claude/settings.local.json
+UNCHANGED .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/hooks.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+UNCHANGED .graphtraj/antigravity-host/config.json
+UNCHANGED .graphtraj/claude-host/config.json
+UNCHANGED .mcp.json
+CHECK 662 V the prediction covers the 10 files I writes (hook copy 3, .mcp.json, settings.local.json, claude-host/config.json, the 4 Antigravity files): PASS
+REPORT 662 V: 10 UNCHANGED, 0 CHANGED or NEW (I requires exactly this prediction either way)
+CHECK 662 V configuration --write of 4c33c112 leaves every one of the 10 production files UNCHANGED (as expected: no runtime, plugin or settings code changed 1cfc1a80..4c33c112): PASS
+CHECK 662 V the predicted .mcp.json serves production's python and settings.local.json keeps 655's Stop hook: PASS
+CHECK 662 V the predicted Antigravity plugin's server is production's python -P -m graphtraj.runtimes.antigravity.host: PASS
+
+### real entries of the scratch venv in the isolated project <SCRATCH>/vproject
+CHECK 662 V isolated project <SCRATCH>/vproject (own git, graphtraj setup): PASS
+V-scratch server: <SCRATCH>/scr/vvenv/bin/graphtraj-mcp | serverInfo: {'name': 'graphtraj', 'version': '0.1.0'} | tools: ['subagents', 'tasks']
+V-scratch tools/call agents: {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Unknown tool: agents"}}
+CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 V-scratch MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 V-scratch graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+V-scratch server: <SCRATCH>/scr/vvenv/bin/graphtraj-mcp | tools: ['subagents', 'tasks']
+V-scratch subagents discover query 'start an agent': error False | features ['create']
+CHECK 617 V-scratch subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+V-scratch subagents discover query 'list models': error False | features ['models']
+CHECK 617 V-scratch subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 V-scratch 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+Codex hooks entry configuration: ['<SCRATCH>/scr/vvenv/bin/python -m graphtraj.runtimes.codex.stop_hook'] ['SessionEnd', 'SessionStart', 'Stop']
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv runs (neutral event answers {}): PASS ({})
+c91e98fe6d4b76527b85ac88895fa5b474b22470985d93bd1d3efb6e6d7cd6ab  <SCRATCH>/project/.mcp.json
+8765cf1fe49b426f70f070a27d313d3656b9533316662a1aabe808285d1a2454  <SCRATCH>/project/.claude/settings.local.json
+758e73789b8fd4323f648d24f60de89eab698b2342f6976f9f748be410e2fa1e  <SCRATCH>/project/.graphtraj/claude-host/config.json
+e81aeed5a9273abd7c5427173fb18e524b40e856698f0191b155e0b0d85e20a0  <SCRATCH>/project/.agents/plugins/graphtraj/plugin.json
+c8b239ae7994c2f36aa0c25c6f7b58f01586fde9e830c1a5ed14e2aa80ddd2fb  <SCRATCH>/project/.agents/plugins/graphtraj/mcp_config.json
+f6be3bb022bc8e22d21c83fa8bcbf7e078a4fd788996349ff8e1865f96942007  <SCRATCH>/project/.agents/plugins/graphtraj/hooks.json
+aeb4b9b8595c790748e7eca3e910ae2bdd4df8522916464443cd2a81f564517f  <SCRATCH>/project/.graphtraj/antigravity-host/config.json
+
+----- summary for Main (V) -----
+CHECK 662 V product guard: PASS
+CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+CHECK 662 V one graftling 0.12.0 from 660's wheel in the scratch venv (onegraft.py): PASS
+CHECK 662 V scratch venv 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: PASS
+CHECK 662 V Claude host configuration --write in the scratch project rc 0 (<SCRATCH>/out/raw/V-claude-configuration.txt): PASS
+CHECK 662 V Antigravity host configuration --project <scratch> --write rc 0 (<SCRATCH>/out/raw/V-ag-configuration.txt): PASS
+files in the scratch project after both writes (10); new ones: .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+CHECK 662 V the prediction names no scratch path (all mapped back to <SCRATCH>/project and <SCRATCH>/project/.venv-runtime): PASS (none)
+UNCHANGED .agents/plugins/graphtraj/hooks.json
+UNCHANGED .agents/plugins/graphtraj/mcp_config.json
+UNCHANGED .agents/plugins/graphtraj/plugin.json
+UNCHANGED .claude/settings.local.json
+UNCHANGED .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/hooks.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+UNCHANGED .graphtraj/antigravity-host/config.json
+UNCHANGED .graphtraj/claude-host/config.json
+UNCHANGED .mcp.json
+CHECK 662 V the prediction covers the 10 files I writes (hook copy 3, .mcp.json, settings.local.json, claude-host/config.json, the 4 Antigravity files): PASS
+REPORT 662 V: 10 UNCHANGED, 0 CHANGED or NEW (I requires exactly this prediction either way)
+CHECK 662 V configuration --write of 4c33c112 leaves every one of the 10 production files UNCHANGED (as expected: no runtime, plugin or settings code changed 1cfc1a80..4c33c112): PASS
+CHECK 662 V the predicted .mcp.json serves production's python and settings.local.json keeps 655's Stop hook: PASS
+CHECK 662 V the predicted Antigravity plugin's server is production's python -P -m graphtraj.runtimes.antigravity.host: PASS
+CHECK 662 V isolated project <SCRATCH>/vproject (own git, graphtraj setup): PASS
+CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 V-scratch MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 V-scratch graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 V-scratch subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 V-scratch subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 V-scratch 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv runs (neutral event answers {}): PASS ({})
+-----
+Success: every 'CHECK 662 V ...: PASS'.
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Mpre
+######## exit=0 (V)
+
+######## rehearsal: STOP: Mpre with a member Worker running (ps FIXTURE line)
+[Mpre] Main, right before the USER exits Main (B, GR and V passed). Adoption only with no member running: 662's Leader and Engineer have ended their turns and no other member runs; nothing but the live Claude Main's own host uses production (a_guard); else STOP (never signals). No login. Dialog: none.
+CHECK 662 Mpre B passed: PASS
+CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0): PASS
+CHECK 662 Mpre V passed: PASS
+members_idle [Mpre]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 1
+  77 1 S <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.execution.runner_worker <SCRATCH>/project/.graphtraj/core/runner/sessions/999-x@engineer/launch.yml
+CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): FAIL
+
+Mpre STOP (see above). A step not passed: run it first. A member or another process running: wait for it to end (never kill it), then rerun Mpre.
+######## exit=1 (STOP: Mpre with a member Worker running (ps FIXTURE line))
+
+######## rehearsal: Mpre (ps FIXTURE: the live Claude Main with its own host and a budget timer: a_guard exempts the host)
+[Mpre] Main, right before the USER exits Main (B, GR and V passed). Adoption only with no member running: 662's Leader and Engineer have ended their turns and no other member runs; nothing but the live Claude Main's own host uses production (a_guard); else STOP (never signals). No login. Dialog: none.
+CHECK 662 Mpre B passed: PASS
+CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0): PASS
+CHECK 662 Mpre V passed: PASS
+members_idle [Mpre]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+a_guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/core/runner/sessions/662-x@advisor 
+a_guard: zombies (information): 0
+a_guard: the live Claude Main's own host (NON-BLOCKING, information): pid 15330, parent 15320: claude --continue (ps FIXTURE: the live Claude Main)
+a_guard: BLOCKING 0 (nothing else uses <SCRATCH>/project/.venv-runtime)
+members_idle [Mpre]: no member execution is active: PASS
+CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS
+
+Why Main exits: Main's subagents/tasks calls run in its host process, which keeps the graphtraj modules it loaded; I replaces them. So Main exits before I and resumes after it.
+Main tells the USER: type /exit in this Claude Code Main (no dialog expected), then run I in a normal Terminal (no agy open in <SCRATCH>/project):
+
+==> next (paste as is): (USER, normal Terminal, after /exit in Main) cd <SCRATCH>/project && zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh I
+######## exit=0 (Mpre (ps FIXTURE: the live Claude Main with its own host and a budget timer: a_guard exempts the host))
+
+## STOP: I with a stray $RT process (ps FIXTURE: the Main's host still running, the USER did not /exit)
+
+######## rehearsal: STOP: I with a stray process using production
+[I] USER (Main tells the USER first; the USER /exits Main, then runs this in a normal Terminal). Waits for nothing: STOPs if a member or any process uses <SCRATCH>/project/.venv-runtime (strict guard). Backs up to <SCRATCH>/scr/backup, installs ONLY the graphtraj wheel into <SCRATCH>/project/.venv-runtime in ONE pip --force-reinstall --no-deps --no-index call (graphtraj 1cfc1a80 -> 4c33c112; graftling 0.12.0 untouched), then writes ONLY through the product: the Claude host's configuration --write and GraphTraj's Antigravity host configuration --write at the Harness root; checks every file against V's prediction. No login. Dialog: none (one Enter to confirm). ~3 min.
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+Confirm that you typed /exit in the Claude Code Main. Enter to continue, Ctrl-C to stop.
+members_idle [I]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 1
+  23502 1 Ss <SCRATCH>/project/.venv-runtime/bin/python -I -m graphtraj.execution.budget_idle_timer <SCRATCH>/project/.graphtraj/core/runner/sessions/662-x@advisor 
+guard: zombies (information): 0
+guard: BLOCKING 1 (processes using <SCRATCH>/project/.venv-runtime or Main 11111111-2222-3333-4444-555555555662; wait for them, never kill):
+  15330 15320 S+ <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.host serve --config <SCRATCH>/project/.graphtraj/claude-host/config.json
+STOP: a member or a process using production still runs (above). Nothing changed; wait for it, then rerun I (never kill it).
+
+I STOP before the install (production unchanged). Tell Main.
+######## exit=1 (STOP: I with a stray process using production)
+after the STOP: backup absent | production graphtraj direct_url: wheels-1cfc1a80
+
+######## rehearsal: I
+[I] USER (Main tells the USER first; the USER /exits Main, then runs this in a normal Terminal). Waits for nothing: STOPs if a member or any process uses <SCRATCH>/project/.venv-runtime (strict guard). Backs up to <SCRATCH>/scr/backup, installs ONLY the graphtraj wheel into <SCRATCH>/project/.venv-runtime in ONE pip --force-reinstall --no-deps --no-index call (graphtraj 1cfc1a80 -> 4c33c112; graftling 0.12.0 untouched), then writes ONLY through the product: the Claude host's configuration --write and GraphTraj's Antigravity host configuration --write at the Harness root; checks every file against V's prediction. No login. Dialog: none (one Enter to confirm). ~3 min.
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+Confirm that you typed /exit in the Claude Code Main. Enter to continue, Ctrl-C to stop.
+members_idle [I]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [I]: no member execution is active: PASS
+I start 2026-11-29 23:23:36
+other backups before the install (never written):
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+
+### backup: venv (manifest + cp -Rp), hook copy, entry files (mode 600), the Antigravity files, the tools R needs; COMPLETE marker
+manifest <SCRATCH>/scr/backup/venv.manifest: 1021 entries
+
+SAME entries=1021 differences=0 (<SCRATCH>/scr/backup/venv)
+manifest <SCRATCH>/scr/backup/plugin.manifest: 5 entries
+Antigravity files absent before I (R removes them): | absent directories: | present (copied): 0
+manifest <SCRATCH>/scr/backup/skills.manifest: 2 entries
+backup COMPLETE: <SCRATCH>/scr/backup (kept until the user releases it)
+CHECK 662 I entry and Antigravity files unchanged since V: PASS
+CHECK 662 I graftling unchanged since 00 (before the install): PASS
+members_idle [I-before-pip]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [I-before-pip]: no member execution is active: PASS
+graphtraj-0.1.0-py3-none-any.whl: OK
+
+### ONE pip install --force-reinstall --no-deps --no-index graphtraj-0.1.0-py3-none-any.whl (graphtraj only)
+Processing <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl
+Installing collected packages: graphtraj
+  Attempting uninstall: graphtraj
+    Found existing installation: graphtraj 0.1.0
+    Uninstalling graphtraj-0.1.0:
+      Successfully uninstalled graphtraj-0.1.0
+Successfully installed graphtraj-0.1.0
+CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 I graphtraj direct_url is wheels-4c33c112: PASS
+graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
+CHECK 662 I graftling byte-identical to 00 (RECORD, direct_url = 660's wheels-0.12.0, package files): PASS
+CHECK 662 I installed graphtraj equals the 4c33c112 wheel: PASS
+CHECK 662 I installed graphtraj files equal the wheel: PASS
+diff -r archive manuals vs <SCRATCH>/project/.venv-runtime/share/graphtraj/manuals (the marker excepted): none
+CHECK 662 I share/graphtraj/manuals equals git archive 4c33c112's manuals (7 product files): PASS
+CHECK 662 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
+production graphtraj graftling: 0.1.0 0.12.0
+CHECK 662 I production reports graphtraj 0.1.0 and graftling 0.12.0: PASS
+  661 marker in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 I production 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: PASS
+
+### the Claude host's configuration --write and the Antigravity host's configuration --project <Harness> --write ONLY through the product (never by hand)
+CHECK 662 I Claude host configuration --write rc 0 (<SCRATCH>/out/raw/I-configuration.txt): PASS
+CHECK 662 I Antigravity host configuration --write rc 0 (<SCRATCH>/out/raw/I-ag-configuration.txt): PASS
+EQUAL   .agents/plugins/graphtraj/hooks.json
+EQUAL   .agents/plugins/graphtraj/mcp_config.json
+EQUAL   .agents/plugins/graphtraj/plugin.json
+EQUAL   .claude/settings.local.json
+EQUAL   .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/hooks.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+EQUAL   .graphtraj/antigravity-host/config.json
+EQUAL   .graphtraj/claude-host/config.json
+EQUAL   .mcp.json
+CHECK 662 I every file both writes produced equals V's prediction (10 files; above): PASS
+CHECK 662 I the hook copy is byte-identical to the backup (V predicted UNCHANGED): PASS
+CHECK 662 I .agents/skills untouched (manifest before and after): PASS
+
+### real entries of production (run in the isolated <SCRATCH>/vproject)
+I-production server: <SCRATCH>/project/.venv-runtime/bin/graphtraj-mcp | serverInfo: {'name': 'graphtraj', 'version': '0.1.0'} | tools: ['subagents', 'tasks']
+I-production tools/call agents: {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Unknown tool: agents"}}
+CHECK 593 I-production MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 I-production MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 I-production graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+I-production server: <SCRATCH>/project/.venv-runtime/bin/graphtraj-mcp | tools: ['subagents', 'tasks']
+I-production subagents discover query 'start an agent': error False | features ['create']
+CHECK 617 I-production subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+I-production subagents discover query 'list models': error False | features ['models']
+CHECK 617 I-production subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 I-production 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+Codex hooks entry configuration: ['<SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.codex.stop_hook'] ['SessionEnd', 'SessionStart', 'Stop']
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
+CHECK 662 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+other backups after the install:
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+CHECK 662 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS
+
+----- summary for Main (I) -----
+I start 2026-11-29 23:23:36
+CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
+CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+backup COMPLETE: <SCRATCH>/scr/backup (kept until the user releases it)
+CHECK 662 I entry and Antigravity files unchanged since V: PASS
+CHECK 662 I graftling unchanged since 00 (before the install): PASS
+CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+CHECK 662 I graphtraj direct_url is wheels-4c33c112: PASS
+graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
+CHECK 662 I graftling byte-identical to 00 (RECORD, direct_url = 660's wheels-0.12.0, package files): PASS
+CHECK 662 I installed graphtraj equals the 4c33c112 wheel: PASS
+CHECK 662 I installed graphtraj files equal the wheel: PASS
+CHECK 662 I share/graphtraj/manuals equals git archive 4c33c112's manuals (7 product files): PASS
+CHECK 662 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
+CHECK 662 I production reports graphtraj 0.1.0 and graftling 0.12.0: PASS
+CHECK 662 I production 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: PASS
+CHECK 662 I Claude host configuration --write rc 0 (<SCRATCH>/out/raw/I-configuration.txt): PASS
+CHECK 662 I Antigravity host configuration --write rc 0 (<SCRATCH>/out/raw/I-ag-configuration.txt): PASS
+CHECK 662 I every file both writes produced equals V's prediction (10 files; above): PASS
+CHECK 662 I the hook copy is byte-identical to the backup (V predicted UNCHANGED): PASS
+CHECK 662 I .agents/skills untouched (manifest before and after): PASS
+CHECK 593 I-production MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 I-production MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 I-production graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 I-production subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 I-production subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 I-production 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
+CHECK 662 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 662 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS
+-----
+Success: every 'CHECK 662 I ...: PASS'. Rollback, if ever needed (Main asks the USER first): zsh <SCRATCH>/scr/backup/tools/steps.zsh R
+
+Next (USER, normal Terminal): resume Main (same Session). Expected dialog: NONE (V predicted every Claude file UNCHANGED). If the graphtraj-claude-host plugin/hooks trust dialog appears: trust it, and tell Main. Any OTHER dialog: Esc, and tell Main its title. If --continue opens another conversation: /exit, then cd <SCRATCH>/project && claude --resume 11111111-2222-3333-4444-555555555662
+
+==> next (paste as is): (USER) cd <SCRATCH>/project && claude --continue
+######## exit=0 (I)
+
+######## rehearsal: STOP: I again (backup exists)
+[I] USER (Main tells the USER first; the USER /exits Main, then runs this in a normal Terminal). Waits for nothing: STOPs if a member or any process uses <SCRATCH>/project/.venv-runtime (strict guard). Backs up to <SCRATCH>/scr/backup, installs ONLY the graphtraj wheel into <SCRATCH>/project/.venv-runtime in ONE pip --force-reinstall --no-deps --no-index call (graphtraj 1cfc1a80 -> 4c33c112; graftling 0.12.0 untouched), then writes ONLY through the product: the Claude host's configuration --write and GraphTraj's Antigravity host configuration --write at the Harness root; checks every file against V's prediction. No login. Dialog: none (one Enter to confirm). ~3 min.
+STOP: <SCRATCH>/scr/backup exists; I never overwrites a backup. Tell Main. (After a failed I that R rolled back, Main runs: zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh I0)
+######## exit=1 (STOP: I again (backup exists))
+
+######## rehearsal: M
+claude: <SCRATCH>/stub/claude -> <SCRATCH>/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
+[M] Main (resumed with claude --continue, Session 11111111-2222-3333-4444-555555555662). Main does each item itself and saves each raw answer as <SCRATCH>/out/raw/M-<letter>.txt. Login: none beyond the running Main. Dialog: none expected (a tool permission dialog: 'Yes' once, not always, and tell the Team).
+Every tool call below passes its arguments INLINE in the "arguments" field; never use arguments_file. Claude Code may first load a tool's schema with ToolSearch (select:mcp__graphtraj__subagents or select:mcp__graphtraj__tasks); that is allowed (614) and Mr lists it.
+
+[a] Using no tools: list exactly every tool in your current tool list whose name starts with mcp__graphtraj__, mcp__graftling__ or mcp__agents__.
+  Success: only mcp__graphtraj__subagents and mcp__graphtraj__tasks.
+
+[b] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print whether it was an error. Then using only mcp__graphtraj__tasks: execute task_graph with DEFAULT arguments, exactly {} given inline (no view, no details, no arguments_file). Print only: whether an error was returned, whether the result was shown inline or saved to a file, its view, and how many Tasks it lists. Do NOT open any file a result is saved to.
+  Success: both without error; task_graph shown inline, view current, a few Tasks (661's Main view: open Tasks incl. 662, their inputs, coarse finished top-level Tasks, a history count).
+
+[c] Nothing to paste. Your completion check stays PAUSED (the user's request; no step changes it). While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. Before that it may record an earlier, unrecorded check as ended (_recover_stale_checks). So no new checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks.
+  After [b], END THIS TURN (the paused Stop hook then runs once). The USER then says "continue": run Mr in the next turn.
+
+==> next (paste as is): (after [b], the turn end and the USER's 'continue') zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Mr
+######## exit=0 (M)
+
+## STAND-IN M[b] (standin662.py inline): the REAL graphtraj-mcp of the fake production after I, task_graph with arguments {}; then the turn ends
+stand-in M[b] (inline): 2134 bytes in the tool_result; 11 records appended
+## FIXTURE turn end of the Claude Main: $ <SCRATCH>/project/.venv-runtime/bin/python -m graphtraj.runtimes.claude.stop_hook  (stdin: a Stop event of Session 11111111-2222-3333-4444-555555555662; the binding is PAUSED)
+{}
+## after the turn end: stop-events.jsonl lines 2 | checker directories 1 | session.yml user_pause: user_pause:   paused: true   revision: 1 
+
+######## rehearsal: Mr
+[Mr] Main, after M[b] and one turn end. Read only: Main's own transcript after I's install end must hold mcp__graphtraj__subagents and mcp__graphtraj__tasks calls answered without error (593's rec593.py); the ONE default-argument task_graph call judged by 661's rule (main-chain assistant tool_use timed after the install end; v662.py judge with x661.py): inline, not saved to a file, small, 661's default view of the production state; the paused Stop hook ran with no checker; the pause unchanged. No login. Dialog: none.
+Main transcripts read: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555662.jsonl
+[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:23:37Z (1795962217)
+[Main 11111111-2222-3333-4444-555555555662] calls at or before the split (not judged): none
+[Main 11111111-2222-3333-4444-555555555662] undated calls (no record time in any file): none
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__tasks after the split: 1; ok 1; others: []
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+INFO 593 [Main 11111111-2222-3333-4444-555555555662] old-name calls after the split: none
+CHECK 662 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+[Mr] tool calls after the split (3): ['ToolSearch', 'mcp__graphtraj__subagents', 'mcp__graphtraj__tasks']
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__tasks", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+FACT main-chain assistant task_graph tool_use records timed after the mark: 1, with default arguments {}: 1; their inputs: ['{"action": "execute", "feature": "task_graph", "arguments": {}}']
+FACT other records mentioning task_graph (never calls; information): 2 {'api-request-blob': 1, 'last-prompt': 1}
+FACT tool_result: 2134 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT returned document: 2285 bytes as compact JSON (before the adoption: 155,093 bytes, 660 M-b, saved to a file; 661 C: 7,736 bytes inline) | 5 tasks | view current
+FACT expectation from the production state now: 569 Tasks | open ['516', '662'] | listed ['493', '502', '516', '661', '662'] | coarse ['493', '661'] | history 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+FACT returned: listed ['493', '502', '516', '661', '662'] | coarse ['493', '661']
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."}
+CHECK 662 Mr every assistant task_graph tool_use record has a parseable timestamp: PASS
+CHECK 662 Mr exactly one task_graph call with DEFAULT arguments {} (no view) after I: PASS
+CHECK 662 Mr the result has a tool_result, is not an error and holds a task_graph document: PASS
+CHECK 662 Mr Claude Code showed the result inline (no over-limit notice, not saved to a file): PASS
+CHECK 662 Mr the result (2134 bytes) is smaller than the 155,093 bytes before: PASS
+CHECK 662 Mr the default view is current: PASS
+CHECK 662 Mr Task 662 is listed as open work: PASS
+CHECK 662 Mr task ids equal 661's expectation computed from the state (5): PASS
+CHECK 662 Mr coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome: PASS
+CHECK 662 Mr each coarse node carries the state's title, status and outcome: PASS
+CHECK 662 Mr every other listed Task is a full entry (delivery, progress, folded, outcome): PASS
+CHECK 662 Mr one history item: count and per-outcome counts match the state, hint names view full: PASS
+RESULT 662 Mr task_graph: PASS
+CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): PASS
+the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):
+Stop events since the mark: 1 (of 2; last at 1795962221.4535701) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
+CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+Success: every 'CHECK 662 Mr ...: PASS'.
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh N
+######## exit=0 (Mr)
+
+## STOP: Mr with the task_graph result SAVED to a file (FIXTURE transcript in its own projects directory; the notice ends with a period after the path)
+stand-in M[b] (saved): 2356 bytes in the tool_result; 11 records appended
+
+######## rehearsal: STOP: Mr with the result saved to a file (expected FAIL)
+[Mr] Main, after M[b] and one turn end. Read only: Main's own transcript after I's install end must hold mcp__graphtraj__subagents and mcp__graphtraj__tasks calls answered without error (593's rec593.py); the ONE default-argument task_graph call judged by 661's rule (main-chain assistant tool_use timed after the install end; v662.py judge with x661.py): inline, not saved to a file, small, 661's default view of the production state; the paused Stop hook ran with no checker; the pause unchanged. No login. Dialog: none.
+Main transcripts read: <SCRATCH>/projects-saved/-fake/11111111-2222-3333-4444-555555555662.jsonl
+[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:23:37Z (1795962217)
+[Main 11111111-2222-3333-4444-555555555662] calls at or before the split (not judged): none
+[Main 11111111-2222-3333-4444-555555555662] undated calls (no record time in any file): none
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__subagents after the split: 2; ok 2; others: []
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__tasks after the split: 1; ok 1; others: []
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 2, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+INFO 593 [Main 11111111-2222-3333-4444-555555555662] old-name calls after the split: none
+CHECK 662 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+[Mr] tool calls after the split (5): ['ToolSearch', 'mcp__graphtraj__subagents', 'mcp__graphtraj__tasks']
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__tasks", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__tasks", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+FACT main-chain assistant task_graph tool_use records timed after the mark: 1, with default arguments {}: 1; their inputs: ['{"action": "execute", "feature": "task_graph", "arguments": {}}']
+FACT other records mentioning task_graph (never calls; information): 2 {'api-request-blob': 1, 'last-prompt': 1}
+FACT tool_result: 2356 bytes as Claude Code recorded it | is_error False | over-limit notice: True | saved file named: ['<SCRATCH>/projects-saved/-fake/11111111-2222-3333-4444-555555555662/tool-results/a80b6c477.txt']
+FACT document read from: the file Claude Code saved (<SCRATCH>/projects-saved/-fake/11111111-2222-3333-4444-555555555662/tool-results/a80b6c477.txt; read for information only)
+FACT returned document: 2285 bytes as compact JSON (before the adoption: 155,093 bytes, 660 M-b, saved to a file; 661 C: 7,736 bytes inline) | 5 tasks | view current
+FACT expectation from the production state now: 569 Tasks | open ['516', '662'] | listed ['493', '502', '516', '661', '662'] | coarse ['493', '661'] | history 133 {'completed': 126, 'superseded': 2, 'cancelled': 5}
+FACT returned: listed ['493', '502', '516', '661', '662'] | coarse ['493', '661']
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."}
+CHECK 662 Mr every assistant task_graph tool_use record has a parseable timestamp: PASS
+CHECK 662 Mr exactly one task_graph call with DEFAULT arguments {} (no view) after I: PASS
+CHECK 662 Mr the result has a tool_result, is not an error and holds a task_graph document: PASS
+CHECK 662 Mr Claude Code showed the result inline (no over-limit notice, not saved to a file): FAIL
+CHECK 662 Mr the result (2356 bytes) is smaller than the 155,093 bytes before: PASS
+CHECK 662 Mr the default view is current: PASS
+CHECK 662 Mr Task 662 is listed as open work: PASS
+CHECK 662 Mr task ids equal 661's expectation computed from the state (5): PASS
+CHECK 662 Mr coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome: PASS
+CHECK 662 Mr each coarse node carries the state's title, status and outcome: PASS
+CHECK 662 Mr every other listed Task is a full entry (delivery, progress, folded, outcome): PASS
+CHECK 662 Mr one history item: count and per-outcome counts match the state, hint names view full: PASS
+RESULT 662 Mr task_graph: FAIL
+CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): FAIL
+the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):
+Stop events since the mark: 1 (of 2; last at 1795962221.4535701) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
+CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+
+Mr FAIL (see above): did Main do M[b] with inline default arguments, and end its turn before Mr? Hand <SCRATCH>/out/raw-stop/mr-saved/Mr.txt to the Team.
+######## exit=1 (STOP: Mr with the result saved to a file (expected FAIL))
+
+## STOP: the pause changed (FIXTURE: user_pause {paused: false, revision: 2} written into a scratch copy's binding, restored after)
+
+######## rehearsal: STOP: Mr with the pause changed (expected FAIL)
+[Mr] Main, after M[b] and one turn end. Read only: Main's own transcript after I's install end must hold mcp__graphtraj__subagents and mcp__graphtraj__tasks calls answered without error (593's rec593.py); the ONE default-argument task_graph call judged by 661's rule (main-chain assistant tool_use timed after the install end; v662.py judge with x661.py): inline, not saved to a file, small, 661's default view of the production state; the paused Stop hook ran with no checker; the pause unchanged. No login. Dialog: none.
+Main transcripts read: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555662.jsonl
+[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:23:37Z (1795962217)
+[Main 11111111-2222-3333-4444-555555555662] calls at or before the split (not judged): none
+[Main 11111111-2222-3333-4444-555555555662] undated calls (no record time in any file): none
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__tasks after the split: 1; ok 1; others: []
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+INFO 593 [Main 11111111-2222-3333-4444-555555555662] old-name calls after the split: none
+CHECK 662 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+[Mr] tool calls after the split (3): ['ToolSearch', 'mcp__graphtraj__subagents', 'mcp__graphtraj__tasks']
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__tasks", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+FACT main-chain assistant task_graph tool_use records timed after the mark: 1, with default arguments {}: 1; their inputs: ['{"action": "execute", "feature": "task_graph", "arguments": {}}']
+FACT other records mentioning task_graph (never calls; information): 2 {'api-request-blob': 1, 'last-prompt': 1}
+FACT tool_result: 2134 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT returned document: 2285 bytes as compact JSON (before the adoption: 155,093 bytes, 660 M-b, saved to a file; 661 C: 7,736 bytes inline) | 5 tasks | view current
+FACT expectation from the production state now: 569 Tasks | open ['516', '662'] | listed ['493', '502', '516', '661', '662'] | coarse ['493', '661'] | history 133 {'completed': 126, 'superseded': 2, 'cancelled': 5}
+FACT returned: listed ['493', '502', '516', '661', '662'] | coarse ['493', '661']
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."}
+CHECK 662 Mr every assistant task_graph tool_use record has a parseable timestamp: PASS
+CHECK 662 Mr exactly one task_graph call with DEFAULT arguments {} (no view) after I: PASS
+CHECK 662 Mr the result has a tool_result, is not an error and holds a task_graph document: PASS
+CHECK 662 Mr Claude Code showed the result inline (no over-limit notice, not saved to a file): PASS
+CHECK 662 Mr the result (2134 bytes) is smaller than the 155,093 bytes before: PASS
+CHECK 662 Mr the default view is current: PASS
+CHECK 662 Mr Task 662 is listed as open work: PASS
+CHECK 662 Mr task ids equal 661's expectation computed from the state (5): PASS
+CHECK 662 Mr coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome: PASS
+CHECK 662 Mr each coarse node carries the state's title, status and outcome: PASS
+CHECK 662 Mr every other listed Task is a full entry (delivery, progress, folded, outcome): PASS
+CHECK 662 Mr one history item: count and per-outcome counts match the state, hint names view full: PASS
+RESULT 662 Mr task_graph: PASS
+CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): PASS
+the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):
+Stop events since the mark: 1 (of 2; last at 1795962221.4535701) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
+CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": false, "revision": 2} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): FAIL
+
+Mr FAIL (see above): did Main do M[b] with inline default arguments, and end its turn before Mr? Hand <SCRATCH>/out/raw-stop/pause-changed/Mr.txt to the Team.
+######## exit=1 (STOP: Mr with the pause changed (expected FAIL))
+binding restored: user_pause:   paused: true   revision: 1 
+
+######## rehearsal: N
+[N] Main. claude: <SCRATCH>/stub/claude -> <SCRATCH>/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
+[N] Main. One real dispatch: an advisor member on Task 662 creates the Claude child n662 (model claude-opus-5-5) through mcp__graphtraj__subagents WITHOUT tools; the child runs Bash and replies DONE-662; the member waits, reads and retires it. Login: the Claude login the user approved, named in Task 662's definition (production adoption); Main does not ask again. Dialog: none expected (a tool permission dialog: 'Yes' once and tell the Team). 662's Leader and Engineer have ended their turns. ~3-5 min. Paste in the Claude Main (arguments INLINE, never arguments_file):
+Using only mcp__graphtraj__tasks: execute swarm with these arguments given inline in the "arguments" field (no arguments_file) {"tasks":[{"task_id":"662","role":"opus_coding_team.advisor","instruction":"This is a production check. Do NOT call submit_result or submit_report. Pass every tool's arguments inline in the arguments field; never use arguments_file. (a) Using the subagents tool (mcp__graphtraj__subagents), create ONE claude child named n662 with configuration opus_coding_team.advisor, WITHOUT a tools argument (do not pass tools or disallowed_tools), and this message: <<This is a scripted probe. Call Bash once with exactly: echo n662-tool && sleep 20 ; then reply with exactly: DONE-662>>. Quote the raw create result (agent id, session, execution id). If the child asks you to approve a Bash command, approve exactly that command. (b) Call subagents wait on that agent id with timeout_seconds 300, repeating until the execution has ended; quote the final wait result's last_message. Then call subagents status with arguments {agent: <agent id>} and quote its configuration, model and last_message. (c) Retire the child by its agent id and quote the raw result. End your turn."}]}. Print the raw result and end your turn. Do not wait.
+  Main saves the raw swarm result as <SCRATCH>/out/raw/N.txt (it must hold "agent"), every notice of this member as <SCRATCH>/out/raw/N-main-notice.txt (one line per notice, exactly as received: '[Graftling notice from <alias> · completed · execution <hex>] <its text>' or '[GraphTraj notice from ...] <its text>', header and text on the SAME line), and the member's final reply as <SCRATCH>/out/raw/N-reply.txt.
+  After the member's completed notice, before retiring the member, Main's Bash: zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Nr
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Nr
+######## exit=0 (N)
+
+## FIXTURE: Nr's child record n662, member mapping/end, archives, Main's saved notice/reply/swarm result
+
+######## rehearsal: Nr
+[Nr] Main. Read only: the child n662's and the member's records, one notice, the member's subagents calls (593's nr_read with DONE-662, rec593.py, notices499.py). No login. Dialog: none.
+record directories: ['<SCRATCH>/project/.graphtraj/swarm/control/agents']
+child n662: agent=ag-1 parent=662-x@advisor executions=1 retired=True record=<SCRATCH>/project/.graphtraj/swarm/control/agents/ag-1.json
+  stored selection: configuration='opus_coding_team.advisor' preset=None model='claude-opus-5-5' reasoning_effort=None
+CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
+CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
+CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
+CHECK 576 child without tools ran Bash and replied DONE-662 (member quotes the last_message): PASS (<SCRATCH>/out/raw/N-reply.txt)
+CHECK 576 a Bash tool_use running echo n662-tool is in a Session archive: PASS (<SCRATCH>/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
+  execution ex-1: state=ended outcome=completed error=None notification=delivered
+CHECK one child execution (create; 499 sends nothing else): PASS (1)
+CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
+CHECK execution ex-1 notification delivered: PASS (delivered)
+member 662-x@advisor: record=<SCRATCH>/project/.graphtraj/core/runner/sessions/662-x@advisor/mapping.yml session=claude:m-1 task=662 role=opus_coding_team.advisor execution=me-1
+  member end: execution.yml execution_id=me-1 outcome=completed terminal_confirmed=True
+CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<SCRATCH>/out/raw/N-main-notice.txt)
+  archive s-member: execution ex-1: events naming it by type {}; user/message inputs naming it with graphtraj: 0
+CHECK 477 no parent input pushed for waited execution ex-1: PASS
+MEMBER 662-x@advisor
+SESSION claude:m-1
+CHILD ag-1
+CHECK 662 Nr 593's record checks ran (their CHECK lines above): PASS
+CHECK 662 Nr Main got exactly one completed notice of the member: PASS (1)
+member 662-x@advisor (Session claude:m-1) record files: 1
+[member 662-x@advisor] scanned 1 file(s); split: none (every call)
+[member 662-x@advisor] calls of mcp__graphtraj__subagents: 1; ok 1; others: []
+CHECK 593 [member 662-x@advisor] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [member 662-x@advisor] no old-name call (mcp__graphtraj__agents, mcp__agents__*): PASS (0 in the window, 0 undated)
+CHECK 662 Nr member called mcp__graphtraj__subagents without error (rec593.py above): PASS
+CHECK 662 Nr the member's reply quotes the child's model claude-opus-5-5: PASS
+CHECK 662 Nr swarm result has agent: PASS (ag-member-1)
+SWARM_AGENT ag-member-1
+
+Retire the member (Main pastes): Using only mcp__graphtraj__subagents: retire with arguments {"agent":"ag-member-1"} given inline (no arguments_file) and print the raw result.
+Success: every CHECK line PASS (child completed with DONE-662, created without tools, one execution, notice delivered; member's subagents calls; one notice; model; swarm agent).
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh done    (after retiring the member)
+######## exit=0 (Nr)
+
+######## rehearsal: done
+[done] Main. Read only: every CHECK line of every step's raw file, production now and the pause. No login. Dialog: none.
+CHECK 662 00 runs under zsh: PASS (zsh 5.9)
+CHECK 662 00 TMPDIR outside the Harness: PASS
+CHECK 662 00 GraphTraj dev is TARGET 4c33c112 (661 correction 2): PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 00 HEAD differs from TARGET only under scripts/adopt-662/ and is clean: PASS
+CHECK 662 00 production is graphtraj 0.1.0 from 660's wheels-1cfc1a80 (sha256 9f015506) + graftling 0.12.0 from 660's wheels-0.12.0 (sha256 55d94100): PASS
+CHECK 662 00 660's wheels-1cfc1a80 (R's graphtraj) verifies (SHA256SUMS, sha256, COMMIT): PASS
+CHECK 662 00 660's wheels-0.12.0 (graftling, kept) verifies (SHA256SUMS, sha256, COMMIT v0.12.0 84795a34): PASS
+CHECK 662 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 00 production bin has subagents, subagents-mcp, graphtraj-mcp: PASS
+CHECK 662 00 the Claude hook copy (3 files), .mcp.json, settings.local.json and claude-host/config.json are present: PASS
+CHECK 662 00 655's Stop hook is in settings.local.json (production's python -m graphtraj.runtimes.claude.stop_hook): PASS
+CHECK 662 00 .mcp.json's graphtraj server is production's Claude host serving <SCRATCH>/project/.graphtraj/claude-host/config.json: PASS
+CHECK 662 00 the 4 Antigravity plugin files at the Harness root (660) are present: PASS
+CHECK 662 00 backup <SCRATCH>/scr/backup absent: PASS
+CHECK 662 00 Task 662 ready (current_definition 20261129T230511.788073+0900.md exists): PASS
+CHECK 662 00 claude -p answers READY-662 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
+CHECK 662 00 Main's Session id found: PASS
+CHECK 662 00 the Main's completion check is PAUSED (user_pause.paused true); snapshot <SCRATCH>/scr/pause-00.txt: PASS (user_pause={"paused": true, "revision": 1} summary_issue="661")
+CHECK 662 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 662 B graphtraj wheel equals git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel's graphtraj/ files equal git archive 4c33c112: PASS
+CHECK 662 B the graphtraj wheel ships nothing from desktop/src: PASS
+CHECK 662 B the graphtraj wheel has 658's Antigravity Main host and 655's Claude Stop hook: PASS
+CHECK 662 B graphtraj wheel 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/twheelview/graphtraj: PASS
+CHECK 662 B graphtraj data files equal the archive manuals (7 files): PASS
+CHECK 662 B graphtraj entry_points.txt identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj Requires-Dist identical to 660s wheels-1cfc1a80: PASS
+CHECK 662 B graphtraj requires ['graftling<0.13,>=0.12.0'] (range graftling>=0.12.0,<0.13): PASS
+CHECK 662 B no build/ or __pycache__ in the graphtraj wheel: PASS
+CHECK 662 B <SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112 holds the wheel with SHA256SUMS and COMMIT 4c33c112: PASS
+CHECK 662 B the reused graftling wheel is 660's v0.12.0 wheel (sha256 55d941007e026aa6..., from git archive 84795a34), the one production runs: PASS
+CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
+CHECK 662 GR the record's candidate is exactly TARGET 4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9: PASS (4c33c1126bbb05c819ec1ffe2aed3ec10496f9f9)
+CHECK 662 GR the record's graftling wheel is from git archive v0.12.0 (84795a34af07b1ea62972cda3676b41b48bb5e48): PASS (84795a34af07b1ea62972cda3676b41b48bb5e48)
+CHECK 662 GR the test interpreter imported graftling 0.12.0 (metadata): PASS
+CHECK 662 GR pytest temp root is outside the Harness: PASS (/private/tmp/verify-661-G-20261129T223510)
+CHECK 662 GR clean launch environment recorded (HOME USER PATH TERM TMPDIR LANG only): PASS (PATH HOME USER TERM TMPDIR LANG)
+CHECK 662 GR the reused record has its 6 shard logs: PASS
+CHECK 662 GR the record has no new failure and no ABNORMAL shard: PASS
+CHECK 662 V product guard: PASS
+CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+CHECK 662 V one graftling 0.12.0 from 660's wheel in the scratch venv (onegraft.py): PASS
+CHECK 662 V scratch venv 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: PASS
+CHECK 662 V Claude host configuration --write in the scratch project rc 0 (<SCRATCH>/out/raw/V-claude-configuration.txt): PASS
+CHECK 662 V Antigravity host configuration --project <scratch> --write rc 0 (<SCRATCH>/out/raw/V-ag-configuration.txt): PASS
+CHECK 662 V the prediction names no scratch path (all mapped back to <SCRATCH>/project and <SCRATCH>/project/.venv-runtime): PASS (none)
+CHECK 662 V the prediction covers the 10 files I writes (hook copy 3, .mcp.json, settings.local.json, claude-host/config.json, the 4 Antigravity files): PASS
+CHECK 662 V configuration --write of 4c33c112 leaves every one of the 10 production files UNCHANGED (as expected: no runtime, plugin or settings code changed 1cfc1a80..4c33c112): PASS
+CHECK 662 V the predicted .mcp.json serves production's python and settings.local.json keeps 655's Stop hook: PASS
+CHECK 662 V the predicted Antigravity plugin's server is production's python -P -m graphtraj.runtimes.antigravity.host: PASS
+CHECK 662 V isolated project <SCRATCH>/vproject (own git, graphtraj setup): PASS
+CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 V-scratch MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 V-scratch graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 V-scratch subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 V-scratch subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 V-scratch 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv runs (neutral event answers {}): PASS ({})
+CHECK 662 Mpre B passed: PASS
+CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0): PASS
+CHECK 662 Mpre V passed: PASS
+CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS
+CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
+CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 662 I entry and Antigravity files unchanged since V: PASS
+CHECK 662 I graftling unchanged since 00 (before the install): PASS
+CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
+CHECK 662 I graphtraj direct_url is wheels-4c33c112: PASS
+CHECK 662 I graftling byte-identical to 00 (RECORD, direct_url = 660's wheels-0.12.0, package files): PASS
+CHECK 662 I installed graphtraj equals the 4c33c112 wheel: PASS
+CHECK 662 I installed graphtraj files equal the wheel: PASS
+CHECK 662 I share/graphtraj/manuals equals git archive 4c33c112's manuals (7 product files): PASS
+CHECK 662 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 662 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
+CHECK 662 I production reports graphtraj 0.1.0 and graftling 0.12.0: PASS
+CHECK 662 I production 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/project/.venv-runtime/lib/python3.13/site-packages/graphtraj: PASS
+CHECK 662 I Claude host configuration --write rc 0 (<SCRATCH>/out/raw/I-configuration.txt): PASS
+CHECK 662 I Antigravity host configuration --write rc 0 (<SCRATCH>/out/raw/I-ag-configuration.txt): PASS
+CHECK 662 I every file both writes produced equals V's prediction (10 files; above): PASS
+CHECK 662 I the hook copy is byte-identical to the backup (V predicted UNCHANGED): PASS
+CHECK 662 I .agents/skills untouched (manifest before and after): PASS
+CHECK 593 I-production MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 I-production MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 I-production graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+CHECK 617 I-production subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+CHECK 617 I-production subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 I-production 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/project/.venv-runtime runs (neutral event answers {}): PASS ({})
+CHECK 662 I no process started on <SCRATCH>/project/.venv-runtime during the install: PASS
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 662 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 662 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+CHECK 662 Mr every assistant task_graph tool_use record has a parseable timestamp: PASS
+CHECK 662 Mr exactly one task_graph call with DEFAULT arguments {} (no view) after I: PASS
+CHECK 662 Mr the result has a tool_result, is not an error and holds a task_graph document: PASS
+CHECK 662 Mr Claude Code showed the result inline (no over-limit notice, not saved to a file): PASS
+CHECK 662 Mr the result (2134 bytes) is smaller than the 155,093 bytes before: PASS
+CHECK 662 Mr the default view is current: PASS
+CHECK 662 Mr Task 662 is listed as open work: PASS
+CHECK 662 Mr task ids equal 661's expectation computed from the state (5): PASS
+CHECK 662 Mr coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome: PASS
+CHECK 662 Mr each coarse node carries the state's title, status and outcome: PASS
+CHECK 662 Mr every other listed Task is a full entry (delivery, progress, folded, outcome): PASS
+CHECK 662 Mr one history item: count and per-outcome counts match the state, hint names view full: PASS
+CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): PASS
+CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
+CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
+CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
+CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
+CHECK 576 child without tools ran Bash and replied DONE-662 (member quotes the last_message): PASS (<SCRATCH>/out/raw/N-reply.txt)
+CHECK 576 a Bash tool_use running echo n662-tool is in a Session archive: PASS (<SCRATCH>/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
+CHECK one child execution (create; 499 sends nothing else): PASS (1)
+CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
+CHECK execution ex-1 notification delivered: PASS (delivered)
+CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<SCRATCH>/out/raw/N-main-notice.txt)
+CHECK 477 no parent input pushed for waited execution ex-1: PASS
+CHECK 662 Nr 593's record checks ran (their CHECK lines above): PASS
+CHECK 662 Nr Main got exactly one completed notice of the member: PASS (1)
+CHECK 593 [member 662-x@advisor] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [member 662-x@advisor] no old-name call (mcp__graphtraj__agents, mcp__agents__*): PASS (0 in the window, 0 undated)
+CHECK 662 Nr member called mcp__graphtraj__subagents without error (rec593.py above): PASS
+CHECK 662 Nr the member's reply quotes the child's model claude-opus-5-5: PASS
+CHECK 662 Nr swarm result has agent: PASS (ag-member-1)
+RESULT 662 G/GR: PASS | REUSED: Task 661's full suite on exactly TARGET 4c33c112 | 1 failed, 3779 passed, 48 skipped | exit: 1 | known non-blocking ids: 1 | NEW ids: 0 | ABNORMAL shards: 0
+RESULT 662 Mr task_graph: PASS
+REPORT 662 V: 10 UNCHANGED, 0 CHANGED or NEW (I requires exactly this prediction either way)
+
+### production now
+graphtraj graftling: 0.1.0 0.12.0
+graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 done production graphtraj from wheels-4c33c112, graftling 0.12.0 from 660's wheels-0.12.0: PASS
+CHECK 662 done graftling byte-identical to 00: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 done the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+backup kept until the user releases it: <SCRATCH>/scr/backup (COMPLETE)
+steps without a raw file: none | CHECK PASS 136 | CHECK not passed 0
+CHECK 662 done every step ran and every CHECK passed: PASS
+Success: every 'CHECK 662 done ...: PASS' (production graphtraj 4c33c112 + graftling 0.12.0 unchanged; the pause unchanged).
+
+==> next (paste as is): Main: hand <SCRATCH>/out/raw to the Team; Task 662 steps complete. The backup <SCRATCH>/scr/backup stays until the user releases it. Rollback (Main asks the USER first): zsh <SCRATCH>/scr/backup/tools/steps.zsh R
+######## exit=0 (done)
+
+## R (rollback) after the adoption, run from the backup's own copy of steps.zsh
+
+######## rehearsal: R
+[R] USER (Main asks the USER first; after agreeing the USER /exits Main and runs this in a normal Terminal). Restores the whole venv (graphtraj 1cfc1a80 from 660's wheels-1cfc1a80 + graftling 0.12.0 from 660's wheels-0.12.0), the hook copy, the entry files and the Antigravity files from <SCRATCH>/scr/backup; the current ones are kept in <SCRATCH>/scr/backup/after-install-*. No login. Dialog: none at R (one Enter). Enter to continue, Ctrl-C to stop.
+members_idle [R]: Task 662's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: 0
+guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
+guard: zombies (information): 0
+guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
+members_idle [R]: no member execution is active: PASS
+
+SAME entries=1021 differences=0 (<SCRATCH>/project/.venv-runtime)
+CHECK 662 R venv equals the pre-install bytes: PASS
+
+SAME entries=5 differences=0 (<SCRATCH>/project/.claude/skills/graphtraj-claude-host)
+CHECK 662 R hook copy restored: PASS
+<SCRATCH>/project/.mcp.json: OK
+<SCRATCH>/project/.claude/settings.local.json: OK
+<SCRATCH>/project/.graphtraj/claude-host/config.json: OK
+CHECK 662 R entry files restored: PASS
+Antigravity host files against the backup:  as recorded
+CHECK 662 R the Antigravity host files are as before I (absent ones absent, present ones byte-identical): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 R graphtraj from 660's wheels-1cfc1a80 again (sha256 9f01550665cf2bbf... in direct_url): PASS
+CHECK 662 R graftling 0.12.0 from 660's wheel (sha256 55d941007e026aa6... in direct_url): PASS
+CHECK 662 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+Success: every 'CHECK 662 R ...: PASS'. Then (USER): cd <SCRATCH>/project && claude --continue (expected: no dialog; any dialog: Esc, tell Main)
+######## exit=0 (R)
+after R: fake production graphtraj 0.1.0 graftling 0.12.0 | graphtraj direct_url: wheels-1cfc1a80 | Antigravity files: <SCRATCH>/project/.agents/plugins/graphtraj: hooks.json mcp_config.json plugin.json  <SCRATCH>/project/.graphtraj/antigravity-host: config.json  | skills: fixture
+
+######## rehearsal: I0
+[I0] Main, before Mpre and a rerun of I. Read only, apart from two MOVES (nothing is deleted): when the backup <SCRATCH>/scr/backup belongs to an I whose install began and R rolled it back, and production equals that backup, it moves <SCRATCH>/scr/backup to <SCRATCH>/scr/backup-run<N>-<time> and that run's I/R records into <SCRATCH>/out/raw/run<N>/. Otherwise STOP, changing nothing. Other backups under <SCRATCH>/project/tmp are not touched. No login. Dialog: none.
+the failed run being set aside: run1 | backup <SCRATCH>/scr/backup
+CHECK 662 I0 <SCRATCH>/scr/backup has COMPLETE and INSTALL-STARTED (an I whose install began): PASS
+CHECK 662 I0 R's record <SCRATCH>/out/raw/R.txt exists and every CHECK in it passed: PASS (7 CHECK lines, 0 FAIL)
+
+SAME entries=1021 differences=0 (<SCRATCH>/project/.venv-runtime)
+CHECK 662 I0 production venv equals the backup (adopt_tree.py compare, as R): PASS
+CHECK 662 I0 hook copy equals the backup: PASS
+CHECK 662 I0 .mcp.json, settings.local.json and config.json equal the backup: PASS
+Antigravity host files against the backup:  as recorded
+CHECK 662 I0 the Antigravity host files are as before I (absent ones absent, present ones byte-identical): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 I0 graphtraj from 660's wheels-1cfc1a80 and graftling 0.12.0 from 660's wheel: PASS
+CHECK 662 I0 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T232346
+MOVED to <SCRATCH>/out/raw/run1/: R.txt
+CHECK 662 I0 backup and run1 records set aside; <SCRATCH>/scr/backup and the current I/R records are absent: PASS
+Success: every 'CHECK 662 I0 ...: PASS'. I may run again (Mpre right before it).
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Mpre
+######## exit=0 (I0)
+after I0: 00-probe.jsonl backup-run1-20261129T232346 cc.version checks-00.txt graftling-00.txt graftling-done.txt graftling-I-after.txt graftling-I-before.txt gvenv-662 I0-venv-compare.txt main.session oldbk-00.txt oldbk-I-after.txt oldbk-I-before.txt pause-00.txt tsrc twheelview vpredict vvenv wheel  | run1: I-ag-configuration.txt I-compare.txt I-configuration.txt I-install-end.epoch I-install-start.epoch I.ok I.txt R.txt SUPERSEDED  | other backups (fixture): COMPLETE NOTE 
+
+######## rehearsal: I0 again (I0.txt is rewritten; the first is I0-first.txt)
+[I0] Main, before Mpre and a rerun of I. Read only, apart from two MOVES (nothing is deleted): when the backup <SCRATCH>/scr/backup belongs to an I whose install began and R rolled it back, and production equals that backup, it moves <SCRATCH>/scr/backup to <SCRATCH>/scr/backup-run<N>-<time> and that run's I/R records into <SCRATCH>/out/raw/run<N>/. Otherwise STOP, changing nothing. Other backups under <SCRATCH>/project/tmp are not touched. No login. Dialog: none.
+no backup <SCRATCH>/scr/backup: nothing to set aside; I may run (it still STOPs when a backup exists)
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/662-production-adoption-661/scripts/adopt-662/steps.zsh Mpre
+######## exit=0 (I0 again (I0.txt is rewritten; the first is I0-first.txt))

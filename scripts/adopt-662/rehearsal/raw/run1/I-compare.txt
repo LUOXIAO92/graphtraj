@@ -1,0 +1,10 @@
+EQUAL   .agents/plugins/graphtraj/hooks.json
+EQUAL   .agents/plugins/graphtraj/mcp_config.json
+EQUAL   .agents/plugins/graphtraj/plugin.json
+EQUAL   .claude/settings.local.json
+EQUAL   .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/hooks.json
+EQUAL   .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+EQUAL   .graphtraj/antigravity-host/config.json
+EQUAL   .graphtraj/claude-host/config.json
+EQUAL   .mcp.json

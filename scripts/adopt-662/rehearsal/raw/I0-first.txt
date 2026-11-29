@@ -1,0 +1,17 @@
+the failed run being set aside: run1 | backup <SCRATCH>/scr/backup
+CHECK 662 I0 <SCRATCH>/scr/backup has COMPLETE and INSTALL-STARTED (an I whose install began): PASS
+CHECK 662 I0 R's record <SCRATCH>/out/raw/R.txt exists and every CHECK in it passed: PASS (7 CHECK lines, 0 FAIL)
+
+SAME entries=1021 differences=0 (<SCRATCH>/project/.venv-runtime)
+CHECK 662 I0 production venv equals the backup (adopt_tree.py compare, as R): PASS
+CHECK 662 I0 hook copy equals the backup: PASS
+CHECK 662 I0 .mcp.json, settings.local.json and config.json equal the backup: PASS
+Antigravity host files against the backup:  as recorded
+CHECK 662 I0 the Antigravity host files are as before I (absent ones absent, present ones byte-identical): PASS
+graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3", "hashes": {"sha256": "9f01550665cf2bbfc333bee185899fb96f77cf34db720151caf730008356e8f3"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-1cfc1a80/graphtraj-0.1.0-py3-none-any.whl"}
+graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
+CHECK 662 I0 graphtraj from 660's wheels-1cfc1a80 and graftling 0.12.0 from 660's wheel: PASS
+CHECK 662 I0 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T232346
+MOVED to <SCRATCH>/out/raw/run1/: R.txt
+CHECK 662 I0 backup and run1 records set aside; <SCRATCH>/scr/backup and the current I/R records are absent: PASS

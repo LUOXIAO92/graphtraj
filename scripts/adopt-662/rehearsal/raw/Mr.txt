@@ -1,0 +1,39 @@
+Main transcripts read: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555662.jsonl
+[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:23:37Z (1795962217)
+[Main 11111111-2222-3333-4444-555555555662] calls at or before the split (not judged): none
+[Main 11111111-2222-3333-4444-555555555662] undated calls (no record time in any file): none
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []
+[Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__tasks after the split: 1; ok 1; others: []
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__subagents called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+CHECK 593 [Main 11111111-2222-3333-4444-555555555662] mcp__graphtraj__tasks called and answered without error or refusal: PASS (ok 1, errors/refusals 0)
+INFO 593 [Main 11111111-2222-3333-4444-555555555662] old-name calls after the split: none
+CHECK 662 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
+[Mr] tool calls after the split (3): ['ToolSearch', 'mcp__graphtraj__subagents', 'mcp__graphtraj__tasks']
+INFO 616 [Mr] ToolSearch {"query": "select:mcp__graphtraj__tasks", "max_results": 1}: ALLOWED (Claude Code loads the deferred schema of the same mcp__graphtraj tool; 614)
+FACT main-chain assistant task_graph tool_use records timed after the mark: 1, with default arguments {}: 1; their inputs: ['{"action": "execute", "feature": "task_graph", "arguments": {}}']
+FACT other records mentioning task_graph (never calls; information): 2 {'api-request-blob': 1, 'last-prompt': 1}
+FACT tool_result: 2134 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT returned document: 2285 bytes as compact JSON (before the adoption: 155,093 bytes, 660 M-b, saved to a file; 661 C: 7,736 bytes inline) | 5 tasks | view current
+FACT expectation from the production state now: 569 Tasks | open ['516', '662'] | listed ['493', '502', '516', '661', '662'] | coarse ['493', '661'] | history 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+FACT returned: listed ['493', '502', '516', '661', '662'] | coarse ['493', '661']
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."}
+CHECK 662 Mr every assistant task_graph tool_use record has a parseable timestamp: PASS
+CHECK 662 Mr exactly one task_graph call with DEFAULT arguments {} (no view) after I: PASS
+CHECK 662 Mr the result has a tool_result, is not an error and holds a task_graph document: PASS
+CHECK 662 Mr Claude Code showed the result inline (no over-limit notice, not saved to a file): PASS
+CHECK 662 Mr the result (2134 bytes) is smaller than the 155,093 bytes before: PASS
+CHECK 662 Mr the default view is current: PASS
+CHECK 662 Mr Task 662 is listed as open work: PASS
+CHECK 662 Mr task ids equal 661's expectation computed from the state (5): PASS
+CHECK 662 Mr coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome: PASS
+CHECK 662 Mr each coarse node carries the state's title, status and outcome: PASS
+CHECK 662 Mr every other listed Task is a full entry (delivery, progress, folded, outcome): PASS
+CHECK 662 Mr one history item: count and per-outcome counts match the state, hint names view full: PASS
+RESULT 662 Mr task_graph: PASS
+CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): PASS
+the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):
+Stop events since the mark: 1 (of 2; last at 1795962221.4535701) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
+CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
+the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
+CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS

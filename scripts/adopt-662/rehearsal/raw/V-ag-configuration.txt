@@ -1,0 +1,6 @@
+[
+  "<SCRATCH>/scr/vpredict/.agents/plugins/graphtraj/hooks.json",
+  "<SCRATCH>/scr/vpredict/.agents/plugins/graphtraj/mcp_config.json",
+  "<SCRATCH>/scr/vpredict/.agents/plugins/graphtraj/plugin.json",
+  "<SCRATCH>/scr/vpredict/.graphtraj/antigravity-host/config.json"
+]

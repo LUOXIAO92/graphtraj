@@ -1,0 +1,10 @@
+UNCHANGED .agents/plugins/graphtraj/hooks.json
+UNCHANGED .agents/plugins/graphtraj/mcp_config.json
+UNCHANGED .agents/plugins/graphtraj/plugin.json
+UNCHANGED .claude/settings.local.json
+UNCHANGED .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/hooks.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+UNCHANGED .graphtraj/antigravity-host/config.json
+UNCHANGED .graphtraj/claude-host/config.json
+UNCHANGED .mcp.json

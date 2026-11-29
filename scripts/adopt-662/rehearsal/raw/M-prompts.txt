@@ -1,0 +1,11 @@
+[M] Main (resumed with claude --continue, Session 11111111-2222-3333-4444-555555555662). Main does each item itself and saves each raw answer as <SCRATCH>/out/raw/M-<letter>.txt. Login: none beyond the running Main. Dialog: none expected (a tool permission dialog: 'Yes' once, not always, and tell the Team).
+Every tool call below passes its arguments INLINE in the "arguments" field; never use arguments_file. Claude Code may first load a tool's schema with ToolSearch (select:mcp__graphtraj__subagents or select:mcp__graphtraj__tasks); that is allowed (614) and Mr lists it.
+
+[a] Using no tools: list exactly every tool in your current tool list whose name starts with mcp__graphtraj__, mcp__graftling__ or mcp__agents__.
+  Success: only mcp__graphtraj__subagents and mcp__graphtraj__tasks.
+
+[b] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print whether it was an error. Then using only mcp__graphtraj__tasks: execute task_graph with DEFAULT arguments, exactly {} given inline (no view, no details, no arguments_file). Print only: whether an error was returned, whether the result was shown inline or saved to a file, its view, and how many Tasks it lists. Do NOT open any file a result is saved to.
+  Success: both without error; task_graph shown inline, view current, a few Tasks (661's Main view: open Tasks incl. 662, their inputs, coarse finished top-level Tasks, a history count).
+
+[c] Nothing to paste. Your completion check stays PAUSED (the user's request; no step changes it). While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. Before that it may record an earlier, unrecorded check as ended (_recover_stale_checks). So no new checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks.
+  After [b], END THIS TURN (the paused Stop hook then runs once). The USER then says "continue": run Mr in the next turn.

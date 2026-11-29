@@ -1,0 +1,65 @@
+graphtraj-0.1.0-py3-none-any.whl: OK
+product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+CHECK 662 V product guard: PASS
+CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
+CHECK 503 layout one distribution: PASS (1 found: [('0.12.0', '<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling-0.12.0.dist-info')])
+CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.12.0.dist-info']; other graftling entries: none)
+CHECK 503 layout wheel install: PASS (INSTALLER='pip' direct_url=file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl editable=False)
+CHECK 503 layout no source link: PASS (links none; sys.path entries with graftling outside the venv none)
+CHECK 503 layout imported here: PASS (<SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graftling/__init__.py version 0.12.0)
+CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
+503 layout: PASS (0 failed)
+CHECK 662 V one graftling 0.12.0 from 660's wheel in the scratch venv (onegraft.py): PASS
+  661 marker in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: graph/task_graph.py history item x1, coarse finished roots x1 | interfaces/tools.py description x1
+CHECK 662 V scratch venv 661's default view code (coarse finished top-level Tasks, history) is in <SCRATCH>/scr/vvenv/lib/python3.13/site-packages/graphtraj: PASS
+
+### the scratch project <SCRATCH>/scr/vpredict: production's files, production paths (<SCRATCH>/project/.venv-runtime, <SCRATCH>/project) mapped to the scratch ones (<SCRATCH>/scr/vvenv, <SCRATCH>/scr/vpredict)
+inputs (10): .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+
+### the NEW wheel's Claude host configuration --write and Antigravity host configuration --write in <SCRATCH>/scr/vpredict
+CHECK 662 V Claude host configuration --write in the scratch project rc 0 (<SCRATCH>/out/raw/V-claude-configuration.txt): PASS
+CHECK 662 V Antigravity host configuration --project <scratch> --write rc 0 (<SCRATCH>/out/raw/V-ag-configuration.txt): PASS
+files in the scratch project after both writes (10); new ones: .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+CHECK 662 V the prediction names no scratch path (all mapped back to <SCRATCH>/project and <SCRATCH>/project/.venv-runtime): PASS (none)
+
+### THE FILES I WRITES (V's prediction against production now)
+UNCHANGED .agents/plugins/graphtraj/hooks.json
+UNCHANGED .agents/plugins/graphtraj/mcp_config.json
+UNCHANGED .agents/plugins/graphtraj/plugin.json
+UNCHANGED .claude/settings.local.json
+UNCHANGED .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/hooks.json
+UNCHANGED .claude/skills/graphtraj-claude-host/hooks/host_context.mjs
+UNCHANGED .graphtraj/antigravity-host/config.json
+UNCHANGED .graphtraj/claude-host/config.json
+UNCHANGED .mcp.json
+CHECK 662 V the prediction covers the 10 files I writes (hook copy 3, .mcp.json, settings.local.json, claude-host/config.json, the 4 Antigravity files): PASS
+REPORT 662 V: 10 UNCHANGED, 0 CHANGED or NEW (I requires exactly this prediction either way)
+CHECK 662 V configuration --write of 4c33c112 leaves every one of the 10 production files UNCHANGED (as expected: no runtime, plugin or settings code changed 1cfc1a80..4c33c112): PASS
+CHECK 662 V the predicted .mcp.json serves production's python and settings.local.json keeps 655's Stop hook: PASS
+CHECK 662 V the predicted Antigravity plugin's server is production's python -P -m graphtraj.runtimes.antigravity.host: PASS
+
+### real entries of the scratch venv in the isolated project <SCRATCH>/vproject
+CHECK 662 V isolated project <SCRATCH>/vproject (own git, graphtraj setup): PASS
+V-scratch server: <SCRATCH>/scr/vvenv/bin/graphtraj-mcp | serverInfo: {'name': 'graphtraj', 'version': '0.1.0'} | tools: ['subagents', 'tasks']
+V-scratch tools/call agents: {"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Unknown tool: agents"}}
+CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
+CHECK 593 V-scratch MCP tool agents is unknown (error answer, no alias): PASS
+CHECK 662 V-scratch graphtraj-mcp tools/list is exactly subagents, tasks and 'agents' is unknown (mcp593.py above): PASS
+V-scratch server: <SCRATCH>/scr/vvenv/bin/graphtraj-mcp | tools: ['subagents', 'tasks']
+V-scratch subagents discover query 'start an agent': error False | features ['create']
+CHECK 617 V-scratch subagents discover 'start an agent' answers exactly [create] (615): PASS (['create'])
+V-scratch subagents discover query 'list models': error False | features ['models']
+CHECK 617 V-scratch subagents discover 'list models' still finds models: PASS (['models'])
+CHECK 662 V-scratch 617's q617.py mcp: discover 'start an agent' = [create], 'list models' finds models: PASS
+Codex hooks entry configuration: ['<SCRATCH>/scr/vvenv/bin/python -m graphtraj.runtimes.codex.stop_hook'] ['SessionEnd', 'SessionStart', 'Stop']
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv names its python for SessionStart/Stop/SessionEnd: PASS
+CHECK 662 Codex hooks entry of <SCRATCH>/scr/vvenv runs (neutral event answers {}): PASS ({})
+c91e98fe6d4b76527b85ac88895fa5b474b22470985d93bd1d3efb6e6d7cd6ab  <SCRATCH>/project/.mcp.json
+8765cf1fe49b426f70f070a27d313d3656b9533316662a1aabe808285d1a2454  <SCRATCH>/project/.claude/settings.local.json
+758e73789b8fd4323f648d24f60de89eab698b2342f6976f9f748be410e2fa1e  <SCRATCH>/project/.graphtraj/claude-host/config.json
+e81aeed5a9273abd7c5427173fb18e524b40e856698f0191b155e0b0d85e20a0  <SCRATCH>/project/.agents/plugins/graphtraj/plugin.json
+c8b239ae7994c2f36aa0c25c6f7b58f01586fde9e830c1a5ed14e2aa80ddd2fb  <SCRATCH>/project/.agents/plugins/graphtraj/mcp_config.json
+f6be3bb022bc8e22d21c83fa8bcbf7e078a4fd788996349ff8e1865f96942007  <SCRATCH>/project/.agents/plugins/graphtraj/hooks.json
+aeb4b9b8595c790748e7eca3e910ae2bdd4df8522916464443cd2a81f564517f  <SCRATCH>/project/.graphtraj/antigravity-host/config.json

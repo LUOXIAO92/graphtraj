@@ -542,7 +542,7 @@ V) print "[V] Main. Before the install, outside production: a scratch venv ($VV)
     (cd $VPP && clean $VV/bin/python -m graphtraj.runtimes.antigravity.host configuration --project $VPP --write) > $R/V-ag-configuration.txt 2>&1
     ck $? "V Antigravity host configuration --project <scratch> --write rc 0 ($R/V-ag-configuration.txt)"
     outputs=(${(f)"$(cd $VPP && find . -type f | sed 's|^\./||' | sort)"})
-    print -r -- "files in the scratch project after both writes (${#outputs}); new ones: ${${outputs:|inputs}:-none}"
+    added=(${outputs:|inputs}); print -r -- "files in the scratch project after both writes (${#outputs}); new ones: ${added:-none}"
     rm -rf $VPRED; mkdir -p $VPRED && cp -Rp $VPP/. $VPRED/ || exit 1
     v662 subst $VV $RT $VPP $H $VPRED/$^outputs || exit 1
     left=$(grep -rlF -e $VPP -e $VV $VPRED 2>/dev/null | tr '\n' ' '); [[ -z $left ]]; ck $? "V the prediction names no scratch path (all mapped back to $H and $RT)" "${left:-none}"
@@ -623,7 +623,7 @@ I) need_main
     date '+I start %F %T'
     oldbk_report I > $SCR/oldbk-I-before.txt; print "other backups before the install (never written):"; cat $SCR/oldbk-I-before.txt
     cmp -s $SCR/oldbk-00.txt <(sed 's/^  I /  00 /' $SCR/oldbk-I-before.txt); ck $? "I other backups under $H/tmp as 00 listed them"
-    pause_check I-before
+    pause_check I
     say "backup: venv (manifest + cp -Rp), hook copy, entry files (mode 600), the Antigravity files, the tools R needs; COMPLETE marker"
     mkdir -p $BK/tools $BK/entries && chmod 700 $BK || exit 1
     cp -p $THIS $SD/v662.py $S593/adopt_tree.py $S593/pkgdiff532.py $BK/tools/ && print -r -- $H > $BK/tools/HARNESS && print -r -- $WT > $BK/tools/WORKTREE \

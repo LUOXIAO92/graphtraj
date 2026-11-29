@@ -99,7 +99,13 @@ def snapshot_of(harness: Path) -> dict:
         cursor = path.with_suffix('.cursor')
         inbox[path.name] = [len(path.read_text(encoding='utf-8').splitlines()),
                             cursor.read_text().strip() if cursor.exists() else '0']
-    agents = {path.name: sha(path) for path in sorted((harness / '.graphtraj' / 'swarm' / 'control' / 'agents').glob('*.json'))}
+    # Content (canonical JSON) and bytes: a read may rewrite a record in the product's own serialization
+    # (graftling AgentControl._locked writes indent=2, sort_keys when the text differs) without changing it.
+    agents, raw = {}, {}
+    for path in sorted((harness / '.graphtraj' / 'swarm' / 'control' / 'agents').glob('*.json')):
+        raw[path.name] = sha(path)
+        agents[path.name] = hashlib.sha256(json.dumps(json.loads(path.read_text(encoding='utf-8')),
+                                                      sort_keys=True).encode()).hexdigest()
     sessions = {}
     for path in sorted((runner / 'sessions').rglob('*')):
         if path.is_file() and not path.is_symlink():
@@ -108,7 +114,7 @@ def snapshot_of(harness: Path) -> dict:
     log = harness / AG / 'host.log'
     return {'continuity': sha(continuity) if continuity.exists() else None,
             'last_claim': (lambda c: c and {k: c[k] for k in ('runtime', 'session', 'entry')})(last_claim(continuity)),
-            'inbox': inbox, 'agents': agents, 'sessions': sessions,
+            'inbox': inbox, 'agents': agents, 'agents_raw': raw, 'sessions': sessions,
             'host_log_size': log.stat().st_size if log.exists() else 0}
 
 
@@ -161,8 +167,12 @@ def judge(harness: str, before_file: str, main: str, epoch: str, label: str) -> 
     new_agents = sorted(set(now['agents']) - set(before['agents']))
     changed_agents = sorted(name for name in set(now['agents']) & set(before['agents'])
                             if now['agents'][name] != before['agents'][name])
-    check('no Agent was created and no Agent record changed', not new_agents and not changed_agents,
-          f'new {new_agents or "none"}; changed {changed_agents or "none"}')
+    rewritten = sorted(name for name in set(now['agents_raw']) & set(before.get('agents_raw', {}))
+                       if now['agents_raw'][name] != before['agents_raw'][name] and name not in changed_agents)
+    if rewritten:
+        print(f'INFO 660 {label} Agent records rewritten with the same content (the product\'s own serialization): {rewritten}')
+    check('no Agent was created and no Agent record\'s content changed', not new_agents and not changed_agents,
+          f'new {new_agents or "none"}; content changed {changed_agents or "none"}')
     new_files = sorted(set(now['sessions']) - set(before['sessions']))
     changed = sorted(name for name in set(now['sessions']) & set(before['sessions'])
                      if now['sessions'][name] != before['sessions'][name])

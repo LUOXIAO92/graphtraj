@@ -1,34 +1,34 @@
 # GraphTraj
 
-GraphTraj coordinates Agent work in your own project. It tracks which tasks
-need which results, runs the Agents you configure, and keeps the submitted
-versions, decisions and execution history together.
+GraphTraj coordinates Agent work in your project. It tracks which tasks need
+which results, runs the Agents you configure, and stores submitted versions,
+decisions and execution history together.
 
-Use it when work spans several tasks or Agents and you need to know what is
-ready, what is still blocked, and which results have actually been accepted and
-integrated. Research, documents, data and software can use the same workflow.
-A task can have a single Agent; you choose the roles and methods.
+Use it when work spans multiple tasks or Agents and you need to track what is
+ready, what is blocked, and which results have been accepted and integrated.
+The same workflow fits research, documents, data and software. A task can use
+just one Agent; you choose the roles and methods.
 
 ## GraphTraj or Graftling alone
 
-- **[Graftling](https://github.com/LUOXIAO92/graftling) alone**, a separate
-  distribution, gives the main Agent of Claude Code, Codex, Pi, DSH or Google
-  Antigravity one `subagents` tool to create and control child Agents, with no
-  GraphTraj installation, project, Task or Git repository.
+- **[Graftling](https://github.com/LUOXIAO92/graftling) alone** (a separate
+  distribution) gives the main Agent in Claude Code, Codex, Pi, DSH or Google
+  Antigravity a single `subagents` tool to create and control child Agents—with
+  no GraphTraj installation, project, Task or Git repository required.
 - **GraphTraj** adds a local task graph with dependencies, Task Worktrees and
-  teams, result acceptance and integration, and the retained project history.
-  Its Main gets `subagents` and a `tasks` tool. Its installation already
-  contains Graftling; do not install Graftling again.
+  teams, result acceptance and integration, and retained project history.
+  Its Main gets both `subagents` and `tasks`. Installing GraphTraj already
+  includes Graftling; do not install Graftling separately.
 
 ## Get started
 
 You need Python 3.12+, Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-Start with an existing Git repository that has a commit and whose primary
-worktree is on `main`.
+Start with an existing Git repository that has at least one commit and whose
+primary worktree is on `main`.
 
-Choose a GraphTraj tag or commit, replacing `<tag-or-commit>`, and a Graftling
-tag inside the `graftling` range that GraphTraj's
-[`pyproject.toml`](pyproject.toml) declares, replacing `<graftling-tag>`:
+Pick a GraphTraj tag or commit (`<tag-or-commit>`) and a Graftling tag
+(`<graftling-tag>`) within the `graftling` range declared in GraphTraj's
+[`pyproject.toml`](pyproject.toml):
 
 ```sh
 uv tool install --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git@<graftling-tag>" \
@@ -39,23 +39,25 @@ graphtraj doctor
 graphtraj task graph
 ```
 
-This puts GraphTraj and Graftling into one uv tool environment, and that
-environment's `graftling` is your only Graftling installation. Where Graftling's
-host notes use `$AGENTS_PYTHON`, use this environment's Python,
-`"$(uv tool dir)/graphtraj/bin/python"`. From checkouts of both repositories:
+This installs GraphTraj and Graftling together into one uv tool environment,
+giving you a single `graftling` installation. Wherever Graftling's host notes
+reference `$AGENTS_PYTHON`, use this environment's Python
+(`"$(uv tool dir)/graphtraj/bin/python"`). To install from local checkouts of
+both repositories instead, run
 `uv tool install --with /path/to/graftling /path/to/graphtraj`.
 
-Setup shows its plan and asks before creating the `dev` branch. It creates or
-registers a separate integration worktree and stores configuration and task
-history under `.graphtraj/`; your primary worktree stays on `main`. A new
-project's first graph is empty. Running setup again preserves existing
-configuration and history; for other layouts see the [setup guide](manuals/setup-project/guide.md).
+`graphtraj setup` previews its plan and asks before creating the `dev` branch.
+It creates or registers a separate integration worktree and keeps configuration
+and task history under `.graphtraj/`, leaving your primary worktree on `main`.
+A new project starts with an empty graph. Re-running setup preserves existing
+configuration and history; see the [setup guide](manuals/setup-project/guide.md)
+for other layouts.
 
 ## Connect your main Agent
 
-Your main Agent runs in the host you already use, and each host becomes GraphTraj
-Main in its own way. Only Codex takes a plain `graphtraj-mcp` entry; for the
-others, use the material their guide generates.
+Your main Agent runs in the host you already use. Only Codex connects via a
+plain `graphtraj-mcp` entry; the other hosts use the files or extension
+described in their guides.
 
 | Host | How it becomes GraphTraj Main | Guide |
 | --- | --- | --- |
@@ -65,12 +67,13 @@ others, use the material their guide generates.
 | Pi | Load GraphTraj's Pi extension, for example `pi -e <extension.mjs>` | [Pi](guides/hosts/pi.md) |
 | DSH | `python -m graphtraj.runtimes.dsh.main_entry patch --write ...`, then `dsh --patch` | [DSH](guides/hosts/dsh.md) |
 
-`python` is the GraphTraj environment's Python. A project has one Main at a time,
-which any of these hosts can [continue](guides/hosts/README.md#continuing-main-from-any-runtime).
-The optional [GraphTraj Skill](skills/graphtraj/SKILL.md) introduces the
-workflow; installing a Skill alone does not register the tools.
+Here, `python` is the Python inside GraphTraj's environment. A project has one
+Main at a time, and any supported host can
+[continue](guides/hosts/README.md#continuing-main-from-any-runtime) it. The
+optional [GraphTraj Skill](skills/graphtraj/SKILL.md) introduces the workflow;
+installing the Skill alone does not register the tools.
 
-Once the tools are available, you can ask your Agent, for example:
+Once the tools are registered, try asking your Agent:
 
 - Use GraphTraj to show which tasks are ready and which are still blocked.
 - Use GraphTraj to break this goal into tasks with their dependencies, and show
@@ -78,10 +81,10 @@ Once the tools are available, you can ask your Agent, for example:
 
 ## Add a first child role
 
-To delegate work, install and authenticate the chosen Agent Runtime separately;
-GraphTraj does not supply model credentials or change your host's global
-settings. For a first Codex child Agent, add this to `.graphtraj/roles.yml`,
-replacing `your-selected-model` with a model available to your Codex installation:
+To delegate work, install and authenticate each child Agent Runtime separately—GraphTraj
+does not supply model credentials or change your host's global settings. To add
+a first Codex child Agent, place this in `.graphtraj/roles.yml`, replacing
+`your-selected-model` with a model available to your Codex installation:
 
 ```yaml
 roles:
@@ -93,42 +96,43 @@ role_tree:
   researcher: {}
 ```
 
-Merge it into existing roles if the file has any, and run `graphtraj doctor`
-after editing. `role_tree` lets your main Agent dispatch this role directly; an
-empty mapping gives it no further dispatch roles. Optional `instructions` can
-point to your own UTF-8 role file. Keep credentials in the Runtime's native
-configuration or an environment variable named by `api_key_env`. Share models
-across projects with [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects);
-see [Child Runtimes](guides/runtimes.md) for what each Runtime needs.
+Merge this into `.graphtraj/roles.yml` if it already has roles, then run
+`graphtraj doctor`. Adding `researcher` under `role_tree` lets your main Agent
+dispatch it directly, while `{}` means this role cannot dispatch further
+roles. You can also set `instructions` to a UTF-8 role file. Keep credentials
+in the Runtime's native configuration or reference an environment variable via
+`api_key_env`. Share models across projects with
+[`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects);
+see [Child Runtimes](guides/runtimes.md) for each Runtime's prerequisites.
 
-Then start from a task you have agreed to do, for example:
+Next, start from an agreed task, for example:
 
 > Use GraphTraj to register and deliver this research task: [agreed scope].
 > Use the researcher role, retain the sources with the document, and show me
 > the result and any remaining work.
 
-Tasks belong to your local project and have stable local IDs. Provide the
-accepted scope and completion criteria; a GitHub Issue URL can be a source
-reference, but is not the task's identity.
+Tasks belong to your local project under stable local IDs. Supply the accepted
+scope and completion criteria; a GitHub Issue URL works as a source reference,
+not as the task's identity.
 
 ## How work progresses
 
-1. **Define the work.** Register tasks with completion criteria
-   and dependencies on the results they need.
+1. **Define the work.** Register tasks with completion criteria and
+   dependencies on the results they need.
 2. **Run ready tasks.** Configured Agents work in Task worktrees. Independent
    tasks can run in parallel within the project's concurrency and budget limits.
-3. **Assess the result.** An Agent submits a committed version and evidence;
-   its authorized parent accepts it or requests a correction. An Agent finishing
-   its turn does not by itself complete the task.
-4. **Integrate.** Accepted results are merged and validated in `dev`. Successful
-   integration satisfies dependencies and makes subsequent work ready.
+3. **Assess the result.** An Agent submits a committed version and evidence,
+   and its authorized parent accepts it or requests a correction. Finishing a
+   turn does not by itself complete a task.
+4. **Integrate.** Accepted results are merged and validated in `dev`. Passing
+   integration satisfies dependencies and makes downstream work ready.
 
-GraphTraj retains the original inputs, reports, native Session records and
-project event history so work can be inspected or continued. Your project
-chooses who validates and accepts results; a coding team or review process is
-not required for every kind of work.
+GraphTraj keeps the original inputs, reports, native Session records and
+project event history so you can inspect or resume work at any point. Your
+project decides who validates and accepts results; not every kind of work
+needs a coding team or review pipeline.
 
-These commands give you an overview from the project root:
+From the project root, these commands summarize current state:
 
 ```sh
 graphtraj task graph      # Open work with folded history
@@ -136,21 +140,22 @@ agent-runner status      # Agent tree and current activity
 graphtraj worldline read # Recorded project events
 ```
 
-Use `--view full` to list every Task, `--task-id <id>` to select a scope, or
-`--details <id>` for definitions and execution facts; see also `--help`.
+Pass `--view full` to list every Task, `--task-id <id>` to narrow the scope,
+or `--details <id>` for definitions and execution facts (see `--help` for all
+options).
 
-GraphTraj manages one source repository per project. It provides no job queue,
+Each GraphTraj project manages one source repository. It provides no job queue,
 automatic crash recovery, or automatic promotion from `dev` to `main`.
 
 ## Optional desktop
 
-The app in [desktop/](desktop/README.md) is an optional window for monitoring
-and configuration; the CLI works without Node or Electron. It shows the project
-graph and the recorded activity of each task's Agents in parallel columns, a
-usage dashboard with cost estimates, shared model connections, and each
-project's teams and roles. It has no task execution controls. Packages exist for
-Apple Silicon macOS, Windows x64 and Ubuntu 24.04 amd64, and it also runs from a
-source checkout; see the [desktop README](desktop/README.md).
+The app in [desktop/](desktop/README.md) is an optional GUI for monitoring and
+configuration; the CLI runs without Node or Electron. It displays the project
+graph, recorded activity for each task's Agents in parallel columns, a usage
+dashboard with cost estimates, shared model connections, and per-project teams
+and roles, without exposing task execution controls. Packages are built for
+Apple Silicon macOS, Windows x64 and Ubuntu 24.04 amd64, or you can run it
+from a source checkout; see the [desktop README](desktop/README.md).
 
 ## Documentation
 

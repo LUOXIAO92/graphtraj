@@ -14,7 +14,17 @@ Harness Project Documents.
   optional customized development samples. Guides and samples are not Python
   runtime resources.
 - `tests/` contains behavior-focused pytest coverage.
-- `README.md` is the product-facing installation and operation guide.
+- `README.md` is the short product-facing entry: positioning, installation,
+  the Main host table, the workflow and documentation navigation.
+- `guides/hosts/` holds one page per Main host and the shared Main
+  continuation rules; `guides/runtimes.md` covers child Runtimes. Rules that
+  belong to graftling are linked to graftling's documents, not copied.
+- `desktop/README.md` covers the optional desktop app.
+- User-facing documents (`README.md`, `guides/`, `desktop/README.md`,
+  `manuals/`) describe only current public behaviour, configuration and honest
+  known limits, separating what ran on a real host from what only tests show.
+  They never record internal Task or Issue numbers, fixed-defect history or
+  single acceptance logs; version changes belong in a changelog.
 - `pyproject.toml` defines the GraphTraj distribution and the `graphtraj` /
   `agent-runner` command surfaces.
 - New delivery uses `.graphtraj` configuration, Task/Team state, retained

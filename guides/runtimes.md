@@ -1,8 +1,8 @@
 # Child Runtimes
 
-Child Agents can use different Runtimes without changing your main Agent's
-host. GraphTraj starts children through Graftling, so Graftling's documents
-are the single source for the rules all its children share:
+Child Agents can run on different Runtimes without changing your main Agent's
+host. Because GraphTraj spawns children through Graftling, Graftling's
+documentation is the single source for the baseline rules all children share:
 
 - [Configuration](https://github.com/LUOXIAO92/graftling/blob/main/docs/configuration.md):
   [connections](https://github.com/LUOXIAO92/graftling/blob/main/docs/configuration.md#connections),
@@ -12,11 +12,11 @@ are the single source for the rules all its children share:
 - [What a Pi child needs](https://github.com/LUOXIAO92/graftling/blob/main/docs/install/pi.md#what-a-pi-child-needs).
 - [Windows](https://github.com/LUOXIAO92/graftling/blob/main/docs/windows.md) and
   [status and limits](https://github.com/LUOXIAO92/graftling/blob/main/docs/status-and-limits.md).
-- Tools a child may use, per Runtime, and how a use beyond the host's settings is
-  approved: [`PUBLIC_API.md` section 2](https://github.com/LUOXIAO92/graftling/blob/main/PUBLIC_API.md#2-creating-a-child-runtime-preset-model-reasoning-effort).
+- Tools a child may use per Runtime, and how calls beyond the host's settings
+  are approved: [`PUBLIC_API.md` section 2](https://github.com/LUOXIAO92/graftling/blob/main/PUBLIC_API.md#2-creating-a-child-runtime-preset-model-reasoning-effort).
 
 This page covers what GraphTraj adds: roles, Task Worktrees, the `tasks` tool
-and its own settings. Shared models and providers are set up with
+and Runtime-specific settings. Configure shared models and providers with
 [`graphtraj connections`](../manuals/setup-project/guide.md#share-runtime-connections-across-projects).
 
 ## Prepare each Runtime
@@ -26,104 +26,104 @@ and its own settings. Shared models and providers are set up with
 | Codex (`codex`) | An installed, authenticated Codex CLI. Native permissions and approvals remain in effect. |
 | Claude Code (`claude`) | Official CLI 2.1.299 or later, authenticated separately. Uses structured CLI input/output, native permission prompts and mandatory native sandboxing. Finds `claude` on PATH or `~/.local/bin/claude`. |
 | Pi (`pi`) | An installed Pi backend, existing Pi configuration, a Python that has `agent_sandbox`, and `srt`, `node` and ripgrep on the child's PATH; see [what a Pi child needs](https://github.com/LUOXIAO92/graftling/blob/main/docs/install/pi.md#what-a-pi-child-needs). The role's optional `pi.sandbox_python`, `pi.sandbox_path` and `pi.agent_dir` select those locations. |
-| DeepSeek Harness (`dsh`) | DSH `0.2.0-rc.2` or later and a host that supports its native subprocess sandbox. Provider, endpoint and key rules are Graftling's [DSH child rules](https://github.com/LUOXIAO92/graftling/blob/main/docs/configuration.md#a-dsh-childs-provider-home-and-key). Native replacement and recovery approval routes are unavailable; its native file tools can read outside the task worktree. |
+| DeepSeek Harness (`dsh`) | DSH `0.2.0-rc.2` or later on a host that supports its native subprocess sandbox. Provider, endpoint and key handling follow Graftling's [DSH child rules](https://github.com/LUOXIAO92/graftling/blob/main/docs/configuration.md#a-dsh-childs-provider-home-and-key). Native replacement and recovery approval routes are unavailable, and its native file tools can read outside the task worktree. |
 
 Google Antigravity is never a child; see [Antigravity as Main](hosts/antigravity.md).
 
-The execution host needs access to the chosen Runtime executable, credentials,
-project files and subprocess sandbox. Role permissions do not replace the
-Runtime's filesystem restrictions.
+The host running GraphTraj must have access to the chosen Runtime executable,
+credentials, project files and subprocess sandbox. Role permissions never
+bypass the Runtime's filesystem restrictions.
 
 ## Where a Task member's child starts
 
-A Task member's `create` without `workspace` starts the child in the member's
-Worktree on all four Runtimes, and the result and record report that path as
-`workspace`. Descendants inherit it and may only narrow it; the caller's working
-directory does not set it. Main's children and Task-free Agents keep the host's
-directory. If the member's record is unreadable or its Worktree is gone,
-`create` fails with `workspace-denied` rather than starting wider.
+When a Task member calls `create` without `workspace`, the child starts in that
+member's Worktree across all four Runtimes, and both the result and launch
+record report that path as `workspace`. Descendants inherit it and may only
+narrow it; the caller's working directory does not override it. Children of Main
+and Task-free Agents stay in the host's directory. If the member's record is
+unreadable or its Worktree is missing, `create` fails with `workspace-denied`
+rather than falling back to a broader directory.
 
 `codex.unix_sockets` and `local_websocket.worktrees` match the exact working
-directory, so an entry for a member's Codex child must name the Worktree, not
-the project root.
+directory, so entries for a member's Codex child must specify its Worktree
+rather than the project root.
 
-When several roles in the project use the same Runtime, `subagents` `create`
-must name the role in `configuration`. `wait` takes `agent` and an explicit
-finite `timeout_seconds`.
+When multiple roles in the project share a Runtime, `subagents` `create` must
+specify the role in `configuration`. Calls to `wait` require `agent` and an
+explicit finite `timeout_seconds`.
 
 ## The `tasks` tool on a child
 
-Every child created through `subagents` in a GraphTraj project also gets a
-`tasks` tool beside `subagents`, on all four Runtimes under GraphTraj's server
-name, as `mcp__graphtraj__subagents` and `mcp__graphtraj__tasks` like a Task
-member's. The child's server is its owner's alone: a Claude child loads no other
-MCP configuration, and a Codex child's entry replaces any captured one of that
-name.
+Every child created via `subagents` in a GraphTraj project receives `tasks`
+alongside `subagents` on all four Runtimes under GraphTraj's server name
+(`mcp__graphtraj__subagents` and `mcp__graphtraj__tasks`, matching Task
+members). That server belongs to its owner alone: a Claude child loads no other
+MCP configuration, and a Codex child's entry replaces any captured server of
+the same name.
 
-On such a child, `tasks` offers only the general methods (`setup-project`,
+For these children, `tasks` exposes only the general methods (`setup-project`,
 `task-breakdown`, `task-delivery`, `research`, `concept-clarification`) through
-the same discover/describe as Task members: `describe` returns the installed
-manual's `manual_ref`, which Claude members and children may read (a read-only
-grant of that one directory). No execution feature (`submit_result`,
-`decide_result`, `swarm`, `task_graph` and the rest) is offered to such a child,
-and each answers `Unknown feature`; calls run as the child's own Agent, never as
-Main or its parent. Calling `tasks` needs no approval unless `disallowed_tools`
-names it.
+the same discover/describe flow as Task members: `describe` returns the
+installed manual's `manual_ref`, which Claude members and children may read
+(a read-only grant of that single directory). Execution features
+(`submit_result`, `decide_result`, `swarm`, `task_graph` and the rest) are
+omitted and fail with `Unknown feature`; calls run as the child's own Agent,
+never as Main or its parent. Calling `tasks` requires no approval unless
+`disallowed_tools` names it.
 
-A child's tools otherwise follow its own Runtime's configuration on this
-machine unless `create` (or a `config.yml` preset) names `tools` or
-`disallowed_tools`; names are each Runtime's own. Task members keep their fixed
-Claude tool list.
+Otherwise, a child's tools follow its Runtime's local configuration unless
+`create` (or a `config.yml` preset) lists `tools` or `disallowed_tools` using
+that Runtime's tool names. Task members keep their fixed Claude tool list.
 
 ## Claude children: sandbox and permission mode
 
-Claude child execution uses restricted mode, the native sandbox with
-`failIfUnavailable` and no unsandboxed retry, and native permission responses
-through Runner `requests` / `reply`. A reply uses Claude's `behavior: allow` or
-`behavior: deny` shape. The native permission and filesystem checks still
-apply. `claude.read_paths` may list explicit external read-only resources.
-Assigned reports use the hosted `submit_report` tool, named by filename or
-assigned `.state/...` path, without granting write access to private state.
-User settings and other MCP servers are excluded from these restricted child
-launches; managed settings remain effective. The captured Context records these
-sources, model, effort, CLI version and paths.
+Claude children run in restricted mode using the native sandbox with
+`failIfUnavailable` (no unsandboxed retry), routing native permission responses
+through Runner `requests` / `reply` in Claude's `behavior: allow` or
+`behavior: deny` format. Native permission and filesystem checks still apply;
+`claude.read_paths` may list explicit external read-only resources. Assigned
+reports go through the hosted `submit_report` tool by filename or assigned
+`.state/...` path, without granting write access to private state. User
+settings and other MCP servers are excluded from these restricted child
+launches while managed settings remain active, and the captured Context records
+those sources, model, effort, CLI version and paths.
 
 Set `claude: {permission_mode: default}` for manual tool approval or
-`claude: {permission_mode: auto}` for Claude's native tool classifier. Explicit
-choices are retained on resume. When omitted, Runner supplies no
-permission-mode flag or `defaultMode`: Claude selects from managed settings and
-its native restricted-session defaults, including its native resume behavior.
-This does **not** inherit user, project or local settings, which `--restricted`
-excludes; represent a desired choice explicitly in the role instead of changing
-global settings. Sandbox and file restrictions remain the same in either mode.
+`claude: {permission_mode: auto}` for Claude's native tool classifier; explicit
+choices persist on resume. When omitted, Runner passes neither a
+permission-mode flag nor `defaultMode`, letting Claude choose from managed
+settings and its restricted-session defaults (including its native resume
+behavior). Because `--restricted` excludes user, project and local settings,
+set your preferred choice explicitly on the role rather than changing global
+settings. Sandbox and file restrictions remain identical in either mode.
 
-Runner `reports` distinguishes requested mode, its source and the mode reported
-by native initialization; missing observations are `unknown`, and a fallback is
-not evidence that auto became active. Native auto availability depends on
-Claude policy and service support. Tool auto approval does not approve
-GraphTraj budget recovery; recovery still requires the calling parent's
+Runner `reports` separates the requested mode, its source and the mode reported
+by native initialization; missing observations appear as `unknown`, and a
+fallback is not proof that `auto` became active. Native `auto` availability
+depends on Claude policy and service support. Automatic tool approval never
+approves GraphTraj budget recovery, which still requires the calling parent's
 selected reviewer.
 
-Runner retains the native Session on continuation, checks registration before
-releasing the first prompt, and distinguishes an interrupt request from
+On continuation, Runner preserves the native Session, verifies registration
+before releasing the first prompt, and separates interrupt requests from
 verified termination. Native helpers and background tasks are disabled for
 these children. Managed output and supported native Main hook records are
-collected into [project-local Session archives](../examples/sessions/README.md#claude-collection).
-Collection does not install hooks or migrate existing history. Claude's native
-replacement approval route is unavailable. Unknown approval capability fails
-closed.
+collected into [project-local Session archives](../examples/sessions/README.md#claude-collection);
+collection neither installs hooks nor migrates existing history. Claude's
+native replacement approval route is unavailable, and unknown approval
+capabilities fail closed.
 
 For Claude model selection, see
 [shared connections](../manuals/setup-project/guide.md#claude-model-versions).
 
 ## Pi children on macOS
 
-On macOS, `pi.allow_mach_lookup` and `pi.allow_mach_register` separately allow
-service lookup and registration when supported by the sandbox runtime. Entries
-can be exact names or narrowly scoped trailing-`*` prefixes. The optional
-`pi.allow_local_binding` can allow binding and inbound connections on all local
+On macOS, `pi.allow_mach_lookup` and `pi.allow_mach_register` independently
+permit service lookup and registration when supported by the sandbox runtime,
+accepting exact names or narrowly scoped trailing-`*` prefixes. Setting
+`pi.allow_local_binding` permits binding and inbound connections on all local
 interfaces and ports. These grants apply to the Pi Runtime and its
-subprocesses; they are off by default and do not change filesystem rules.
-`pi.allow_unix_sockets` allows socket binding and connections beneath the
+subprocesses, default to off, and leave filesystem rules unchanged.
+`pi.allow_unix_sockets` permits socket binding and connections beneath the
 listed paths on macOS; it grants no file access and adds no permissions when
 omitted.

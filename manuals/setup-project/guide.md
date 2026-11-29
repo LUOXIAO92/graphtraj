@@ -46,66 +46,69 @@ question again or make an optional preference a prerequisite for setup.
 
 ## Share Runtime connections across projects
 
-Use `graphtraj connections` or the `runtime_connections` tool to read, preview,
-save or discover the user catalog at `${HOME}/.graphtraj/connections.yml`.
-The desktop settings operation uses the same interface with `scope: user`.
-Consult command help or the selected tool schema for the complete fields.
+Use `graphtraj connections` or the `runtime_connections` tool to inspect,
+preview, save or discover the user catalog at `${HOME}/.graphtraj/connections.yml`
+(the desktop settings interface uses the same operations with `scope: user`).
+Consult command help or the selected tool schema for the complete field list.
 
 The catalog has `version: 1` and a `runtimes` mapping. Each named entry selects
 `runtime` (`codex`, `pi`, `dsh` or `claude`), an optional absolute `home`, and
-`providers`. Providers share that Home and contain `models`, with optional
-`base_url` and `api_key_env`. A model entry has its native `id`, `source`
-(`native` or `manual`), and optional display `alias` and `supported_efforts`.
-When a gateway model is not in the Runtime's native list, for example behind a
-Claude or Codex gateway, declare it under that provider's `models` with
-`source: manual`.
+`providers`. Providers share that Home and define `models`, along with optional
+`base_url` and `api_key_env` fields. Each model entry carries its native `id`,
+`source` (`native` or `manual`), and optional display `alias` and
+`supported_efforts`. For a gateway model absent from a Runtime's native list—for
+example behind a Claude or Codex gateway—declare it under that provider's
+`models` with `source: manual`.
 
-A Codex provider without `base_url` or `api_key_env` is used by its name. It
-must be a built-in provider or defined in that Home's `config.toml`. With
-either override, GraphTraj writes its own Codex provider entry. The launch
-record keeps the catalog provider name.
+A Codex provider without `base_url` or `api_key_env` resolves by name and must
+be either a built-in provider or defined in that Home's `config.toml`. With
+either override set, GraphTraj writes its own Codex provider entry while keeping
+the catalog provider name in the launch record.
 
-A DSH provider without `base_url` is the provider of that id that the installed
-DSH serves, such as `opencode-go` or `openrouter`, keyed only by its
-`api_key_env`; `deepseek-official` keeps DSH's DeepSeek route and default key.
+A DSH provider without `base_url` maps to the provider ID served by the
+installed DSH (such as `opencode-go` or `openrouter`), keyed only by its
+`api_key_env`; `deepseek-official` retains DSH's DeepSeek route and default key.
 A DSH provider with `base_url` remains a Messages endpoint behind DSH's DeepSeek
-route. Discovery and dispatch refuse a DSH provider the installed DSH does not
-serve, or one other than `deepseek-official` without `api_key_env`.
+route. Discovery and dispatch reject any DSH provider not served by the
+installed DSH, or any provider other than `deepseek-official` lacking
+`api_key_env`.
 
-Authenticate in the original Runtime. Discovery queries its public metadata
-without inference; a listed model is not proof of account access or available
-credit. Discover a Runtime entry's whole catalog, or pass `provider` to list
-one provider with the `base_url` and key variable the entry declares for it;
-results are also grouped by provider. Manual connections take environment variable names, never key values.
-Custom Pi providers also select their supported `api`; extension-only routes
-whose destination cannot be resolved report unsupported. Explicit Pi key
-overrides use native key precedence while preserving shared Home files.
+Sign in through the original Runtime first. Discovery queries public metadata
+without inference, so a listed model is not proof of account access or
+available credit. You can discover a Runtime entry's whole catalog, or pass
+`provider` to query a single provider using the `base_url` and key variable
+declared on that entry; results also come back grouped by provider. Manual
+connections accept environment variable names only, never key values. Custom Pi
+providers also declare a supported `api`, and extension-only routes whose
+destination cannot be resolved are reported as unsupported. Explicit Pi key
+overrides follow native key precedence without modifying shared Home files.
 
-Project roles can select `connection: runtime-name/provider-name/model-key`
-instead of inline Runtime/model/connection fields, and choose a separate
-`reasoning_effort` from the model's supported values. Existing inline roles
-remain valid. A `subagents` `create` may name `provider` instead of a role: it
-selects the Runtime's role whose connection uses that provider. Convert only the roles the user chooses; retain their other fields.
-Fresh dispatch captures the resolved connection and revision. Resume uses that
-captured routing, even if the catalog later changes. Use its connection
-provenance to identify the provider rather than a Runtime's internal label.
+Project roles can specify `connection: runtime-name/provider-name/model-key`
+instead of inline Runtime, model and connection fields, and pick a separate
+`reasoning_effort` from the model's supported values; existing inline roles
+stay valid. A `subagents` `create` call may also pass `provider` instead of a
+role, selecting the Runtime role whose connection uses that provider. Convert
+only the roles the user chooses and keep their other fields. Fresh dispatches
+capture the resolved connection and revision, and resumes keep that captured
+routing even if the catalog later changes. Use this connection provenance to
+identify the provider rather than a Runtime's internal label.
 
-Read the current catalog and revision before editing, preview the complete
-draft, then save with that `expected_revision` through native host review.
-To change only some Runtime entries, send `changes` (`--changes-file`) instead
-of the complete catalog: each named entry is replaced whole, or removed by
-`null`, in the catalog at `expected_revision`.
-Denied review or a changed revision leaves the original catalog intact.
-Saving configuration does not start, stop or reconfigure existing Agents.
+Always read the current catalog and revision before editing, preview the
+complete draft, then save with that `expected_revision` through native host
+review. To update only selected Runtime entries, pass `changes`
+(`--changes-file`) instead of the complete catalog: each named entry is replaced
+whole, or removed when set to `null`, in the catalog at `expected_revision`.
+Denied review or a changed revision leaves the original catalog intact. Saving
+configuration does not start, stop or reconfigure running Agents.
 
 ### Claude model versions
 
-For a Claude Code role, select the exact model `claude-opus-5-5` and
-`reasoning_effort: high` in the role, or save an explicit model entry through
+For a Claude Code role, set the exact model `claude-opus-5-5` and
+`reasoning_effort: high` in the role, or save an explicit model entry with
 `graphtraj connections` and reference it from `graphtraj roles organize`.
-Discovery returns native catalog metadata; it does not test account access.
+Discovery queries native catalog metadata and does not test account access.
 Claude's `opus` alias is not a version pin. Other model IDs require an explicit
-connection; GraphTraj does not substitute a model or effort.
+connection; GraphTraj never substitutes a model or effort.
 
 ## Apply and check
 

@@ -1,14 +1,15 @@
 # Claude Code as Main
 
-The Claude Code host serves both `subagents` and `tasks` from one project MCP
-server, with the same Agent view and control as a Codex Main (every Runtime,
-Task member Sessions) and Main authority for Task operations. A Claude Code
-plugin supplies each call's native Session. Rules shared by every host are in
-[Main hosts](README.md#continuing-main-from-any-runtime).
+The Claude Code host exposes both `subagents` and `tasks` from one project MCP
+server, giving Claude Code the same Agent visibility, cross-Runtime control,
+Task member access and Main authority as a Codex Main. A Claude Code plugin
+attaches the native Session to each call. See
+[Main hosts](README.md#continuing-main-from-any-runtime) for rules shared across
+all hosts.
 
 ## Configure
 
-Print, or with `--write` write, the adoption material from the GraphTraj
+Preview (or write with `--write`) the host setup files from your GraphTraj
 installation:
 
 ```bash
@@ -18,8 +19,8 @@ python -m graphtraj.runtimes.claude.host configuration --write \
 
 It produces:
 
-- `.graphtraj/claude-host/config.json`: the host configuration naming the
-  Claude CLI that must launch the host directly;
+- `.graphtraj/claude-host/config.json`: host configuration pointing to the
+  Claude CLI binary that must launch the host directly;
 - `.mcp.json`: one `graphtraj` server serving both tools, which Claude Code
   shows as `mcp__graphtraj__subagents` and `mcp__graphtraj__tasks`. With `--write` it
   removes an older `agents` server entry that starts this host and keeps any other `agents` entry;
@@ -29,59 +30,61 @@ It produces:
   at session start: `.claude-plugin/plugin.json`, `hooks/hooks.json`
   (`{"modules": ["./host_context.mjs"]}`) and `hooks/host_context.mjs`.
 
-Running it again on a configured project updates only what the command owns:
-`command` and `args` of the `graphtraj` server, those two `env` entries, `cwd`
-and `claude` in the host configuration, and the plugin files. Everything else
-stays, including other keys of the `graphtraj` server such as `env`, other
-servers, and `root` and `channel_file` in the host configuration. If the project
-moved, a `root` or `channel_file` inside its old directory moves to the same
-relative place in the new one. An existing JSON file that does not parse or does
-not hold an object stops the command with an error naming the file, and nothing
-is written. A key you add by hand to `config.json` also stays, but the host
-accepts exactly `root`, `cwd`, `claude` and `channel_file` and refuses to start
-with any other key. Run it again after moving the project or reinstalling.
+Re-running the command on an already-configured project updates only the fields
+it owns: `command` and `args` on the `graphtraj` server, those two `env`
+entries, `cwd` and `claude` in the host configuration, and the plugin files.
+Everything else is preserved—other keys on the `graphtraj` server (such as
+`env`), other MCP servers, and existing `root` and `channel_file` paths in
+`config.json`. If the project directory moved, any `root` or `channel_file`
+inside the old directory is rebased to the same relative location under the new
+one. If an existing JSON file fails to parse or does not hold a JSON object,
+the command aborts with an error naming that file before writing anything.
+Extra keys you add by hand to `config.json` also stay, though the host accepts
+only `root`, `cwd`, `claude` and `channel_file` and refuses to start if any
+other key is present. Re-run the command whenever you move the project or
+reinstall GraphTraj.
 
-Check the plugin with `claude plugin validate .claude/skills/graphtraj-claude-host`;
-`claude --plugin-dir <dir>` loads it for a temporary session. Claude Code's own
-project MCP approval and trust prompts decide adoption; GraphTraj trusts
-nothing itself.
+Validate the plugin with `claude plugin validate .claude/skills/graphtraj-claude-host`,
+or load it for a temporary session with `claude --plugin-dir <dir>`. Adoption
+is decided by Claude Code's own project MCP approval and trust prompts;
+GraphTraj trusts nothing automatically.
 
 ## Start it
 
-Start or resume Claude Code from the project directory. Claude Code reads
-`.mcp.json` from its start directory and the directories above it, so in an
-unrelated directory it loads that directory's own servers, not this project's
-`graphtraj`. A Claude Code Main takes control at the first control call of each
-host process; to take control back after another Main continued the project,
-start a new Claude Code process.
+Start or resume Claude Code from the project directory. Because Claude Code
+reads `.mcp.json` from its launch directory and ancestor directories, starting
+it elsewhere loads that directory's servers instead of this project's
+`graphtraj` server. Each Claude Code host process takes control as Main on its
+first control call; if another Main continues the project, start a fresh
+Claude Code process to reclaim control.
 
-In a session, `/agents-context` shows the current Session, whether the
-`subagents` and `tasks` entries are registered, and whether notice push is
-available.
+Inside a session, `/agents-context` shows the current Session, whether
+`subagents` and `tasks` are registered, and whether notice push is available.
 
 ## Notices
 
-Member notices for this Main are appended to a durable per-Session queue in
-`.graphtraj/runner/main-sessions/inbox/`. The plugin submits them into the
-Main's turn or idle Session through Claude Code's prompt submission and
-acknowledges them only afterwards; until then they are also returned with the
-next `subagents`/`tasks` result. Without prompt submission they arrive only
-with that next result. Root Agents a Claude Code Main creates stop with its host.
+Member notices for this Main are appended to a durable per-Session queue under
+`.graphtraj/runner/main-sessions/inbox/`. The plugin injects them into an
+active turn or idle Session via Claude Code's prompt submission and
+acknowledges each notice only after delivery succeeds; until acknowledged,
+notices are also attached to the next `subagents`/`tasks` tool result. When
+prompt submission is unavailable, notices arrive only on that next tool call.
+Any root Agents a Claude Code Main creates stop when its host exits.
 
 ## Troubleshooting
 
-Started in a subdirectory, or given this project's `.mcp.json` explicitly, the
-host connects but refuses: it binds no control, Agent or Main, and every
-`subagents` and `tasks` call returns `host-unavailable: The subagents host did
-not start: Claude Code was started in <actual>, but this host is configured for
-<expected>. Start or resume Claude Code from <expected>.`
+If started in a subdirectory or passed this project's `.mcp.json` explicitly
+from elsewhere, the host connects but refuses to serve: it binds no control,
+Agent or Main, and every `subagents` and `tasks` call returns
+`host-unavailable: The subagents host did not start: Claude Code was started in <actual>, but this host is configured for <expected>. Start or resume Claude Code from <expected>.`
 
-A host already running for the project (`host-busy`, naming
-`.graphtraj/claude-host/live/channel.json`), a bound child, a host not launched
-by the configured `claude`, or an unreadable configuration are refused the same
-way with their own reason. The reason also goes to
-`.graphtraj/claude-host/host.log` as one timestamped JSON line (search for
-`did not start`) and, while that host runs, to the plugin's context failures.
-When Claude Code ends the session (SIGINT) the log gets one
-`subagents host stopped: Claude Code ended the session (SIGINT).` line. Fix the
-cause, then start Claude Code again from the project.
+The host fails the same way—returning its specific reason—if another host is
+already running for the project (`host-busy`, naming
+`.graphtraj/claude-host/live/channel.json`), if launched under a bound child,
+if not started directly by the configured `claude` binary, or if the
+configuration file cannot be read. Each refusal is also written to
+`.graphtraj/claude-host/host.log` as a timestamped JSON line (search for
+`did not start`) and surfaced in the plugin's context errors while the host
+runs. When Claude Code ends the session (SIGINT), the log records one
+`subagents host stopped: Claude Code ended the session (SIGINT).` line. Resolve
+the cause and restart Claude Code from the project directory.

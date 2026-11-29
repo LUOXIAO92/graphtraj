@@ -1,12 +1,13 @@
 # Delivery operation inputs
 
-Use MCP `subagents` / `tasks`, following the delivery guide. Describe the selected
+Use MCP `subagents` / `tasks`, following the delivery guide. Inspect the target
 feature with `schema: true`, then execute with structured arguments. The
-installed schema determines supported fields. Agent communication and execution
-belong to `subagents`; Task policy, participation and delivery belong to `tasks`.
-An installed duplicate control route is a defect, not an ownership rule. Read
-current Task state before updates. CLI examples below apply only when that
-MCP entry is unavailable or failing; use block-style YAML for fallback files.
+installed schema defines the supported fields: `subagents` handles Agent
+communication and execution, while `tasks` handles Task policy, participation
+and delivery. A duplicate control route in the environment is a defect, not an
+ownership rule. Always read current Task state before making updates. The CLI
+examples below apply only when that MCP entry is unavailable or failing; use
+block-style YAML for fallback files.
 
 | Outcome | MCP feature |
 | --- | --- |
@@ -23,28 +24,27 @@ MCP entry is unavailable or failing; use block-style YAML for fallback files.
 | Integrate / clean up | `task_integrate` / `cleanup` |
 
 Discover migration and host-maintenance capabilities when needed. An absent MCP
-feature can justify its public CLI fallback; other operations still use MCP.
+feature justifies its public CLI fallback; all other operations stay on MCP.
 
 ## Pass long arguments in a file
 
-MCP discovers features first and returns a selected feature's schema only when
-requested. For long arguments, write them once to a UTF-8 JSON file holding the
-arguments object (at most 1 MiB) and call `execute` with `arguments_file`
-instead of, or beside, `arguments`; inline `arguments` replace the file's
-top-level fields.
+MCP discovers available features first and returns a feature's schema only when
+requested. For long payloads, write the arguments object once to a UTF-8 JSON
+file (at most 1 MiB) and pass `arguments_file` to `execute`—either instead of
+or alongside `arguments` (inline `arguments` replace the file's top-level
+fields).
 
-The file must lie inside the caller's own workspace (the project for Main, its
-Worktree for a member; a relative path starts there) and outside `.graphtraj`.
-Links are resolved first, and a path that resolves elsewhere is refused; a
-refusal names only the path.
+The file must sit inside the caller's own workspace (the project root for Main,
+its Worktree for a member; relative paths start there) and outside
+`.graphtraj`. Links are resolved first, and any path resolving elsewhere is
+refused with only the path named.
 
-A rejected call lists every input problem at once, the schema's and the
-feature's own checks together, as `error.errors` items `{path, reason}` under
-the code `invalid-input`. Fix the file and call again. `describe` repeats this
-usage.
+A rejected call returns `invalid-input` with every schema and feature-level
+input problem listed together in `error.errors` as `{path, reason}` items. Fix
+the file and call again; `describe` repeats this usage.
 
 The `graphtraj-tool` JSON-lines process is an internal host bridge for the
-desktop and event delivery, not another model tool.
+desktop app and event delivery, not another model tool.
 
 ## Register a missing Task
 

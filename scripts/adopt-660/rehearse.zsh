@@ -149,7 +149,8 @@ EOF
   for t in $T660 $T516; do mkdir -p $FST/$t && cp -p $REALSTATE/tasks/$t/task.yml $FST/$t/ && cp -Rp $REALSTATE/tasks/$t/definitions $FST/$t/ || exit 1; done
   mkdir -p $FH/tmp/653/backup && print "other backup 653 (FIXTURE)" > $FH/tmp/653/backup/NOTE && touch $FH/tmp/653/backup/COMPLETE
   mkdir -p $FH/.agents/skills/fixture && print "# skill (FIXTURE; must stay untouched)" > $FH/.agents/skills/fixture/SKILL.md
-  MS=$FH/.graphtraj/core/runner/main-sessions; mkdir -p $MS $FH/.graphtraj/core/runner/sessions
+  FR=$($FRT/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.workspace.runner_project import discover_runner_directory as d; print(d(Path(sys.argv[1])))' $FH); MS=$FR/main-sessions; mkdir -p $MS $FR/sessions
+  print -r -- "fake production's Runner directory (the product's): ${FR#$FH/}"
   print -r -- '{"at": 1795247325.0, "connection": {"runtime": "claude", "session": "'$MAINID'"}, "entry": "claude:first-control", "previous": null, "runtime": "claude", "session": "'$MAINID'"}' > $MS/continuity.jsonl
   mkdir -p $FH/.graphtraj/swarm/sessions; : > $SB/projects/-fake/$MAINID.jsonl
   print "fake production: $($FRT/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "graftling", m.version("graftling"))') | pip check: $($FRT/bin/python -m pip check --disable-pip-version-check 2>&1) | settings.local.json hooks: $($CONDA -I -c 'import json,sys; print(sorted(json.load(open(sys.argv[1])).get("hooks", {})))' $FH/.claude/settings.local.json) | hook copy: $(ls $FH/.claude/skills/graphtraj-claude-host/hooks | tr '\n' ' ') | other backups (fixture): $(ls -d $FH/tmp/*/backup | tr '\n' ' ')"
@@ -254,7 +255,8 @@ adopt)
   W=$STOPS/woken; mkdir -p $W && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $W/ || exit 1
   run $W "A (fresh snapshot)" zsh $S A
   sleep 1; cl $CONDA -I $SD/standin660.py $FH woken $W/A-session.txt; sed 's/^/  | /' $W/A-session.txt | cut -c1-400
-  print -r -- "execution: resumed (FIXTURE: a woken member writes its execution record)" >> $FH/.graphtraj/core/runner/sessions/660-x@advisor/execution.yml
+  FR=$($FRT/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.workspace.runner_project import discover_runner_directory as d; print(d(Path(sys.argv[1])))' $FH)
+  mkdir -p $FR/sessions/660-x@advisor && print -r -- "execution: resumed (FIXTURE: a woken member writes its execution record)" >> $FR/sessions/660-x@advisor/execution.yml
   tl ac2 mcp__graphtraj__subagents '{"action":"execute","feature":"status","arguments":{}}' '"{\"agents\":[]} (fixture)"'
   turn_end
   run $W "STOP: Ar (expected FAIL)" zsh $S Ar

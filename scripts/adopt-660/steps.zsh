@@ -141,7 +141,8 @@ AGHOST=$H/.graphtraj/antigravity-host
 AGFILES=($AGDIR/plugin.json $AGDIR/mcp_config.json $AGDIR/hooks.json $AGHOST/config.json)
 AGPRED=$AD/vag                                      # V's prediction of AGFILES (ag660.py predict)
 SKILLS=$H/.agents/skills                            # never touched: fingerprinted before and after I
-RUNNER=$H/.graphtraj/core/runner
+RUNNER=$($RT/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.workspace.runner_project import discover_runner_directory as d; print(d(Path(sys.argv[1])))' $H 2>/dev/null)   # the product's Runner directory
+[[ -n $RUNNER ]] || RUNNER=$H/.graphtraj/core/runner
 SESS=$H/.graphtraj/swarm/sessions
 PROJECTS=${ADOPT660_PROJECTS:-$HOME/.claude/projects/${H//\//-}}
 MODEL=claude-opus-5-5
@@ -1256,7 +1257,7 @@ A) need_main; print "[A] Main first (read only: a snapshot of the project state 
     ok=0; for f in $AGFILES; do [[ -f $f ]] || ok=1; done; ck $ok "A the 4 Antigravity host files are present (I wrote them)"
     clean $CONDA -I $SD/ag660.py compare $H $AGPRED; ck $? "A the Antigravity host files still equal V's prediction"
     [[ ! -e $AGHOST/live/channel.json ]]; ck $? "A no Antigravity host serves the Harness now (no live channel)"
-    clean $CONDA -I $SD/ag660.py snapshot $H $R/A-before.json; ck $? "A snapshot of Main continuity, Main inboxes, Agent records and Runner session files ($R/A-before.json)"
+    clean $RT/bin/python -I $SD/ag660.py snapshot $H $R/A-before.json; ck $? "A snapshot of Main continuity, Main inboxes, Agent records and Runner session files ($R/A-before.json)"
     date +%s > $R/A-start.epoch
   } 2>&1 | tee $R/A.txt; rc=${pipestatus[1]}
   (( rc == 0 )) && ! grep -q ': FAIL' $R/A.txt || { print "\nA STOP (see above). The USER does not start agy. Hand $R/A.txt to the Team."; exit 1; }

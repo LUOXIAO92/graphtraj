@@ -85,8 +85,13 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def runner_of(harness: Path) -> Path:
+    from graphtraj.workspace.runner_project import discover_runner_directory
+    return discover_runner_directory(harness)
+
+
 def snapshot_of(harness: Path) -> dict:
-    runner = harness / '.graphtraj' / 'core' / 'runner'
+    runner = runner_of(harness)
     main = runner / 'main-sessions'
     continuity = main / 'continuity.jsonl'
     inbox = {}
@@ -143,7 +148,7 @@ def judge(harness: str, before_file: str, main: str, epoch: str, label: str) -> 
     other = sorted({(tool, feature) for tool, feature, _ in calls} - READS)
     check('the agy session made only read calls (no create, send, resume, interrupt, reply, retire, swarm, ...)',
           not other, f'other calls: {other or "none"}')
-    claim = last_claim(root / '.graphtraj' / 'core' / 'runner' / 'main-sessions' / 'continuity.jsonl')
+    claim = last_claim(runner_of(root) / 'main-sessions' / 'continuity.jsonl')
     check('Main continuity unchanged: no Antigravity claim', now['continuity'] == before['continuity'],
           f'last claim now {now["last_claim"]}; before {before["last_claim"]}')
     check(f'the Claude Main {main} is still the current Main',
@@ -170,7 +175,7 @@ def judge(harness: str, before_file: str, main: str, epoch: str, label: str) -> 
     print(f'the Claude Main inbox {claude}: before {before["inbox"].get(claude)}, now {now["inbox"].get(claude)} '
           '(lines, cursor; information)')
     from graphtraj.execution.main_continuity import route_notice
-    runner = root / '.graphtraj' / 'core' / 'runner'
+    runner = runner_of(root)
     routed = route_notice(runner, {'runtime': 'claude', 'session': main})
     check('a notice for the Claude Main is still addressed to it (route_notice, read only)',
           routed.get('runtime') == 'claude' and routed.get('session') == main,

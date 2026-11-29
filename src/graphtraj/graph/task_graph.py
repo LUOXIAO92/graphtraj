@@ -472,8 +472,13 @@ def read_graph(
         Project state directory.
     view : {"current", "full"}
         ``full`` returns every Task. ``current`` expands unfinished work in the
-        scope plus its necessary inputs; every other Task is folded into its
-        nearest visible ancestor, and top-level Tasks stay as coarse nodes.
+        scope plus its necessary inputs and their summaries; other Tasks fold
+        into their nearest visible ancestor. Unfinished top-level Tasks stay
+        full entries. A finished (completed, cancelled or superseded)
+        top-level Task that the expanded work reaches is a coarse node with
+        only ``task_id``, ``title``, ``status`` and ``outcome``, unless it is
+        the scope; every other finished top-level Task is counted only in
+        ``history``.
     task_id : str or None
         Scope of the ``current`` view: this Task and its descendants. None
         uses the whole project.
@@ -484,8 +489,9 @@ def read_graph(
     -------
     dict
         ``tasks`` with readiness, progress, delivery and ``outcome``; the
-        ``current`` view adds ``edges`` between visible endpoints and each
-        visible Task's ``folded`` outcome counts.
+        ``current`` view adds ``edges`` between visible endpoints, each full
+        entry's ``folded`` outcome counts and ``history``: the number and
+        outcomes of the finished top-level Tasks it leaves out.
     """
     from graphtraj.graph.task_index import read_index, task_directory
 
@@ -502,10 +508,14 @@ def read_graph(
     for key in sorted(records, key=int):
         if records[key]["parent_id"] is not None:
             children[records[key]["parent_id"]].append(key)
-    visible = set(records) if view == "full" else _visible(records, children, task_id)
+    visible, coarse = (set(records), set()) if view == "full" else _visible(records, children, task_id)
 
     rendered = []
     for key in sorted(visible, key=int):
+        if key in coarse:
+            rendered.append({"task_id": key, "title": records[key]["title"],
+                             "status": records[key]["status"], "outcome": _outcome(records[key])})
+            continue
         record = {field: value for field, value in records[key].items() if field != "stamp"}
         record.update(
             children=children[key],
@@ -523,8 +533,17 @@ def read_graph(
     graph = {"schema_version": 2, "revision": index["revision"], "view": view, "tasks": rendered}
 
     if view == "current":
-        _fold(graph, records, delivery, visible)
+        _fold(graph, records, delivery, visible, coarse)
         graph["scope"] = task_id
+        history: dict[str, int] = {}
+        for key, record in records.items():
+            if record["parent_id"] is None and key not in visible:
+                history[_outcome(record)] = history.get(_outcome(record), 0) + 1
+        graph["history"] = {
+            "tasks": sum(history.values()), "outcomes": history,
+            "hint": "Finished top-level Tasks unrelated to the shown work; "
+                    "view full or task_id lists them.",
+        }
     if details:
         graph["details"] = {
             key: _load_state(task_directory(state, index, key) / "task.yml")[1]
@@ -544,11 +563,12 @@ def _visible(
     records: dict[str, dict[str, Any]],
     children: dict[str, list[str]],
     scope: str | None,
-) -> set[str]:
-    """Select the Tasks the current view expands.
+) -> tuple[set[str], set[str]]:
+    """Select the Tasks the current view lists and those it lists coarsely.
 
     Unfinished work means an active Task that is not integrated, so blocked or
-    escalated Tasks stay open while an adopted completed Task does not.
+    escalated Tasks stay open while an adopted completed Task does not. Every
+    other Task is finished, including a retired one whatever its status.
     """
     def unfinished(key: str) -> bool:
         return records[key]["active"] and records[key]["status"] != "integrated"
@@ -570,13 +590,17 @@ def _visible(
                 if unfinished(other) or records[other]["replaced_by"]:
                     pending.append(other)
 
-    # Summaries give context to what is shown; top-level Tasks remain coarse nodes.
+    # Summaries give context to what is shown.
     for key in list(shown):
         parent = records[key]["parent_id"]
         while parent is not None and parent not in shown:
             shown.add(parent)
             parent = records[parent]["parent_id"]
-    return shown | {key for key, record in records.items() if record["parent_id"] is None}
+
+    # Unfinished top-level Tasks stay listed; finished ones only when reached.
+    roots  = {key for key, record in records.items() if record["parent_id"] is None}
+    coarse = {key for key in shown & roots if not unfinished(key) and key != scope}
+    return shown | {key for key in roots if unfinished(key)}, coarse
 
 
 def _fold(
@@ -584,15 +608,18 @@ def _fold(
     records: dict[str, dict[str, Any]],
     delivery: dict[str, list[dict]],
     visible: set[str],
+    coarse: set[str],
 ) -> None:
     """Project hidden Tasks and relationships onto visible ancestors.
 
     Each relationship keeps its direction and kind between the nearest
     visible ancestors of its real endpoints; relationships inside one folded
-    summary disappear. Native relationships are not changed.
+    summary disappear, as do those with an endpoint counted only in
+    ``history``. Only full entries carry ``folded`` counts. Native
+    relationships are not changed.
     """
-    def shown(key: str) -> str:
-        while key not in visible:
+    def shown(key: str | None) -> str | None:
+        while key is not None and key not in visible:
             key = records[key]["parent_id"]
         return key
 
@@ -606,7 +633,7 @@ def _fold(
         ]
     edges = {
         (shown(source), shown(target), kind) for source, target, kind in relations
-        if shown(source) != shown(target)
+        if None not in (shown(source), shown(target)) and shown(source) != shown(target)
     }
     graph["edges"] = [
         {"source": source, "target": target, "kind": kind}
@@ -615,11 +642,14 @@ def _fold(
 
     folded: dict[str, dict[str, int]] = {}
     for key in records.keys() - visible:
+        if shown(key) is None or shown(key) in coarse:
+            continue
         counts = folded.setdefault(shown(key), {})
         outcome = _outcome(records[key])
         counts[outcome] = counts.get(outcome, 0) + 1
     for task in graph["tasks"]:
-        task["folded"] = folded.get(task["task_id"], {})
+        if task["task_id"] not in coarse:
+            task["folded"] = folded.get(task["task_id"], {})
 
 
 def _delivery_facts(

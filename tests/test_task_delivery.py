@@ -164,7 +164,7 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
     }))
     revised = product("task", "revise", "--revision-file", str(revision))
     assert revised["caused_by_event_ids"] == [before[-1]["event_id"]]
-    assert not any(item["ready"] for item in product("task", "graph")["tasks"])
+    assert not any(item["ready"] for item in product("task", "graph", "--view", "full")["tasks"])
     # A new Leader reads the corrected definition and the retired Leader Trace,
     # continuing the same Task branch rather than treating a graph error as rework.
     runner("send", author, "--instruction", "Deliver render.py and settings.py together", "--caused-by-event-id", revised["event_id"])
@@ -176,18 +176,18 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
     assert combined["active_team_ordinal"] == 1
     assert combined["worktree"] == original_task["worktree"]
     assert combined["branch"] == original_task["branch"]
-    assert not any(item["ready"] for item in product("task", "graph")["tasks"])
+    assert not any(item["ready"] for item in product("task", "graph", "--view", "full")["tasks"])
 
     integrated = product("task", "integrate", "--task-id", "1", "--", sys.executable, "-c", "from render import render; assert render() == 'hello'")
     assert integrated["status"] == "integrated"
-    assert [item["task_id"] for item in product("task", "graph")["tasks"] if item["ready"]] == ["3"]
+    assert [item["task_id"] for item in product("task", "graph", "--view", "full")["tasks"] if item["ready"]] == ["3"]
     runner("cleanup", "--task-id", "1")
     batch.write_text(yaml.safe_dump({"tasks": [{"task_id": "3", "task_name": "cli", "role": "engineer"}]}))
     delivered = runner("--swarm-input", str(batch))
     decide(delivered["tasks"][0]["alias"], "accepted")
     product("task", "integrate", "--task-id", "3", "--", sys.executable, "-c", "import subprocess, sys; assert subprocess.check_output([sys.executable, 'cli.py'], text=True) == 'hello world\\n'")
     runner("cleanup", "--task-id", "3")
-    graph = product("task", "graph")["tasks"]
+    graph = product("task", "graph", "--view", "full")["tasks"]
     assert {item["task_id"] for item in graph if item["active"]} == {"1", "3"}
     assert all(item["status"] == "integrated" for item in graph if item["active"])
     assert not any(item["ready"] for item in graph)

@@ -44,7 +44,11 @@ Execute MCP `task_register` with:
 
 Describe MCP `task_graph` for the common task projection schema.
 The default graph expands open work in the caller's Task, or the whole project
-for Main, and folds completed history into summaries. Use `--view full` to list
+for Main, with its necessary inputs, and folds completed history into summaries.
+Open top-level Tasks stay listed. A finished top-level Task that this work
+reaches is a coarse node with only `task_id`, `title`, `status` and `outcome`;
+the other finished top-level Tasks are only counted, by outcome, in
+`history`. Use `--view full` to list
 all Tasks, `--task-id <id>` to select another scope, or `--details <id>` to include
 full definitions and execution facts.
 Children, progress and `active` are derived. Existing Tasks use their

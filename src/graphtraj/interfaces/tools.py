@@ -562,12 +562,16 @@ register_tool(
     "task_graph",
     "Read the current Task DAG, states and dependency readiness for the project "
     "in the server working directory from its light index. The default view expands "
-    "open work in the caller's scope and folds completed history; request view full, "
-    "another task_id, or details explicitly. Equivalent to `graphtraj task graph`.",
+    "open work in the caller's scope with its necessary inputs and folds the rest into "
+    "visible summaries; open top-level Tasks stay listed, finished top-level Tasks that "
+    "work reaches are coarse nodes (task_id, title, status, outcome), and the other "
+    "finished top-level Tasks are only counted in history. Request view full, another "
+    "task_id, or details explicitly. Equivalent to `graphtraj task graph`.",
     {"type": "object", "properties": {
         "schema":  {"type": "boolean", "default": False},
         "view":    {"enum": ["current", "full"], "default": "current",
-                    "description": "current expands open work in scope and folds history; full lists every Task."},
+                    "description": "current expands open work in scope, keeps reached finished top-level "
+                                   "Tasks as coarse nodes and counts the rest in history; full lists every Task."},
         "task_id": {"type": "string",
                     "description": "Scope of the current view; defaults to the caller's own Task."},
         "details": {"type": "array", "items": {"type": "string"},

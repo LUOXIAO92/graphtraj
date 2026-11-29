@@ -172,7 +172,9 @@ def test_current_view_expands_scope_and_folds_history(tmp_path: Path) -> None:
     assert set(nodes) == {"1", "2", "4", "6", "7", "10", "11"}
     assert nodes["7"]["outcome"] == "blocked" and nodes["4"]["outcome"] == "pending"
     assert nodes["4"]["folded"] == {"completed": 1, "cancelled": 1, "superseded": 1}
-    assert nodes["1"]["folded"] == {"completed": 1}
+    # Finished root 1 is only context for input 2: a coarse node (Task 661).
+    assert nodes["1"] == {"task_id": "1", "title": "Task 1", "status": "integrated", "outcome": "completed"}
+    assert scoped["history"]["tasks"] == 0
     edges = {(edge["source"], edge["target"], edge["kind"]) for edge in scoped["edges"]}
     assert ("2", "6", "dependency") in edges and ("4", "11", "replacement") in edges
     assert ("2", "1", "acceptance") in edges and ("3", "1", "acceptance") not in edges
@@ -185,3 +187,72 @@ def test_current_view_expands_scope_and_folds_history(tmp_path: Path) -> None:
     assert (outcomes["8"], outcomes["9"], outcomes["3"]) == ("cancelled", "superseded", "completed")
     with pytest.raises(ValueError):
         _graph(root, task_id="99")
+
+
+def test_current_view_keeps_reached_finished_roots_coarse_and_counts_the_rest(tmp_path: Path) -> None:
+    """Finished roots: coarse when open work reaches them, else counted in history."""
+    from graphtraj.graph.task_graph import register_task, revise_tasks
+
+    root, state = _project(tmp_path)
+    for definition in (
+        _child("1", None), _child("2", None, ["1"]),          # completed input of open work
+        _child("3", None),                                     # unrelated completed root
+        _child("4", None), _child("5", "4"), _child("7", "4"),  # completed summary
+        _child("6", None, ["5"]),                              # open work needs child 5
+        _child("8", None), _child("13", None, ["8"]),          # cancelled input
+        _child("9", None), _child("10", None), _child("14", None, ["9"]),  # superseded input
+        _child("11", None), _child("12", None),                # unrelated retired roots
+    ):
+        register_task(state, root, definition)
+    for task_id in ("1", "3", "5", "7", "4"):
+        _complete(state, root, task_id)
+    _status(state, root, "11", "implementing")
+    retired = [
+        {**_child("8", None), "disposition": "cancelled", "retirement_reason": "Withdrawn."},
+        {**_child("9", None), "disposition": "superseded", "replaced_by": ["10"],
+         "retirement_reason": "Merged."},
+        {**_child("11", None), "disposition": "cancelled", "retirement_reason": "Withdrawn."},
+        {**_child("12", None), "disposition": "superseded", "replaced_by": ["3"],
+         "retirement_reason": "Merged."},
+    ]
+    revise_tasks(state, root, {
+        "tasks": [{**task, "current_definition": current_definition(state, task["task_id"])}
+                  for task in retired],
+        "caused_by_event_ids": [], "evidence_refs": ["evidence.md"], "product_preserving": True,
+    })
+
+    graph = _graph(root, details=["3"])
+    nodes = {task["task_id"]: task for task in graph["tasks"]}
+    assert set(nodes) == {"1", "2", "4", "5", "6", "8", "9", "10", "13", "14"}
+    coarse = {"1": "completed", "4": "completed", "8": "cancelled", "9": "superseded"}
+    for task_id, outcome in coarse.items():
+        assert set(nodes[task_id]) == {"task_id", "title", "status", "outcome"}
+        assert nodes[task_id]["outcome"] == outcome
+    # Stored status alone never makes a retired root look open or completed.
+    assert nodes["8"]["status"] == "pending"
+    # A completed input under a summary stays a full entry.
+    assert nodes["5"]["delivery"] and nodes["5"]["folded"] == {} and nodes["5"]["parent_id"] == "4"
+    assert all("folded" in nodes[key] for key in ("2", "5", "6", "10", "13", "14"))
+    edges = {(edge["source"], edge["target"], edge["kind"]) for edge in graph["edges"]}
+    assert {("1", "2", "dependency"), ("5", "6", "dependency"), ("5", "4", "acceptance"),
+            ("8", "13", "dependency"), ("9", "14", "dependency"),
+            ("9", "10", "replacement")} <= edges
+    # Relations reaching history Tasks are dropped, not drawn to a pseudo node.
+    assert not {key for edge in edges for key in edge[:2]} - set(nodes)
+    assert graph["history"]["tasks"] == 3
+    assert graph["history"]["outcomes"] == {"completed": 1, "cancelled": 1, "superseded": 1}
+    assert "view full" in graph["history"]["hint"]
+    assert graph["details"]["3"]["task_id"] == "3"
+
+    # A finished scope stays a full entry; open roots stay outside the scope.
+    scoped = {task["task_id"]: task for task in _graph(root, task_id="4")["tasks"]}
+    assert set(scoped) == {"2", "4", "6", "10", "13", "14"}
+    assert scoped["4"]["delivery"] and scoped["4"]["progress"] == {"total": 2, "completed": 2}
+    assert scoped["4"]["folded"] == {"completed": 2}
+    assert _graph(root, task_id="4")["history"]["outcomes"] == {"completed": 2, "cancelled": 2,
+                                                               "superseded": 2}
+
+    full = _graph(root, view="full")
+    assert [task["task_id"] for task in full["tasks"]] == [str(key) for key in range(1, 15)]
+    assert "history" not in full and "edges" not in full
+    assert all("delivery" in task and "folded" not in task for task in full["tasks"])

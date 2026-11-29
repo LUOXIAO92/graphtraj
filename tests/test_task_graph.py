@@ -462,7 +462,7 @@ def test_installed_command_merges_two_tasks_into_one_new_task_atomically(
     assert result.returncode == 0, result.stderr
     event = yaml.safe_load(result.stdout)
     assert event["affected_task_ids"] == ["1", "2", "3"]
-    graph = yaml.safe_load(_run(installed_commands, project, "graph").stdout)
+    graph = yaml.safe_load(_run(installed_commands, project, "graph", "--view", "full").stdout)
     tasks = {task["task_id"]: task for task in graph["tasks"]}
     for task_id in ("1", "2"):
         assert tasks[task_id]["active"] is False

@@ -246,14 +246,33 @@ adopt)
   print -r -- '[Graftling notice from 660-x@advisor · completed · execution 0a1b2c3d] done (fixture)' > $RAW/N-main-notice.txt
   print -r -- '{"tasks":[{"agent":"ag-member-1","alias":"660-x@advisor"}]} (fixture)' > $RAW/N.txt
   run $RAW Nr zsh $S Nr
-  run $RAW A zsh $S A
+  print "\n## correction 1: ps FIXTURE for A: the live Claude Main (claude --continue) with its own host child serving the Harness's claude-host config, and a budget timer"
+  LIVEMAIN=("15320 1 S+ claude --continue (ps FIXTURE: the live Claude Main)"
+            "15330 15320 S+ $FRT/bin/python -m graphtraj.runtimes.claude.host serve --config $FH/.graphtraj/claude-host/config.json"
+            "23502 1 Ss $FRT/bin/python -I -m graphtraj.execution.budget_idle_timer $FH/.graphtraj/runner/sessions/660-x@advisor tok 1")
+  print -l -- $LIVEMAIN > $SB/ps.txt
+  AS=$STOPS/a-stray; mkdir -p $AS && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $AS/ || exit 1
+  print -l -- $LIVEMAIN "15400 15320 S $FRT/bin/python -P -m graphtraj.runtimes.antigravity.host serve --config $FH/.graphtraj/antigravity-host/config.json (ps FIXTURE: a stray Antigravity host)" > $SB/ps.txt
+  run $AS "STOP: A with the live Main's host AND a stray Antigravity host using production (expected STOP)" zsh $S A
+  print -l -- $LIVEMAIN "15500 15320 S+ $FRT/bin/python -m graphtraj.runtimes.claude.host serve --config $FH/.graphtraj/claude-host/config.json (ps FIXTURE: a SECOND Claude host)" > $SB/ps.txt
+  AS2=$STOPS/a-second-host; mkdir -p $AS2 && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $AS2/ || exit 1
+  run $AS2 "STOP: A with a second Claude host (expected STOP: none exempt)" zsh $S A
+  print -l -- $LIVEMAIN > $SB/ps.txt
+  run $RAW "A (the live Main's host is information)" zsh $S A
+  print "## FIXTURE: Main ends its turn after A (the REAL Stop hook; its checker is the stub claude)"
+  turn_end
+  print "## FIXTURE: a budget timer of member 660-x@advisor writes its timer file in the window (the Runner's own schedule)"
+  FR=$($FRT/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.workspace.runner_project import discover_runner_directory as d; print(d(Path(sys.argv[1])))' $FH)
+  mkdir -p $FR/sessions/660-x@advisor && print -r -- "token: fixture" > $FR/sessions/660-x@advisor/budget-timer.yml
   print "\n## STAND-IN for the USER's agy session at the Harness root (standin660.py read: one conversation, tasks task_graph and subagents status)"
   sleep 1; cl $CONDA -I $SD/standin660.py $FH read $RAW/A-session.txt; sed 's/^/  | /' $RAW/A-session.txt | cut -c1-400
   print "## FIXTURE: the Claude Main's [A-c] call after agy closed, then its turn ends"
   tl ac1 mcp__graphtraj__subagents '{"action":"execute","feature":"status","arguments":{}}' '"{\"agents\":[]} (fixture)"'
   turn_end
   run $RAW Ar zsh $S Ar
+  print -r -- $PSIDLE > $SB/ps.txt
   run $RAW done zsh $S done
+  print -l -- $LIVEMAIN > $SB/ps.txt
   print "\n## STOP: Ar after an agy session that made a control call (standin660.py woken) and a member execution record that changed meanwhile (FIXTURE), against a fresh A snapshot (own output directory)"
   W=$STOPS/woken; mkdir -p $W && cp -p $RAW/I.ok $RAW/Mr.txt $RAW/Nr.txt $W/ || exit 1
   run $W "A (fresh snapshot)" zsh $S A
@@ -263,6 +282,7 @@ adopt)
   tl ac2 mcp__graphtraj__subagents '{"action":"execute","feature":"status","arguments":{}}' '"{\"agents\":[]} (fixture)"'
   turn_end
   run $W "STOP: Ar (expected FAIL)" zsh $S Ar
+  print -r -- $PSIDLE > $SB/ps.txt
   print "\n## R (rollback) after the adoption, run from the backup's own copy of steps.zsh"
   run $RAW R zsh -fc "print | zsh $SB/scr/backup/tools/steps.zsh R"
   print -r -- "after R: fake production $($FRT/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "graftling", m.version("graftling"))') | Antigravity files: $(ls -d $FH/.agents/plugins $FH/.graphtraj/antigravity-host 2>&1 | tr '\n' ' ') | skills: $(ls $FH/.agents/skills)"

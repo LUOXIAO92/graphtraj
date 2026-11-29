@@ -244,6 +244,41 @@ guard() {
   print "guard: BLOCKING ${#hits} (processes using $RT or Main ${MAIN:-?}; wait for them, never kill):"; print -l -- "  "$hits
   return 1
 }
+# Correction 1: A runs with the Claude Main open and idle, so guard()'s rule (every process naming $RT/ blocks) is too
+# strict there. a_guard is guard with ONE exception, printed as information: the live Claude Main's own MCP host, i.e.
+# exactly "$RT/bin/python -m graphtraj.runtimes.claude.host serve --config $HOSTCFG" whose parent is a claude process
+# (and that parent itself). Only a single such host is exempt; a second one blocks, as does every other process naming
+# $RT/, $HOSTCFG or Main's id (an Antigravity host, a runner_worker, a pytest, ...). Budget timers stay non-blocking.
+# I and R keep the strict guard. Return 2 when ps cannot list.
+a_guard() {
+  local listing line words cmd pcmd pfirst hostpid= hostppid= hits=() timers=() zombies=0 cand=()
+  local -A cmdof
+  listing=$(ps -axww -o pid=,ppid=,stat=,command= 2>&1) || { print "a_guard: ps cannot list processes; run this step in a normal Terminal"; return 2; }
+  for line in ${(f)listing}; do words=(${=line}); (( $#words >= 4 )) && cmdof[${words[1]}]="${(j: :)words[4,-1]}"; done
+  for line in ${(f)listing}; do   # the live Claude Main's own host: exact command, parent a claude process
+    words=(${=line}); (( $#words >= 4 )) || continue; cmd="${(j: :)words[4,-1]}"
+    [[ $cmd == "$RT/bin/python -m graphtraj.runtimes.claude.host serve --config $HOSTCFG" ]] || continue
+    pcmd=${cmdof[${words[2]}]:-} pfirst=${${(z)pcmd}[1]:-}
+    [[ ${pfirst:t} == claude || $pfirst == */claude/versions/* ]] && cand+=("${words[1]} ${words[2]}")
+  done
+  (( $#cand == 1 )) && { hostpid=${${=cand[1]}[1]} hostppid=${${=cand[1]}[2]}; }
+  for line in ${(f)listing}; do
+    words=(${=line}); (( $#words >= 4 )) || continue; [[ ${words[1]} == $$ ]] && continue
+    [[ ${words[3]} == *Z* ]] && { zombies=$(( zombies + 1 )); continue; }
+    cmd="${(j: :)words[4,-1]}"
+    [[ $cmd == *"-m graphtraj.execution.budget_idle_timer"* ]] && { timers+=("${line[1,200]}"); continue; }
+    [[ $cmd == *"$RT/"* || $cmd == *"$HOSTCFG"* || ( -n $MAIN && $cmd == *"$MAIN"* ) ]] || continue
+    [[ -n $hostpid && ( ${words[1]} == $hostpid || ${words[1]} == $hostppid ) ]] && continue
+    hits+=("${line[1,200]}")
+  done
+  print "a_guard: budget_idle_timer processes (NON-BLOCKING, never signalled): ${#timers}"; (( ${#timers} )) && print -l -- "  "$timers
+  print "a_guard: zombies (information): $zombies"
+  if [[ -n $hostpid ]]; then print -r -- "a_guard: the live Claude Main's own host (NON-BLOCKING, information): pid $hostpid, parent $hostppid: ${cmdof[$hostppid][1,120]}"
+  else print -r -- "a_guard: Claude Main host serving $HOSTCFG with a claude parent: ${#cand} found (exactly one is exempt; ${#cand} > 1 exempts none)"; fi
+  (( ${#hits} == 0 )) && { print "a_guard: BLOCKING 0 (nothing else uses $RT)"; return 0; }
+  print "a_guard: BLOCKING ${#hits} (processes using $RT, $HOSTCFG or Main ${MAIN:-?} other than the live Main's own host; wait for them, never kill):"; print -l -- "  "$hits
+  return 1
+}
 detect_main() {  # the Claude Main: parent of the host serving $HOSTCFG (argv --resume/--session-id), else the newest transcript
   local hit words pp cmd id="" t
   hit=$(ps -axww -o pid=,ppid=,command= 2>/dev/null | grep -F -- "$HOSTCFG" | grep -F -- ' serve ' | head -1)
@@ -260,7 +295,8 @@ members_idle() {  # $1 = phase. STOP while a member Worker or swarm batch runs; 
   local -a workers=(${${(f)"$(print -r -- $listing | grep -E -- '-m graphtraj\.execution\.runner_worker|-m graphtraj\.teams\.team_round' | grep -v -- 'grep -E')"}:#})
   print -r -- "members_idle [$1]: Task $TASK_ID's Leader and Engineer must have ended their turns; member Workers and swarm batches running now: ${#workers}"
   (( ${#workers} )) && { print -l -- "  "${^workers[1,12]}; return 1; }
-  if [[ $1 != Mpre && $1 != 00 ]]; then guard || return 1; fi
+  if [[ $1 == A ]]; then a_guard || return 1   # correction 1: the open Claude Main's own host is information
+  elif [[ $1 != Mpre && $1 != 00 ]]; then guard || return 1; fi
   print -r -- "members_idle [$1]: no member execution is active: PASS"
 }
 vproject_init() {  # $1 = graphtraj command: an isolated project with its own git and .graphtraj (setup), never the Harness
@@ -1253,7 +1289,7 @@ Nr) print "[Nr] Main. Read only: the child $CHILD's and the member's records, on
 
 A) need_main; print "[A] Main first (read only: a snapshot of the project state the USER's agy check must leave unchanged), then the USER's OWN interactive agy session at the Harness root, read only. Nothing here starts agy or Antigravity (spec D1.3). The Claude Main stays open and idle. No login beyond the USER's own agy. Dialogs: those of the USER's session below."
   { [[ -e $R/I.ok ]] && passed Mr && passed Nr || { print "STOP: I, Mr and Nr must have passed first. Nothing changed."; exit 1; }
-    members_idle A; ck $? "A no member Worker or swarm batch runs"
+    members_idle A; ck $? "A no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard)"
     ok=0; for f in $AGFILES; do [[ -f $f ]] || ok=1; done; ck $ok "A the 4 Antigravity host files are present (I wrote them)"
     clean $CONDA -I $SD/ag660.py compare $H $AGPRED; ck $? "A the Antigravity host files still equal V's prediction"
     [[ ! -e $AGHOST/live/channel.json ]]; ck $? "A no Antigravity host serves the Harness now (no live channel)"
@@ -1293,6 +1329,15 @@ Paste each prompt as one line:
 
 Then Main, in the Claude Main (arguments INLINE, never arguments_file):
 [A-c] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print only whether it returned an error.
+EOF2
+  cat <<EOF2 | tee -a $R/A-user.txt
+
+FOR MAIN (correction 1), between A and Ar:
+- After printing this, Main ENDS ITS TURN and does nothing in the project until the USER says "agy closed": no
+  subagents or tasks call, no step, no Bash in the Harness.
+- The turn end runs 655's completion check (a real checker fork). If it comes back actionable and Main is continued,
+  Main only acknowledges that it is waiting for the USER's agy check and ends the turn again; it starts nothing.
+- After "agy closed": [A-c] (above), then: zsh $THIS Ar
 EOF2
   next "(after the USER said 'agy closed' and Main did [A-c]) zsh $THIS Ar" ;;
 

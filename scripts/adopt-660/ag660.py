@@ -101,11 +101,12 @@ def snapshot_of(harness: Path) -> dict:
                             cursor.read_text().strip() if cursor.exists() else '0']
     # Content (canonical JSON) and bytes: a read may rewrite a record in the product's own serialization
     # (graftling AgentControl._locked writes indent=2, sort_keys when the text differs) without changing it.
-    agents, raw = {}, {}
+    agents, raw, ident = {}, {}, {}
     for path in sorted((harness / '.graphtraj' / 'swarm' / 'control' / 'agents').glob('*.json')):
         raw[path.name] = sha(path)
-        agents[path.name] = hashlib.sha256(json.dumps(json.loads(path.read_text(encoding='utf-8')),
-                                                      sort_keys=True).encode()).hexdigest()
+        record = json.loads(path.read_text(encoding='utf-8'))
+        agents[path.name] = digest(record)
+        ident[path.name] = digest(identity(record))
     sessions = {}
     for path in sorted((runner / 'sessions').rglob('*')):
         if path.is_file() and not path.is_symlink():
@@ -114,8 +115,43 @@ def snapshot_of(harness: Path) -> dict:
     log = harness / AG / 'host.log'
     return {'continuity': sha(continuity) if continuity.exists() else None,
             'last_claim': (lambda c: c and {k: c[k] for k in ('runtime', 'session', 'entry')})(last_claim(continuity)),
-            'inbox': inbox, 'agents': agents, 'agents_raw': raw, 'sessions': sessions,
+            'inbox': inbox, 'agents': agents, 'agents_raw': raw, 'agents_ident': ident, 'sessions': sessions,
             'host_log_size': log.stat().st_size if log.exists() else 0}
+
+
+def digest(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
+# What a read's own housekeeping may change in an Agent record (graftling AgentControl._locked -> _reconcile:
+# ending an execution whose owner died, releasing a dead wait or push holder; delivery settling). Any Main's
+# status read does this, the Claude Main's [A-c] included, so it is not evidence of agy. A new execution (a send
+# or resume), a new Agent or any other field is.
+HOUSEKEEPING = ('state', 'ended_at', 'outcome', 'terminal_confirmed', 'error', 'diagnostic', 'notification',
+                'wait_released', 'push_deferred', 'push_holder', 'process')
+
+
+def identity(record: dict) -> dict:
+    executions = record.get('executions') if isinstance(record.get('executions'), list) else []
+    return {**{key: value for key, value in record.items() if key != 'executions'},
+            'executions': [{key: value for key, value in execution.items() if key not in HOUSEKEEPING}
+                           for execution in executions if isinstance(execution, dict)]}
+
+
+# Runner member Session files a Runner budget timer or parent-notice delivery writes on its own schedule
+# (graphtraj.execution.budget_idle_timer: budget-timer.yml; deliver_parent_notices: parent-notices.jsonl).
+TIMER_FILES = re.compile(r'^(budget-timer\.yml(\..*)?|parent-notices\.jsonl)$')
+
+
+def parent_runtime(runner: Path, session_dir: str):
+    try:
+        import yaml
+        mapping = yaml.safe_load((runner / 'sessions' / session_dir / 'mapping.yml').read_text(encoding='utf-8'))
+        return ((mapping or {}).get('parent_connection') or {}).get('runtime')
+    except (OSError, ValueError, AttributeError):
+        return None
+    except Exception:
+        return None
 
 
 def last_claim(continuity: Path):
@@ -164,20 +200,52 @@ def judge(harness: str, before_file: str, main: str, epoch: str, label: str) -> 
         print('RECOVERY: the agy session claimed Main. The open Claude Code process cannot take control back '
               '(main-continued). The USER /exits the Claude Main and runs claude --continue; its first control '
               'call claims Main again and the notices queued for the agy conversation move to it.')
+    controls = bool(other)   # agy can create, send to, resume or dispatch only through a control call to its host
+    runner = runner_of(root)
+    print(f'what A\'s snapshot holds, and where the live Claude Main\'s own activity writes (correction 1):')
+    print(f'  in the snapshot: {runner}/main-sessions/continuity.jsonl, {runner}/main-sessions/inbox/*.jsonl and '
+          f'.cursor, .graphtraj/swarm/control/agents/*.json, every file under {runner}/sessions/, {AG}/host.log')
+    print(f'  NOT in it: the Claude Main\'s Stop hook and checker records {runner}/main-sessions/finalize_<sha>/ '
+          f'(session.yml, stop-events.jsonl, checks/<child>/), claude-stop-skips.jsonl, and the Claude transcripts '
+          f'(outside the project). The Claude Main\'s inbox and its cursor are in it, as information only.')
     new_agents = sorted(set(now['agents']) - set(before['agents']))
     changed_agents = sorted(name for name in set(now['agents']) & set(before['agents'])
                             if now['agents'][name] != before['agents'][name])
+    before_ident = before.get('agents_ident', {})
+    real = sorted(name for name in changed_agents if now['agents_ident'].get(name) != before_ident.get(name))
+    kept = sorted(set(changed_agents) - set(real))
     rewritten = sorted(name for name in set(now['agents_raw']) & set(before.get('agents_raw', {}))
                        if now['agents_raw'][name] != before['agents_raw'][name] and name not in changed_agents)
     if rewritten:
         print(f'INFO 660 {label} Agent records rewritten with the same content (the product\'s own serialization): {rewritten}')
-    check('no Agent was created and no Agent record\'s content changed', not new_agents and not changed_agents,
-          f'new {new_agents or "none"}; content changed {changed_agents or "none"}')
+    if kept:
+        print(f'INFO 660 {label} Agent records whose execution state or delivery changed by a read\'s housekeeping '
+              f'(any Main\'s status: an ended dead owner, a released wait, delivery settled; no new execution): {kept}')
+    check('no Agent was created and no Agent record changed beyond a read\'s housekeeping (no new execution, '
+          'no other field)', not new_agents and not real,
+          f'new {new_agents or "none"}; changed {real or "none"}')
     new_files = sorted(set(now['sessions']) - set(before['sessions']))
     changed = sorted(name for name in set(now['sessions']) & set(before['sessions'])
                      if now['sessions'][name] != before['sessions'][name])
-    check('no member execution started or was resumed (no Runner session file new or changed)',
-          not new_files and not changed, f'new {new_files[:8] or "none"}; changed {changed[:8] or "none"}')
+    touched: dict[str, list[str]] = {}
+    for name in new_files + changed:
+        parts = Path(name).parts   # sessions/<member>/<file...>
+        touched.setdefault(parts[1] if len(parts) > 2 else '(top level)', []).append('/'.join(parts[2:]) or name)
+    timers = {member: files for member, files in touched.items() if all(TIMER_FILES.match(f) for f in files)}
+    active = {member: files for member, files in touched.items() if member not in timers}
+    if timers:
+        print(f'INFO 660 {label} Runner session files written by a budget timer or parent-notice delivery '
+              f'(the Runner\'s own schedule, not agy): {timers}')
+    by_agy = {member: files for member, files in active.items()
+              if controls or parent_runtime(runner, member) == 'antigravity'}
+    for member, files in active.items():
+        if member not in by_agy:
+            print(f'INFO 660 {label} member Session {member} wrote {files[:6]} in the window, NOT through agy: no '
+                  f'control call reached the Antigravity host and its mapping names parent runtime '
+                  f'{parent_runtime(runner, member)!r}. Main judges it (for example a budget notice resuming its parent).')
+    check('no member execution was started or resumed by the agy session (a Runner member Session changed while the '
+          'Antigravity host served a control call, or one dispatched from antigravity)',
+          not by_agy, f'{ {m: f[:4] for m, f in by_agy.items()} or "none"}')
     inbox_new = {name: value for name, value in now['inbox'].items() if name not in before['inbox'] and value[0]}
     check('no notice was queued for the agy conversation (no new Main inbox with records)', not inbox_new,
           f'new inboxes with records: {inbox_new or "none"}')
@@ -185,7 +253,6 @@ def judge(harness: str, before_file: str, main: str, epoch: str, label: str) -> 
     print(f'the Claude Main inbox {claude}: before {before["inbox"].get(claude)}, now {now["inbox"].get(claude)} '
           '(lines, cursor; information)')
     from graphtraj.execution.main_continuity import route_notice
-    runner = runner_of(root)
     routed = route_notice(runner, {'runtime': 'claude', 'session': main})
     check('a notice for the Claude Main is still addressed to it (route_notice, read only)',
           routed.get('runtime') == 'claude' and routed.get('session') == main,

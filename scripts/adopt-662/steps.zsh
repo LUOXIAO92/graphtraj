@@ -317,7 +317,7 @@ main_transcripts() {  # $1 = epoch file: Main's transcript plus any transcript w
 }
 gr_passed() { [[ -e $R/GR.ok ]] && grep -q "^RESULT 662 G/GR: PASS" $R/GR.txt 2>/dev/null; }
 passed() { [[ -s $R/$1.txt ]] && grep -q "^CHECK 662 $1 " $R/$1.txt && ! grep -q "^CHECK 662 $1 .*: FAIL" $R/$1.txt; }
-PAUSED_TEXT="While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. So no checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks."
+PAUSED_TEXT="While paused, 655's Stop hook (runtimes/claude/stop_hook.py) still runs at every Main turn end: it appends one line to the binding's stop-events.jsonl (_retain), then check_main_finalize returns without a checker: no_task_result yields to the pause, and the Claude adapter's check() returns None when user_pause.paused is true. Before that it may record an earlier, unrecorded check as ended (_recover_stale_checks). So no new checks/<child> directory is created, no model runs, nothing is shown and Main is not continued. Only a pause change through bind_main_finalize (which no step calls) would resume the checks."
 
 case $STEP in
 00) print "[00] Main. Read only, apart from creating $SCR (main.session, cc.version, pause-00.txt, checks-00.txt, graftling-00.txt, oldbk-00.txt, the probe's stream). Login: yes, one claude -p probe with $LOGIN_NOTE. Network: Claude only. Dialog: none."
@@ -381,8 +381,8 @@ print("model %s | apiKeySource %s | answer %r" % (init.get("model"), init.get("a
     b=$(binding_dir); pn=$(pause_now); print -r -- "binding $b/session.yml: $pn"
     print -r -- $pn > $SCR/pause-00.txt
     [[ $pn == *'user_pause={"paused": true, "revision": '*'}'* && $pn == *'summary_issue='* ]]; ck $? "00 the Main's completion check is PAUSED (user_pause.paused true); snapshot $SCR/pause-00.txt" "$pn"
-    print -l $b/checks/*(N/) | grep -c . > $SCR/checks-00.txt
-    print -r -- "checker directories now: $(<$SCR/checks-00.txt) | Stop events recorded: $(grep -c . $b/stop-events.jsonl 2>/dev/null || print 0)"
+    print -l $b/checks/*(N/:t) | grep . > $SCR/checks-00.txt
+    print -r -- "checker directories now: $(grep -c . $SCR/checks-00.txt) (names in $SCR/checks-00.txt) | Stop events recorded: $(grep -c . $b/stop-events.jsonl 2>/dev/null || print 0)"
     print -r -- "what the Stop hook does while paused (from the code): $PAUSED_TEXT"
     members_idle 00 | head -14 || print "(information at 00: members may run now; Mpre and I wait for them)"
   } 2>&1 | tee $R/00.txt
@@ -709,7 +709,7 @@ Mr) need_main; print "[Mr] Main, after M[b] and one turn end. Read only: Main's 
     clean $CONDA -I $S616/p616.py calls Mr $split - $files
     v662y judge $X661 $STATE $split $R $files; ck $? "Mr the default task_graph view is 661's, small and shown inline (v662.py judge above)"
     print -r -- "the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):"
-    v662 stopobs $(binding_dir) $split $MAIN $RUNNER/main-sessions/claude-stop-skips.jsonl $(cat $SCR/checks-00.txt 2>/dev/null || print missing)
+    v662 stopobs $(binding_dir) $split $MAIN $RUNNER/main-sessions/claude-stop-skips.jsonl $SCR/checks-00.txt
     ck $? "Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none"
     pause_check Mr
   } 2>&1 | tee $R/Mr.txt

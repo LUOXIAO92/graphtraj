@@ -11,10 +11,10 @@
       After I: each predicted file must equal the Harness's file (JSON files as JSON, others as bytes). Exit 1 if not.
   pause <session.yml>
       One line: user_pause and summary_issue of a Main binding (needs PyYAML: production's python).
-  stopobs <binding dir> <epoch> <session> <skips file> <checks before>
+  stopobs <binding dir> <epoch> <session> <skips file> <checker names at 00>
       The paused Stop hook's observable since <epoch>: Stop events (stop-events.jsonl received_at), checker
-      directories (checks/<child>/), this Session's skipped Stops. CHECK-ready lines; exit 1 unless at least one
-      Stop event, no new checker directory (count unchanged since <checks before>) and no skip.
+      directories (checks/<child>/), this Session's skipped Stops. Exit 1 unless at least one Stop event, no
+      checker directory beyond the names 00 listed, and no skip.
   glfp <site-packages>
       graftling's fingerprint: sha256 of its RECORD and direct_url.json, and of every file of the package
       (no __pycache__).
@@ -106,7 +106,7 @@ def pause(path: str) -> int:
     return 0
 
 
-def stopobs(directory: str, epoch: str, session: str, skips: str, before: str) -> int:
+def stopobs(directory: str, epoch: str, session: str, skips: str, names: str) -> int:
     d, t = Path(directory), float(epoch)
     events = []
     try:
@@ -115,7 +115,13 @@ def stopobs(directory: str, epoch: str, session: str, skips: str, before: str) -
         pass
     since = [e for e in events if e.get('received_at', 0) >= t]
     checks = sorted(p.name for p in (d / 'checks').glob('*') if p.is_dir())
-    new_checks = [p.name for p in (d / 'checks').glob('*') if p.is_dir() and p.stat().st_mtime >= t]
+    try:
+        before = sorted(line for line in Path(names).read_text().splitlines() if line.strip())
+    except OSError:
+        before = None
+    new_checks = sorted(set(checks) - set(before or []))
+    # A paused Stop may still record an earlier unrecorded check as ended (main_finalize._recover_stale_checks).
+    touched = [p.name for p in (d / 'checks').glob('*') if p.is_dir() and p.stat().st_mtime >= t]
     skipped = 0
     try:
         for line in Path(skips).read_text().splitlines():
@@ -125,10 +131,11 @@ def stopobs(directory: str, epoch: str, session: str, skips: str, before: str) -
     except OSError:
         pass
     print(f'Stop events since the mark: {len(since)} (of {len(events)}; last at '
-          f'{since[-1]["received_at"] if since else "-"}) | checker directories now: {len(checks)} (before: {before}) '
-          f'| checker directories modified since the mark: {len(new_checks)} | skipped Stops of this Session since '
-          f'the mark: {skipped}')
-    return 0 if since and str(len(checks)) == before and not new_checks and not skipped else 1
+          f'{since[-1]["received_at"] if since else "-"}) | checker directories now: {len(checks)} (at 00: '
+          f'{"NO LIST" if before is None else len(before)}) | new checker directories: {new_checks or "none"} | '
+          f'earlier checker directories modified since the mark (information: a stale check recorded as ended): '
+          f'{len(touched)} | skipped Stops of this Session since the mark: {skipped}')
+    return 0 if since and before is not None and not new_checks and not skipped else 1
 
 
 def glfp(site: str) -> int:

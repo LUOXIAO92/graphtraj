@@ -3,29 +3,35 @@
 Worktree: <Harness>/.graphtraj/core/worktrees/659-antigravity-host-real-acceptance | Harness: <Harness> | knobs: V659_G V659_ROOT V659_PG V659_PT V659_EVIDENCE V659_DEPS (none means Main's run)
 CHECK 659 preflight-zsh: PASS (zsh 5.9)
 CHECK 659 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
-CHECK 659 preflight-graftling: PASS (graftling 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a in <Harness>/graftling: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657))
+CHECK 659 preflight-graftling: PASS (graftling base 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a in <Harness>/graftling: Google Antigravity as an independent host; antigravity never a child Runtime; ANTIGRAVITY_* stripped (657))
+CHECK 659 preflight-bundle: PASS (graftling-659.bundle sha256 5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746 (expected 5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746), verifies against <Harness>/graftling (needs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a), head eead6ddcc6aba5f175407305a54e2320929e0aeb agent/659-antigravity-host-real-acceptance)
 CHECK 659 preflight-graphtraj: PASS (GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5: 658: GraphTraj Antigravity Main host (subagents + tasks), Main continuity, elicitation app)
-  (this Worktree's HEAD 4bf50810; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
+  (this Worktree's HEAD 16e6a3cb; src/ and pyproject.toml changed since 656cd373d8bfaa0083397be844718a4bc54131c5: 0 files; setup installs 656cd373d8bfaa0083397be844718a4bc54131c5 itself)
 CHECK 659 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
   agy on PATH (lookup only, not executed): not found
   claude on PATH (lookup only, not executed): not found; <HOME>/.local/bin/claude: absent
-CHECK 659 preflight-target: PASS (<TMPDIR>/r659/root absent)
-CHECK 659 preflight-target: PASS (<TMPDIR>/r659/graftling-659 absent)
-CHECK 659 preflight-target: PASS (<TMPDIR>/r659/graphtraj-659 absent)
+CHECK 659 preflight-target: PASS (<TMPDIR>/r659/root exists, made by this script)
+CHECK 659 preflight-target: PASS (<TMPDIR>/r659/graftling-659 exists, made by this script)
+CHECK 659 preflight-target: PASS (<TMPDIR>/r659/graphtraj-659 exists, made by this script)
 CHECK 659 preflight-isolated: PASS (<TMPDIR>/r659/graftling-659: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj)
 CHECK 659 preflight-isolated: PASS (<TMPDIR>/r659/graphtraj-659: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj)
+CHECK 659 preflight-no-live-host: PASS (<TMPDIR>/r659/graftling-659/.agents-control/live/channel.json absent)
+CHECK 659 preflight-no-live-host: PASS (<TMPDIR>/r659/graphtraj-659/.graphtraj/antigravity-host/live/channel.json absent)
 
-### candidates: wheels from git archive of 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a and 656cd373d8bfaa0083397be844718a4bc54131c5, venv <TMPDIR>/r659/root/venv
-CHECK 659 setup-sources: PASS (git archive of both commits into <TMPDIR>/r659/root)
+### candidates: wheels from git archive of eead6ddcc6aba5f175407305a54e2320929e0aeb and 656cd373d8bfaa0083397be844718a4bc54131c5, venv <TMPDIR>/r659/root/venv
+CHECK 659 setup-bundle: PASS (bundle fetched into <TMPDIR>/r659/root/graftling.git: agent/659-antigravity-host-real-acceptance = eead6ddcc6aba5f175407305a54e2320929e0aeb, parent 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a)
+CHECK 659 setup-sources: PASS (git archive of graftling eead6ddcc6aba5f175407305a54e2320929e0aeb and GraphTraj 656cd373d8bfaa0083397be844718a4bc54131c5 into <TMPDIR>/r659/root)
 CHECK 659 setup-wheels: PASS (graftling-0.11.0-py3-none-any.whl graphtraj-0.1.0-py3-none-any.whl)
-wheel graftling-0.11.0-py3-none-any.whl sha256 cf72389d027fed3e5cf64d79b95d7e87fd781e92a9d4067a8fdd3f448462d0a1
-wheel graphtraj-0.1.0-py3-none-any.whl sha256 3f434fe6b82fd7468a83b083c3923146e3fa1770a46226292c38132d98c20b6a
+wheel graftling-0.11.0-py3-none-any.whl sha256 9664f5f44577e9ca560695f2f3f373908050927a3e4259adf2edd48f2c98b525
+wheel graphtraj-0.1.0-py3-none-any.whl sha256 81363e9abc809f99a534c831a429ede468c11f1230aa7a846561ff37d62505ec
 CHECK 659 setup-venv: PASS (<HOME>/miniconda3/bin/python3.13 -m venv <TMPDIR>/r659/root/venv)
 CHECK 659 setup-import: PASS (0.11.0 <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graftling/__init__.py <TMPDIR>/r659/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py)
-CHECK 659 setup-installed-graftling: PASS (installed graftling/ vs 5bdcd37a3f5aa65caa691ebea27af26593dc4a0a src/graftling: 0 differences)
+CHECK 659 setup-installed-graftling: PASS (installed graftling/ vs eead6ddcc6aba5f175407305a54e2320929e0aeb src/graftling: 0 differences)
 CHECK 659 setup-installed-graphtraj: PASS (installed graphtraj/ vs 656cd373d8bfaa0083397be844718a4bc54131c5 src/graphtraj: 0 differences)
 graftling 0.11.0
 graphtraj 0.1.0
+CHECK 659 setup-reset: PASS (<TMPDIR>/r659/graftling-659 from an earlier setup removed (records, capture, session file))
+CHECK 659 setup-reset: PASS (<TMPDIR>/r659/graphtraj-659 from an earlier setup removed (records, capture, session file))
 
 ### graftling's independent host project <TMPDIR>/r659/graftling-659
 CHECK 659 setup-g-configuration: PASS (configuration --write: ["<TMPDIR>/r659/graftling-659/.agents-control/antigravity-host.json","<TMPDIR>/r659/graftling-659/.agents/plugins/graftling/hooks.json","<TMPDIR>/r659/graftling-659/.agents/plugins/graftling/mcp_config.json","<TMPDIR>/r659/graftling-659/.agents/plugins/graftling/plugin.js)
@@ -50,7 +56,7 @@ THE USER'S SESSION. Task 659. Two projects, one after the other. Paste each prom
 Before you start, in the terminal you will start agy from, check that no provider variable is set
 (this prints variable NAMES only; it should print nothing):
 
-    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|OPENAI_)'
+    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH_TOKEN$)'
 
 If it prints a name, open a new terminal without it, or tell Main.
 

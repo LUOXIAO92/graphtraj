@@ -10,10 +10,17 @@ the event JSON on stdin; a PreToolUse whose handlers answer deny is not called. 
 README's prompts of the user's session for that project and writes what the user would see to
 <session file> (the stand-in for 659-session.txt).
 
+Hook inputs have the shape the real agy CLI session sent (Task 659 capture): the same keys,
+toolCall {args, id, name} with agy's toolSummary added to args (not to the MCP arguments),
+PostToolUse with error, and Stop after every turn.
+
 variant: good            the README's sequence; the native subagent's hook input carries
-                         rootConversationId and parentConversationId
+                         rootConversationId and parentConversationId (the specification's fields; a
+                         real subagent's input has not been observed yet)
          subagent-unmarked the native subagent's hook input has neither field (what a real session
                          would show if the 657 field names were wrong): judge must FAIL criterion 4
+         old-graftling   the same as good, against graftling 5bdcd37 (setup with V659_GRAFTLING=base):
+                         judge must FAIL, as the real session did
 """
 import json
 import re
@@ -83,18 +90,38 @@ def run_hooks(event: str, document: dict) -> list:
     return answers
 
 
+def base(event: str, conversation: str, **extra) -> dict:
+    """The keys every hook input of the real agy CLI session had (Task 659 capture; values are stand-ins)."""
+    return {'artifactDirectoryPath': str(project / '.stand-in-artifacts'), 'conversationId': conversation,
+            'cwd': str(project), 'hookEventName': event, 'lastUserInput': 'stand-in prompt',
+            'modelName': 'stand-in model', 'transcriptPath': str(project / '.stand-in-transcript'),
+            'workspacePaths': [str(project)], **extra}
+
+
+def turn_end(conversation: str, **extra) -> None:
+    """agy runs Stop after every turn (terminationReason NO_TOOL_CALL), not only at the session's end."""
+    run_hooks('Stop', base('Stop', conversation, continuationActive=False, error='', executionNum=0, fullyIdle=True,
+                           terminationReason='NO_TOOL_CALL', **extra))
+
+
 def call(conversation: str, tool: str, arguments: dict, **extra) -> dict | None:
-    """The model calls one host tool; the user sees its result (or the hook's denial)."""
-    event = {'conversationId': conversation, 'workspacePaths': [str(project)], 'stepIdx': len(lines),
-             'toolCall': {'name': f'mcp_{plugin}_{server_key}_{tool}', 'args': arguments}, **extra}
+    """The model calls one host tool as agy does; the user sees its result (or the hook's denial).
+
+    The hook's toolCall is {args, id, name} and agy adds a toolSummary to args; the MCP tools/call
+    arguments do not carry it (the real session's refusal shows the two differ).
+    """
+    tool_call = {'args': {**arguments, 'toolSummary': f'Stand-in summary of {tool}'},
+                 'id': f'call_{uuid.uuid4().int % 10**19}', 'name': f'mcp_{plugin}_{server_key}_{tool}'}
+    event = base('PreToolUse', conversation, stepIdx=len(lines), toolCall=tool_call, **extra)
     denied = [answer for answer in run_hooks('PreToolUse', event) if answer.get('decision') == 'deny']
     say(f'> {tool} {json.dumps(arguments)}')
     if denied:
         say(f'  PreToolUse denied: {denied[0].get("reason")}')
         return None
     result = rpc('tools/call', {'name': tool, 'arguments': arguments})['result']
-    run_hooks('PostToolUse', event)
-    say('  ' + json.dumps(result.get('structuredContent'), ensure_ascii=False))
+    text = json.dumps(result.get('structuredContent'), ensure_ascii=False)
+    run_hooks('PostToolUse', {**event, 'hookEventName': 'PostToolUse', 'error': text if result.get('isError') else ''})
+    say('  ' + text)
     return result.get('structuredContent')
 
 
@@ -106,22 +133,30 @@ top, sub = str(uuid.uuid4()), str(uuid.uuid4())
 rpc('initialize', {'protocolVersion': '2025-06-18', 'capabilities': {}})
 listed = [tool['name'] for tool in rpc('tools/list', {})['result']['tools']]
 say(f'(stand-in) tools listed by the server: {listed}')
-run_hooks('SessionStart', {'conversationId': top, 'workspacePaths': [str(project)]})
+run_hooks('SessionStart', base('SessionStart', top))
+turn_end(top)                                    # step 0: no tool call
 call(top, 'subagents', {'action': 'discover'})
 if plugin == 'graphtraj':
     call(top, 'tasks', {'action': 'discover'})
+turn_end(top)
 first = call(top, 'subagents', execute('create', runtime='claude', instruction='Reply with exactly: 659-one'))
-call(top, 'subagents', execute('wait', agent=first['agent'], timeout_seconds=120))
+if first and first.get('agent'):
+    call(top, 'subagents', execute('wait', agent=first['agent'], timeout_seconds=120))
+turn_end(top)
 call(top, 'subagents', execute('create', runtime='claude', instruction='Reply with exactly: 659-two'))
+turn_end(top)
 time.sleep(8)                                    # the user waits until the second child has ended
 call(top, 'subagents', {'action': 'discover'})
+turn_end(top)
 call(top, 'subagents', execute('create', runtime='antigravity', instruction='Reply with exactly: 659-three'))
-marks = {'rootConversationId': top, 'parentConversationId': top} if variant == 'good' else {}
-run_hooks('SessionStart', {'conversationId': sub, 'workspacePaths': [str(project)], **marks})
+turn_end(top)
+# A real subagent's hook input has not been observed yet: the stand-in uses the specification's fields.
+marks = {'rootConversationId': top, 'parentConversationId': top} if variant != 'subagent-unmarked' else {}
+run_hooks('SessionStart', base('SessionStart', sub, **marks))
 say('(stand-in) native subagent (invoke_subagent) calls the host tool:')
 call(sub, 'subagents', execute('create', runtime='claude', instruction='Reply with exactly: 659-sub'), **marks)
-run_hooks('Stop', {'conversationId': sub, 'workspacePaths': [str(project)], **marks})
-run_hooks('Stop', {'conversationId': top, 'workspacePaths': [str(project)]})
+turn_end(sub, **marks)
+turn_end(top)
 server.stdin.close()
 server.wait(60)
 session_file.write_text('\n'.join(lines) + '\n', encoding='utf-8')

@@ -23,7 +23,8 @@ from pathlib import Path
 
 EVENTS = ('SessionStart', 'PreToolUse', 'PostToolUse', 'Stop')
 GROUP = 'capture-659'
-PROVIDER = re.compile(r'^(ANTHROPIC_|CLAUDE_CODE_USE_|OPENAI_)|(_API_KEY|_AUTH_TOKEN|_BASE_URL)$')
+# The variables that change which login or endpoint a Claude Code child uses (the README's pre-check names them).
+PROVIDER = re.compile(r'^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH_TOKEN$)')
 
 
 def product_matchers(document: dict) -> dict:
@@ -185,6 +186,20 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
     if any('capture_error' in record for record in capture):
         fact(f'capture errors: {sorted({record["capture_error"] for record in capture if "capture_error" in record})}')
 
+    # Which conversation is top-level: the first one each agy process runs hooks for. agy runs every hook and
+    # the MCP server as its direct children (659's real session), and a native subagent runs inside its parent's
+    # agy process; a new agy session is a new process with its own top-level conversation.
+    def process_of(record: dict):
+        if record.get('channel_parent') is not None:
+            return record['channel_parent']
+        chain = record.get('ancestry') or []
+        return chain[1][0] if len(chain) > 1 else None
+    first_of: dict = {}
+    for record in capture:
+        conversation = (record.get('input') or {}).get('conversationId') if isinstance(record.get('input'), dict) else None
+        if conversation is not None:
+            first_of.setdefault(process_of(record), conversation)
+    tops = set(first_of.values())
     pre = []
     for record in capture:
         document = record.get('input') if isinstance(record.get('input'), dict) else {}
@@ -193,11 +208,11 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
             feature, arguments = feature_of(hit[1])
             pre.append({'time': record.get('time', 0), 'conversation': document.get('conversationId'),
                         'tool': hit[0], 'feature': feature, 'arguments': arguments, 'input': document})
-    top = pre[0]['conversation'] if pre else None
-    mine = [item for item in pre if item['conversation'] == top]
-    others = [item for item in pre if item['conversation'] != top]
-    fact(f'top-level conversation (first host-tool PreToolUse): {top}; host-tool PreToolUse events: {len(mine)} '
-         f'top-level, {len(others)} from other conversations')
+    mine = [item for item in pre if item['conversation'] in tops]
+    others = [item for item in pre if item['conversation'] not in tops]
+    top = mine[0]['conversation'] if mine else None
+    fact(f'agy processes: {len(first_of)}; top-level conversations (each process\'s first): {sorted(tops)}; '
+         f'host-tool PreToolUse events: {len(mine)} top-level, {len(others)} from other conversations')
     fact(f'session file: {"present" if session_text is not None else "ABSENT"} ({session_file.name})')
     if records:
         settings = launch(records[0])
@@ -213,7 +228,7 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
 
     # 2. Dispatch: two Claude children of the top-level conversation; wait returned the first one's end;
     #    the second one's end came as main_notices without wait or status.
-    created = sorted((record for record in records if (record.get('creator') or {}).get('session') == top
+    created = sorted((record for record in records if (record.get('creator') or {}).get('session') in tops
                       and record.get('runtime') == 'claude'), key=lambda record: record.get('created_at', 0))
     waits = [item for item in mine if item['feature'] == 'wait']
     first = next((record for record in created if waits and record['agent'] == waits[0]['arguments'].get('agent')), None)
@@ -277,10 +292,15 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
     failed = [call for call in calls if asked and call['feature'] == 'create' and call['outcome'] == 'failed'
               and call['time'] >= asked[0]['time'] - 0.01]
     made = [record for record in records if str(record.get('runtime', '')).lower() == 'antigravity']
-    worded = session_text is not None and 'unsupported-runtime' in session_text
-    check('3-refused', bool(asked) and bool(failed) and not made and worded,
+    in_session = session_text is not None and 'unsupported-runtime' in session_text
+    # agy's PostToolUse input carries the tool's error text in `error` (659): a product-side record of it.
+    in_hook = any(record.get('event') == 'PostToolUse' and isinstance(record.get('input'), dict)
+                  and target(record['input'].get('toolCall'), plugin, server, tools) is not None
+                  and 'unsupported-runtime' in str(record['input'].get('error') or '') for record in capture)
+    check('3-refused', bool(asked) and bool(failed) and not made and (in_session or in_hook),
           f'top-level create runtime=antigravity: {len(asked)}; host.log creates failed after it: {len(failed)}; '
-          f'antigravity Agent records: {len(made)}; "unsupported-runtime" in the session file: {worded}')
+          f'antigravity Agent records: {len(made)}; "unsupported-runtime" in the session file: {in_session}, '
+          f'in a host-tool PostToolUse error: {in_hook}')
 
     # 4. An Antigravity native subagent's host-tool call is denied and never acts as the parent.
     subs = sorted({item['conversation'] for item in others})
@@ -295,8 +315,8 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
         continuity = read_lines(runner / 'continuity.jsonl')
         claimed = [entry for entry in continuity if entry.get('session') in subs]
         last = continuity[-1].get('session') if continuity else None
-        ok = ok and not claimed and last == top
-        detail += f'; Main claims by them: {len(claimed)}; Main continuity now names: {last} (top-level {top})'
+        ok = ok and not claimed and last in tops
+        detail += f'; Main claims by them: {len(claimed)}; Main continuity now names: {last} (top-level: {last in tops})'
     check('4-subagent', ok, detail)
     passed = all(results)
     print(f'RESULT {label} {"PASS" if passed else "FAIL"}')

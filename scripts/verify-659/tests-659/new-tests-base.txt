@@ -1,0 +1,4 @@
+FAILED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
+FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
+FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
+3 failed in 1.28s

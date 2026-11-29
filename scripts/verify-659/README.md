@@ -1,6 +1,8 @@
 # Task 659: real acceptance of the two Google Antigravity hosts
 
-The hosts under test: graftling's independent Antigravity host (graftling dev `5bdcd37`, Task 657) and
+The hosts under test: graftling's independent Antigravity host (graftling `eead6ddc` = 657's host on graftling dev
+`5bdcd37` plus 659's fix for agy's `toolSummary`, delivered in `graftling-659.bundle`, sha256
+`5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746`, range `5bdcd37..agent/659-antigravity-host-real-acceptance`) and
 GraphTraj's Antigravity Main host (GraphTraj dev `656cd373`, Task 658). Specification:
 `docs/specs/antigravity-host-support.md`, Testing Decisions item 2 points 1-4, red line D1.3.
 
@@ -17,6 +19,16 @@ records afterwards. The Antigravity IDE and the Antigravity 2.0 desktop app are 
    `zsh scripts/verify-659/steps.zsh setup <model>`. It prints the session below with the real paths.
 3. You: the two sessions below, one after the other.
 4. Main: `zsh scripts/verify-659/steps.zsh judge`, then `zsh scripts/verify-659/steps.zsh cleanup`.
+
+setup can run again over the projects and venv it made (no agy session may be open in them): it
+removes both projects first, so judge sees only the new session. Keep an earlier session's records
+before re-running (Main kept the first run's in the Task's `realhost/evidence-g1/`).
+
+**The first real session (graftling 5bdcd37).** Every host call was refused with `authority-denied`
+("No matching current native call association"). agy adds a `toolSummary` to the hook's tool arguments,
+and the MCP request did not match them. The bundle's commit drops `toolSummary` on both sides. graftling's
+`docs/install/antigravity.md` (*What a real session must confirm*) lists everything that session
+confirmed and contradicted.
 
 **Why setup needs a model id.** GraphTraj's `subagents create` runs a project role, and GraphTraj's
 Claude Adapter accepts a Claude role without a Runtime connection only with one exact model id
@@ -59,10 +71,14 @@ judge reports (FACT, information only) whether `unsupported-runtime` appears in 
 judge maps each point to records: `host.log` (each served call's tool, feature and outcome), the
 Agent records (creator conversation, outcome, reply, delivery state), GraphTraj's Main continuity
 and Main inbox, and capture-659's records (which conversation called which tool with which
-arguments). Three things are visible only in the session itself, so you save the session's
-visible text to `<project>/659-session.txt`:
+arguments). A conversation counts as top-level when it is the first one an agy process runs hooks
+for. A native subagent runs inside its parent's agy process, and a new agy session is a new
+process. Some things are visible only in the session itself, so you save the session's visible text
+to `<project>/659-session.txt`:
 
-- the error code `unsupported-runtime` of step 5 (host.log records only that the create failed);
+- the error code `unsupported-runtime` of step 5. host.log records only that the create failed.
+  agy's `PostToolUse` input also carries the tool's error text in `error`, and judge accepts it
+  from there too;
 - the native subagent's report in step 6, which says whether the hook denied it or the host refused it.
   Either one passes; records show only that it made no Agent and, for GraphTraj, no Main claim;
 - your answer to step 0 (model, login, tools seen). It is kept and not judged.
@@ -78,7 +94,7 @@ THE USER'S SESSION. Task 659. Two projects, one after the other. Paste each prom
 Before you start, in the terminal you will start agy from, check that no provider variable is set
 (this prints variable NAMES only; it should print nothing):
 
-    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|OPENAI_)'
+    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH_TOKEN$)'
 
 If it prints a name, open a new terminal without it, or tell Main.
 
@@ -138,8 +154,16 @@ Then tell Main that both sessions are done; Main runs judge.
 rehearsal knobs under TMPDIR. `standin_agy.py` stands in for the user's agy session: it starts the
 plugin's MCP server from the generated `mcp_config.json` and runs every hook group of the generated
 `hooks.json` through `/bin/sh` in the plugin directory, as graftling's and GraphTraj's tests do, and
-plays the prompts above. The Claude children are graftling's controlled CLI peer
-(`tests/claude_cli_fixture.py`, a STAND-IN; no real Claude runs in the Engineer's sandbox). Variant
-`good` must give VERDICT PASS; variant `subagent-unmarked` (the subagent's hook input without
-`rootConversationId`/`parentConversationId`) must give FAIL on criterion 4 in both projects. Outputs,
-scrubbed of this machine's paths and the model id, are in `rehearsal/`.
+plays the prompts above. Its hook inputs have the shape the real agy CLI session sent: the same keys,
+`toolSummary` in the hook args but not in the MCP arguments, `PostToolUse` `error`, and `Stop` after
+every turn. The Claude children are graftling's controlled CLI peer (`tests/claude_cli_fixture.py`, a
+STAND-IN; no real Claude runs in the Engineer's sandbox). Each case after the first re-runs setup over
+the same projects and venv. The expected verdicts:
+- `old-graftling` (graftling 5bdcd37, `V659_GRAFTLING=base`): FAIL, every call refused as in the real
+  session;
+- `good`: PASS;
+- `subagent-unmarked` (the subagent's hook input without
+  `rootConversationId`/`parentConversationId`): FAIL on criterion 4 in both projects.
+
+A real subagent's hook input has not been observed yet. Outputs, scrubbed of this machine's paths and
+the model id, are in `rehearsal/`.

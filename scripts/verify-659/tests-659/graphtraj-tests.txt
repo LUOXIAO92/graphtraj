@@ -1,0 +1,2 @@
+graftling tb (tb = 5bdcd37, tc = eead6ddc): 84 passed in 12.78s
+graftling tc (tb = 5bdcd37, tc = eead6ddc): 84 passed in 12.93s

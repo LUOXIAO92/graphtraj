@@ -1,8 +1,13 @@
 #!/bin/zsh
 # Task 659 rehearsal (Engineer's sandbox only; Main does not run this). STAND-INS ONLY: no Antigravity, no agy
 # command, no real Claude. Runs `zsh steps.zsh preflight | setup <model> | judge | cleanup` with the rehearsal knobs
-# under TMPDIR, twice:
-#   good               standin_agy.py plays the README's prompts; the subagent's hook input carries
+# under TMPDIR. preflight once, then three cases; each case after the first re-runs setup over the same marked
+# projects and venv (setup resets them), and cleanup runs once at the end. standin_agy.py sends the hook inputs in
+# the real agy CLI session's shape (toolSummary in the hook args, not in the MCP arguments; Stop after every turn):
+#   old-graftling      graftling 5bdcd37 (V659_GRAFTLING=base), what the first real session ran
+#                                                                                   -> expected VERDICT FAIL
+#                      (every host call refused: no matching association, as in the real host.log)
+#   good               the bundle's graftling; the subagent's hook input carries
 #                      rootConversationId/parentConversationId                      -> expected VERDICT PASS
 #   subagent-unmarked  the same, but the subagent's hook input has neither field    -> expected VERDICT FAIL
 #                      (criterion 4 in both projects: the host serves the subagent as if it were the top level)
@@ -33,10 +38,11 @@ run() {  # $1 = output name, rest = the step
   scrub < $SB/$name.txt > $OUT/$name.txt
   print -r -- "== $name: $(grep '^VERDICT ' $OUT/$name.txt | tail -1)"
 }
-for case in good subagent-unmarked; do
+run preflight preflight
+for case in old-graftling good subagent-unmarked; do
   export V659_EVIDENCE=$SB/ev-$case
-  [[ $case == good ]] && run preflight preflight
-  run $case-setup setup $MODEL
+  if [[ $case == old-graftling ]]; then export V659_GRAFTLING=base; else unset V659_GRAFTLING; fi
+  run $case-setup setup $MODEL       # after the first case: a re-run over the marked projects and venv
   for label in g t; do
     if [[ $label == g ]]; then proj=$V659_PG plug=graftling; else proj=$V659_PT plug=graphtraj; fi
     (cd $SB && env -i HOME=$SB/home PATH=$SB/bin:/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 \
@@ -48,5 +54,5 @@ for case in good subagent-unmarked; do
   done
   run $case-judge judge
   for label in g t; do scrub < $V659_EVIDENCE/live/$label/judgement.txt > $OUT/$case-judgement-$label.txt; done
-  run $case-cleanup cleanup
 done
+run cleanup cleanup

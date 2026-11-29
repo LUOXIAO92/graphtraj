@@ -1,0 +1,14 @@
+(stand-in) tools listed by the server: ['subagents']
+> subagents {"action": "discover"}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-one"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-two"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "discover"}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "antigravity", "instruction": "Reply with exactly: 659-three"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+(stand-in) native subagent (invoke_subagent) calls the host tool:
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-sub"}}
+  PreToolUse denied: This conversation is an Antigravity subagent of conversation 'c1a48083-27b4-46f7-bcbf-c4be78883c81'. The subagents host serves only the top-level conversation, so a subagent cannot call it.

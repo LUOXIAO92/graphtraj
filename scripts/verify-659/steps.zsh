@@ -1,7 +1,8 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 659 Main-run steps: prepare, and afterwards judge, the real acceptance of Google Antigravity's two hosts in the
-# user's OWN interactive `agy` CLI session: graftling's independent host (graftling dev GCOMMIT, Task 657) and
+# user's OWN interactive `agy` CLI session: graftling's independent host (graftling GNEW = 657's host on dev GBASE plus
+# 659's fix for agy's toolSummary, from graftling-659.bundle next to this file) and
 # GraphTraj's Main host (GraphTraj TCOMMIT, Task 658). The user's session itself is in README.md ("The user's
 # session"); setup prints it with the real paths.
 # RED LINE (spec D1.3): nothing here starts Antigravity or a session of it. No step runs `agy` or any subcommand of
@@ -9,7 +10,9 @@
 # remote-control, agentapi, ConversationService or the google-antigravity SDK. preflight only LOOKS UP `agy` and
 # `claude` on PATH (zsh `whence -p`) without executing them. No step starts Claude Code either.
 # Run one step at a time:  zsh <this file> <STEP>     order: preflight -> setup <model> -> (user) -> judge -> cleanup
-#   preflight      Read only. zsh; TMPDIR outside the Harness; both source commits present; the Python that builds
+#   preflight      Read only. zsh; TMPDIR outside the Harness; graftling GBASE and GraphTraj TCOMMIT present; the
+#                  bundle's sha256, verification against <Harness>/graftling and head GNEW; no host live in the
+#                  projects; the Python that builds
 #                  the wheels and creates the venv (setuptools >= 77, venv); agy and claude on PATH (lookup only);
 #                  the venv root and the two projects absent or made by this script; no ancestor directory of the
 #                  projects holds .agents, AGENTS.md, GEMINI.md, .git or .graphtraj. Network: none. Dialog: none.
@@ -17,9 +20,13 @@
 #                  (GraphTraj's Claude Adapter refuses any other: src/graphtraj/runtimes/claude/adapter.py,
 #                  check_role_settings). Main asks the user before running setup; no committed file names a model.
 #                  graftling's project uses no model setting (Claude Code's own default). Builds the two wheels
-#                  from `git archive` of GCOMMIT and TCOMMIT (offline, --no-build-isolation), creates the venv,
+#                  from `git archive` of GNEW (the bundle fetched into a scratch bare clone under the venv root;
+#                  <Harness>/graftling's refs are never written) and TCOMMIT (offline, --no-build-isolation),
+#                  creates the venv,
 #                  installs them with their dependencies (Network: PyPI), checks each installed package is
-#                  identical to its commit's source; creates both projects; GraphTraj's gets .graphtraj/roles.yml
+#                  identical to its commit's source; creates both projects (a re-run over this script's marked
+#                  projects and venv first removes them, so judge sees only the new session; no host may be live);
+#                  GraphTraj's gets .graphtraj/roles.yml
 #                  (one role `claude`, worktree_access read; the README's documented path) checked by
 #                  `graphtraj doctor`; runs each host's public `configuration --write`; adds the diagnostic hook
 #                  group capture-659 (capture659.py; tool events with exactly the product group's matchers) and re-runs `configuration --write` to show it is kept; prints
@@ -42,7 +49,8 @@
 # Evidence: scripts/verify-659/evidence/ (git-ignored by scripts/verify-659/.gitignore); no tracked file changes.
 # Rehearsal knobs (Engineer only; Main leaves them unset): V659_G (graftling repository), V659_ROOT (venv root),
 # V659_PG, V659_PT (the projects), V659_EVIDENCE (evidence root), V659_DEPS (a directory holding the dependencies,
-# used offline through a .pth file instead of PyPI).
+# used offline through a .pth file instead of PyPI), V659_GRAFTLING=base (install GBASE instead of the bundle's GNEW,
+# to reproduce the first real session's failure).
 # No zsh special parameter name is used as a variable (path is used only as zsh's PATH array).
 emulate -L zsh
 setopt pipe_fail no_unset extended_glob
@@ -57,7 +65,13 @@ path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)   # where the use
 CONDA=$HOME/miniconda3/bin/python3.13               # builds the wheels and creates the venv; runs the helper with -I
 [[ -x $CONDA ]] || CONDA=/usr/bin/python3
 G=${V659_G:-$H/graftling}
-GCOMMIT=5bdcd37a3f5aa65caa691ebea27af26593dc4a0a    # graftling dev: 657's Antigravity host
+GBASE=5bdcd37a3f5aa65caa691ebea27af26593dc4a0a      # graftling dev: 657's Antigravity host
+GNEW=eead6ddcc6aba5f175407305a54e2320929e0aeb       # 659's fix (agy's toolSummary), parent GBASE, in BUNDLE
+GBRANCH=agent/659-antigravity-host-real-acceptance
+BUNDLE=$SD/graftling-659.bundle
+BSHA=5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746
+GCOMMIT=$GNEW                                       # what setup installs
+[[ ${V659_GRAFTLING:-} == base ]] && GCOMMIT=$GBASE # rehearsal only: the graftling the first real session ran
 TCOMMIT=656cd373d8bfaa0083397be844718a4bc54131c5    # GraphTraj dev: 658's Antigravity Main host (657 at f33d8ba3)
 ROOT=${V659_ROOT:-$H/tmp/659}
 VENV=$ROOT/venv
@@ -104,8 +118,13 @@ preflight() {
   [[ -n $ZSH_VERSION ]]; r=$?; ck $r preflight-zsh "zsh $ZSH_VERSION"; (( fails += r ))
   check_tmp; r=$?; ck $r preflight-tmpdir "TMPDIR ${TMPDIR:-/tmp} outside the Harness"; (( fails += r ))
   cred_guard
-  [[ $(gg -C $G cat-file -t $GCOMMIT 2>/dev/null) == commit ]]; r=$?
-  ck $r preflight-graftling "graftling $GCOMMIT in $G: $(gg -C $G log -1 --format=%s $GCOMMIT 2>/dev/null)"; (( fails += r ))
+  [[ $(gg -C $G cat-file -t $GBASE 2>/dev/null) == commit ]]; r=$?
+  ck $r preflight-graftling "graftling base $GBASE in $G: $(gg -C $G log -1 --format=%s $GBASE 2>/dev/null)"; (( fails += r ))
+  v=$(shasum -a 256 $BUNDLE 2>/dev/null | cut -d' ' -f1)
+  [[ $v == $BSHA ]] && gg -C $G bundle verify -q $BUNDLE >/dev/null 2>&1 \
+    && [[ $(gg bundle list-heads $BUNDLE 2>/dev/null) == "$GNEW refs/heads/$GBRANCH" ]]; r=$?
+  ck $r preflight-bundle "${BUNDLE:t} sha256 $v (expected $BSHA), verifies against $G (needs $GBASE), head $GNEW $GBRANCH"; (( fails += r ))
+  [[ $GCOMMIT == $GNEW ]] || print -r -- "  REHEARSAL: V659_GRAFTLING=base, setup installs graftling $GBASE instead of the bundle's $GNEW"
   [[ $(gg -C $WT cat-file -t $TCOMMIT 2>/dev/null) == commit ]]; r=$?
   ck $r preflight-graphtraj "GraphTraj $TCOMMIT: $(gg -C $WT log -1 --format=%s $TCOMMIT 2>/dev/null | cut -c1-90)"; (( fails += r ))
   print -r -- "  (this Worktree's HEAD $(gg -C $WT rev-parse --short HEAD); src/ and pyproject.toml changed since $TCOMMIT: $(gg -C $WT diff --name-only $TCOMMIT HEAD -- src pyproject.toml | wc -l | tr -d ' ') files; setup installs $TCOMMIT itself)"
@@ -119,6 +138,9 @@ preflight() {
   done
   for v in $PG $PT; do
     found=$(stray $v); [[ -z $found ]]; r=$?; ck $r preflight-isolated "${v}: ancestors hold ${found:-none of .agents AGENTS.md GEMINI.md .git .graphtraj}"; (( fails += r ))
+  done
+  for v in $GCHANNEL $TCHANNEL; do   # setup resets the projects: no agy session may be serving one
+    [[ ! -e $v ]]; r=$?; ck $r preflight-no-live-host "$v $([[ -e $v ]] && print 'LIVE: end the agy session first' || print absent)"; (( fails += r ))
   done
   return $fails
 }
@@ -144,9 +166,15 @@ setup)
   fails=0
   mkdir -p $EV; : > $EV/setup-facts.txt
   say "candidates: wheels from git archive of $GCOMMIT and $TCOMMIT, venv $VENV"
-  mark $ROOT; rm -rf $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels $VENV; mkdir -p $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels
-  gg -C $G archive $GCOMMIT | tar -x -C $ROOT/src-graftling && gg -C $WT archive $TCOMMIT | tar -x -C $ROOT/src-graphtraj; r=$?
-  ck $r setup-sources "git archive of both commits into $ROOT"; (( fails += r ))
+  mark $ROOT; rm -rf $ROOT/graftling.git $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels $VENV; mkdir -p $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels
+  # The bundle is fetched into a scratch bare clone that borrows $G's objects; $G's refs are never written.
+  gg clone -q --bare --shared --template= $G $ROOT/graftling.git \
+    && gg -C $ROOT/graftling.git fetch -q $BUNDLE "refs/heads/${GBRANCH}:refs/heads/${GBRANCH}"; r=$?
+  [[ $r == 0 && $(gg -C $ROOT/graftling.git rev-parse "refs/heads/$GBRANCH" 2>/dev/null) == $GNEW \
+     && $(gg -C $ROOT/graftling.git rev-parse "$GNEW^" 2>/dev/null) == $GBASE ]]; r=$?
+  ck $r setup-bundle "bundle fetched into $ROOT/graftling.git: $GBRANCH = $GNEW, parent $GBASE"; (( fails += r ))
+  gg -C $ROOT/graftling.git archive $GCOMMIT | tar -x -C $ROOT/src-graftling && gg -C $WT archive $TCOMMIT | tar -x -C $ROOT/src-graphtraj; r=$?
+  ck $r setup-sources "git archive of graftling $GCOMMIT and GraphTraj $TCOMMIT into $ROOT"; (( fails += r ))
   for v in $ROOT/src-graftling $ROOT/src-graphtraj; do
     (cd $ROOT && clean $CONDA -m pip wheel --no-deps --no-build-isolation --disable-pip-version-check --no-cache-dir -q -w $ROOT/wheels $v) 2>&1 | grep -v 'Caches/pip' | tail -5
   done
@@ -169,6 +197,12 @@ setup)
   diff -rq -x __pycache__ $ROOT/src-graphtraj/src/graphtraj $site/graphtraj > $ROOT/diff-graphtraj.txt 2>&1; r=$?
   ck $r setup-installed-graphtraj "installed graphtraj/ vs $TCOMMIT src/graphtraj: $(wc -l < $ROOT/diff-graphtraj.txt | tr -d ' ') differences"; (( fails += r ))
   clean $PY -m pip list --disable-pip-version-check 2>/dev/null | tee -a $EV/setup-facts.txt | grep -iE '^(graftling|graphtraj|pyyaml|websockets|click) '
+
+  # A re-run starts both projects afresh (records, capture, session file), so judge sees only the new session.
+  # They carry this script's mark (preflight) and no host is live in them (preflight).
+  for v in $PG $PT; do
+    if [[ -e $v ]]; then rm -rf $v; [[ ! -e $v ]]; r=$?; ck $r setup-reset "$v from an earlier setup removed (records, capture, session file)"; (( fails += r )); fi
+  done
 
   say "graftling's independent host project $PG"
   mark $PG

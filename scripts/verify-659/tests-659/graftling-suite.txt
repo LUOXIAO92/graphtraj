@@ -1,0 +1,29 @@
+# graftling macOS suite in the Engineer's sandbox, env -i, run in parallel; base = git archive 5bdcd37 + tests/test_antigravity_agy_659.py, candidate = eead6ddc
+base: 21 failed, 898 passed, 178 skipped in 237.11s (0:03:57)
+candidate: 17 failed, 902 passed, 178 skipped in 221.81s (0:03:41)
+## FAILED/ERROR only in candidate
+FAILED tests/test_codex_child_interpreter_shutdown_473.py::test_child_ends_completed_after_the_owner_main_thread_returns
+## only in base
+FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
+FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
+FAILED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
+FAILED tests/test_codex_tool_reclaim_462.py::test_reclaim_runs_when_the_interpreter_refuses_new_threads
+FAILED tests/test_codex_windows_639.py::test_codex_child_tool_end_stop_and_takeover
+## in both (sandbox limits, unchanged)
+FAILED tests/test_claude_main_display.py::test_sent_and_received_messages_are_placed_rows_with_markdown
+FAILED tests/test_claude_main_display.py::test_without_placed_rows_the_log_fallback_remains
+FAILED tests/test_claude_marketplace_plugin.py::test_configuration_write_registers_graftling_and_drops_its_old_agents_entry
+FAILED tests/test_claude_marketplace_plugin.py::test_host_plugin_handles_only_its_servers_tools[graphtraj]
+FAILED tests/test_claude_marketplace_plugin.py::test_host_plugin_handles_only_its_servers_tools[None]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[ancestor]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[default]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[descendant]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[foreign]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[same]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[set]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[sibling]
+FAILED tests/test_claude_marketplace_plugin.py::test_plugin_mod_uses_plugin_tool_names_and_its_python[without]
+FAILED tests/test_codex_tool_reclaim_462.py::test_a_slow_reclaim_does_not_delay_the_end
+FAILED tests/test_codex_tool_reclaim_462.py::test_normal_end_owner_stops_the_tool_the_service_left
+FAILED tests/test_codex_tool_reclaim_462.py::test_owner_killed_then_reconciliation_stops_the_tool
+## the three differing codex tests re-run alone, twice on each: base 3 passed, 3 passed; candidate 3 passed, 3 passed

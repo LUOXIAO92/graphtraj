@@ -1,9 +1,9 @@
-$ zsh steps.zsh F-untimed   (rehearsal 2026-11-29T22:15:57)
+$ zsh steps.zsh F-untimed   (rehearsal 2026-11-29T22:29:29)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [F] USER + Main. view full through the real MCP entry holds every Task of the copy. LOGIN: your Claude login. Dialog: none.
-USER: in the Claude Code Main in $TMPDIR/661r/graphtraj-661/proj (start it if none is open; the trust step must have run):
-  cd '$TMPDIR/661r/graphtraj-661/proj' && $TMPDIR/661r/bin/claude
+USER: in the Claude Code Main in $TMPDIR/661r2/graphtraj-661/proj (start it if none is open; the trust step must have run):
+  cd '$TMPDIR/661r2/graphtraj-661/proj' && $TMPDIR/661r2/bin/claude
 Then type exactly this ONE line and press Enter:
 
 Call the graphtraj tasks tool once with action "execute", feature "task_graph" and arguments {"view":"full"} passed inline (no arguments file). Use no other tool except loading that tool, and do not open any file the result is saved to. Then answer in one short line: done.
@@ -11,12 +11,13 @@ Call the graphtraj tasks tool once with action "execute", feature "task_graph" a
 Dialog: none expected (the graphtraj MCP entry and the tasks tool are pre-approved in the project's own
 settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends.
 This step waits up to 120 s for the call, its result and the answer in Claude Code's native transcript.
-stand-in turn F: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl
-22:16:04 a task_graph tool_use record has no parseable timestamp; judging now: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl record 13 tool_use toolu_1552f98d5300426096bfe9e5 timestamp None']
-FACT transcripts modified after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl']
-FACT task_graph tool_use records timed after the mark (22:15:58): 0 at []
-FACT task_graph tool_use WITHOUT a parseable timestamp (not counted): $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl record 13 tool_use toolu_1552f98d5300426096bfe9e5 timestamp None
-CHECK F: FAIL every task_graph tool_use record in these transcripts has a parseable timestamp
+stand-in turn F: $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl
+22:29:36 an assistant task_graph tool_use record has no parseable timestamp; judging now: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl record 21 (assistant) tool_use toolu_d0ec2b9da44345e580865f19 timestamp None']
+FACT transcripts modified after the mark: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl']
+FACT assistant task_graph tool_use records timed after the mark (22:29:29): 0 at []
+FACT other records mentioning task_graph in these files (any time; never calls; information only): 8 {'api-request-blob': 4, 'last-prompt': 4}
+FACT assistant task_graph tool_use WITHOUT a parseable timestamp (not counted): $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl record 21 (assistant) tool_use toolu_d0ec2b9da44345e580865f19 timestamp None
+CHECK F: FAIL every assistant task_graph tool_use record in these transcripts has a parseable timestamp
 CHECK F: FAIL exactly one task_graph call timed after the mark
 RESULT F FAIL
 STEP F verdict: FAIL

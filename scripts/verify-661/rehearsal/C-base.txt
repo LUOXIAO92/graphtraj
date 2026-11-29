@@ -1,10 +1,10 @@
-$ zsh steps.zsh C-base   (rehearsal 2026-11-29T22:15:37)
+$ zsh steps.zsh C-base   (rehearsal 2026-11-29T22:29:08)
 (rehearse.zsh: .mcp.json now names the BASE server $TMPDIR/old661-venv/bin/graphtraj-mcp)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [C] USER + Main. Default current view through the real MCP entry: size, ids, coarse nodes, history item. LOGIN: your Claude login. Dialog: none.
-USER: in the Claude Code Main in $TMPDIR/661r/graphtraj-661/proj (start it if none is open; the trust step must have run):
-  cd '$TMPDIR/661r/graphtraj-661/proj' && $TMPDIR/661r/bin/claude
+USER: in the Claude Code Main in $TMPDIR/661r2/graphtraj-661/proj (start it if none is open; the trust step must have run):
+  cd '$TMPDIR/661r2/graphtraj-661/proj' && $TMPDIR/661r2/bin/claude
 Then type exactly this ONE line and press Enter:
 
 Call the graphtraj tasks tool once with action "execute", feature "task_graph" and arguments {"view":"current","details":["660"]} passed inline (no arguments file). Use no other tool except loading that tool. Then answer in one short line: how many tasks it listed and whether the result was shown inline.
@@ -12,18 +12,19 @@ Call the graphtraj tasks tool once with action "execute", feature "task_graph" a
 Dialog: none expected (the graphtraj MCP entry and the tasks tool are pre-approved in the project's own
 settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends.
 This step waits up to 120 s for the call, its result and the answer in Claude Code's native transcript.
-stand-in turn C: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl
-22:15:43 the task_graph result and Main's answer are in the transcript
-FACT transcripts modified after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl']
-FACT task_graph tool_use records timed after the mark (22:15:37): 1 at ['22:15:41']
+stand-in turn C: $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl
+22:29:14 the task_graph result and Main's answer are in the transcript
+FACT transcripts modified after the mark: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl']
+FACT assistant task_graph tool_use records timed after the mark (22:29:08): 1 at ['22:29:12']
+FACT other records mentioning task_graph in these files (any time; never calls; information only): 2 {'api-request-blob': 1, 'last-prompt': 1}
 FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "current", "details": ["660"]}}
-FACT tool_result: 263 bytes as Claude Code recorded it | is_error False | over-limit notice: True | saved file named: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957/tool-results/toolu_77048bba51cb45148741ea41.txt']
-FACT document read from: the file Claude Code saved ($TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957/tool-results/toolu_77048bba51cb45148741ea41.txt)
+FACT tool_result: 265 bytes as Claude Code recorded it | is_error False | over-limit notice: True | saved file named: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce/tool-results/toolu_5c66c28f48f242aab8308ec7.txt']
+FACT document read from: the file Claude Code saved ($TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce/tool-results/toolu_5c66c28f48f242aab8308ec7.txt)
 FACT Main's answer: Stand-in answer: the call returned.
 FACT returned document: 162544 bytes as compact JSON | 137 tasks | view current | scope None
 FACT missing [] | unexpected ['88', '89', '90', '91', '92', '97', '98', '99', '100', '101', '102', '103', '104', '105', '106', '123', '124', '125', '126', '127', '147', '173', '174', '201', '225', '226', '236', '240', '241', '246', '252', '260', '268', '270', '275', '283', '309', '326', '327', '378', '396', '402', '404', '405', '406', '407', '409', '533', '534', '535', '536', '537', '538', '539', '542', '543', '547', '548', '549', '550', '557', '558', '560', '563', '564', '565', '566', '567', '568', '569', '570', '571', '572', '573', '574', '575', '576', '577', '578', '579', '580', '581', '582', '583', '584', '585', '586', '587', '588', '589', '590', '591', '592', '593', '594', '595', '596', '597', '598', '599', '600', '601', '602', '603', '604', '605', '606', '607', '612', '613', '614', '615', '616', '617', '618', '619', '620', '621', '622', '623', '624', '625', '626', '627', '628', '631', '641', '642', '646', '653', '654', '655', '656']
-FACT history: {} | expected 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
-CHECK C: PASS every task_graph tool_use record in these transcripts has a parseable timestamp
+FACT history: {} | expected 133 {'completed': 126, 'superseded': 2, 'cancelled': 5}
+CHECK C: PASS every assistant task_graph tool_use record in these transcripts has a parseable timestamp
 CHECK C: PASS exactly one task_graph call timed after the mark
 CHECK C: PASS arguments inline and exactly {"view": "current", "details": ["660"]}
 CHECK C: PASS the result is not an error and holds a task_graph document

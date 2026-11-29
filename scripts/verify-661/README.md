@@ -34,17 +34,27 @@ directories. Step 00 proves no ancestor of the project holds `.mcp.json`, `CLAUD
 | setup | Main | the state copy (counts equal), the expectation computed from the copy, `graphtraj task graph --view full` reads it, the MCP entry and pre-approval |
 | trust | USER | folder trust for ROOT/proj (one dialog) |
 | C | USER + Main | the real Main calls `task_graph {"view":"current","details":["660"]}` |
-| F | USER + Main | the same Main calls `task_graph {"view":"full"}` |
+| Cj | Main, read only | re-judges C's retained mark (`ROOT/marks/C.mark`) with this HEAD's judge; the USER types nothing; an earlier `judge-C.txt` is kept aside |
+| F | USER + Main | the same Main, in the same session, calls `task_graph {"view":"full"}` |
 | G / GR / SR / suite-base | Main | the full suite under TMPDIR outside the Harness, classified against Task 516's current definition (from its `task.yml` `current_definition`), as in 655 |
 | clean | Main | ROOT (venv, project, state copy) and `<Harness>/tmp/661` removed |
 
 C is judged from Claude Code's native transcript (`~/.claude/projects/<project slug>/<session>.jsonl`, read only).
-C and F run in the same Claude Code session, so F's transcript also holds C's call. The judge therefore counts a
-`mcp__graphtraj__tasks` tool_use with feature `task_graph` only when the record's own `timestamp` is after the
-step's mark. It also takes that call's tool_result and Main's answer up to the USER's next line. A candidate
-tool_use record without a parseable timestamp is never counted silently: it is printed as a FACT line, and the
-CHECK "every task_graph tool_use record ... has a parseable timestamp" FAILs. Exactly one call must be timed after
-the mark. Then the judge:
+A call is an `mcp__graphtraj__tasks` tool_use with feature `task_graph` in a main-chain record of type
+`assistant` (not `isSidechain`). Its result is the tool_result block with that id in a record of type `user`.
+
+Claude Code also writes records of other types that repeat the call, without a timestamp. The real C on
+14417762 showed an `api-request-blob` carrying the same tool_use id, written before the assistant record, and
+`last-prompt` records. These are never calls. One FACT line counts them, by type, for information only.
+
+C and F run in the same Claude Code session, so F's transcript also holds C's call. The judge therefore counts an
+assistant call only when its record's own `timestamp` is after the step's mark. It then takes that call's
+tool_result, and Main's answer up to the USER's next line.
+
+An assistant tool_use record without a parseable timestamp is never counted silently. It is printed as a FACT
+line, and the CHECK "every assistant task_graph tool_use record ... has a parseable timestamp" FAILs. `wait` ends
+early only for such an assistant record, never for other record types. Exactly one call must be timed after the
+mark. Then the judge:
 
 - reports the result bytes as Claude Code recorded them, the document bytes as compact JSON, and whether Claude
   Code showed the result inline or saved it to a file (CHECK: inline);
@@ -65,6 +75,17 @@ item.
 Evidence goes to the Task's `realhost/`: `00-claude-p.txt`, `setup.txt`, `judge-C.txt`, `C-document.json` (the
 returned current view), `judge-F.txt`, `F-task-ids.txt` and the G record. The home directory is shown as `~`.
 
+## Sequence after correction 2
+
+Main's real C on 14417762 FAILED in the judge, not in the product: it took the untimed `api-request-blob` copy
+of the call for a call. The USER's screen showed 4 Tasks, shown inline. src is unchanged, so 00, install, setup,
+trust and C are not repeated:
+
+1. `zsh scripts/verify-661/steps.zsh Cj`: Main, read only. It judges the C call already in the open session
+   against the retained mark. The USER types nothing.
+2. `zsh scripts/verify-661/steps.zsh F`: the USER types F's line in the SAME open Claude Code session.
+3. `TMPDIR=/tmp zsh scripts/verify-661/steps.zsh G`, then `clean`.
+
 ## The user's lines
 
 `trust`: `cd /private/tmp/graphtraj-661/proj && claude`, choose "Yes, proceed" in the folder-trust dialog, then
@@ -82,21 +103,29 @@ Expected dialogs in C and F: none. If a dialog appears, press Esc and tell Main 
 
 ## Rehearsal (Engineer, not evidence)
 
-`zsh scripts/verify-661/rehearse.zsh 00 install setup trust C-base C F F-untimed G SR clean`, run from an empty `$TMPDIR/661r`
-with `REHEARSE_BASE_MCP` naming the `graphtraj-mcp` of a venv that holds base `b14dd41a`. Each step runs through
+`zsh scripts/verify-661/rehearse.zsh 00 install setup trust C-base C Cj C-14417762 F F-untimed G SR clean`, run from
+an empty scratch directory (`REHEARSE_SCRATCH`, default `$TMPDIR/661r`; correction 2 used `$TMPDIR/661r2`) with
+`REHEARSE_BASE_MCP` naming the `graphtraj-mcp` of a venv that holds base `b14dd41a`. Each step runs through
 the same entry Main uses. `V661_*` variables point ROOT, records and Claude Code's home at the scratch directory,
 so every step prints REHEARSAL. The outputs are in `rehearsal/<step>.txt`.
 
 - The stand-in `claude` (`standin_claude.py`) answers 00's `claude -p`. For C and F it plays the USER: it starts
   the project's own `.mcp.json` server (the real candidate `graphtraj-mcp`), calls `task_graph` over MCP stdio and
   writes native-like transcript records with millisecond timestamps. Like the USER's one open session, every
-  turn (C-base, C, F, F-untimed) appends to ONE session transcript. A result over 100,000 characters is saved to
-  a `tool-results/` file with a notice.
-- In that shared file, C, F and F-untimed each count only the one call timed after their own mark.
-  `C-previous-judge.txt` reruns the judge of 977df7c2 (before correction 1) on C's mark in the same file. It
-  counts 4 calls and FAILs, which is the defect correction 1 fixes.
-- `F-untimed`: the stand-in writes F's tool_use record without a timestamp. The judge names that record in a
-  FACT line and FAILs.
+  turn (C-base, C, F, F-untimed) appends to ONE session transcript. Each turn also writes, without a
+  timestamp, an `api-request-blob` carrying the same tool_use (before the assistant record) and a `last-prompt`
+  record, as the real session did. A result over 100,000 characters is saved to a `tool-results/` file with a
+  notice.
+- In that shared file, C, F and F-untimed each count only the one assistant call timed after their own mark.
+  The other-type records are counted in a FACT line: 4 for C, 6 for F.
+- `Cj` re-judges C's retained mark and PASSes. It keeps the earlier `judge-C.txt` aside and points to F in the
+  same session.
+- `C-14417762` runs correction 1's judge, the one Main's real C ran, on C's mark in this layout. It takes the
+  untimed `api-request-blob` copies for calls and FAILs, as the real C did. Correction 1's
+  `C-previous-judge.txt` (977df7c2's judge counting 4 calls) is no longer kept; its defect stays fixed.
+- `F-untimed`: the stand-in writes F's ASSISTANT tool_use record without a timestamp. The judge names that
+  record in a FACT line and FAILs. Its judge directory stays empty, so this case also shows that the evidence
+  copy is guarded: there is no `cp` usage error.
 - `C-base` points `.mcp.json` at the base server. The judge FAILS it: 162,544 bytes, 137 Tasks, saved to a file,
   no `history`. The candidate passes with 7,960 bytes, 4 Tasks, inline.
 - G ran real tests that use the repository fixtures through the same entry: `-k 'test_current_view or

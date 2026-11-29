@@ -1,9 +1,9 @@
-$ zsh steps.zsh trust   (rehearsal 2026-11-29T22:15:37)
+$ zsh steps.zsh trust   (rehearsal 2026-11-29T22:29:08)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
-== [trust] USER, once for $TMPDIR/661r/graphtraj-661/proj (Main cannot: it needs a terminal and a dialog). In a plain macOS Terminal:
-  cd '$TMPDIR/661r/graphtraj-661/proj' && $TMPDIR/661r/bin/claude
-ONE dialog: 'Do you trust the files in this folder?' naming $TMPDIR/661r/graphtraj-661/proj. Choose 'Yes, proceed'.
+== [trust] USER, once for $TMPDIR/661r2/graphtraj-661/proj (Main cannot: it needs a terminal and a dialog). In a plain macOS Terminal:
+  cd '$TMPDIR/661r2/graphtraj-661/proj' && $TMPDIR/661r2/bin/claude
+ONE dialog: 'Do you trust the files in this folder?' naming $TMPDIR/661r2/graphtraj-661/proj. Choose 'Yes, proceed'.
 (The project's graphtraj MCP entry is pre-approved in its own settings.local.json; no MCP dialog is expected.
  Any other dialog: press Esc and tell Main its title.) Then type /exit and press Enter. Send no message.
 STEP trust verdict: instructions printed (nothing was run)

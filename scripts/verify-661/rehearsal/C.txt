@@ -1,9 +1,9 @@
-$ zsh steps.zsh C   (rehearsal 2026-11-29T22:15:44)
+$ zsh steps.zsh C   (rehearsal 2026-11-29T22:29:15)
 credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
 REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
 == [C] USER + Main. Default current view through the real MCP entry: size, ids, coarse nodes, history item. LOGIN: your Claude login. Dialog: none.
-USER: in the Claude Code Main in $TMPDIR/661r/graphtraj-661/proj (start it if none is open; the trust step must have run):
-  cd '$TMPDIR/661r/graphtraj-661/proj' && $TMPDIR/661r/bin/claude
+USER: in the Claude Code Main in $TMPDIR/661r2/graphtraj-661/proj (start it if none is open; the trust step must have run):
+  cd '$TMPDIR/661r2/graphtraj-661/proj' && $TMPDIR/661r2/bin/claude
 Then type exactly this ONE line and press Enter:
 
 Call the graphtraj tasks tool once with action "execute", feature "task_graph" and arguments {"view":"current","details":["660"]} passed inline (no arguments file). Use no other tool except loading that tool. Then answer in one short line: how many tasks it listed and whether the result was shown inline.
@@ -11,17 +11,18 @@ Call the graphtraj tasks tool once with action "execute", feature "task_graph" a
 Dialog: none expected (the graphtraj MCP entry and the tasks tool are pre-approved in the project's own
 settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends.
 This step waits up to 120 s for the call, its result and the answer in Claude Code's native transcript.
-stand-in turn C: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl
-22:15:50 the task_graph result and Main's answer are in the transcript
-FACT transcripts modified after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/594e7ec8-d248-44d7-9e7e-e8652446f957.jsonl']
-FACT task_graph tool_use records timed after the mark (22:15:44): 1 at ['22:15:48']
+stand-in turn C: $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl
+22:29:21 the task_graph result and Main's answer are in the transcript
+FACT transcripts modified after the mark: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl']
+FACT assistant task_graph tool_use records timed after the mark (22:29:15): 1 at ['22:29:19']
+FACT other records mentioning task_graph in these files (any time; never calls; information only): 4 {'api-request-blob': 2, 'last-prompt': 2}
 FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "current", "details": ["660"]}}
 FACT tool_result: 8074 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
 FACT document read from: tool_result inline
 FACT Main's answer: Stand-in answer: the call returned.
 FACT returned document: 7960 bytes as compact JSON | 4 tasks | view current | scope None
-FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."} | expected 133 {'completed': 126, 'superseded': 2, 'cancelled': 5}
-CHECK C: PASS every task_graph tool_use record in these transcripts has a parseable timestamp
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."} | expected 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+CHECK C: PASS every assistant task_graph tool_use record in these transcripts has a parseable timestamp
 CHECK C: PASS exactly one task_graph call timed after the mark
 CHECK C: PASS arguments inline and exactly {"view": "current", "details": ["660"]}
 CHECK C: PASS the result is not an error and holds a task_graph document

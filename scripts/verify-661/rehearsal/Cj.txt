@@ -1,0 +1,30 @@
+$ zsh steps.zsh Cj   (rehearsal 2026-11-29T22:29:21)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [Cj] Main, read only. Re-judges C's RETAINED mark ($TMPDIR/661r2/graphtraj-661/marks/C.mark) against the native transcript with this HEAD's judge: the C call already in the open session; the USER types nothing. No model request. Dialog: none. <10 s.
+C's mark: 2026-11-29 22:29:15 (kept; Cj never rewrites it)
+earlier judgement kept as $TMPDIR/661r2/out/judge-C-before-Cj-20261129T222921.txt
+FACT transcripts modified after the mark: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl']
+FACT assistant task_graph tool_use records timed after the mark (22:29:15): 1 at ['22:29:19']
+FACT other records mentioning task_graph in these files (any time; never calls; information only): 4 {'api-request-blob': 2, 'last-prompt': 2}
+FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "current", "details": ["660"]}}
+FACT tool_result: 8074 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT Main's answer: Stand-in answer: the call returned.
+FACT returned document: 7960 bytes as compact JSON | 4 tasks | view current | scope None
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."} | expected 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+CHECK C: PASS every assistant task_graph tool_use record in these transcripts has a parseable timestamp
+CHECK C: PASS exactly one task_graph call timed after the mark
+CHECK C: PASS arguments inline and exactly {"view": "current", "details": ["660"]}
+CHECK C: PASS the result is not an error and holds a task_graph document
+CHECK C: PASS Claude Code displayed the result inline (not saved to a file)
+CHECK C: PASS task ids equal the expectation from the copy: 4 (open 2, necessary inputs and summaries, coarse finished roots ['493'])
+CHECK C: PASS coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome
+CHECK C: PASS each coarse node carries the copy's title and status and its outcome (retired not completed)
+CHECK C: PASS no delivery, evidence_refs or progress on a coarse node
+CHECK C: PASS every other listed Task is a full entry (delivery, progress, folded, outcome)
+CHECK C: PASS one history item: count and per-outcome counts match the copy
+CHECK C: PASS details of 660 present
+RESULT C PASS
+STEP Cj verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-661/steps.zsh F   (then type F's line in the SAME open Claude Code session)

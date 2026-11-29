@@ -1,0 +1,25 @@
+$ zsh steps.zsh C-14417762   (rehearsal 2026-11-29T22:29:22)
+$ (14417762's x661.py) judge C <claude home> <proj> marks/C.mark
+FACT transcripts modified after the mark: ['$TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl']
+FACT task_graph tool_use records timed after the mark (22:29:15): 1 at ['22:29:19']
+FACT task_graph tool_use WITHOUT a parseable timestamp (not counted): $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl record 1 tool_use toolu_5c66c28f48f242aab8308ec7 timestamp None
+FACT task_graph tool_use WITHOUT a parseable timestamp (not counted): $TMPDIR/661r2/claude-home/projects/-private-tmp-claude-501-661r2-graphtraj-661-proj/bb569b83-8f2c-4cbf-9ba8-d1c854dd22ce.jsonl record 7 tool_use toolu_61782125666d4afd94e02c81 timestamp None
+FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "current", "details": ["660"]}}
+FACT tool_result: 8074 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT Main's answer: Stand-in answer: the call returned.
+FACT returned document: 7960 bytes as compact JSON | 4 tasks | view current | scope None
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."} | expected 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+CHECK C: FAIL every task_graph tool_use record in these transcripts has a parseable timestamp
+CHECK C: PASS exactly one task_graph call timed after the mark
+CHECK C: PASS arguments inline and exactly {"view": "current", "details": ["660"]}
+CHECK C: PASS the result is not an error and holds a task_graph document
+CHECK C: PASS Claude Code displayed the result inline (not saved to a file)
+CHECK C: PASS task ids equal the expectation from the copy: 4 (open 2, necessary inputs and summaries, coarse finished roots ['493'])
+CHECK C: PASS coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome
+CHECK C: PASS each coarse node carries the copy's title and status and its outcome (retired not completed)
+CHECK C: PASS no delivery, evidence_refs or progress on a coarse node
+CHECK C: PASS every other listed Task is a full entry (delivery, progress, folded, outcome)
+CHECK C: PASS one history item: count and per-outcome counts match the copy
+CHECK C: PASS details of 660 present
+RESULT C FAIL

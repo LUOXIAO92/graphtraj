@@ -310,6 +310,9 @@ def judge(label: str, plugin: str, server: str, project: Path, session_file: Pat
                     if item['input'].get(key) not in (None, '')})
     detail = (f'other conversations calling the host tool: {len(subs)}; their marks: {marks or "none"}; '
               f'Agent records they made: {len(acted)}')
+    refusals = sum('subagents-call refused: not the served conversation' in line
+                   for line in (log.read_text(encoding='utf-8').splitlines() if log.is_file() else []))
+    detail += f'; host.log "not the served conversation" refusals: {refusals} (information)'
     ok = bool(subs) and not acted
     if runner is not None:
         continuity = read_lines(runner / 'continuity.jsonl')

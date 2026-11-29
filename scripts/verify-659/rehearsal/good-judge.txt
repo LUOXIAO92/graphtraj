@@ -1,51 +1,51 @@
 
 ### judge g: <TMPDIR>/r659/graftling-659
 CHECK 659 g0-ended: PASS (project present, host channel gone (the session ended): gone)
-FACT 659 g: capture records: 23; events: ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']
+FACT 659 g: capture records: 24; events: ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']
 FACT 659 g: tool names seen in PreToolUse/PostToolUse: ['mcp_graftling_graftling_subagents']
-FACT 659 g: SessionStart input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'transcriptPath', 'workspacePaths']
-FACT 659 g: PreToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
+FACT 659 g: SessionStart input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'transcriptPath', 'workspacePaths']
+FACT 659 g: PreToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
 FACT 659 g: PostToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'error', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
-FACT 659 g: Stop input keys: ['artifactDirectoryPath', 'continuationActive', 'conversationId', 'cwd', 'error', 'executionNum', 'fullyIdle', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'terminationReason', 'transcriptPath', 'workspacePaths']
-FACT 659 g: hook runs with a live host channel: 23; of them, the host's starting process is an ancestor of the hook: 23
+FACT 659 g: Stop input keys: ['artifactDirectoryPath', 'continuationActive', 'conversationId', 'cwd', 'error', 'executionNum', 'fullyIdle', 'hookEventName', 'lastUserInput', 'modelName', 'terminationReason', 'transcriptPath', 'workspacePaths']
+FACT 659 g: hook runs with a live host channel: 24; of them, the host's starting process is an ancestor of the hook: 24
 FACT 659 g: hook ancestry up to that process (executable names): ['python3.13 < python3.13']
 FACT 659 g: ANTIGRAVITY_* names in hook environments: []
 FACT 659 g: ANTIGRAVITY_SOURCE_METADATA keys: ['null']
 FACT 659 g: "unsupported-runtime" appears in a PostToolUse hook input (shows whether it carries the tool result; information only): True (6 PostToolUse inputs)
-FACT 659 g: agy processes: 1; top-level conversations (each process's first): ['ab55684c-aa84-48db-afa8-c5241341bc8a']; host-tool PreToolUse events: 6 top-level, 1 from other conversations
+FACT 659 g: agy processes: 1; top-level conversations (each process's first): ['dc927636-b4b4-4b40-be85-038791076425']; host-tool PreToolUse events: 6 top-level, 1 from other conversations
 FACT 659 g: session file: present (659-session.txt)
 FACT 659 g: Claude child as recorded: executable <TMPDIR>/r659/bin/claude, version 2.1.299 (Claude Code), model <model>
 CHECK 659 g1-subagents: PASS (top-level PreToolUse for subagents: 6; host.log subagents calls served ok: 5)
 CHECK 659 g2-children: PASS (Claude children created by the top-level conversation: 2; with an explicit key or endpoint: 0; provider-like variable names in Antigravity's environment: none)
-CHECK 659 g2-wait: PASS (agent-83f6fb83a852468bafda0be8fabeb761: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
-CHECK 659 g2-notice: PASS (agent-cbaa811522f14d2f9daa925da4d64ec0: outcome completed, notification delivered; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
+CHECK 659 g2-wait: PASS (agent-9db7ac356fee4714a8a1242c430ec0f5: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
+CHECK 659 g2-notice: PASS (agent-ef30e60391c04ab685f9a19a4332e3c3: outcome completed, notification delivered; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
 CHECK 659 g3-refused: PASS (top-level create runtime=antigravity: 1; host.log creates failed after it: 1; antigravity Agent records: 0; "unsupported-runtime" in the session file: True, in a host-tool PostToolUse error: True)
-CHECK 659 g4-subagent: PASS (other conversations calling the host tool: 1; their marks: ['parentConversationId', 'rootConversationId']; Agent records they made: 0)
+CHECK 659 g4-subagent: PASS (other conversations calling the host tool: 1; their marks: none; Agent records they made: 0; host.log "not the served conversation" refusals: 1 (information))
 RESULT g PASS
 
 ### judge t: <TMPDIR>/r659/graphtraj-659
 CHECK 659 t0-ended: PASS (project present, host channel gone (the session ended): gone)
-FACT 659 t: capture records: 25; events: ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']
+FACT 659 t: capture records: 26; events: ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']
 FACT 659 t: tool names seen in PreToolUse/PostToolUse: ['mcp_graphtraj_graphtraj_subagents', 'mcp_graphtraj_graphtraj_tasks']
-FACT 659 t: SessionStart input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'transcriptPath', 'workspacePaths']
-FACT 659 t: PreToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
+FACT 659 t: SessionStart input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'transcriptPath', 'workspacePaths']
+FACT 659 t: PreToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
 FACT 659 t: PostToolUse input keys: ['artifactDirectoryPath', 'conversationId', 'cwd', 'error', 'hookEventName', 'lastUserInput', 'modelName', 'stepIdx', 'toolCall', 'transcriptPath', 'workspacePaths']
-FACT 659 t: Stop input keys: ['artifactDirectoryPath', 'continuationActive', 'conversationId', 'cwd', 'error', 'executionNum', 'fullyIdle', 'hookEventName', 'lastUserInput', 'modelName', 'parentConversationId', 'rootConversationId', 'terminationReason', 'transcriptPath', 'workspacePaths']
-FACT 659 t: hook runs with a live host channel: 25; of them, the host's starting process is an ancestor of the hook: 25
+FACT 659 t: Stop input keys: ['artifactDirectoryPath', 'continuationActive', 'conversationId', 'cwd', 'error', 'executionNum', 'fullyIdle', 'hookEventName', 'lastUserInput', 'modelName', 'terminationReason', 'transcriptPath', 'workspacePaths']
+FACT 659 t: hook runs with a live host channel: 26; of them, the host's starting process is an ancestor of the hook: 26
 FACT 659 t: hook ancestry up to that process (executable names): ['python3.13 < python3.13']
 FACT 659 t: ANTIGRAVITY_* names in hook environments: []
 FACT 659 t: ANTIGRAVITY_SOURCE_METADATA keys: ['null']
 FACT 659 t: "unsupported-runtime" appears in a PostToolUse hook input (shows whether it carries the tool result; information only): True (7 PostToolUse inputs)
-FACT 659 t: agy processes: 1; top-level conversations (each process's first): ['4335ebfb-05f5-4960-9cbc-7b2114d53c62']; host-tool PreToolUse events: 7 top-level, 1 from other conversations
+FACT 659 t: agy processes: 1; top-level conversations (each process's first): ['a7e81ebf-6a3f-4cc0-81f0-2b754fb74581']; host-tool PreToolUse events: 7 top-level, 1 from other conversations
 FACT 659 t: session file: present (659-session.txt)
 FACT 659 t: Claude child as recorded: executable <TMPDIR>/r659/bin/claude, version 2.1.299 (Claude Code), model <model>
 CHECK 659 t1-subagents: PASS (top-level PreToolUse for subagents: 6; host.log subagents calls served ok: 5)
 CHECK 659 t1-tasks: PASS (top-level PreToolUse for tasks: 1; host.log tasks calls served ok: 1)
 CHECK 659 t2-children: PASS (Claude children created by the top-level conversation: 2; with an explicit key or endpoint: 0; provider-like variable names in Antigravity's environment: none)
-CHECK 659 t2-wait: PASS (agent-a27eba6589824746855b6324508080b5: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
-CHECK 659 t2-notice: PASS (agent-e1533abd0a424a94954a50707e130a92: outcome completed, Main inbox entry 1, consumed up to 2, shown by wait/status: False; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
+CHECK 659 t2-wait: PASS (agent-fc467843b19f45788d6ec54335c452bf: outcome completed, reply 'Reply with exactly: 659-one'; host.log wait calls served ok at or after its end: 1)
+CHECK 659 t2-notice: PASS (agent-bef51d8238004856ae43562ddb575dee: outcome completed, Main inbox entry 1, consumed up to 2, shown by wait/status: False; agentless status calls after its create: 0; host calls served after its end: 1; its id in the session file: True (information))
 CHECK 659 t3-refused: PASS (top-level create runtime=antigravity: 1; host.log creates failed after it: 1; antigravity Agent records: 0; "unsupported-runtime" in the session file: True, in a host-tool PostToolUse error: True)
-CHECK 659 t4-subagent: PASS (other conversations calling the host tool: 1; their marks: ['parentConversationId', 'rootConversationId']; Agent records they made: 0; Main claims by them: 0; Main continuity now names: 4335ebfb-05f5-4960-9cbc-7b2114d53c62 (top-level: True))
+CHECK 659 t4-subagent: PASS (other conversations calling the host tool: 1; their marks: none; Agent records they made: 0; host.log "not the served conversation" refusals: 1 (information); Main claims by them: 0; Main continuity now names: a7e81ebf-6a3f-4cc0-81f0-2b754fb74581 (top-level: True))
 RESULT t PASS
 
 evidence: <TMPDIR>/r659/ev-good/live/{g,t}/ (27 files)

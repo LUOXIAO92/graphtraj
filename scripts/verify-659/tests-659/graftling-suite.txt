@@ -1,13 +1,15 @@
-# graftling macOS suite in the Engineer's sandbox, env -i, run in parallel; base = git archive 5bdcd37 + tests/test_antigravity_agy_659.py, candidate = eead6ddc
-base: 21 failed, 898 passed, 178 skipped in 237.11s (0:03:57)
-candidate: 17 failed, 902 passed, 178 skipped in 221.81s (0:03:41)
+# graftling macOS suite in the Engineer's sandbox, env -i, base and candidate run in parallel; base = git archive 5bdcd37 + tests/test_antigravity_agy_659.py (as of 75f2b6da), candidate = 75f2b6da
+base: 22 failed, 899 passed, 178 skipped in 239.08s (0:03:59)
+candidate: 18 failed, 903 passed, 178 skipped in 223.94s (0:03:43)
 ## FAILED/ERROR only in candidate
 FAILED tests/test_codex_child_interpreter_shutdown_473.py::test_child_ends_completed_after_the_owner_main_thread_returns
+FAILED tests/test_codex_tool_reclaim_462.py::test_reclaim_runs_when_the_interpreter_refuses_new_threads
 ## only in base
+FAILED tests/test_antigravity_agy_659.py::test_a_native_subagent_without_any_parent_marker_is_denied_and_never_served
 FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
+FAILED tests/test_antigravity_agy_659.py::test_only_the_first_conversation_of_the_agy_session_is_served
 FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
 FAILED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
-FAILED tests/test_codex_tool_reclaim_462.py::test_reclaim_runs_when_the_interpreter_refuses_new_threads
 FAILED tests/test_codex_windows_639.py::test_codex_child_tool_end_stop_and_takeover
 ## in both (sandbox limits, unchanged)
 FAILED tests/test_claude_main_display.py::test_sent_and_received_messages_are_placed_rows_with_markdown

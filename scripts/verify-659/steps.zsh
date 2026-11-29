@@ -2,7 +2,8 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 659 Main-run steps: prepare, and afterwards judge, the real acceptance of Google Antigravity's two hosts in the
 # user's OWN interactive `agy` CLI session: graftling's independent host (graftling GNEW = 657's host on dev GBASE plus
-# 659's fix for agy's toolSummary, from graftling-659.bundle next to this file) and
+# 659's two fixes, GPREV for agy's toolSummary and GNEW serving only the agy session's first conversation, from
+# graftling-659.bundle next to this file) and
 # GraphTraj's Main host (GraphTraj TCOMMIT, Task 658). The user's session itself is in README.md ("The user's
 # session"); setup prints it with the real paths.
 # RED LINE (spec D1.3): nothing here starts Antigravity or a session of it. No step runs `agy` or any subcommand of
@@ -49,8 +50,8 @@
 # Evidence: scripts/verify-659/evidence/ (git-ignored by scripts/verify-659/.gitignore); no tracked file changes.
 # Rehearsal knobs (Engineer only; Main leaves them unset): V659_G (graftling repository), V659_ROOT (venv root),
 # V659_PG, V659_PT (the projects), V659_EVIDENCE (evidence root), V659_DEPS (a directory holding the dependencies,
-# used offline through a .pth file instead of PyPI), V659_GRAFTLING=base (install GBASE instead of the bundle's GNEW,
-# to reproduce the first real session's failure).
+# used offline through a .pth file instead of PyPI), V659_GRAFTLING=base|prev (install GBASE, which the
+# first real session ran, or GPREV, which serves a native subagent, instead of the bundle's GNEW).
 # No zsh special parameter name is used as a variable (path is used only as zsh's PATH array).
 emulate -L zsh
 setopt pipe_fail no_unset extended_glob
@@ -66,12 +67,14 @@ CONDA=$HOME/miniconda3/bin/python3.13               # builds the wheels and crea
 [[ -x $CONDA ]] || CONDA=/usr/bin/python3
 G=${V659_G:-$H/graftling}
 GBASE=5bdcd37a3f5aa65caa691ebea27af26593dc4a0a      # graftling dev: 657's Antigravity host
-GNEW=eead6ddcc6aba5f175407305a54e2320929e0aeb       # 659's fix (agy's toolSummary), parent GBASE, in BUNDLE
+GPREV=eead6ddcc6aba5f175407305a54e2320929e0aeb      # 659's first fix (agy's toolSummary), parent GBASE
+GNEW=75f2b6daf7a2bf22e4e8d828c278c7f5da52fc7b       # 659's second fix (one served conversation), parent GPREV; BUNDLE's head
 GBRANCH=agent/659-antigravity-host-real-acceptance
 BUNDLE=$SD/graftling-659.bundle
-BSHA=5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746
+BSHA=0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747
 GCOMMIT=$GNEW                                       # what setup installs
 [[ ${V659_GRAFTLING:-} == base ]] && GCOMMIT=$GBASE # rehearsal only: the graftling the first real session ran
+[[ ${V659_GRAFTLING:-} == prev ]] && GCOMMIT=$GPREV # rehearsal only: toolSummary fixed, native subagent served
 TCOMMIT=656cd373d8bfaa0083397be844718a4bc54131c5    # GraphTraj dev: 658's Antigravity Main host (657 at f33d8ba3)
 ROOT=${V659_ROOT:-$H/tmp/659}
 VENV=$ROOT/venv
@@ -124,7 +127,7 @@ preflight() {
   [[ $v == $BSHA ]] && gg -C $G bundle verify -q $BUNDLE >/dev/null 2>&1 \
     && [[ $(gg bundle list-heads $BUNDLE 2>/dev/null) == "$GNEW refs/heads/$GBRANCH" ]]; r=$?
   ck $r preflight-bundle "${BUNDLE:t} sha256 $v (expected $BSHA), verifies against $G (needs $GBASE), head $GNEW $GBRANCH"; (( fails += r ))
-  [[ $GCOMMIT == $GNEW ]] || print -r -- "  REHEARSAL: V659_GRAFTLING=base, setup installs graftling $GBASE instead of the bundle's $GNEW"
+  [[ $GCOMMIT == $GNEW ]] || print -r -- "  REHEARSAL: V659_GRAFTLING=${V659_GRAFTLING:-}, setup installs graftling $GCOMMIT instead of the bundle's $GNEW"
   [[ $(gg -C $WT cat-file -t $TCOMMIT 2>/dev/null) == commit ]]; r=$?
   ck $r preflight-graphtraj "GraphTraj $TCOMMIT: $(gg -C $WT log -1 --format=%s $TCOMMIT 2>/dev/null | cut -c1-90)"; (( fails += r ))
   print -r -- "  (this Worktree's HEAD $(gg -C $WT rev-parse --short HEAD); src/ and pyproject.toml changed since $TCOMMIT: $(gg -C $WT diff --name-only $TCOMMIT HEAD -- src pyproject.toml | wc -l | tr -d ' ') files; setup installs $TCOMMIT itself)"
@@ -171,8 +174,8 @@ setup)
   gg clone -q --bare --shared --template= $G $ROOT/graftling.git \
     && gg -C $ROOT/graftling.git fetch -q $BUNDLE "refs/heads/${GBRANCH}:refs/heads/${GBRANCH}"; r=$?
   [[ $r == 0 && $(gg -C $ROOT/graftling.git rev-parse "refs/heads/$GBRANCH" 2>/dev/null) == $GNEW \
-     && $(gg -C $ROOT/graftling.git rev-parse "$GNEW^" 2>/dev/null) == $GBASE ]]; r=$?
-  ck $r setup-bundle "bundle fetched into $ROOT/graftling.git: $GBRANCH = $GNEW, parent $GBASE"; (( fails += r ))
+     && $(gg -C $ROOT/graftling.git rev-list "$GBASE..$GNEW" 2>/dev/null | tr '\n' ' ') == "$GNEW $GPREV " ]]; r=$?
+  ck $r setup-bundle "bundle fetched into $ROOT/graftling.git: $GBRANCH = $GNEW; $GBASE..$GNEW is exactly $GPREV, $GNEW"; (( fails += r ))
   gg -C $ROOT/graftling.git archive $GCOMMIT | tar -x -C $ROOT/src-graftling && gg -C $WT archive $TCOMMIT | tar -x -C $ROOT/src-graphtraj; r=$?
   ck $r setup-sources "git archive of graftling $GCOMMIT and GraphTraj $TCOMMIT into $ROOT"; (( fails += r ))
   for v in $ROOT/src-graftling $ROOT/src-graphtraj; do

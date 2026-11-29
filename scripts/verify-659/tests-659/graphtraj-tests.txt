@@ -1,2 +1,3 @@
-graftling tb (tb = 5bdcd37, tc = eead6ddc): 84 passed in 12.78s
-graftling tc (tb = 5bdcd37, tc = eead6ddc): 84 passed in 12.93s
+graftling eead6ddc: FAILED tests/test_antigravity_subagent_659.py::test_a_native_subagent_cannot_be_served_or_claim_main
+graftling eead6ddc: 1 failed, 84 passed in 14.16s
+graftling 75f2b6da: 85 passed in 14.54s

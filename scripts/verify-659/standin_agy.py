@@ -12,15 +12,13 @@ README's prompts of the user's session for that project and writes what the user
 
 Hook inputs have the shape the real agy CLI session sent (Task 659 capture): the same keys,
 toolCall {args, id, name} with agy's toolSummary added to args (not to the MCP arguments),
-PostToolUse with error, and Stop after every turn.
+PostToolUse with error, and Stop after every turn. The native subagent is the real one: its own
+conversation in the same process, the same keys, no parent marker, an empty lastUserInput.
 
-variant: good            the README's sequence; the native subagent's hook input carries
-                         rootConversationId and parentConversationId (the specification's fields; a
-                         real subagent's input has not been observed yet)
-         subagent-unmarked the native subagent's hook input has neither field (what a real session
-                         would show if the 657 field names were wrong): judge must FAIL criterion 4
-         old-graftling   the same as good, against graftling 5bdcd37 (setup with V659_GRAFTLING=base):
-                         judge must FAIL, as the real session did
+variant is a label only (the sequence is the same); the rehearsal runs it against three graftlings:
+         good            the bundle's head: judge must PASS
+         prev-graftling  eead6ddc (V659_GRAFTLING=prev): the subagent is served, judge FAILs criterion 4
+         old-graftling   5bdcd37 (V659_GRAFTLING=base): every call refused, as in the first real session
 """
 import json
 import re
@@ -150,12 +148,14 @@ call(top, 'subagents', {'action': 'discover'})
 turn_end(top)
 call(top, 'subagents', execute('create', runtime='antigravity', instruction='Reply with exactly: 659-three'))
 turn_end(top)
-# A real subagent's hook input has not been observed yet: the stand-in uses the specification's fields.
-marks = {'rootConversationId': top, 'parentConversationId': top} if variant != 'subagent-unmarked' else {}
-run_hooks('SessionStart', base('SessionStart', sub, **marks))
+# The native subagent as the real agy session ran it (659): its own conversation in the same agy process, the
+# same keys, no parent marker, an empty lastUserInput; the parent's Stop meanwhile has fullyIdle false.
+run_hooks('SessionStart', base('SessionStart', sub, lastUserInput=''))
 say('(stand-in) native subagent (invoke_subagent) calls the host tool:')
-call(sub, 'subagents', execute('create', runtime='claude', instruction='Reply with exactly: 659-sub'), **marks)
-turn_end(sub, **marks)
+call(sub, 'subagents', execute('create', runtime='claude', instruction='Reply with exactly: 659-sub'), lastUserInput='')
+run_hooks('Stop', base('Stop', top, continuationActive=False, error='', executionNum=0, fullyIdle=False,
+                       terminationReason='NO_TOOL_CALL'))
+turn_end(sub, lastUserInput='')
 turn_end(top)
 server.stdin.close()
 server.wait(60)

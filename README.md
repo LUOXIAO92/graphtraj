@@ -427,8 +427,13 @@ enabled. The model sees `mcp_graphtraj_graphtraj_subagents` and
 Each call is served only for the top-level conversation whose `PreToolUse`
 hook prepared that exact call, and a hook is accepted only from the
 Antigravity process that started the server, not from a model's tool call
-(`run_command`) or a child Agent. An Antigravity subagent (`invoke_subagent`,
-`/swarm`) is denied at `PreToolUse` and never becomes Main. A call no hook
+(`run_command`) or a child Agent. The host serves only the first conversation
+of its agy session: the first whose `SessionStart` reached it with your prompt.
+Real agy gives a native subagent (`invoke_subagent`, `/swarm`) no parent marker,
+the same hook input and the same agy process, so every other conversation is
+denied at `PreToolUse` and never becomes Main. That includes a second
+conversation of your own in the same agy session: exit agy and start it again.
+A call no hook
 prepared fails with `authority-denied`; before any hook reached the host its
 message names workspace trust and the plugin. That message names graftling's
 default log location; this host's log is `.graphtraj/antigravity-host/host.log`.
@@ -456,17 +461,22 @@ SIGINT or SIGTERM, the host stops what it runs within 10 seconds and logs
 removes Antigravity's own `ANTIGRAVITY_*` variables from its environment when
 it starts, so nothing it starts inherits one.
 
-Taken from Antigravity's documentation or the specification and not yet
-confirmed by a real session (graftling's `docs/install/antigravity.md`, *What a
-real session must confirm*): the plugin layout under `.agents/plugins/`, shared
-by the three clients; the `mcp_config.json` and `hooks.json` formats; that a
-plugin's server is named `<plugin>_<server>` and an eager tool
-`mcp_<server name>_<tool>`; the hook input (`conversationId`,
-`workspacePaths`, `toolCall`) and output (`decision` `allow`/`deny`); that the
-hook's `args` equal the MCP call's arguments; that the process starting the MCP
-server also runs the hooks; `rootConversationId` and `parentConversationId` in a
-subagent's hook input; the `ANTIGRAVITY_*` variables; that `trustedWorkspaces`
-gates a workspace's hooks; and whether this MCP client declares elicitation.
+What a real agy CLI session (Task 659, run against graftling's independent
+host) showed of the facts taken from Antigravity's documentation or the
+specification. The full list is graftling's `docs/install/antigravity.md`,
+*What a real session must confirm*.
+- Confirmed: the plugin layout under `.agents/plugins/`; the `mcp_config.json`
+  and `hooks.json` formats; the eager tool name `mcp_<plugin>_<server>_<tool>`;
+  the hook input fields (`conversationId`, `workspacePaths`, `toolCall`, and
+  more); that the process starting the MCP server also runs the hooks.
+- Contradicted: that the hook's `args` equal the MCP call's arguments (agy adds
+  `toolSummary`, which graftling now drops); and that a subagent's hook input
+  carries `rootConversationId` or `parentConversationId` (it carries no parent
+  marker, hence the first-conversation rule above).
+- Not observed yet: this GraphTraj host under a real agy; the 2.0 app and the
+  IDE; whether `allow` only defers to your approval policy; whether
+  `trustedWorkspaces` gates the hooks; whether this MCP client declares
+  elicitation.
 
 ### DSH as Main
 

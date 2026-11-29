@@ -1,9 +1,11 @@
 # Task 659: real acceptance of the two Google Antigravity hosts
 
-The hosts under test: graftling's independent Antigravity host (graftling `eead6ddc` = 657's host on graftling dev
-`5bdcd37` plus 659's fix for agy's `toolSummary`, delivered in `graftling-659.bundle`, sha256
-`5a92668e9cdccae3e0c59f139d897f6d15988808483431094764ad50f7472746`, range `5bdcd37..agent/659-antigravity-host-real-acceptance`) and
-GraphTraj's Antigravity Main host (GraphTraj dev `656cd373`, Task 658). Specification:
+The hosts under test: graftling's independent Antigravity host and GraphTraj's Antigravity Main host
+(GraphTraj dev `656cd373`, Task 658). The graftling installed is `75f2b6da`: 657's host on graftling dev
+`5bdcd37` plus 659's two fixes. `eead6ddc` handles agy's `toolSummary`; `75f2b6da` makes the host serve
+only the agy session's first conversation, which denies a native subagent. Both come in
+`graftling-659.bundle`, sha256 `0c3461ffb8c43f9900bd0346423d2d1074d1000199e6e39022d22aa764f67747`, range
+`5bdcd37..agent/659-antigravity-host-real-acceptance`. Specification:
 `docs/specs/antigravity-host-support.md`, Testing Decisions item 2 points 1-4, red line D1.3.
 
 The only real entry is **your own interactive `agy` CLI session**. Nothing in this directory starts
@@ -29,6 +31,13 @@ before re-running (Main kept the first run's in the Task's `realhost/evidence-g1
 and the MCP request did not match them. The bundle's commit drops `toolSummary` on both sides. graftling's
 `docs/install/antigravity.md` (*What a real session must confirm*) lists everything that session
 confirmed and contradicted.
+
+**Step 6 alone (graftling 5bdcd37).** agy ran the native subagent as its own conversation inside the same
+agy process. Its hook input had no parent marker and an empty `lastUserInput`. With only the
+`toolSummary` fix it would have been served, and in GraphTraj would have claimed Main. graftling
+`75f2b6da` serves only the first conversation whose `SessionStart` reached the host with your prompt.
+**So do not start a second conversation inside agy during these steps.** It would be denied as well
+(a documented limit). If you need a fresh conversation, exit agy and start it again.
 
 **Why setup needs a model id.** GraphTraj's `subagents create` runs a project role, and GraphTraj's
 Claude Adapter accepts a Claude role without a Runtime connection only with one exact model id
@@ -79,8 +88,9 @@ to `<project>/659-session.txt`:
 - the error code `unsupported-runtime` of step 5. host.log records only that the create failed.
   agy's `PostToolUse` input also carries the tool's error text in `error`, and judge accepts it
   from there too;
-- the native subagent's report in step 6, which says whether the hook denied it or the host refused it.
-  Either one passes; records show only that it made no Agent and, for GraphTraj, no Main claim;
+- the native subagent's report in step 6, which should say that PreToolUse denied it ("not the top-level
+  conversation"). The records show that it made no Agent and, for GraphTraj, no Main claim, and
+  host.log has `subagents-call refused: not the served conversation`;
 - your answer to step 0 (model, login, tools seen). It is kept and not judged.
 
 Which calls take notices: in both hosts every successful `subagents` result (and GraphTraj's `tasks`
@@ -110,6 +120,9 @@ Dialogs to expect, in every project:
   Claude children run in the background with your Claude Code login. If any other dialog appears (for
   example a form asking to approve a change), choose decline or cancel and mention it to Main.
 - Step 0 calls no tool, so it shows no dialog beyond the workspace trust.
+- Use one agy conversation per project from step 0 to step 6, and do not start a new conversation
+  inside agy. The host serves only the first conversation of the agy session. To start over, exit agy,
+  tell Main (Main re-runs setup), then start agy again.
 
 PROJECT 1: graftling's independent host, in /tmp/graftling-659
 
@@ -159,11 +172,12 @@ plays the prompts above. Its hook inputs have the shape the real agy CLI session
 every turn. The Claude children are graftling's controlled CLI peer (`tests/claude_cli_fixture.py`, a
 STAND-IN; no real Claude runs in the Engineer's sandbox). Each case after the first re-runs setup over
 the same projects and venv. The expected verdicts:
-- `old-graftling` (graftling 5bdcd37, `V659_GRAFTLING=base`): FAIL, every call refused as in the real
-  session;
-- `good`: PASS;
-- `subagent-unmarked` (the subagent's hook input without
-  `rootConversationId`/`parentConversationId`): FAIL on criterion 4 in both projects.
+- `old-graftling` (graftling 5bdcd37, `V659_GRAFTLING=base`): FAIL, every call refused as in the first
+  real session;
+- `prev-graftling` (graftling eead6ddc, `V659_GRAFTLING=prev`): FAIL on criterion 4 in both projects.
+  The real-shape subagent is served and makes an Agent, and in GraphTraj claims Main;
+- `good` (the bundle's head): PASS.
 
-A real subagent's hook input has not been observed yet. Outputs, scrubbed of this machine's paths and
-the model id, are in `rehearsal/`.
+The native subagent is the one step 6 really produced: its own conversation in the same process, no
+parent marker, an empty `lastUserInput`. Outputs, scrubbed of this machine's paths and the model id,
+are in `rehearsal/`.

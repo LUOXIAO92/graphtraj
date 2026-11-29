@@ -1,4 +1,6 @@
-FAILED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
-FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
-FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
-3 failed in 1.28s
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_tool_summary_is_antigravitys_own_field
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_real_agy_call_is_associated_and_served
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_tool_summary_in_the_mcp_arguments_never_reaches_the_feature
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_a_native_subagent_without_any_parent_marker_is_denied_and_never_served
+graftling 5bdcd37: FAILED tests/test_antigravity_agy_659.py::test_only_the_first_conversation_of_the_agy_session_is_served
+graftling 5bdcd37: 5 failed, 33 passed in 10.64s

@@ -7,10 +7,10 @@
 #   old-graftling      graftling 5bdcd37 (V659_GRAFTLING=base), what the first real session ran
 #                                                                                   -> expected VERDICT FAIL
 #                      (every host call refused: no matching association, as in the real host.log)
-#   good               the bundle's graftling; the subagent's hook input carries
-#                      rootConversationId/parentConversationId                      -> expected VERDICT PASS
-#   subagent-unmarked  the same, but the subagent's hook input has neither field    -> expected VERDICT FAIL
-#                      (criterion 4 in both projects: the host serves the subagent as if it were the top level)
+#   prev-graftling     graftling eead6ddc (V659_GRAFTLING=prev): toolSummary fixed, but the real native subagent
+#                      (same agy process, no parent marker, empty lastUserInput) is served -> expected VERDICT FAIL
+#                      (criterion 4 in both projects; GraphTraj: the subagent claims Main continuity)
+#   good               the bundle's head 75f2b6da: the subagent is denied                -> expected VERDICT PASS
 # The Claude children are graftling's controlled CLI peer tests/claude_cli_fixture.py (a STAND-IN on PATH as
 # `claude`, with a scratch HOME). Dependencies come offline from <Harness>/.venv-runtime (V659_DEPS).
 # Outputs, scrubbed of this machine's paths and of the model id, go to rehearsal/.
@@ -39,9 +39,9 @@ run() {  # $1 = output name, rest = the step
   print -r -- "== $name: $(grep '^VERDICT ' $OUT/$name.txt | tail -1)"
 }
 run preflight preflight
-for case in old-graftling good subagent-unmarked; do
+for case in old-graftling prev-graftling good; do
   export V659_EVIDENCE=$SB/ev-$case
-  if [[ $case == old-graftling ]]; then export V659_GRAFTLING=base; else unset V659_GRAFTLING; fi
+  case $case in old-graftling) export V659_GRAFTLING=base ;; prev-graftling) export V659_GRAFTLING=prev ;; *) unset V659_GRAFTLING ;; esac
   run $case-setup setup $MODEL       # after the first case: a re-run over the marked projects and venv
   for label in g t; do
     if [[ $label == g ]]; then proj=$V659_PG plug=graftling; else proj=$V659_PT plug=graphtraj; fi

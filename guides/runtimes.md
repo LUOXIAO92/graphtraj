@@ -37,7 +37,7 @@ bypass the Runtime's filesystem restrictions.
 ## Where a Task member's child starts
 
 When a Task member calls `create` without `workspace`, the child starts in that
-member's Worktree across all four Runtimes, and both the result and launch
+member's Worktree across all four Runtimes, and both the result and the
 record report that path as `workspace`. Descendants inherit it and may only
 narrow it; the caller's working directory does not override it. Children of Main
 and Task-free Agents stay in the host's directory. If the member's record is

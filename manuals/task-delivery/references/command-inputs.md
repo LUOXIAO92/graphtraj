@@ -1,6 +1,6 @@
 # Delivery operation inputs
 
-Use MCP `subagents` / `tasks`, following the delivery guide. Inspect the target
+Use MCP `subagents` / `tasks`, following the delivery guide. Describe the selected
 feature with `schema: true`, then execute with structured arguments. The
 installed schema defines the supported fields: `subagents` handles Agent
 communication and execution, while `tasks` handles Task policy, participation
@@ -24,7 +24,7 @@ block-style YAML for fallback files.
 | Integrate / clean up | `task_integrate` / `cleanup` |
 
 Discover migration and host-maintenance capabilities when needed. An absent MCP
-feature justifies its public CLI fallback; all other operations stay on MCP.
+feature can justify its public CLI fallback; all other operations stay on MCP.
 
 ## Pass long arguments in a file
 

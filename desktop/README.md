@@ -41,7 +41,7 @@ npm exec -- install-electron
 npm start
 ```
 
-Pass `npm start -- --project=/absolute/project/path` to validate and open a
+Run `npm start -- --project=/absolute/project/path` to validate and open a
 specific project on launch; otherwise the app uses your saved selection.
 
 ## Projects and activity

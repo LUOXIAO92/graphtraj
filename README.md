@@ -1,8 +1,8 @@
 # GraphTraj
 
-GraphTraj coordinates Agent work in your project. It tracks which tasks need
-which results, runs the Agents you configure, and stores submitted versions,
-decisions and execution history together.
+GraphTraj coordinates Agent work in your own project. It tracks which tasks
+need which results, runs the Agents you configure, and keeps the submitted
+versions, decisions and execution history together.
 
 Use it when work spans multiple tasks or Agents and you need to track what is
 ready, what is blocked, and which results have been accepted and integrated.
@@ -128,7 +128,7 @@ not as the task's identity.
    integration satisfies dependencies and makes downstream work ready.
 
 GraphTraj keeps the original inputs, reports, native Session records and
-project event history so you can inspect or resume work at any point. Your
+project event history so you can inspect or continue work. Your
 project decides who validates and accepts results; not every kind of work
 needs a coding team or review pipeline.
 

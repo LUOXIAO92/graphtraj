@@ -74,8 +74,8 @@ The `graftling-dsh` bundle (Graftling's DSH host; see Graftling's
 [DSH note](https://github.com/LUOXIAO92/graftling/blob/main/docs/install/dsh.md))
 adds a Task-free `subagents` tool and its own children to a DSH session, with
 no `tasks` tool or GraphTraj Main integration. Because a GraphTraj Main already
-provides `subagents`, keep `graftling-dsh` out of profiles you launch as
-GraphTraj Main. Where you do want `graftling-dsh`, add it only from your one
+provides `subagents`, a profile you launch as GraphTraj Main does not need
+`graftling-dsh`. Where you do want `graftling-dsh`, add it only from your one
 Graftling installation (`dsh plugin add` on its `graftling/dsh` directory, as
 Graftling's DSH note explains); it starts its host on `<project>/.agents-control`
 (or `GRAFTLING_DATA_ROOT`) in every main Session.

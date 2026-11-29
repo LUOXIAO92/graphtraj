@@ -1,0 +1,6 @@
+.
+./g
+./g.before-<time>
+./setup-facts.txt
+./t
+./t.before-<time>

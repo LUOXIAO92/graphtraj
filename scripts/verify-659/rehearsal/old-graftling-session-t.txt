@@ -1,0 +1,16 @@
+(stand-in) tools listed by the server: ['subagents', 'tasks']
+> subagents {"action": "discover"}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> tasks {"action": "discover"}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-one"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-two"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "discover"}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "antigravity", "instruction": "Reply with exactly: 659-three"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}
+(stand-in) native subagent (invoke_subagent) calls the host tool:
+> subagents {"action": "execute", "feature": "create", "arguments": {"runtime": "claude", "instruction": "Reply with exactly: 659-sub"}}
+  {"error": {"code": "authority-denied", "message": "No matching current native call association. A call whose native call ended before it was served, or that came from another Session, is not executed; call it again."}}

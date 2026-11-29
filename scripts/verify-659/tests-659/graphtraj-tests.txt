@@ -1,0 +1,3 @@
+graftling 75f2b6da: FAILED tests/test_antigravity_subagent_659.py::test_a_sessionstart_that_never_reached_the_host_still_lets_main_in_and_keeps_the_subagent_out
+graftling 75f2b6da: 1 failed, 85 passed in 14.69s
+graftling ebf20b4e: 86 passed in 15.40s

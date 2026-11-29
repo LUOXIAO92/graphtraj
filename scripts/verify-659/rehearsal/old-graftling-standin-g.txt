@@ -1,0 +1,2 @@
+stand-in session (old-graftling) done: 14 lines, server exit 0
+EXIT 0

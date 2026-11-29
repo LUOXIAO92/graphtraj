@@ -1,0 +1,39 @@
+#!/bin/zsh
+# Engineer rehearsal of steps.zsh through the same entry Main uses (zsh steps.zsh <step>), from an empty directory,
+# without the user's Claude login. Every run sets V661_* variables, so each step prints REHEARSAL and is not
+# evidence. The stand-in `claude` (standin_claude.py) answers 00's `claude -p`; for C and F this script plays the
+# USER: after the step has taken its mark it runs `claude standin-turn <project> <step>`, which calls the real
+# candidate MCP server from the project's .mcp.json and writes native-like transcript records where the step reads.
+# Console output goes to rehearsal/<step>.txt with the temporary directory, this Worktree, the Harness and the home
+# directory replaced by $TMPDIR, <Worktree>, <Harness> and ~.
+# usage: zsh rehearse.zsh <step>...
+emulate -L zsh
+setopt pipe_fail
+SD=${0:A:h}
+WT=$(git -C $SD rev-parse --show-toplevel)
+H=${WT:h:h:h:h}
+CONDA=$HOME/miniconda3/bin/python3.13
+SCRATCH=${TMPDIR:-/tmp}/661r
+mkdir -p $SD/rehearsal $SCRATCH/bin
+print -r -- "#!/bin/sh
+STANDIN_HOME=$SCRATCH/claude-home exec $CONDA -I $SD/standin_claude.py \"\$@\"" > $SCRATCH/bin/claude
+chmod +x $SCRATCH/bin/claude
+export V661_ROOT=$SCRATCH/graphtraj-661 V661_T=$SCRATCH/T V661_OUT=$SCRATCH/out V661_CLAUDE=$SCRATCH/bin/claude
+export V661_CLAUDE_HOME=$SCRATCH/claude-home V661_NO_PS=1 V661_WAIT_S=${V661_WAIT_S:-120}
+export V661_PYTEST_ARGS=${V661_PYTEST_ARGS:-"-k 'test_current_view or test_hot_read_uses_the_index'"}
+T=${TMPDIR%/}
+user_types() {  # $1 step: the stand-in USER, after the step has taken its mark
+  sleep 4
+  env -i PATH=/usr/bin:/bin HOME=$HOME TMPDIR=${TMPDIR:-/tmp} LANG=en_US.UTF-8 $SCRATCH/bin/claude standin-turn $V661_ROOT/proj $1
+}
+local step; for step in "$@"; do
+  {
+    print -r -- "\$ zsh steps.zsh $step   (rehearsal $(date +%FT%T))"
+    case $step in
+      C|F) user_types $step & zsh $SD/steps.zsh $step 2>&1; wait ;;
+      *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
+    esac
+  } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$WT#<Worktree>#g" -e "s#$H#<Harness>#g" \
+          -e "s#$HOME#~#g" -e "s#${USER:-nobody}#<user>#g" \
+    | tee $SD/rehearsal/$step.txt
+done

@@ -1,0 +1,35 @@
+$ zsh steps.zsh G   (rehearsal 2026-11-29T21:43:45)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [G] Main. Full GraphTraj suite: HEAD 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f (editable) + graftling 84795a34af07b1ea62972cda3676b41b48bb5e48 (wheel), 6 shards. Waits for any other test run, then for its shards, then judges; LAST lines are the verdict. pytest temp under TMPDIR=$TMPDIR (outside the Harness). Dialog: none. No login. ~25-30 min.
+REHEARSAL: ps cannot list processes here; other-run check skipped (V661_NO_PS=1)
+pytest temp root: $TMPDIR/verify-661-G-20261129T214345 (TMPDIR=$TMPDIR, outside the Harness)
+launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+candidate: 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0)
+test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+REHEARSAL (not evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+REHEARSAL: extra pytest args after -- -rA: -k test_current_view or test_hot_read_uses_the_index
+record: $TMPDIR/661r/T/G-20261129T214345
+REHEARSAL: ps cannot list processes here; other-run check skipped (V661_NO_PS=1)
+21:43:49 started (6 shards; this step waits for them)
+21:43:52 ended: exit=1
+== [GR] read only: the newest G record judged (G runs this at its end; Main may rerun it).
+G record: $TMPDIR/661r/T/G-20261129T214345
+  run.txt: pytest temp root: $TMPDIR/verify-661-G-20261129T214345 (TMPDIR=$TMPDIR, outside the Harness)
+  run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)
+  run.txt: candidate: 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f | graftling wheel from git archive 84795a34af07b1ea62972cda3676b41b48bb5e48 (v0.12.0)
+  run.txt: test interpreter: click 8.2.1 | PyYAML 6.0.3 | websockets 16.1.1 | pytest 9.1.1 | graftling 0.12.0 | graphtraj 0.1.0
+  run.txt: REHEARSAL (not evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+  run.txt: REHEARSAL: extra pytest args after -- -rA: -k test_current_view or test_hot_read_uses_the_index
+shard totals:
+  3 passed, 554 deselected in 1.42s
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261125T162952.084209+0900.md
+  (no FAILED/ERROR lines)
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/661r/T/G-20261129T214345/shards/shard-0.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/661r/T/G-20261129T214345/shards/shard-1.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/661r/T/G-20261129T214345/shards/shard-2.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/661r/T/G-20261129T214345/shards/shard-3.log: exit 5
+  rehearsal filter, nothing collected: ABNORMAL $TMPDIR/661r/T/G-20261129T214345/shards/shard-4.log: exit 5
+
+RESULT 661 G: PASS | exit 1 | known non-blocking ids: 0 | NEW ids: 0 | REHEARSAL (not evidence)
+next: report RESULT 661 G (record $TMPDIR/661r/T/G-20261129T214345); then: zsh <Worktree>/scripts/verify-661/steps.zsh clean

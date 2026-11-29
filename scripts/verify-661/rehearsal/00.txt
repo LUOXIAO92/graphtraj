@@ -1,0 +1,25 @@
+$ zsh steps.zsh 00   (rehearsal 2026-11-29T21:43:14)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [00] Main. Preflight; creates $TMPDIR/661r/graphtraj-661; ONE one-line claude -p (no MCP, no tool). LOGIN: your Claude login. Dialog: none.
+zsh 5.9 runs <Worktree>/scripts/verify-661/steps.zsh
+candidate HEAD 9fe0dc2f2b990e44dcb104cabf4c4d939b2a411f (661: verify-661 steps (isolated Claude Code Main on a local copy of the Harness Task state)
+PASS: base GraphTraj b14dd41a is an ancestor of HEAD
+PASS: graftling v0.12.0 84795a34af07b1ea62972cda3676b41b48bb5e48 present in <Harness>/graftling (wheel source)
+PASS: no uncommitted change in src, tests, pyproject.toml, steps.zsh, x661.py
+PASS: TMPDIR=$TMPDIR is outside the Harness <Harness>
+PASS: ROOT $TMPDIR/661r/graphtraj-661 is outside the Harness
+ancestors of $TMPDIR/661r/graphtraj-661/proj: NONE hold .mcp.json, CLAUDE.md, CLAUDE.local.md, AGENTS.md, .claude
+PASS: no ancestor of $TMPDIR/661r/graphtraj-661/proj holds Claude Code instructions, MCP or .claude
+PASS: click present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: yaml present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: websockets present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: ~/miniconda3/bin/python3.13: Python 3.13.11
+PASS: claude: $TMPDIR/661r/bin/claude (0.0.0 (stand-in Claude Code))
+claude -p exit=0
+init: model claude-opus-5-5 | apiKeySource none | claude_code_version 0.0.0 (stand-in)
+answer: claude-opus-5-5; stand-in, no login | is_error False
+PASS: the Claude host answered (model and login above)
+writes: $TMPDIR/661r/graphtraj-661 and $TMPDIR/661r/out only. dialog: none.
+STEP 00 verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-661/steps.zsh install

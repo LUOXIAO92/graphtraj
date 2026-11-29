@@ -8,7 +8,7 @@
 # directory replaced by $TMPDIR, <Worktree>, <Harness> and ~.
 # usage: zsh rehearse.zsh <step>...
 emulate -L zsh
-setopt pipe_fail
+setopt pipe_fail no_bg_nice
 SD=${0:A:h}
 WT=$(git -C $SD rev-parse --show-toplevel)
 H=${WT:h:h:h:h}
@@ -31,9 +31,16 @@ local step; for step in "$@"; do
     print -r -- "\$ zsh steps.zsh $step   (rehearsal $(date +%FT%T))"
     case $step in
       C|F) user_types $step & zsh $SD/steps.zsh $step 2>&1; wait ;;
+      # The base code's MCP server (REHEARSE_BASE_MCP: graphtraj-mcp of a venv holding b14dd41a) answers C instead
+      # of the candidate's: the judge must FAIL. The project's .mcp.json is restored afterwards.
+      C-base) M=$V661_ROOT/proj/.mcp.json; cp $M $SCRATCH/mcp.json.saved
+              print -r -- "{\"mcpServers\": {\"graphtraj\": {\"command\": \"$REHEARSE_BASE_MCP\", \"args\": []}}}" > $M
+              print -r -- "(rehearse.zsh: .mcp.json now names the BASE server $REHEARSE_BASE_MCP)"
+              user_types C & zsh $SD/steps.zsh C 2>&1; wait; cp $SCRATCH/mcp.json.saved $M ;;
       *) zsh $SD/steps.zsh ${(z)step} 2>&1 ;;
     esac
   } | sed -e "s#/private$T#\$TMPDIR#g" -e "s#$T#\$TMPDIR#g" -e "s#$WT#<Worktree>#g" -e "s#$H#<Harness>#g" \
           -e "s#$HOME#~#g" -e "s#${USER:-nobody}#<user>#g" \
+          -e 's#(names only): .*#(names only): <names in the rehearsing environment, not recorded>#' \
     | tee $SD/rehearsal/$step.txt
 done

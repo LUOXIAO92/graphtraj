@@ -1,0 +1,8 @@
+$ zsh steps.zsh clean   (rehearsal 2026-11-29T21:43:52)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [clean] Main. Removes $TMPDIR/661r/graphtraj-661 (venv, project and its state copy) and $TMPDIR/661r/T (suite venvs and records); the evidence in $TMPDIR/661r/out stays.
+(type /exit in any Claude Code session still open in $TMPDIR/661r/graphtraj-661/proj first)
+removed: $TMPDIR/661r/graphtraj-661 $TMPDIR/661r/T
+STEP clean verdict: PASS
+next: report the step results to the Leader

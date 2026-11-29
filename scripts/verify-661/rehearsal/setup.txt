@@ -1,0 +1,18 @@
+$ zsh steps.zsh setup   (rehearsal 2026-11-29T21:43:20)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [setup] Main. $TMPDIR/661r/graphtraj-661/proj via public graphtraj setup; LOCAL COPY of the Harness Task state as its state; MCP entry. Dialog: none. No login.
+GraphTraj project setup complete.
+PASS: graphtraj setup created $TMPDIR/661r/graphtraj-661/proj/.graphtraj
+PASS: setup's empty state directory replaced by the copy
+Harness Task count at copy time: 568 | copied Tasks: 568 | Worldline shards: 53 | no task-index.json: True
+PASS: state copied; the copy's Task count equals the Harness count at copy time
+copy: 568 Tasks | open ['516', '661'] | listed ['493', '502', '516', '661'] | coarse ['493'] | history 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+PASS: the copy reads through the public CLI (568 Tasks in view full; index rebuilt)
+.mcp.json: graphtraj -> $TMPDIR/661r/graphtraj-661/venv/bin/graphtraj-mcp | permissions.allow ['mcp__graphtraj__tasks'] | enabledMcpjsonServers ['graphtraj']
+PASS: project .mcp.json and pre-approval written
+project settings: $TMPDIR/661r/graphtraj-661/proj/.claude/settings.local.json | claudeMdExcludes 7 | cc-plugin-agents-md@builtin: False
+The copy stays only in $TMPDIR/661r/graphtraj-661/proj/.graphtraj/state; clean removes it.
+writes: $TMPDIR/661r/graphtraj-661 and $TMPDIR/661r/out only. dialog: none.
+STEP setup verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-661/steps.zsh trust

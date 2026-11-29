@@ -1,0 +1,37 @@
+$ zsh steps.zsh C   (rehearsal 2026-11-29T21:43:31)
+credential scrub: removed from this script's environment (names only): <names in the rehearsing environment, not recorded>
+REHEARSAL (not acceptance evidence): V661_OUT V661_T V661_WAIT_S V661_ROOT V661_CLAUDE V661_NO_PS V661_PYTEST_ARGS V661_CLAUDE_HOME
+== [C] USER + Main. Default current view through the real MCP entry: size, ids, coarse nodes, history item. LOGIN: your Claude login. Dialog: none.
+USER: in the Claude Code Main in $TMPDIR/661r/graphtraj-661/proj (start it if none is open; the trust step must have run):
+  cd '$TMPDIR/661r/graphtraj-661/proj' && $TMPDIR/661r/bin/claude
+Then type exactly this ONE line and press Enter:
+
+Call the graphtraj tasks tool once with action "execute", feature "task_graph" and arguments {"view":"current","details":["660"]} passed inline (no arguments file). Use no other tool except loading that tool. Then answer in one short line: how many tasks it listed and whether the result was shown inline.
+
+Dialog: none expected (the graphtraj MCP entry and the tasks tool are pre-approved in the project's own
+settings). Any dialog: press Esc and tell Main its title. Type nothing else until this step ends.
+This step waits up to 120 s for the call, its result and the answer in Claude Code's native transcript.
+stand-in turn C: $TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/563b526d-096a-4869-9464-0a6253308f67.jsonl
+21:43:37 the task_graph result and Main's answer are in the transcript
+FACT transcripts after the mark: ['$TMPDIR/661r/claude-home/projects/-private-tmp-claude-501-661r-graphtraj-661-proj/563b526d-096a-4869-9464-0a6253308f67.jsonl']
+FACT task_graph calls after the mark: 1
+FACT tool_use mcp__graphtraj__tasks input {"action": "execute", "feature": "task_graph", "arguments": {"view": "current", "details": ["660"]}}
+FACT tool_result: 8074 bytes as Claude Code recorded it | is_error False | over-limit notice: False | saved file named: none
+FACT document read from: tool_result inline
+FACT Main's answer: Stand-in answer: the call returned.
+FACT returned document: 7960 bytes as compact JSON | 4 tasks | view current | scope None
+FACT history: {"tasks": 133, "outcomes": {"completed": 126, "cancelled": 5, "superseded": 2}, "hint": "Finished top-level Tasks unrelated to the shown work; view full or task_id lists them."} | expected 133 {'completed': 126, 'cancelled': 5, 'superseded': 2}
+CHECK C: PASS exactly one task_graph call after the mark
+CHECK C: PASS arguments inline and exactly {"view": "current", "details": ["660"]}
+CHECK C: PASS the result is not an error and holds a task_graph document
+CHECK C: PASS Claude Code displayed the result inline (not saved to a file)
+CHECK C: PASS task ids equal the expectation from the copy: 4 (open 2, necessary inputs and summaries, coarse finished roots ['493'])
+CHECK C: PASS coarse nodes are exactly the finished top-level Tasks the work reaches, with only task_id, title, status, outcome
+CHECK C: PASS each coarse node carries the copy's title and status and its outcome (retired not completed)
+CHECK C: PASS no delivery, evidence_refs or progress on a coarse node
+CHECK C: PASS every other listed Task is a full entry (delivery, progress, folded, outcome)
+CHECK C: PASS one history item: count and per-outcome counts match the copy
+CHECK C: PASS details of 660 present
+RESULT C PASS
+STEP C verdict: PASS
+next (paste): zsh <Worktree>/scripts/verify-661/steps.zsh F

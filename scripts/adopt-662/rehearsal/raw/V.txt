@@ -1,5 +1,5 @@
 graphtraj-0.1.0-py3-none-any.whl: OK
-product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+product guard: HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
 CHECK 662 V product guard: PASS
 CHECK 662 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (<SCRATCH>/scr/vvenv vs <SCRATCH>/scr/vvenv)
@@ -20,7 +20,7 @@ inputs (10): .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_
 ### the NEW wheel's Claude host configuration --write and Antigravity host configuration --write in <SCRATCH>/scr/vpredict
 CHECK 662 V Claude host configuration --write in the scratch project rc 0 (<SCRATCH>/out/raw/V-claude-configuration.txt): PASS
 CHECK 662 V Antigravity host configuration --project <scratch> --write rc 0 (<SCRATCH>/out/raw/V-ag-configuration.txt): PASS
-files in the scratch project after both writes (10); new ones: .agents/plugins/graphtraj/hooks.json .agents/plugins/graphtraj/mcp_config.json .agents/plugins/graphtraj/plugin.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/.claude-plugin/plugin.json .claude/skills/graphtraj-claude-host/hooks/hooks.json .claude/skills/graphtraj-claude-host/hooks/host_context.mjs .graphtraj/antigravity-host/config.json .graphtraj/claude-host/config.json .mcp.json
+files in the scratch project after both writes (10); new ones: none
 CHECK 662 V the prediction names no scratch path (all mapped back to <SCRATCH>/project and <SCRATCH>/project/.venv-runtime): PASS (none)
 
 ### THE FILES I WRITES (V's prediction against production now)

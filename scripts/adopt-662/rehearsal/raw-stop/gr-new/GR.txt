@@ -1,5 +1,5 @@
 G record: <SCRATCH>/g661-fixture
-product guard: HEAD f80b76dcec54ae3aeb3bdfd86dc5afac4db51539 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
+product guard: HEAD ac86d9e889e502b8d416d5e8bd28e7398ac0feb8 | TARGET 4c33c112 an ancestor: yes | changes since 4c33c112 outside scripts/adopt-662/: none | uncommitted (rehearsal outputs excepted): none
 CHECK 662 GR HEAD differs from TARGET 4c33c112 only under scripts/adopt-662/ (so the suite's candidate is the adopted product): PASS
   run.txt: pytest temp root: /private/tmp/verify-661-G-20261129T223510 (TMPDIR=/tmp, outside the Harness)
   run.txt: launch environment: PATH HOME USER TERM TMPDIR LANG only (clean(); no provider credential)

@@ -12,6 +12,6 @@ graphtraj direct_url: {"archive_info": {"hash": "sha256=9f01550665cf2bbfc333bee1
 graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
 CHECK 662 I0 graphtraj from 660's wheels-1cfc1a80 and graftling 0.12.0 from 660's wheel: PASS
 CHECK 662 I0 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
-MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T232346
+MOVED <SCRATCH>/scr/backup -> <SCRATCH>/scr/backup-run1-20261129T232613
 MOVED to <SCRATCH>/out/raw/run1/: R.txt
 CHECK 662 I0 backup and run1 records set aside; <SCRATCH>/scr/backup and the current I/R records are absent: PASS

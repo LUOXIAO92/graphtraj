@@ -150,10 +150,10 @@ rm -rf $SB $OUTD; mkdir -p $SB/stub $SB/projects/-fake $RAW $STOPS
   turn_end
   run $RAW Mr zsh $S Mr
   print "\n## STOP: Mr with the task_graph result SAVED to a file (FIXTURE transcript in its own projects directory; the notice ends with a period after the path)"
-  PS2=$SB/projects-saved/-fake; mkdir -p $PS2 $STOPS/mr-saved && cp -p $SB/projects/-fake/$MAINID.jsonl $PS2/ && cp -p $RAW/I-install-end.epoch $STOPS/mr-saved/ || exit 1
-  $CONDA -I -c 'import json, sys; p = sys.argv[1]; keep = [l for l in open(p) if "task_graph" not in l]; open(p, "w").writelines(keep)' $PS2/$MAINID.jsonl
-  cl $FRT/bin/python -I $SD/standin662.py $PS2/$MAINID.jsonl $MAINID $FH $FRT/bin/graphtraj-mcp saved $PS2/$MAINID
-  run $STOPS/mr-saved "STOP: Mr with the result saved to a file (expected FAIL)" env ADOPT662_PROJECTS=$PS2 zsh $S Mr
+  PSAVED=$SB/projects-saved/-fake; mkdir -p $PSAVED $STOPS/mr-saved && cp -p $SB/projects/-fake/$MAINID.jsonl $PSAVED/ && cp -p $RAW/I-install-end.epoch $STOPS/mr-saved/ || exit 1
+  $CONDA -I -c 'import json, sys; p = sys.argv[1]; keep = [l for l in open(p) if "task_graph" not in l]; open(p, "w").writelines(keep)' $PSAVED/$MAINID.jsonl
+  cl $FRT/bin/python -I $SD/standin662.py $PSAVED/$MAINID.jsonl $MAINID $FH $FRT/bin/graphtraj-mcp saved $PSAVED/$MAINID
+  run $STOPS/mr-saved "STOP: Mr with the result saved to a file (expected FAIL)" env ADOPT662_PROJECTS=$PSAVED zsh $S Mr
   print "\n## STOP: the pause changed (FIXTURE: user_pause {paused: false, revision: 2} written into a scratch copy's binding, restored after)"
   B=$(bind); cp -p $B/session.yml $SB/session.yml.keep
   $CONDA -I -c 'import sys; p = sys.argv[1]; t = open(p).read(); open(p, "w").write(t.replace("  paused: true\n  revision: 1", "  paused: false\n  revision: 2"))' $B/session.yml

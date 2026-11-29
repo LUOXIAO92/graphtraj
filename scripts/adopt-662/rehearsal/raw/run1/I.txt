@@ -3,12 +3,12 @@ guard: budget_idle_timer processes (NON-BLOCKING, never signalled): 0
 guard: zombies (information): 0
 guard: BLOCKING 0 (no process uses <SCRATCH>/project/.venv-runtime)
 members_idle [I]: no member execution is active: PASS
-I start 2026-11-29 23:23:36
+I start 2026-11-29 23:26:02
 other backups before the install (never written):
-  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962340 | entries 3
 CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
 the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
-CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
 
 ### backup: venv (manifest + cp -Rp), hook copy, entry files (mode 600), the Antigravity files, the tools R needs; COMPLETE marker
 manifest <SCRATCH>/scr/backup/venv.manifest: 1021 entries
@@ -36,7 +36,7 @@ Installing collected packages: graphtraj
       Successfully uninstalled graphtraj-0.1.0
 Successfully installed graphtraj-0.1.0
 CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
-graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+graphtraj direct_url: {"archive_info": {"hash": "sha256=46d65a59c728d2a615c61c6f991c61297bcf7977decff36a94e2eb722f3b4224", "hashes": {"sha256": "46d65a59c728d2a615c61c6f991c61297bcf7977decff36a94e2eb722f3b4224"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
 graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
 CHECK 662 I graphtraj direct_url is wheels-4c33c112: PASS
 graftling dist-info graftling-0.12.0.dist-info | RECORD beec11e8e619b611247600a0066b5721216313c3acc4cf3b1d04bbd99dd20214 | direct_url 2a8d0199a4c2b791fa1e5ee236f03c15c89148add2c58b0898c7229ad80d38cc | files 111 tree 65dfa2769808d2dc0c318973af702177c33fb4a60612f29e3a199790a36905da
@@ -88,5 +88,5 @@ CHECK 662 I no process started on <SCRATCH>/project/.venv-runtime during the ins
 the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
 CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
 other backups after the install:
-  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962195 | entries 3
+  I kept backup <SCRATCH>/project/tmp/653/backup: COMPLETE | top-level mtime 1795962340 | entries 3
 CHECK 662 I other backups under <SCRATCH>/project/tmp untouched: same presence, COMPLETE, mtime and entry count before and after: PASS

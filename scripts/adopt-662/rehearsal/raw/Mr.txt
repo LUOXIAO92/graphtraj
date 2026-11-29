@@ -1,5 +1,5 @@
 Main transcripts read: <SCRATCH>/projects/-fake/11111111-2222-3333-4444-555555555662.jsonl
-[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:23:37Z (1795962217)
+[Main 11111111-2222-3333-4444-555555555662] scanned 1 file(s); split: after 2026-11-29T14:26:04Z (1795962364)
 [Main 11111111-2222-3333-4444-555555555662] calls at or before the split (not judged): none
 [Main 11111111-2222-3333-4444-555555555662] undated calls (no record time in any file): none
 [Main 11111111-2222-3333-4444-555555555662] calls of mcp__graphtraj__subagents after the split: 1; ok 1; others: []
@@ -33,7 +33,7 @@ CHECK 662 Mr one history item: count and per-outcome counts match the state, hin
 RESULT 662 Mr task_graph: PASS
 CHECK 662 Mr the default task_graph view is 661's, small and shown inline (v662.py judge above): PASS
 the paused Stop hook since I's install end (expected: it ran, appended stop-events.jsonl, started no checker):
-Stop events since the mark: 1 (of 2; last at 1795962221.4535701) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
+Stop events since the mark: 1 (of 2; last at 1795962368.335823) | checker directories now: 1 (at 00: 1) | new checker directories: none | earlier checker directories modified since the mark (information: a stale check recorded as ended): 1 | skipped Stops of this Session since the mark: 0
 CHECK 662 Mr the Stop hook ran under the new install at a Main turn end (stop-events.jsonl) and, paused, started no checker (no new checks/<child>) and skipped none: PASS
 the Claude Main's binding <SCRATCH>/project/.graphtraj/runner/main-sessions/finalize_3470d2ef0101662714ce787970d84ba4938db2f8b3de7b5459b13115105f9132/session.yml now: user_pause={"paused": true, "revision": 1} summary_issue="661" | at 00: user_pause={"paused": true, "revision": 1} summary_issue="661"
 CHECK 662 Mr the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS

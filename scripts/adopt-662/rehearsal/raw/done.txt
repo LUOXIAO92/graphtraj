@@ -69,7 +69,7 @@ CHECK 662 Mpre G/GR passed (RESULT 662 G/GR: PASS | REUSED: Task 661's full suit
 CHECK 662 Mpre V passed: PASS
 CHECK 662 Mpre no member Worker or swarm batch runs, and nothing but the live Claude Main's own host uses production (a_guard): PASS
 CHECK 662 I other backups under <SCRATCH>/project/tmp as 00 listed them: PASS
-CHECK 662 I-before the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
+CHECK 662 I the Main's completion check is still PAUSED with 00's user_pause and summary_issue (unchanged): PASS
 CHECK 662 I entry and Antigravity files unchanged since V: PASS
 CHECK 662 I graftling unchanged since 00 (before the install): PASS
 CHECK 662 I one pip install of the graphtraj wheel (4c33c112): PASS
@@ -140,7 +140,7 @@ REPORT 662 V: 10 UNCHANGED, 0 CHANGED or NEW (I requires exactly this prediction
 
 ### production now
 graphtraj graftling: 0.1.0 0.12.0
-graphtraj direct_url: {"archive_info": {"hash": "sha256=65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b", "hashes": {"sha256": "65df36802297330b75f56df2b86a23959341e8e496baea6465fb3baf663f123b"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
+graphtraj direct_url: {"archive_info": {"hash": "sha256=46d65a59c728d2a615c61c6f991c61297bcf7977decff36a94e2eb722f3b4224", "hashes": {"sha256": "46d65a59c728d2a615c61c6f991c61297bcf7977decff36a94e2eb722f3b4224"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/662-production-adoption-661/adoption/wheels-4c33c112/graphtraj-0.1.0-py3-none-any.whl"}
 graftling 0.12.0 direct_url: {"archive_info": {"hash": "sha256=55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76", "hashes": {"sha256": "55d941007e026aa66f9cd48979976b31873a685548c04a6c1c18d69dc4eb4e76"}}, "url": "file://<SCRATCH>/project/.graphtraj/core/state/tasks/660-antigravity-release-and-adoption/adoption/wheels-0.12.0/graftling-0.12.0-py3-none-any.whl"}
 CHECK 662 done production graphtraj from wheels-4c33c112, graftling 0.12.0 from 660's wheels-0.12.0: PASS
 CHECK 662 done graftling byte-identical to 00: PASS

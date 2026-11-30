@@ -83,6 +83,18 @@ def quiet(seconds: float = 0.4) -> None:
     time.sleep(seconds)
 
 
+@pytest.fixture(autouse=True)
+def without_antigravity_variables(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Run as if the shell had no ``ANTIGRAVITY_*`` variables (pytest may run inside Antigravity).
+
+    The in-process push passes this process's environment to the stand-in
+    agentapi, so an inherited variable would change what it records. Every
+    subprocess here already uses 658's ``environment()``, which drops them.
+    """
+    for name in [name for name in os.environ if name.upper().startswith('ANTIGRAVITY_')]:
+        monkeypatch.delenv(name)
+
+
 @pytest.fixture
 def agentapi(tmp_path: Path) -> Path:
     """A directory holding the stand-in ``agentapi``; its runs go to ``calls.jsonl`` there."""
@@ -213,7 +225,6 @@ def test_every_root_notice_kind_reaches_the_idle_conversation_in_one_push_once(
         'eng@engineer · report-submitted', 'eng@engineer · result-submitted', 'lead@leader · execution-budget-exceeded',
         'eng@engineer · claude/can_use_tool', f'{agent} · completed']
     assert 'session_reports: .state/engineer.md' in push['argv'][2]
-    assert not any(name.upper().startswith('ANTIGRAVITY_') for name in os.environ)
 
     # Settled once: no second message, and the next turn's result carries none of them.
     quiet()
@@ -247,7 +258,12 @@ def test_a_notice_another_process_writes_wakes_the_idle_conversation(hosted, age
 
 
 def test_nothing_is_sent_unbound_during_a_call_or_wait_or_after_the_host_stops(hosted, agentapi: Path) -> None:
-    """Unbound, a running wait and a stopped push send nothing; results carry the notices instead, once."""
+    """Unbound, a running wait and a stopped push send nothing; results carry the notices instead, once.
+
+    In Antigravity a call always runs inside a turn, so during the wait the open
+    turn already keeps the push from claiming; graftling's ``idle()`` also checks
+    the conversation's prepared and running calls (670's own tests).
+    """
     host = hosted(kept(agentapi))
 
     # Unbound: queued, never sent; the first result carries it.
@@ -296,7 +312,8 @@ def test_a_failed_push_requeues_for_the_next_main_notices_once(
     else:
         (agentapi / 'mode').write_text('fail' if failure == 'non-zero' else 'hang', encoding='utf-8')
         environment = kept(agentapi)
-    host = hosted(environment, timeout=0.5)
+    # Only the timeout case needs a short limit; the others keep the default, so a slow start is no failure.
+    host = hosted(environment, **({'timeout': 0.5} if failure == 'timeout' else {}))
     host.hook('start')
     host.call('subagents', execute('create', runtime='claude', instruction='work'))
     host.hook('stop')

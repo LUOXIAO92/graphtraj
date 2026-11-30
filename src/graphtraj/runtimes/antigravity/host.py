@@ -153,8 +153,8 @@ def notice_push(
     Returns
     -------
     Callable
-        ``stop()``: no push starts and no queue is read after it (one already
-        sending finishes on its own).
+        ``stop()``: no push starts after it, so no ``agentapi`` runs; a look at
+        the queue or an attempt already running finishes on its own.
     """
     from graphtraj.execution.main_continuity import inbox_path, pending_notices, requeue_notices
 

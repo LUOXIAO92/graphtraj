@@ -14,8 +14,8 @@
 # Each step prints who runs it and its one dialog (none in every step), its CHECK lines, its verdict and, LAST, the
 # ready-to-paste next command with real values.
 #   00 V    Main, read only. zsh; TMPDIR outside the Harness; V is the user's 0.13.0; graftling dev checkout at or after
-#           1102e982, clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD, a descendant
-#           of b1df1f25, clean; pyproject's graftling requirement admits V and excludes the published 0.12.0 (STOP
+#           d5445ad7 (677), clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD, a
+#           descendant of 3adf26cb (677 bundle), clean; pyproject's graftling requirement admits V and excludes the published 0.12.0 (STOP
 #           otherwise, printing the one-line change for Stage 2 to commit); production's versions (information);
 #           <Harness>/tmp/676/backup absent. Writes only <Harness>/tmp/676/raw/00.txt. <10 s.
 #   prep V M  Main. In the graftling dev checkout: __version__ = V and CHANGELOG "## Unreleased" -> "## V (M)", one
@@ -71,8 +71,9 @@ VUSER=0.13.0                                                   # the version the
 path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
 [[ -n ${ADOPT676_STUB:-} ]] && path=($ADOPT676_STUB $path)
 CONDA=$HOME/miniconda3/bin/python3.13
-GBASE=1102e98207f0732f07235b32899ad6cedd6f0b97      # graftling dev with 674 r3 (Sidecar, handshake, register_agentapi.py)
-TBASE=b1df1f250f598e807d6e5bfe45baa16cb76602be      # GraphTraj dev with 668 + 673 + 674 bundle + 675
+GBASE=d5445ad791713f6997a04bad1ae3c1f8d5b0005a      # graftling dev with 674 r3 + 677 (agy agentapi send-message)
+TBASE=3adf26cbd4ad28341cd07b286f62df1f51cbc808      # GraphTraj dev with 668 + 673 + 674 bundle + 675 + 677 bundle
+MARKING=incompatible                                # the user's recorded marking of 0.13.0 (user-decision 20261201T005746.440353+0900)
 RT=$H/.venv-runtime
 SCR=$H/tmp/676
 RAW=$SCR/raw
@@ -133,7 +134,7 @@ case $STEP in
     [[ $(gg -C $GM branch --show-current) == main && -z $(gg -C $GM status --porcelain) ]]; ck $? "00 graftling main checkout $GM on main, clean"
     [[ -z $(tag_commit) ]]; ck $? "00 no tag v$V yet"
     print -r -- "  graftling __version__ on dev: $(gg -C $G show dev:src/graftling/__init__.py | grep '^__version__')"
-    gg -C $WT merge-base --is-ancestor $TBASE HEAD; ck $? "00 GraphTraj TARGET $(target) (this Worktree's HEAD) contains ${TBASE[1,8]} (668 + 673 + 675)"
+    gg -C $WT merge-base --is-ancestor $TBASE HEAD; ck $? "00 GraphTraj TARGET $(target) (this Worktree's HEAD) contains ${TBASE[1,8]} (668 + 673 + 675 + 677)"
     [[ -z $(gg -C $WT status --porcelain -- . ':!scripts/adopt-676/rehearsal' ':!scripts/verify-676/rehearsal') ]]; ck $? "00 this Worktree clean"
     print -r -- "  src/ changed since ${TBASE[1,8]}: $(gg -C $WT diff --name-only $TBASE HEAD -- src | wc -l | tr -d ' ') files; pyproject.toml changed: $(gg -C $WT diff --quiet $TBASE HEAD -- pyproject.toml && print no || print yes)"
     a676 spec $WT/pyproject.toml $V; ck $? "00 pyproject.toml's graftling requirement admits $V and excludes 0.12.0"
@@ -145,11 +146,13 @@ case $STEP in
   } 2>&1 | tee $RAW/00.txt
   grep -q 'CHANGE NEEDED' $RAW/00.txt && { print -r -- ''; print -r -- "STOP: commit that one-line pyproject.toml change in this Worktree (Stage 2), then rerun 00."; }
   settle $RAW/00.txt
-  verdict 00 "zsh $THIS prep $V incompatible    (PUBLIC_API.md section 7: configuration --write now also writes a managed Sidecar into ~/.gemini/config by default; see README)" "report this output to the team"
+  print -r -- "  marking of $V: $MARKING (the user's recorded decision, Worldline user-decision 20261201T005746.440353+0900)"
+  verdict 00 "zsh $THIS prep $V $MARKING    (the user's recorded marking)" "report this output to the team"
   ;;
 prep) need_v
   say "prep Main. graftling release commit on dev in $G. Dialog: none. Nothing is tagged, merged or pushed here."
   { [[ -z $(tag_commit) && -z $(gg -C $G status --porcelain) && $(gg -C $G branch --show-current) == dev ]]; ck $? "prep $G clean on dev, no tag v$V"
+    [[ ${3:-} == $MARKING ]]; ck $? "prep marking '${3:-}' is the user's recorded marking of $V: $MARKING (user-decision 20261201T005746.440353+0900)"
     (( OK )) && { clean $CONDA -I $SD/a676.py release $G $V ${3:-}; ck $? "prep version and CHANGELOG edits"; }
     (( OK )) && { gg -C $G commit -qam "graftling $V (676)"; ck $? "prep commit on dev: $(gg -C $G log -1 --format='%h %s')"; }
     gg -C $G show --stat --format='%H %an <%ae> / %cn <%ce>' HEAD | head -6

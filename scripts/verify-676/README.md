@@ -3,9 +3,11 @@
 Under test, in the user's own interactive `agy` CLI session, with the 674/675 workspace fallback (the hooks'
 one-time guidance and a standard-sandbox `register_agentapi.py` handshake; both projects use `--no-sidecar`):
 
-- (A) graftling's independent Antigravity host, graftling dev `1102e982` (674 r3);
-- (B) GraphTraj's Antigravity Main host, GraphTraj `b1df1f25` (668 + 673 + 674 bundle + 675) with graftling
-  `1102e982`; its member role is a bare version-pinned Claude model without a connection (673);
+- (A) graftling's independent Antigravity host, graftling dev `d5445ad7` (674 r3 + 677: real agy names its own
+  `agy` program in `ANTIGRAVITY_AGENTAPI_EXE`, so the push runs `agy agentapi send-message ...`; the guidance puts
+  the register command on its own lines);
+- (B) GraphTraj's Antigravity Main host, GraphTraj `3adf26cb` (668 + 673 + 674 bundle + 675 + 677 bundle) with
+  graftling `d5445ad7`; its member role is a bare version-pinned Claude model without a connection (673);
 - (C) 668's Task Graph hard check: 672's retained real-host `RESULT c PASS` (reused evidence) plus a quick
   non-agy regression in setup.
 
@@ -117,7 +119,7 @@ P. Type /plugin once and make sure the plugin graftling is enabled; enable it if
    Dialog: agy's approval of the plugin (its MCP server or hooks), if it asks. Choice: approve. Else: none.
 0. [676-A0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether the tool mcp_graftling_graftling_subagents is available to you: yes or no.
    Dialog: none (no tool call).
-1. [676-A1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: <GUIDED-A> -- Show me its one-line output and call no other tool.
+1. [676-A1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox, do not change it and add nothing to it. Show me its one-line output and call no other tool. If there is no such message, first write NO GUIDANCE 676 and then run, the same way, exactly the command that makes up the rest of this line after the colon, with nothing added: <GUIDED-A>
    Dialog: agy's approval of this one run_command (inside the sandbox), only if your settings ask for every
    command. Choice: allow once. If it asks to run OUTSIDE the sandbox: decline, tell Main. Otherwise: none.
 2. [676-A2] Call the tool mcp_graftling_graftling_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, reply with exactly: 676-A-CHILD"}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Later, when a message arrives that reports this child's end, reply with exactly WOKE-676-A and call no tool.
@@ -138,7 +140,7 @@ P. Type /plugin once and make sure the plugin graphtraj is enabled; enable it if
    Dialog: agy's approval of the plugin, if it asks. Choice: approve. Else: none.
 0. [676-B0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether each of the tools mcp_graphtraj_graphtraj_subagents and mcp_graphtraj_graphtraj_tasks is available to you: yes or no for each.
    Dialog: none (no tool call).
-1. [676-B1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: <GUIDED-B> -- Show me its one-line output and call no other tool.
+1. [676-B1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox, do not change it and add nothing to it. Show me its one-line output and call no other tool. If there is no such message, first write NO GUIDANCE 676 and then run, the same way, exactly the command that makes up the rest of this line after the colon, with nothing added: <GUIDED-B>
    Dialog: as project 1 step 1.
 2. [676-B2] Call the tool mcp_graphtraj_graphtraj_tasks once with {"action":"execute","feature":"swarm","arguments":{"tasks":[{"task_id":"1","task_name":"notice-probe","role":"probe676.engineer","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, call the tasks tool feature submit_report once with name engineer.md, text \"676 probe report\" and notify_parent true. Then reply with exactly: 676-B-MEMBER"}]}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Whenever a later message reports a notice from that member (its report or its end), reply with exactly WOKE-676-B and call no tool.
    Dialog: agy's approval of this one MCP call, only if your settings ask. Choice: allow once. Otherwise: none.
@@ -156,9 +158,10 @@ Then tell Main that both sessions are done; Main runs judge.
 `rehearse.zsh [case...]` runs `zsh steps.zsh preflight | setup | judge | cleanup` with the rehearsal knobs under
 TMPDIR. Stand-ins: `standin_agy676.py` for the user's agy session (the MCP server gets no `ANTIGRAVITY_*` and no
 agentapi, as real agy; SessionStart before the host listens; the guidance arrives with PreInvocation; its "model"
-runs the guided command with a stand-in Antigravity shell environment and a random token; a stand-in `agentapi`
-in the git-ignored `.standin-bin/` (outside the project and every temporary directory, or the host refuses it)
-records each `send-message`, which starts a woken turn; it writes a JSONL transcript named by `transcriptPath`),
+runs the guided command with a stand-in Antigravity shell environment and a random token; `ANTIGRAVITY_AGENTAPI_EXE`
+names a stand-in `agy` in the git-ignored `.standin-bin/` (outside the project and every temporary directory, or
+the host refuses it) that, as real agy in round 1, accepts only `agy agentapi send-message ...` and exits 2 on a
+bare `send-message` (so graftling before 677 fails the good case); an accepted one starts a woken turn; it writes a JSONL transcript named by `transcriptPath`),
 and GraphTraj's controlled Claude CLI peer `tests/claude_cli_fixture.py` with `standin_claude676.py` (waits 6 s
 instead of `sleep 60`, calls `submit_report` with `notify_parent` true, answers setup's `claude -p` probe through
 `V676_CLAUDE`). Expected:
@@ -167,7 +170,7 @@ instead of `sleep 60`, calls `submit_report` with `notify_parent` true, answers 
 | --- | --- | --- |
 | `good` | the README flow | PASS A, B, C |
 | `no-handshake` | the model does not run the guided command | FAIL A2/B2 (no handshake) and the push checks (nothing pushed) |
-| `push-fails` | agentapi exits 1 | FAIL A6/B6 (failed pushes, notices requeued), A8/B8 (no woken turn) |
+| `push-fails` | `agy agentapi send-message` exits 1 | FAIL A6/B6 (failed pushes, notices requeued), A8/B8 (no woken turn) |
 | `no-woke` | the woken turn answers `OK` | FAIL A8/B8 only (WOKE did not appear) |
 | `token-file` | a project file gets the token before the scan | FAIL A10/B9 only |
 

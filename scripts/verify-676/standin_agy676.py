@@ -13,13 +13,16 @@ tagged prompts. What changed with 674/675, modelled on Task 672's real run:
 - SessionStart runs before the host listens (659 r2), so the guidance comes with PreInvocation; the stand-in
   "model" keeps the injected systemMessage text and, in step 1, runs the command it names through /bin/sh (its
   run_command) with the stand-in Antigravity shell environment: ANTIGRAVITY_LS_ADDRESS, a random
-  ANTIGRAVITY_CSRF_TOKEN, ANTIGRAVITY_AGENTAPI_EXE = <agentapi directory>/agentapi and ANTIGRAVITY_CONVERSATION_ID;
-- the stand-in agentapi (AGENTAPI below) appends its arguments to <agentapi directory>/calls.jsonl; <agentapi
-  directory> must lie outside the project and every temporary directory, or the host refuses it as unsafe. A
-  send-message to the served conversation starts a woken turn (PreInvocation, reply, Stop);
+  ANTIGRAVITY_CSRF_TOKEN, ANTIGRAVITY_AGENTAPI_EXE = <agentapi directory>/agy and ANTIGRAVITY_CONVERSATION_ID;
+- as real agy (676 real-host round 1), ANTIGRAVITY_AGENTAPI_EXE names the `agy` CLI itself: the stand-in `agy`
+  (AGY below) accepts only `agy agentapi send-message ...` and exits 2 on a bare `send-message ...` (or anything
+  else), as real agy did. Each run appends its arguments and exit code to <agentapi directory>/calls.jsonl; that
+  directory must lie outside the project and every temporary directory, or the host refuses it as unsafe. An
+  accepted send-message to the served conversation starts a woken turn (PreInvocation, reply, Stop);
 - the last step runs token_scan676.py with run_command in that same environment.
 
-variant: good | no-handshake (the model does not run the guided command) | push-fails (agentapi exits 1) |
+variant: good | no-handshake (the model does not run the guided command) | push-fails (agy exits 1 even on
+`agy agentapi send-message`) |
 no-woke (the woken turn answers without the wake word) | token-file (a file in the project gets the token before
 the scan).
 """
@@ -35,12 +38,14 @@ import time
 import uuid
 from pathlib import Path
 
-AGENTAPI = '''import json, sys
+AGY = '''import json, sys
 from pathlib import Path
 here = Path(__file__).resolve().parent
+accepted = sys.argv[1:3] == ['agentapi', 'send-message']
+code = EXIT if accepted else 2          # real agy: a bare send-message is a usage error (exit 2)
 with (here / 'calls.jsonl').open('a', encoding='utf-8') as stream:
-    stream.write(json.dumps({'argv': sys.argv[1:]}) + '\\n')
-sys.exit(EXIT)
+    stream.write(json.dumps({'argv': sys.argv[1:], 'exit': code}) + '\\n')
+sys.exit(code)
 '''
 project, plugin, variant, transcript, bin_dir = (Path(sys.argv[1]), sys.argv[2], sys.argv[3], Path(sys.argv[4]),
                                                  Path(sys.argv[5]))
@@ -54,7 +59,7 @@ CHILD_SLEEP = 'Run the Bash command sleep 60 and nothing else'
 top = str(uuid.uuid4())
 token = secrets.token_hex(24)
 shell_environment = {**os.environ, 'ANTIGRAVITY_LS_ADDRESS': '127.0.0.1:1', 'ANTIGRAVITY_CSRF_TOKEN': token,
-                     'ANTIGRAVITY_AGENTAPI_EXE': str(bin_dir / 'agentapi'), 'ANTIGRAVITY_CONVERSATION_ID': top}
+                     'ANTIGRAVITY_AGENTAPI_EXE': str(bin_dir / 'agy'),'ANTIGRAVITY_CONVERSATION_ID': top}
 transcript.parent.mkdir(parents=True, exist_ok=True)
 state = {'guidance': None, 'last_user': '', 'step': 0}
 
@@ -81,8 +86,8 @@ def start_server() -> None:
     """Start the plugin's MCP server as real agy does: no ANTIGRAVITY_*, no agentapi on PATH."""
     global server
     bin_dir.mkdir(parents=True, exist_ok=True)
-    tool = bin_dir / 'agentapi'
-    tool.write_text(f'#!{sys.executable}\n' + AGENTAPI.replace('EXIT', '1' if variant == 'push-fails' else '0'))
+    tool = bin_dir / 'agy'
+    tool.write_text(f'#!{sys.executable}\n' + AGY.replace('EXIT', '1' if variant == 'push-fails' else '0'))
     tool.chmod(0o755)
     environment = {name: value for name, value in os.environ.items() if not name.upper().startswith('ANTIGRAVITY_')}
     server = subprocess.Popen([entry['command'], *entry['args']], cwd=entry['cwd'], stdin=subprocess.PIPE,
@@ -198,7 +203,7 @@ def woken_turns(first_wait: float, quiet: float) -> int:
         if len(found) > handled:
             for push in found[handled:]:
                 argv = push['argv']
-                if variant == 'push-fails' or top not in argv:
+                if push.get('exit') != 0 or top not in argv:
                     continue                      # a failed send-message starts no turn
                 state['last_user'] = argv[-1]
                 log('user', argv[-1])
@@ -223,7 +228,7 @@ turn_end()
 
 user(1, 'Run the register_agentapi.py command the subagents host system message names, once, with run_command.')
 invocation()
-command = re.search(r'writes none of them to a file\): (.+?) -- It prints', state['guidance'] or '')
+command = re.search(r'writes none of them to a file\):\s*\n\s*\n(.+?)\n\s*\nIt prints', state['guidance'] or '')  # 677
 if variant == 'no-handshake':
     reply('(stand-in) not running the command')
 elif command is None:

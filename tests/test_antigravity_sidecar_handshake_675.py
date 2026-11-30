@@ -44,6 +44,19 @@ SERVER_675 = SERVER.replace('from graphtraj.runtimes.antigravity import host\n',
     'from graphtraj.runtimes.antigravity import host\n'))
 
 
+@pytest.fixture(autouse=True)
+def no_agentapi_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every child starts with no real ``agentapi`` on ``PATH``, as real agy gives its MCP server none.
+
+    A machine with agy installed has one (``~/.gemini/antigravity-cli/bin``) on the inherited ``PATH``;
+    each ``PATH`` entry holding an ``agentapi`` is left out, so only the stand-in named by
+    ``ANTIGRAVITY_AGENTAPI_EXE`` can push (Task 676 T: the suite on the real Harness).
+    """
+    entries = os.environ.get('PATH', '').split(os.pathsep)
+    monkeypatch.setenv('PATH', os.pathsep.join(entry for entry in entries
+                                               if entry and shutil.which('agentapi', path=entry) is None))
+
+
 @pytest.fixture
 def agentapi(tmp_path: Path) -> Path:
     """The stand-in ``agentapi``, recording digests of the values it gets rather than the values."""

@@ -20,9 +20,25 @@ host's calls do. Reviewed changes ask Antigravity through MCP elicitation.
 Notices queued for that conversation (``main_continuity``'s durable queue,
 written by this process or by any Runner worker) are pushed into it while it
 is idle with ``agentapi send-message`` (:func:`notice_push`); otherwise they
-come with the next result as ``main_notices``. There is no finish check and no
-sidecar, no ``agentapi`` command other than ``send-message`` to that
-conversation runs, and Antigravity itself is never started here.
+come with the next result as ``main_notices``.
+
+Antigravity starts ``serve`` without ``agentapi`` or any ``ANTIGRAVITY_*``
+variable, so the push waits until one of two processes Antigravity starts
+with them hands them over through graftling's handshake
+(``graftling.antigravity.AgentapiHandshake``), in memory only:
+
+- the managed Sidecar ``sidecar --project <dir>``, which ``configuration
+  --write`` enables in Antigravity's user configuration (``--gemini-config-dir``,
+  default ``~/.gemini/config``; ``--no-sidecar`` leaves it alone) and
+  ``uninstall`` removes;
+- the served conversation itself: while the push has no ``agentapi``, the
+  plugin's ``SessionStart`` and ``PreInvocation`` hooks ask it once to run the
+  plugin's ``register_agentapi.py`` (or ``register-agentapi --project <dir>``)
+  with ``run_command``.
+
+There is no finish check, no ``agentapi`` command other than
+``send-message`` to that conversation runs, and Antigravity itself is never
+started here.
 """
 from __future__ import annotations
 
@@ -38,8 +54,10 @@ import time
 from typing import Callable, Iterator
 
 from graftling import AgentsError, exit_if_owned_unconfirmed, stop_owned, worker_connection
-from graftling.antigravity import (AgentapiEnvironment, AntigravityCalls, NoticePush, antigravity_plugin,
-                                   verify_hook_caller)
+from graftling.antigravity import (AgentapiEnvironment, AgentapiHandshake, AntigravityCalls, NoticePush,
+                                   antigravity_plugin, default_gemini_config_dir, register_agentapi,
+                                   registration_command, remove_registration_script, remove_sidecar, run_sidecar,
+                                   sidecar_id, sidecar_material, verify_hook_caller)
 from graftling.claude import (REFUSAL_FILE, claim_channel, kept_host_paths, log_replaced_channel,
                               require_free_channel, write_adoption)
 from graphtraj.configuration.project_configuration import runner_directory
@@ -55,22 +73,54 @@ DESCRIPTION = 'GraphTraj Main host: the subagents and tasks tools of this projec
 # The host configuration, relative to the project; host.log and the channel stay beside it.
 CONFIG      = Path('.graphtraj') / 'antigravity-host' / 'config.json'
 CONFIG_KEYS = frozenset({'root', 'cwd', 'channel_file'})
+HOST_MODULE = 'graphtraj.runtimes.antigravity.host'
 # Seconds between looks at the served conversation's notice queue, and the
 # longest one agentapi send-message may run (graftling's documented default).
 WATCH_INTERVAL = 0.5
 PUSH_TIMEOUT   = 30.0
 
 
-def configuration_material(project: Path) -> dict[str, object]:
-    """Return the host configuration and the plugin's three files, keyed by absolute path.
+def plugin_directory(project: Path) -> Path:
+    """``<project>/.agents/plugins/graphtraj``, the project resolved."""
+    return Path(project).resolve() / '.agents' / 'plugins' / PLUGIN
+
+
+def host_command(operation: str, project: Path) -> list[str]:
+    """``<this Python> -P -m graphtraj.runtimes.antigravity.host <operation> --project <resolved project>``."""
+    return [sys.executable, '-P', '-m', HOST_MODULE, operation, '--project', str(Path(project).resolve())]
+
+
+def configuration_material(
+    project: Path,
+    *,
+    gemini_config_dir: Path | None = None,
+    sidecar: bool = True,
+) -> dict[str, object]:
+    """Return the host configuration, the plugin's files and the managed Sidecar's, keyed by absolute path.
 
     Nothing is written here. A re-run keeps the ``root`` and ``channel_file``
-    an existing host configuration declares (``kept_host_paths``).
+    an existing host configuration declares (``kept_host_paths``). The plugin
+    holds ``plugin.json``, ``mcp_config.json``, ``hooks.json`` and, on POSIX,
+    graftling's stdlib-only ``register_agentapi.py``.
+
+    Parameters
+    ----------
+    project
+        The Harness Project Root; resolved.
+    gemini_config_dir
+        Antigravity's user configuration directory; ``~/.gemini/config`` when
+        ``None``, read now.
+    sidecar
+        Whether to add the managed Sidecar (not on Windows, which has no
+        handshake): ``sidecars/graphtraj-<16 hex>/sidecar.json`` running
+        ``sidecar --project <project>`` and its ``config.json`` enabled entry,
+        merged by ``write_adoption`` so other keys and Sidecars stay.
 
     Raises
     ------
     ValueError
-        An existing host configuration does not parse or hold an object.
+        An existing host configuration, or Antigravity's ``config.json`` or its
+        ``sidecars``, does not parse or hold an object.
     """
     project = Path(project).resolve()
     config  = project / CONFIG
@@ -80,17 +130,37 @@ def configuration_material(project: Path) -> dict[str, object]:
     # -P: the project and the plugin directory (the hook's cwd), which a model
     # can write, never come first on sys.path.
     python = sys.executable
-    server = {'command': python, 'args': ['-P', '-m', 'graphtraj.runtimes.antigravity.host', 'serve',
-                                          '--config', str(config)],
+    server = {'command': python, 'args': ['-P', '-m', HOST_MODULE, 'serve', '--config', str(config)],
               'cwd': str(project)}
     tools  = [item for tool in ('subagents', *ADDED_TOOLS) for item in ('--tool', tool)]
     hook   = [python, '-P', '-m', 'graftling.antigravity.hook', '--config', str(config),
               '--plugin', PLUGIN, '--server', SERVER['name'], *tools]
-    return {
+    material = {
         str(config): {'root': kept['root'], 'cwd': str(project), 'channel_file': kept['channel_file']},
-        **antigravity_plugin(project / '.agents' / 'plugins' / PLUGIN, PLUGIN, DESCRIPTION, server, hook,
+        **antigravity_plugin(plugin_directory(project), PLUGIN, DESCRIPTION, server, hook,
                              server=SERVER['name'], tools=ADDED_TOOLS),
     }
+
+    if sidecar and os.name != 'nt':
+        material.update(sidecar_material(gemini_config_dir or default_gemini_config_dir(),
+                                         sidecar_id(PLUGIN, project), host_command('sidecar', project),
+                                         f'GraphTraj Main host: hands agentapi to the host of {project}'))
+    return material
+
+
+def guided_command(project: Path) -> list[str]:
+    """The command the hooks guide the served conversation to run once.
+
+    The plugin's ``register_agentapi.py`` under ``/usr/bin/python3`` when it
+    can (``registration_command``), which the standard sandbox runs;
+    ``register-agentapi --project <project>`` when the plugin has no such
+    script (written before it existed).
+    """
+    # [<interpreter>, '-I', <plugin>/register_agentapi.py, '--config', <config>]
+    guided = registration_command(plugin_directory(project), Path(project).resolve() / CONFIG)
+    if Path(guided[2]).is_file():
+        return guided
+    return host_command('register-agentapi', project)
 
 
 def main_host_calls(root: Path, cwd: Path, backend: object, archive: object) -> AntigravityCalls:
@@ -110,7 +180,7 @@ def main_host_calls(root: Path, cwd: Path, backend: object, archive: object) -> 
 def notice_push(
     calls: AntigravityCalls,
     runner: Path,
-    agentapi: AgentapiEnvironment,
+    agentapi: AgentapiEnvironment | None,
     *,
     interval: float = WATCH_INTERVAL,
     timeout: float = PUSH_TIMEOUT,
@@ -145,8 +215,10 @@ def notice_push(
     runner
         The project's Runner directory holding the queue.
     agentapi
-        The ``ANTIGRAVITY_*`` variables and ``PATH`` kept at the host's start;
-        only the ``agentapi`` process gets them.
+        The ``ANTIGRAVITY_*`` variables and ``PATH`` kept at the host's start,
+        or ``None`` until a Sidecar or the handshake registers them on
+        ``calls.push`` (``NoticePush.register``), which pushes what is pending
+        at once; only the ``agentapi`` process gets them.
     interval, timeout
         Seconds between looks at the queue, and for one ``send-message``.
 
@@ -265,16 +337,21 @@ def serve(config_file: Path) -> None:
 
     A refused start still completes the MCP handshake and answers every
     ``subagents`` and ``tasks`` call with its reason, also kept in ``host.log``
-    beside the configuration. On input end, SIGINT or SIGTERM the host stops
-    its notice push, then the work this process runs (``stop_owned``), before
-    it exits.
+    beside the configuration. While it serves, on POSIX, it keeps graftling's
+    agentapi handshake beside its channel file, and its hooks guide the served
+    conversation to :func:`guided_command` while the push has no ``agentapi``.
+    On input end, SIGINT or SIGTERM the host removes the handshake, stops its
+    notice push, then the work this process runs (``stop_owned``), before it
+    exits.
     """
     from graphtraj.interfaces.agents import GraphTrajAgents, configured_archive
 
     # Kept for the notice push's agentapi process only, before the variables leave this environment.
-    agentapi = AgentapiEnvironment(os.environ)
+    # Real agy starts this server with none: then the push waits for a Sidecar or the handshake.
+    antigravity = [name for name in os.environ if name.upper().startswith('ANTIGRAVITY_')]
+    agentapi    = AgentapiEnvironment(os.environ) if antigravity else None
     # Antigravity's own variables stay with Antigravity: nothing this host starts inherits one.
-    for name in [name for name in os.environ if name.upper().startswith('ANTIGRAVITY_')]:
+    for name in antigravity:
         del os.environ[name]
     log = config_file.absolute().parent / 'host.log'
     try:
@@ -301,6 +378,8 @@ def serve(config_file: Path) -> None:
         return
     calls     = main_host_calls(root, cwd, agents, archive)
     stop_push = notice_push(calls, runner_directory(root), agentapi)
+    if os.name != 'nt':
+        calls.register_command = guided_command(cwd)
 
     def authenticate(pid: int) -> None:
         """Accept only a hook Antigravity itself ran, under the process that started this host."""
@@ -323,13 +402,17 @@ def serve(config_file: Path) -> None:
             except (AgentsError, OSError) as error:
                 refused = error
             else:
+                handshake = None
                 try:
                     mcp_in, mcp_out = isolate_stdio(log)
                     if replaced:
                         log_replaced_channel(channel_file)
+                    handshake = start_handshake(channel_file, calls.push, address, parent, started, (cwd, root))
                     with ended_by_antigravity():
                         serve_mcp(mcp_in, mcp_out, cwd, native_call=calls.call)
                 finally:
+                    if handshake is not None:
+                        handshake.close()
                     channel_file.unlink(missing_ok=True)
     finally:
         # Stopping: no agentapi starts from here on, not for the ends of the children stopped below.
@@ -341,28 +424,106 @@ def serve(config_file: Path) -> None:
         refuse(busy(refused, channel_file), log)
 
 
+def start_handshake(
+    channel_file: Path,
+    push: NoticePush,
+    address: str,
+    parent: int,
+    started: float,
+    untrusted: tuple[Path, ...],
+) -> AgentapiHandshake | None:
+    """Start graftling's agentapi handshake beside ``channel_file``; ``None`` on Windows or when it cannot start.
+
+    ``untrusted`` names the directories a sandboxed process may write (the
+    project and ``root``); an ``agentapi`` there is refused. A failure is one
+    ``host.log`` line: the host serves on, and its notices come by ``wait``,
+    ``status`` and ``main_notices``.
+    """
+    if os.name == 'nt':
+        return None
+    try:
+        return AgentapiHandshake(channel_file, push, address=address, parent=parent, started=started,
+                                 untrusted=untrusted)
+    except OSError as error:
+        print(time.strftime('%Y-%m-%dT%H:%M:%S%z'), 'subagents-notice agentapi handshake not started: '
+              f'{type(error).__name__}: {error}', file=sys.stderr, flush=True)
+        return None
+
+
+def register_main(channel_file: Path) -> int:
+    """``register-agentapi``: hand this shell's agentapi to the live host; print the outcome, never a value."""
+    try:
+        taken = register_agentapi(channel_file)
+    except AgentsError as error:
+        print(f'register-agentapi failed: {error.code}: {error.message}', file=sys.stderr)
+        return 1
+    except Exception as error:  # noqa: BLE001 - one clear line, never a traceback that might hold a value
+        print(f'register-agentapi failed: operation-failed: {type(error).__name__}', file=sys.stderr)
+        return 1
+    print('register-agentapi: the GraphTraj host took agentapi; it pushes notices into the served conversation now.'
+          if taken else 'register-agentapi: the GraphTraj host already holds agentapi.')
+    return 0
+
+
+def sidecar_main(channel_file: Path) -> int:
+    """``sidecar``: register agentapi with each new live host until a stop signal or the parent's end."""
+    stop = threading.Event()
+    for name in ('SIGTERM', 'SIGINT', 'SIGHUP'):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), lambda *_: stop.set())
+    return run_sidecar(channel_file, stop=stop)
+
+
 def main() -> None:
-    """``configuration --project <dir> [--write]`` or ``serve --config <file>``."""
+    """``configuration``, ``uninstall``, ``register-agentapi``, ``sidecar`` (each ``--project <dir>``) or ``serve --config <file>``."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('operation', choices=['configuration', 'serve'])
-    parser.add_argument('--project', type=Path, help='Harness Project Root for configuration.')
+    parser.add_argument('operation', choices=['configuration', 'serve', 'uninstall', 'register-agentapi', 'sidecar'])
+    parser.add_argument('--project', type=Path, help='Harness Project Root.')
     parser.add_argument('--config', type=Path, help='The host configuration serve reads.')
     parser.add_argument('--write', action='store_true', help='Write the configuration material.')
+    parser.add_argument('--gemini-config-dir', type=Path,
+                        help="Antigravity's user configuration directory (default ~/.gemini/config).")
+    parser.add_argument('--no-sidecar', action='store_true',
+                        help="Leave Antigravity's user configuration alone: no managed Sidecar.")
     options = parser.parse_args()
+    if options.operation == 'serve':
+        if options.config is None:
+            parser.error('serve requires --config')
+        serve(options.config)
+        return
+    if options.project is None:
+        parser.error(f'{options.operation} requires --project')
+    project = options.project.resolve()
+
     if options.operation == 'configuration':
-        if options.project is None:
-            parser.error('configuration requires --project')
         try:
-            material = configuration_material(options.project)
+            material = configuration_material(project, gemini_config_dir=options.gemini_config_dir,
+                                              sidecar=not options.no_sidecar)
             if options.write:
                 write_adoption(material)
         except ValueError as error:
             sys.exit(f'configuration: {error}')
         print(json.dumps(sorted(material) if options.write else material, indent=2, ensure_ascii=False))
         return
-    if options.config is None:
-        parser.error('serve requires --config')
-    serve(options.config)
+
+    if options.operation == 'uninstall':
+        # The managed Sidecar and the plugin's registration script; the plugin and host files stay.
+        try:
+            removed = ([] if options.no_sidecar else
+                       remove_sidecar(options.gemini_config_dir or default_gemini_config_dir(),
+                                      sidecar_id(PLUGIN, project)))
+        except ValueError as error:
+            sys.exit(f'uninstall: {error}')
+        removed += remove_registration_script(plugin_directory(project))
+        print(json.dumps(removed, indent=2, ensure_ascii=False))
+        return
+
+    try:
+        _, _, channel_file = read_configuration(project / CONFIG)
+    except ValueError as error:
+        sys.exit(f'{options.operation} failed: {error}')
+    raise SystemExit(register_main(channel_file) if options.operation == 'register-agentapi'
+                     else sidecar_main(channel_file))
 
 
 if __name__ == '__main__':

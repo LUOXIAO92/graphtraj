@@ -31,6 +31,10 @@ python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/p
 python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project --write
 ```
 
+Both accept `--gemini-config-dir <dir>` (Antigravity's user configuration
+directory, default `~/.gemini/config`) and `--no-sidecar` (leave that
+directory alone; see [How the host gets agentapi](#how-the-host-gets-agentapi)).
+
 Without `--write` nothing is written. With `--write` it writes:
 
 - `.agents/plugins/graphtraj/plugin.json` (`name` `graphtraj`);
@@ -39,17 +43,42 @@ Without `--write` nothing is written. With `--write` it writes:
   directory via this Python with
   `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>`;
 - `.agents/plugins/graphtraj/hooks.json`: the hook group `graphtraj` with
-  `SessionStart`, `PreToolUse`, `PostToolUse` and `Stop`, each running
-  `python -P -m graftling.antigravity.hook --config <host configuration>
-  --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`;
+  `SessionStart`, `PreInvocation`, `PreToolUse`, `PostToolUse` and `Stop`,
+  each running `python -P -m graftling.antigravity.hook --config <host
+  configuration> --plugin graphtraj --server graphtraj --tool subagents --tool
+  tasks <event>`;
+- `.agents/plugins/graphtraj/register_agentapi.py` (not on Windows), a script
+  that needs only the Python standard library; it is written with
+  `--no-sidecar` too;
 - `.graphtraj/antigravity-host/config.json`: the host configuration, containing
-  only `root`, `cwd` and `channel_file`.
+  only `root`, `cwd` and `channel_file`;
+- unless `--no-sidecar` is given (and not on Windows), the managed Sidecar in
+  Antigravity's user configuration directory:
+  `sidecars/graphtraj-<16 hex digits>/sidecar.json` with only `command`,
+  `args` (this Python with `-P -m graphtraj.runtimes.antigravity.host sidecar
+  --project <absolute project>`), `restart_policy` `on-failure` and
+  `description`, and `config.json` merged with
+  `"sidecars": {"graphtraj-<16 hex digits>": {"enabled": true}}`. The id is
+  derived from the project's absolute path, so each project has its own.
 
 Re-running `--write` updates only these values and leaves everything else
-intact—other servers, other hook groups, other keys at any depth, and your
-`root` and `channel_file`. If an existing file fails to parse or does not hold
-a JSON object, the command aborts with an error naming that file before
+intact—other servers, other hook groups, other keys at any depth, your
+`root` and `channel_file`, and every other setting and Sidecar in
+Antigravity's `config.json`. If an existing file fails to parse or does not
+hold a JSON object, the command aborts with an error naming that file before
 writing anything. Re-run `--write` after moving the project or reinstalling.
+
+To take the Sidecar back out:
+
+```bash
+python -m graphtraj.runtimes.antigravity.host uninstall --project /path/to/project
+```
+
+It removes this project's `sidecar.json`, its folder when nothing else is in
+it, its `config.json` entry and the plugin's `register_agentapi.py`, and prints
+the removed paths as a JSON list. Other settings and Sidecars, the rest of the
+plugin and the host configuration stay. It takes the same
+`--gemini-config-dir`; with `--no-sidecar` it removes only the script.
 
 ## Start it
 
@@ -90,21 +119,57 @@ whichever comes first:
   `notify_parent`, `submit_result`, permission and dialog requests and
   execution-budget notices, including those that Runner workers in other
   processes queue. Notices that arrive together, or during a turn, go out as
-  one message after that turn's `Stop`. The `ANTIGRAVITY_*` variables
-  Antigravity started the server with are passed to that `agentapi` process
-  only; they are never logged. No other `agentapi` command runs.
+  one message after that turn's `Stop`. The `ANTIGRAVITY_*` variables the
+  host holds (see below) are passed to that `agentapi` process only; they are
+  never logged or written to a file. No other `agentapi` command runs.
 - **`main_notices`.** The next `subagents` or `tasks` result the host runs
   carries them, whether the call succeeded or returned a business error.
 
-If `agentapi` is not available, does not finish within 30 seconds or exits
-non-zero, the host returns the notices to the queue in their order and writes
-one `subagents-notice push failed: <reason>` line to `host.log`. That line
-holds no variable value and no output of the command. The notices then come
-with `wait`, `status`, the next result's `main_notices` or the push after the
-next `Stop`; a failed push is not retried on its own. Nothing is pushed before a
-conversation is served or after the host starts stopping. The push has run
-only against stand-ins in automated tests so far, not on a real Antigravity
-host.
+If `agentapi` does not finish within 30 seconds or exits non-zero, the host
+returns the notices to the queue in their order and writes one
+`subagents-notice push failed: <reason>` line to `host.log`. That line holds no
+variable value and no output of the command. The notices then come with
+`wait`, `status`, the next result's `main_notices` or the push after the next
+`Stop`; a failed push is not retried on its own. Nothing is pushed before a
+conversation is served or after the host starts stopping.
+
+### How the host gets agentapi
+
+The `agy` CLI starts the plugin's server without `agentapi` on `PATH` and
+without any `ANTIGRAVITY_*` variable, so the host starts with nothing to push
+with. Until it gets them, notices simply wait in the queue for `wait`, `status`
+or `main_notices`, and are pushed at once when the host gets them. Two
+processes that Antigravity starts with these variables can hand them over, in
+memory only, through 0600 named pipes beside the host's channel file
+(Graftling's handshake; no socket, no regular file):
+
+- **The managed Sidecar (main path).** Antigravity starts the Sidecar that
+  `configuration --write` enabled. It waits for this project's host and
+  registers `agentapi` with each new host process that has none, so the
+  conversation needs no command at all.
+- **A one-time handshake in the conversation (fallback).** While the host has
+  no usable `agentapi` (for example with `--no-sidecar`), the `SessionStart`
+  or `PreInvocation` hook of the served top-level conversation adds one system
+  message asking it to run, once, with `run_command` in the standard sandbox:
+  `/usr/bin/python3 -I <project>/.agents/plugins/graphtraj/register_agentapi.py
+  --config <host configuration>` (else `python3` or this Python). The same can
+  be done by hand with
+  `python -m graphtraj.runtimes.antigravity.host register-agentapi --project
+  <dir>`. Each prints whether the host took `agentapi` and never prints a
+  value. Each conversation is asked at most once; once the host holds
+  `agentapi`, the hooks add nothing.
+
+The host refuses a registration that does not come from a process under the
+Antigravity process that started it, that names another conversation than the
+served one, or whose `agentapi` lies in the project, a temporary directory or
+a directory others can write. If Antigravity starts the server with these
+variables already set, the host uses them directly.
+
+**Verified so far.** The push, the Sidecar and the handshake of this host have
+run only against stand-ins in automated tests (server started without any
+`ANTIGRAVITY_*` variable and without `agentapi` on `PATH`). Graftling's own
+host has shown the handshake's building blocks on a real `agy` session;
+GraphTraj's wiring has not been tried on a real Antigravity host yet.
 
 Operations requiring review (budget recovery, role changes, retirement or
 replacement across owners, and saving Runtime connections) prompt you through
@@ -115,11 +180,13 @@ changes. There is no completion check for an Antigravity Main.
 ## Stop and refusals
 
 When Antigravity closes the server's input or stops it with SIGINT or SIGTERM,
-the host first stops its notice push, then shuts down what it runs within 10
-seconds and logs `subagents host stopped: Antigravity ended the session
-(signal).` At startup, the host keeps Antigravity's `ANTIGRAVITY_*` environment
-variables for its `agentapi send-message` process only, then strips them from
-its own environment so nothing else it launches inherits them.
+the host first removes its handshake pipes and stops its notice push, then
+shuts down what it runs within 10 seconds and logs `subagents host stopped:
+Antigravity ended the session (signal).` At startup, the host keeps any
+`ANTIGRAVITY_*` environment variables it was started with for its `agentapi
+send-message` process only, then strips them from its own environment; the
+variables a Sidecar or the handshake hands over are held in memory the same
+way. Nothing else it launches inherits them.
 
 If the host refuses to start, it still replies to every call with the refusal
 reason and writes that reason to `.graphtraj/antigravity-host/host.log`. This

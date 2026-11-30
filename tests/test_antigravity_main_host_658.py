@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import shlex
 import signal
 import subprocess
 import sys
@@ -21,6 +22,7 @@ import pytest
 import yaml
 
 from graftling import AgentControl, AgentsError, Binding, Caller, bind
+from graftling.antigravity import registration_command
 import graphtraj
 from graphtraj.configuration.project_configuration import runner_directory
 from graphtraj.configuration.project_roles import ProjectRolesError, load_project_roles, parse_inline_role
@@ -60,7 +62,7 @@ def graphtraj_project(tmp_path: Path) -> tuple[Path, Path]:
     home.mkdir()
     (project / '.graphtraj' / 'config.yml').write_text(CONFIG, encoding='utf-8')
     (project / '.graphtraj' / 'roles.yml').write_text(ROLES, encoding='utf-8')
-    written = configure(project, home, '--write')
+    written = configure(project, home, '--write', '--no-sidecar')
     assert written.returncode == 0, written.stderr
     return project.resolve(), home
 
@@ -176,6 +178,18 @@ class StandInAntigravity:
             self.process.stdin.close()
 
 
+def guidance(document: dict) -> str:
+    """The text of a hook's one-time handshake guidance, in Antigravity's nested ``injectSteps`` shape."""
+    [step] = document['injectSteps']
+    return step['systemMessage']['systemMessage']
+
+
+def guided_command(project: Path) -> str:
+    """The shell command the guidance names: the plugin's register_agentapi.py with this project's host configuration."""
+    return shlex.join(registration_command(project / '.agents' / 'plugins' / 'graphtraj',
+                                           project / '.graphtraj' / 'antigravity-host' / 'config.json'))
+
+
 def execute(feature: str, **arguments: object) -> dict:
     """One progressive ``execute`` request."""
     return {'action': 'execute', 'feature': feature, 'arguments': arguments}
@@ -186,7 +200,7 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     project, home = tmp_path / 'project', tmp_path / 'home'
     project.mkdir()
     home.mkdir()
-    preview = configure(project, home)
+    preview = configure(project, home, '--no-sidecar')
     assert preview.returncode == 0, preview.stderr
     material = json.loads(preview.stdout)
     assert list(project.iterdir()) == []
@@ -194,8 +208,9 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     root    = project.resolve()
     plugin  = root / '.agents' / 'plugins' / 'graphtraj'
     config  = root / '.graphtraj' / 'antigravity-host' / 'config.json'
+    script  = [plugin / 'register_agentapi.py'] if os.name != 'nt' else []
     assert sorted(material) == sorted(str(path) for path in (
-        plugin / 'plugin.json', plugin / 'mcp_config.json', plugin / 'hooks.json', config))
+        plugin / 'plugin.json', plugin / 'mcp_config.json', plugin / 'hooks.json', config, *script))
     assert material[str(config)] == {'root': str(root), 'cwd': str(root),
                                      'channel_file': str(config.parent / 'live' / 'channel.json')}
     assert material[str(plugin / 'plugin.json')]['name'] == 'graphtraj'
@@ -204,17 +219,17 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     assert server['cwd'] == str(root)
     assert server['tools'] == {'subagents': {'eager': True}, 'tasks': {'eager': True}}
     hooks = material[str(plugin / 'hooks.json')]['graphtraj']
-    assert sorted(hooks) == ['PostToolUse', 'PreToolUse', 'SessionStart', 'Stop']
+    assert sorted(hooks) == ['PostToolUse', 'PreInvocation', 'PreToolUse', 'SessionStart', 'Stop']
     command = hooks['PreToolUse'][0]['hooks'][0]['command']
     assert (f'-P -m graftling.antigravity.hook --config {config} --plugin graphtraj --server graphtraj '
             '--tool subagents --tool tasks PreToolUse') in command
     assert 'mcp_graphtraj_graphtraj_tasks' in hooks['PreToolUse'][0]['matcher'].split('|')
 
-    written = configure(project, home, '--write')
+    written = configure(project, home, '--write', '--no-sidecar')
     assert written.returncode == 0, written.stderr
     assert sorted(json.loads(written.stdout)) == sorted(material)
     for path, document in material.items():
-        assert json.loads(Path(path).read_text()) == document
+        assert (Path(path).read_text() if isinstance(document, str) else json.loads(Path(path).read_text())) == document
 
     # The user's own servers, hook groups, nested keys and moved channel stay.
     mcp = json.loads((plugin / 'mcp_config.json').read_text())
@@ -226,7 +241,7 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     (plugin / 'hooks.json').write_text(json.dumps(hooks_file))
     moved = str(tmp_path / 'elsewhere' / 'channel.json')
     (config).write_text(json.dumps({**material[str(config)], 'channel_file': moved}))
-    again = configure(project, home, '--write')
+    again = configure(project, home, '--write', '--no-sidecar')
     assert again.returncode == 0, again.stderr
     mcp = json.loads((plugin / 'mcp_config.json').read_text())
     assert mcp['mcpServers']['other'] == {'command': 'other'}
@@ -355,7 +370,8 @@ def test_stand_in_antigravity_serves_graphtraj_main(tmp_path: Path) -> None:
         assert 'trustedWorkspaces' in early['result']['structuredContent']['error']['message']
 
         conversation = str(uuid4())
-        assert host.hook('SessionStart', {'conversationId': conversation}) == {}
+        # Started without agentapi: the first SessionStart guides the served conversation to register, once.
+        assert guided_command(project) in guidance(host.hook('SessionStart', {'conversationId': conversation}))
 
         # Reads, in both forms of the call, take no control.
         decision, status = host.call(conversation, 'subagents', execute('status'))

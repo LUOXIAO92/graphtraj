@@ -32,12 +32,17 @@ from test_role_organization import CONFIG, ROLES
 
 TOKEN   = 'csrf-stand-in-671-not-a-real-token'
 AGENTAPI = '''
-"""A STAND-IN for Antigravity's agentapi (671): records one JSON line per run; never agentapi itself."""
-import json, os, sys, time
+"""A STAND-IN for Antigravity's agentapi (671): records one JSON line per run; never agentapi itself.
+
+With a ``digest`` file beside it, ``env`` holds each value's SHA-256 hex digest instead of the value.
+"""
+import hashlib, json, os, sys, time
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
-record = {'argv': sys.argv[1:], 'env': {name: value for name, value in os.environ.items()
+digest = (here / 'digest').exists()
+record = {'argv': sys.argv[1:], 'env': {name: hashlib.sha256(value.encode()).hexdigest() if digest else value
+                                        for name, value in os.environ.items()
                                         if name.upper().startswith('ANTIGRAVITY_')}}
 with (here / 'calls.jsonl').open('a', encoding='utf-8') as stream:
     stream.write(json.dumps(record) + '\\n')

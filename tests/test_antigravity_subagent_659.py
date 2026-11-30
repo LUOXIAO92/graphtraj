@@ -13,7 +13,7 @@ from uuid import uuid4
 
 from graphtraj.configuration.project_configuration import runner_directory
 from graphtraj.execution.main_continuity import current_main
-from test_antigravity_main_host_658 import StandInAntigravity, execute, graphtraj_project
+from test_antigravity_main_host_658 import StandInAntigravity, execute, graphtraj_project, guidance, guided_command
 
 
 def agy(event: str, conversation: str, project: Path, prompt: str, arguments: dict | None = None,
@@ -44,7 +44,8 @@ def test_a_native_subagent_cannot_be_served_or_claim_main(tmp_path: Path) -> Non
     host = StandInAntigravity(project, home, {})
     try:
         top, sub = str(uuid4()), str(uuid4())
-        assert host.hook('SessionStart', agy('SessionStart', top, project, 'the user prompt')) == {}
+        assert guided_command(project) in guidance(host.hook('SessionStart', agy('SessionStart', top, project,
+                                                                                 'the user prompt')))
         assert host.hook('SessionStart', agy('SessionStart', sub, project, '')) == {}
         control = execute('interrupt', agent='leader@l1')
         decision, result = call(host, sub, '', control)

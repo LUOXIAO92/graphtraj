@@ -58,6 +58,8 @@ Member events and results route to the active Main according to the host:
   the host process is running and acknowledges it only afterward.
 - **Google Antigravity** reads them from the same durable queue. The host
   pushes them into the served conversation with `agentapi send-message` while
-  that conversation is idle. Otherwise they arrive with its next tool result.
+  that conversation is idle, once a managed Sidecar or a one-time handshake
+  in the conversation has handed it `agentapi`. Otherwise they arrive with its
+  next tool result.
 
 See each host page for details.

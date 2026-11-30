@@ -12,7 +12,7 @@ from typing import Callable, Iterator
 import pytest
 import yaml
 
-from conftest import FakeCodex, InstalledCommands, run_process
+from conftest import FakeCodex, InstalledCommands, current_definition, run_process
 from runner_fixtures import configure_harness
 from test_task_graph import _task
 
@@ -114,7 +114,16 @@ def managed_project(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     state = root / '.graphtraj/state'
-    register_task(state, root, _task('113', 'managed-probe'))
+    # The probes consume one accepted start, as parallel work in a real project does.
+    from graphtraj.graph.task_graph import complete_task
+    register_task(state, root, _task('112', 'project-start'))
+    (root / 'start-evidence.md').write_text('The project start is accepted.\n')
+    complete_task(state, root, {
+        'task_id': '112', 'current_definition': current_definition(state, '112'),
+        'reason': 'The project start is accepted.', 'cancelled_scope': {},
+        'caused_by_event_ids': [], 'evidence_refs': ['start-evidence.md'],
+    })
+    register_task(state, root, _task('113', 'managed-probe', dependencies=['112']))
     from test_task_graph import _change_status
     _change_status(installed_commands, root, '113', 'ready')
     role_file = root / '.graphtraj/roles.yml'
@@ -544,7 +553,7 @@ def test_each_registered_task_keeps_its_role_context(managed_project: ManagedPro
     from graphtraj.graph.task_graph import register_task
 
     root, cause, call, _ = managed_project
-    register_task(root / '.graphtraj/state', root, _task('114', 'other-probe'))
+    register_task(root / '.graphtraj/state', root, _task('114', 'other-probe', dependencies=['112']))
     from graphtraj.graph.task_graph import update_task_state
     update_task_state(root / '.graphtraj/state', root, {
         'task_id': '114', 'status': 'ready', 'active_team_ordinal': None,

@@ -55,7 +55,10 @@ Execute MCP `task_register` with:
 - `source`: a nonempty reference to the accepted work, such as `local:task/12`
   or an external Issue URL. It does not determine the local Task ID.
 - `title` and `body`: complete accepted Task, including acceptance criteria.
-- `dependencies`: prerequisite Task IDs, registered first.
+- `dependencies`: prerequisite Task IDs, registered first. Once the project
+  has a Task, every new Task, including a summary and the starting child
+  inside it, lists the Tasks whose results it consumes and stays connected to
+  the existing graph; see [Causal inputs and connection](#causal-inputs-and-connection).
 - `schema_version: 2`, `parent_id`, `disposition`, `replaced_by`, and
   `retirement_reason`: explicit task relationships and retirement facts.
   `parent_id: null` means a confirmed project root. Active tasks use
@@ -146,6 +149,9 @@ Execute MCP `task_revise` with:
 - `reopen_task_ids`: explicitly include completed tasks and affected ancestors
   that must reopen when required work or relationships change.
 - Optional `dry_run: true` (or CLI `--dry-run`) validates without writing.
+- Optional `completed_input_corrections`: a map from an integrated Task ID to
+  the evidence-backed reason for adding already-completed inputs it consumed,
+  without reopening it or changing its accepted scope.
 - A changed `execution_budget` states its reason as
   `execution_budget.revision_reason` in that task's `body` front matter;
   without it the revision is rejected:
@@ -165,6 +171,40 @@ retirement and scope changes. Cancelling a Task whose Team has started follows
 [Cancel a Task with a Team](recovery.md#cancel-a-task-with-a-team). A stale definition fails instead of overwriting
 newer work. Apply confirmed relations through the native revision, preserving
 original definitions and delivery history.
+
+### Causal inputs and connection
+
+Once a project has a Task, `task_register` and `task_revise` (including
+`dry_run`) refuse a change before writing any file or Worldline event when:
+
+- a Task it adds or revises has empty `dependencies`, whether top-level, a
+  summary, or a starting child inside a summary; or
+- such a Task is not connected to the existing graph, counting
+  `dependencies`, `parent_id` and `replaced_by` in either direction; or
+- the revision removes edges so that Tasks connected before become separate.
+
+The error names the Task and the reason. Only the start of a graph may omit
+`dependencies`: the first Task of an empty project, the first chain of children
+under it while no other Task exists, and a direct replacement of such a
+starting Task. Tools never fill in `dependencies`.
+
+Untouched older Tasks without inputs do not block reading the graph, state
+updates, completion, integration or registering connected new Tasks. To revise
+one, add its real inputs; an integrated Task adds already-completed inputs
+through `completed_input_corrections`.
+
+A standing independent Task, such as a ledger of occasional low-priority test
+failures, is exempt only when the project configuration lists it.
+In `.graphtraj/core/config.yml` (`.graphtraj/config.yml` in the older layout):
+
+```yaml
+task_graph:
+  exempt_tasks:
+    - "42"
+```
+
+`exempt_tasks` is a list of distinct Task IDs; any other shape makes the
+configuration invalid. Tool arguments offer no exemption.
 
 ## Complete a task without a file result
 

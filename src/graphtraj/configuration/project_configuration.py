@@ -9,6 +9,8 @@ from typing import Any, Mapping
 
 import yaml
 
+from graphtraj.graph import task_protocol as protocol
+
 
 CONFIG_DIRECTORY = ".graphtraj"
 CONFIG_FILE = "config.yml"
@@ -37,6 +39,9 @@ class ProjectConfiguration:
     ``stop_instruction`` is the optional text delivered with an enforced stop.
     ``None`` means the setting was omitted, so the generic guidance applies; an
     empty string is an explicit choice to deliver only the stop facts.
+    ``exempt_tasks`` names the standing independent Tasks, from
+    ``task_graph.exempt_tasks``, that Task Graph changes may leave without
+    upstream inputs or a connection to the rest of the graph.
     """
 
     harness_root: Path
@@ -47,6 +52,7 @@ class ProjectConfiguration:
     max_concurrency: int
     codex: Mapping[str, Any] | None = None
     stop_instruction: str | None = None
+    exempt_tasks: frozenset[str] = frozenset()
 
     @property
     def integration_worktree(self) -> Path:
@@ -153,7 +159,7 @@ def _configuration_from_document(
     document: Any,
 ) -> ProjectConfiguration:
     invalid = "GraphTraj Config is invalid."
-    if not isinstance(document, dict) or set(document) - {"codex"} != {
+    if not isinstance(document, dict) or set(document) - {"codex", "task_graph"} != {
         "version",
         "paths",
         "agent_runner",
@@ -178,6 +184,20 @@ def _configuration_from_document(
     # a deliberate request to deliver only the stop facts, so the two stay apart.
     stop_instruction = limits.get("stop_instruction")
     if stop_instruction is not None and not isinstance(stop_instruction, str):
+        raise ProjectConfigurationError(invalid)
+
+    # Only the project configuration may exempt a Task from the Task Graph
+    # input and connection checks; tool arguments cannot.
+    task_graph   = document.get("task_graph", {})
+    exempt_tasks = task_graph.get("exempt_tasks", []) if isinstance(task_graph, dict) else None
+    if (
+        not isinstance(task_graph, dict)
+        or set(task_graph) - {"exempt_tasks"}
+        or not isinstance(exempt_tasks, list)
+        or any(not isinstance(item, str) or protocol.TASK_ID.fullmatch(item) is None
+               for item in exempt_tasks)
+        or len(exempt_tasks) != len(set(exempt_tasks))
+    ):
         raise ProjectConfigurationError(invalid)
 
     try:
@@ -213,6 +233,7 @@ def _configuration_from_document(
         max_concurrency=max_concurrency,
         codex=document.get("codex"),
         stop_instruction=stop_instruction,
+        exempt_tasks=frozenset(exempt_tasks),
     )
 
 

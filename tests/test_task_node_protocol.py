@@ -23,6 +23,15 @@ def task(task_id: str, parent: str | None = None, **changes: object) -> dict:
     }
 
 
+# The completed start whose result the other Tasks of a test consume.
+START = "5"
+
+
+def linked(task_id: str, parent: str | None = None, **changes: object) -> dict:
+    """Build a Task that consumes the completed start's result."""
+    return task(task_id, parent, **{"dependencies": [START], **changes})
+
+
 # delivery_worldline.py refuses an append when the wall clock is behind the last
 # event; the [mcp] case hit it intermittently under 3-shard load (366 Engineer B).
 CLOCK_REFUSAL = "system time precedes the chronologically last event"
@@ -101,6 +110,11 @@ class PublicProject:
                 "tasks": [{**definition, "current_definition": current.get(definition["task_id"], {}).get("current_definition")}
                             for definition in definitions], **options}
 
+    def start(self) -> None:
+        """Register and accept the start every other Task of a test consumes."""
+        self.call("task_register", task(START))
+        self.complete(START)
+
     def complete(self, task_id: str, *, success: bool = True, **changes: object) -> dict:
         """Supply a task's own reason and the current immutable definition."""
         return self.call("task_complete", {
@@ -153,12 +167,13 @@ def test_task_protocol_completion_and_atomic_reopen(public_project: PublicProjec
     assert receipt["accepted_definition"] == graph["3"]["current_definition"]
     assert receipt["reason"] and receipt["evidence_refs"] == ["evidence.md"]
     before = api.retained()
-    api.call("task_register", task("4", "2"), success=False)
-    api.call("task_revise", api.revision([task("4", "2")]), success=False)
-    api.call("task_revise", api.revision([task("2", "1"), task("4", "2")],
+    added = task("4", "2", dependencies=["3"])
+    api.call("task_register", added, success=False)
+    api.call("task_revise", api.revision([added]), success=False)
+    api.call("task_revise", api.revision([task("2", "1"), added],
                                          reopen_task_ids=["2"]), success=False)
     assert api.retained() == before
-    revision = api.revision([task("1"), task("2", "1"), task("4", "2")],
+    revision = api.revision([task("1"), task("2", "1"), added],
                             reopen_task_ids=["1", "2"])
     preview = api.call("task_revise", {**revision, "dry_run": True})
     assert preview["dry_run"] is True and api.retained() == before
@@ -177,25 +192,26 @@ def test_task_protocol_completion_and_atomic_reopen(public_project: PublicProjec
 def test_relationship_failures_and_replacement_chain(public_project: PublicProject) -> None:
     """Reject all edge cycles and dangling targets; retain replacement chains."""
     api = public_project
-    for definition in [task("1"), task("2", "1"), task("3"), task("4")]:
+    api.start()
+    for definition in [linked("1"), linked("2", "1"), linked("3"), linked("4")]:
         api.call("task_register", definition)
     before = api.retained()
     for definitions in [
-        [task("2", "999")], [task("1", "2")],
+        [linked("2", "999")], [linked("1", "2")],
         [task("2", "1", dependencies=["1"])],
         [task("2", "1", dependencies=["3"]), task("3", dependencies=["1"])],
         [task("3", dependencies=["4"]), task("4", dependencies=["3"])],
-        [task("2", "1", disposition="superseded", replaced_by=["999"], retirement_reason="Moved")],
-        [task("3", disposition="superseded", replaced_by=["4"], retirement_reason="Moved"),
-         task("4", disposition="superseded", replaced_by=["3"], retirement_reason="Moved")],
-        [task("3", disposition="cancelled")],
-        [task("3", disposition="active", replaced_by=["4"])],
+        [linked("2", "1", disposition="superseded", replaced_by=["999"], retirement_reason="Moved")],
+        [linked("3", disposition="superseded", replaced_by=["4"], retirement_reason="Moved"),
+         linked("4", disposition="superseded", replaced_by=["3"], retirement_reason="Moved")],
+        [linked("3", disposition="cancelled")],
+        [linked("3", disposition="active", replaced_by=["4"])],
     ]:
         api.call("task_revise", api.revision(definitions), success=False)
         assert api.retained() == before
     api.call("task_revise", api.revision([
-        task("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Moved to 3"),
-        task("3", disposition="superseded", replaced_by=["4"], retirement_reason="Moved to 4"),
+        linked("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Moved to 3"),
+        linked("3", disposition="superseded", replaced_by=["4"], retirement_reason="Moved to 4"),
     ]))
     api.complete("1", success=False)
     api.complete("4")
@@ -213,13 +229,14 @@ def test_completed_inputs_can_be_recorded_without_reopening_accepted_scope(
 ) -> None:
     """An explicit evidenced correction preserves delivery and immutable history."""
     api = public_project
-    for definition in [task("1"), task("2", "1"), task("3"), task("4")]:
+    api.start()
+    for definition in [linked("1"), linked("2", "1"), linked("3"), linked("4")]:
         api.call("task_register", definition)
     for task_id in ["3", "2", "1"]:
         api.complete(task_id)
     before = api.retained()
     original = api.graph()
-    corrected = task("2", "1", dependencies=["3"],
+    corrected = task("2", "1", dependencies=[START, "3"],
                      body=task("2")["body"] + "The accepted outcome already consumed result 3.")
     reason = {"2": "Owner verified the retained acceptance evidence: result 3 was already consumed."}
     revision = api.revision([corrected], completed_input_corrections=reason)
@@ -227,9 +244,9 @@ def test_completed_inputs_can_be_recorded_without_reopening_accepted_scope(
     # The ordinary product-preserving declaration is not a completion override.
     api.call("task_revise", api.revision([corrected]), success=False)
     for definitions, reasons in [
-        ([task("2", "1", dependencies=["4"])], reason),
-        ([task("2", "1", body="A new requirement")], reason),
-        ([task("2", dependencies=["3"])], reason),
+        ([task("2", "1", dependencies=[START, "4"])], reason),
+        ([linked("2", "1", body="A new requirement")], reason),
+        ([task("2", dependencies=[START, "3"])], reason),
         ([corrected], {"2": " "}),
         ([corrected], {"999": "Unrelated declaration"}),
     ]:
@@ -240,7 +257,7 @@ def test_completed_inputs_can_be_recorded_without_reopening_accepted_scope(
     event = api.call("task_revise", revision)
     assert event["completed_input_corrections"] == reason
     graph = api.graph()
-    assert graph["2"]["dependencies"] == ["3"]
+    assert graph["2"]["dependencies"] == [START, "3"]
     assert graph["2"]["current_definition"] != original["2"]["current_definition"]
     for task_id in ["1", "2", "3"]:
         assert graph[task_id]["status"] == "integrated"
@@ -249,11 +266,11 @@ def test_completed_inputs_can_be_recorded_without_reopening_accepted_scope(
 
     retained = api.retained()
     # Neither removing old inputs nor adding unfinished work qualifies.
-    api.call("task_revise", api.revision([task("2", "1", dependencies=["4"])],
+    api.call("task_revise", api.revision([task("2", "1", dependencies=[START, "4"])],
                                          completed_input_corrections=reason), success=False)
-    api.call("task_revise", api.revision([task("2", "1", dependencies=["3", "4"])],
+    api.call("task_revise", api.revision([task("2", "1", dependencies=[START, "3", "4"])],
                                          completed_input_corrections=reason), success=False)
-    api.call("task_revise", api.revision([task("3")], reopen_task_ids=["3"],
+    api.call("task_revise", api.revision([linked("3")], reopen_task_ids=["3"],
                                          completed_input_corrections={"3": "No inputs added"}), success=False)
     assert api.retained() == retained
 
@@ -313,23 +330,24 @@ def test_reopening_replacement_and_cancelled_scope_requires_ancestor_acceptance(
 ) -> None:
     """Cross-parent replacement results and withdrawn scope affect acceptance."""
     api = public_project
-    for definition in [task("1"), task("2", "1"), task("3")]:
+    api.start()
+    for definition in [linked("1"), linked("2", "1"), linked("3")]:
         api.call("task_register", definition)
-    replaced = task("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Delivered elsewhere")
+    replaced = linked("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Delivered elsewhere")
     api.call("task_revise", api.revision([replaced]))
     api.complete("3")
     api.complete("1")
     before = api.retained()
-    api.call("task_revise", api.revision([task("3")], reopen_task_ids=["3"]), success=False)
+    api.call("task_revise", api.revision([linked("3")], reopen_task_ids=["3"]), success=False)
     assert api.retained() == before
-    api.call("task_revise", api.revision([task("1"), task("3")], reopen_task_ids=["1", "3"]))
+    api.call("task_revise", api.revision([linked("1"), linked("3")], reopen_task_ids=["1", "3"]))
     api.complete("3")
     api.complete("1")
-    cancelled = task("4", "1", disposition="cancelled", retirement_reason="Withdrawn before implementation")
+    cancelled = linked("4", "1", disposition="cancelled", retirement_reason="Withdrawn before implementation")
     before = api.retained()
     api.call("task_register", cancelled, success=False)
     assert api.retained() == before
-    api.call("task_revise", api.revision([task("1"), cancelled], reopen_task_ids=["1"]))
+    api.call("task_revise", api.revision([linked("1"), cancelled], reopen_task_ids=["1"]))
     api.complete("1", success=False)
     api.complete("1", cancelled_scope={"4": "Explicitly withdraw the newly recorded scope"})
 
@@ -387,18 +405,19 @@ def test_migration_restores_tasks_when_worldline_append_is_refused(
 def test_cancelled_replacement_acceptance_survives_unrelated_revision(public_project: PublicProject) -> None:
     """A withdrawn replacement scope remains accepted until that scope changes."""
     api = public_project
-    for definition in [task("1"), task("2", "1"), task("3")]:
+    api.start()
+    for definition in [linked("1"), linked("2", "1"), linked("3")]:
         api.call("task_register", definition)
     api.call("task_revise", api.revision([
-        task("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Reassigned"),
-        task("3", disposition="cancelled", retirement_reason="The whole replacement scope was withdrawn"),
+        linked("2", "1", disposition="superseded", replaced_by=["3"], retirement_reason="Reassigned"),
+        linked("3", disposition="cancelled", retirement_reason="The whole replacement scope was withdrawn"),
     ]))
     api.complete("1", success=False)
     api.complete("1", cancelled_scope={"3": "The replacement scope has been explicitly withdrawn"})
-    api.call("task_register", task("4"))
+    api.call("task_register", linked("4"))
     assert api.graph()["1"]["status"] == "integrated"
     before = api.retained()
-    api.call("task_revise", api.revision([task("3")]), success=False)
+    api.call("task_revise", api.revision([linked("3")]), success=False)
     assert api.retained() == before
-    api.call("task_revise", api.revision([task("1"), task("3")], reopen_task_ids=["1"]))
+    api.call("task_revise", api.revision([linked("1"), linked("3")], reopen_task_ids=["1"]))
     api.complete("1", success=False)

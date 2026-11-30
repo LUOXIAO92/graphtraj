@@ -13,6 +13,12 @@ from runner_fixtures import configure_harness, wait_for_task_status
 
 
 def ready_batch(commands, root, ids, name):
+    """Register ready parallel Tasks that consume one accepted project start."""
+    from test_task_graph import _complete, _register, _task
+
+    if not (root / ".graphtraj/state/tasks/1-project-start").is_dir():
+        _register(commands, root, _task("1", "project-start"))
+        _complete(commands, root, "1")
     (root / "readiness.md").write_text("No unmet dependencies.\n")
     tasks = []
     for task_id in ids:
@@ -21,7 +27,7 @@ def ready_batch(commands, root, ids, name):
         source.write_text(yaml.safe_dump({
             "task_id": task_id, "task_name": "parallel",
             "source": "https://github.com/example/project/issues/" + task_id, "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
-            "title": "Parallel delivery", "body": "Deliver this Task.", "dependencies": [],
+            "title": "Parallel delivery", "body": "Deliver this Task.", "dependencies": ["1"],
         }))
         run_process([str(commands.product), "task", "register", "--task-file", str(source)], cwd=root).check_returncode()
         source.write_text(yaml.safe_dump({

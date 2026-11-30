@@ -204,7 +204,8 @@ def register_task(state: Path, harness_root: Path, issue: dict[str, Any]) -> Pat
     The snapshot, current state and causal Worldline event are committed together.
     """
     _validate_issue(issue)
-    tasks = state / "tasks"
+    exempt = _exempt_tasks(harness_root)
+    tasks  = state / "tasks"
     directory = tasks / "{0}-{1}".format(issue["task_id"], issue["task_name"])
     if directory.exists():
         raise ValueError("Task {0} is already registered".format(issue["task_id"]))
@@ -234,7 +235,9 @@ def register_task(state: Path, harness_root: Path, issue: dict[str, Any]) -> Pat
         proposed = {task_id: record for task_id, (_, record) in current.items()}
         proposed[issue["task_id"]] = state_record
         _validate_graph(proposed)
-        _require_reopened_ancestors(proposed, {key: record for key, (_, record) in current.items()})
+        before = {key: record for key, (_, record) in current.items()}
+        _require_reopened_ancestors(proposed, before)
+        _require_causal_inputs(before, proposed, {issue["task_id"]}, exempt)
 
         def mutation(recorded: dict[str, Any]):
             state_record["current_definition"] = definition_name(recorded["event_id"])
@@ -270,7 +273,8 @@ def revise_tasks(
     """Validate and commit a product-preserving revision with its causal event."""
 
     _validate_revision(revision)
-    tasks = state / "tasks"
+    exempt = _exempt_tasks(harness_root)
+    tasks  = state / "tasks"
     if not tasks.is_dir():
         raise ValueError("no Tasks are registered")
     lock = _lock(tasks, exclusive=True)
@@ -374,6 +378,7 @@ def revise_tasks(
         corrections = revision.get("completed_input_corrections", {})
         _validate_completed_input_corrections(proposed, before, revised, corrections)
         _require_reopened_ancestors(proposed, before, set(corrections))
+        _require_causal_inputs(before, proposed, set(revised), exempt)
         if revision.get("dry_run", False):
             from graphtraj.graph.delivery_worldline import _validate_evidence, _validate_causes, read_worldline
 
@@ -1046,6 +1051,139 @@ def _validate_completed_input_corrections(
                    or not _result_complete(records, dependency) for dependency in added)
         ):
             raise ValueError("Completed input correction may only add already-completed inputs to unchanged accepted scope")
+
+
+def _exempt_tasks(harness_root: Path) -> frozenset[str]:
+    """Return the project's configured exempt Tasks; no configuration exempts none."""
+    from graphtraj.configuration.project_configuration import (
+        configuration_exists, load_project_configuration,
+    )
+
+    if not configuration_exists(harness_root):
+        return frozenset()
+    return load_project_configuration(harness_root).exempt_tasks
+
+
+def _require_causal_inputs(
+    before: dict[str, dict[str, Any]],
+    records: dict[str, dict[str, Any]],
+    touched: set[str],
+    exempt: frozenset[str],
+) -> None:
+    """Require every added or revised Task to consume results and stay connected.
+
+    Edges carry results, so a Task without ``dependencies`` would make its
+    result from nothing. Each touched Task outside ``exempt`` therefore needs
+    upstream ``dependencies`` unless it is a genesis entry: every other
+    non-exempt Task is one of its ``parent_id`` ancestors or lies downstream
+    of it (children, dependents and replacements, followed transitively).
+    A direct replacement of a sourceless genesis entry, or of such a
+    replacement, shares that allowance.
+
+    Treating ``dependencies``, ``parent_id`` and ``replaced_by`` as undirected
+    edges, each touched non-exempt Task must also reach a non-exempt Task of
+    ``before`` other than itself, and non-exempt Tasks of ``before`` that were
+    connected stay connected. Exempt Tasks keep their edges but may stand alone.
+
+    Parameters
+    ----------
+    before : dict
+        Task records before the change.
+    records : dict
+        Complete proposed Task records, already free of dangling edges and cycles.
+    touched : set of str
+        Tasks added or explicitly revised by the change.
+    exempt : frozenset of str
+        Tasks from the project configuration's ``task_graph.exempt_tasks``.
+
+    Raises
+    ------
+    ValueError
+        Naming the offending Task or Tasks and the missing input or connection.
+    """
+    advice = ("; a standing independent Task must be declared in the project "
+              "config.yml task_graph.exempt_tasks")
+
+    # Downstream edges point from a result to the Tasks that build on it.
+    downstream: dict[str, list[str]] = {key: [] for key in records}
+    for key, record in records.items():
+        for item in record["dependencies"]:
+            downstream[item].append(key)
+        downstream[key] += record["replaced_by"]
+        if record.get("parent_id") is not None:
+            downstream[record["parent_id"]].append(key)
+
+    def genesis(key: str) -> bool:
+        """Return whether a sourceless Task may stand at the start of the graph."""
+        if any(key in record["replaced_by"] and not record["dependencies"] and genesis(other)
+               for other, record in records.items()):
+            return True
+        ancestors, parent = set(), records[key].get("parent_id")
+        while parent is not None:
+            ancestors.add(parent)
+            parent = records[parent].get("parent_id")
+        seen, pending = {key}, [key]
+        while pending:
+            for other in downstream[pending.pop()]:
+                if other not in seen:
+                    seen.add(other)
+                    pending.append(other)
+        return set(records) - exempt - ancestors <= seen
+
+    checked   = sorted(touched - exempt, key=int)
+    offenders = [key for key in checked if not records[key]["dependencies"] and not genesis(key)]
+    # Two sourceless Tasks deny each other the start; name those this change made sourceless.
+    offenders = [key for key in offenders
+                 if key not in before or before[key]["dependencies"]] or offenders
+    if offenders:
+        raise ValueError(
+            ("Task {0} has" if len(offenders) == 1 else "Tasks {0} have").format(", ".join(offenders))
+            + " no upstream dependencies: a Task added or revised in a non-empty "
+            "project must list the Tasks whose results it consumes" + advice
+        )
+
+    parts, previous = _components(records), _components(before)
+    for key in checked:
+        anchors = set(before) - exempt - {key}
+        if anchors and parts[key] not in {parts[other] for other in anchors}:
+            raise ValueError(f"Task {key} is not connected to the existing Task Graph" + advice)
+
+    # A change may join separate parts of the graph but never split one.
+    first: dict[int, str] = {}
+    for key in sorted(set(before) - exempt, key=int):
+        other = first.setdefault(previous[key], key)
+        if parts[key] != parts[other]:
+            raise ValueError(
+                f"Task {key} would be disconnected from Task {other} and the "
+                "existing Task Graph" + advice
+            )
+
+
+def _components(records: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Label each Task with its weakly connected part of the Task Graph.
+
+    ``dependencies``, ``parent_id`` and ``replaced_by`` count as undirected
+    edges; two Tasks share a label exactly when such edges join them.
+    """
+    neighbours: dict[str, set[str]] = {key: set() for key in records}
+    for key, record in records.items():
+        parent = record.get("parent_id")
+        for other in (*record["dependencies"], *record["replaced_by"],
+                      *((parent,) if parent is not None else ())):
+            neighbours[key].add(other)
+            neighbours[other].add(key)
+
+    labels: dict[str, int] = {}
+    for label, start in enumerate(records):
+        if start in labels:
+            continue
+        labels[start], pending = label, [start]
+        while pending:
+            for other in neighbours[pending.pop()]:
+                if other not in labels:
+                    labels[other] = label
+                    pending.append(other)
+    return labels
 
 
 def _require_reopened_ancestors(

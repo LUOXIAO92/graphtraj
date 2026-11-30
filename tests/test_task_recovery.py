@@ -16,7 +16,7 @@ from conftest import (
 )
 from runner_fixtures import configure_harness
 from test_task_budget_control import BODY, sample_stop
-from test_task_graph import _change_status, _register, _task
+from test_task_graph import _change_status, _complete, _register, _task
 
 
 @pytest.fixture
@@ -615,9 +615,12 @@ def test_task_continuation_requires_active_ready_task_before_first_session(
     root, _, _, env = configure_harness(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
-    # Readiness follows dependencies, so the uncancelled Task waits on one.
+    # Readiness follows dependencies, so the uncancelled Task waits on one; the
+    # cancelled Task's input is accepted, leaving only its cancellation in the way.
     _register(installed_commands, root, _task('159', 'prerequisite'))
-    definition = _task('160', 'first-session', dependencies=[] if cancelled else ['159'])
+    if cancelled:
+        _complete(installed_commands, root, '159')
+    definition = _task('160', 'first-session', dependencies=['159'])
     definition['body'] = BODY + definition['body']
     _register(installed_commands, root, definition)
     task = root / '.graphtraj/state/tasks/160-first-session'

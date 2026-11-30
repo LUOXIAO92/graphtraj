@@ -13,6 +13,7 @@ import pytest
 import yaml
 
 from conftest import FakeCodex, InstalledCommands, current_definition, run_process, wait_for_file
+from graphtraj.configuration.project_configuration import configuration_file
 from test_existing_repository_setup import run_setup
 from runner_fixtures import configure_harness, retained_state
 from test_task_graph import _change_status, _register, _task
@@ -211,6 +212,11 @@ def test_grouped_presets_apply_operator_settings_and_preserve_existing_history(
     assert roles_file.read_bytes() == roles_before
     assert {path: retained_state(path) for path in retained} == retained
 
+    # Task 89 only carries the dispatch settings under test, apart from 83's
+    # unfinished history, so the project configuration declares it independent.
+    config = configuration_file(root)
+    config.write_text(yaml.safe_dump({**yaml.safe_load(config.read_text()),
+                                      "task_graph": {"exempt_tasks": ["89"]}}))
     _register(installed_commands, root, _task("89", "grouped-settings"))
     _change_status(installed_commands, root, "89", "ready")
     batch = root / "grouped-settings.yml"

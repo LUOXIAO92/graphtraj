@@ -24,11 +24,11 @@ def _retired_layout(tmp_path: Path) -> Path:
     """
     state = _configure(tmp_path)
     register_task(state, tmp_path, _task("1", "single"))
-    register_task(state, tmp_path, _task("2", "revised"))
+    register_task(state, tmp_path, _task("2", "revised", dependencies=["1"]))
     (tmp_path / "evidence.md").write_text("Revise Task 2.\n", encoding="utf-8")
     revise_tasks(state, tmp_path, {
         "product_preserving": True, "caused_by_event_ids": [], "evidence_refs": ["evidence.md"],
-        "tasks": [{**_task("2", "revised"), "body": "Deliver the revised text.",
+        "tasks": [{**_task("2", "revised", dependencies=["1"]), "body": "Deliver the revised text.",
                    "current_definition": current_definition(state, "2")}],
     })
     for directory in sorted((state / "tasks").glob("[0-9]*")):

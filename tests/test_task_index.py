@@ -19,6 +19,23 @@ def _project(tmp_path: Path) -> tuple[Path, Path]:
     return tmp_path, tmp_path / ".graphtraj/state"
 
 
+def _history(root: Path, task_ids: list[str]) -> None:
+    """Exempt ``task_ids`` in the project configuration; an empty list withdraws it.
+
+    A view test builds an older project's history, whose unrelated roots and
+    sourceless children predate the Task Graph input checks, and then reads it
+    with no exemption left, as such a project is read today.
+    """
+    import yaml
+
+    config   = root / ".graphtraj" / "config.yml"
+    document = yaml.safe_load(config.read_text(encoding="utf-8"))
+    document.pop("task_graph", None)
+    if task_ids:
+        document["task_graph"] = {"exempt_tasks": task_ids}
+    config.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+
+
 def _graph(root: Path, **arguments: object) -> dict:
     """Read the graph through the public tool handler."""
     from graphtraj.interfaces.tools import read_current_graph
@@ -117,8 +134,9 @@ def test_concurrent_writes_and_reads_match_a_rebuild(tmp_path: Path) -> None:
     from graphtraj.graph.task_graph import register_task
 
     root, state = _project(tmp_path)
-    for task_id in map(str, range(1, 9)):
-        register_task(state, root, _child(task_id, None))
+    register_task(state, root, _child("1", None))
+    for task_id in map(str, range(2, 9)):
+        register_task(state, root, _child(task_id, None, ["1"]))
     _graph(root, view="full")
     errors: list[BaseException] = []
 
@@ -147,6 +165,7 @@ def test_current_view_expands_scope_and_folds_history(tmp_path: Path) -> None:
     from graphtraj.graph.task_graph import register_task, revise_tasks
 
     root, state = _project(tmp_path)
+    _history(root, list(map(str, range(1, 12))))
     for definition in (
         _child("1", None), _child("2", "1"), _child("3", "1"),      # completed summary
         _child("4", None), _child("5", "4"), _child("6", "4", ["2"]),  # open summary
@@ -165,6 +184,7 @@ def test_current_view_expands_scope_and_folds_history(tmp_path: Path) -> None:
     revise_tasks(state, root, {"tasks": [cancelled, superseded, replacement],
                                "caused_by_event_ids": [], "evidence_refs": ["evidence.md"],
                                "product_preserving": True})
+    _history(root, [])
 
     scoped = _graph(root, task_id="4")
     nodes = {task["task_id"]: task for task in scoped["tasks"]}
@@ -194,6 +214,7 @@ def test_current_view_keeps_reached_finished_roots_coarse_and_counts_the_rest(tm
     from graphtraj.graph.task_graph import register_task, revise_tasks
 
     root, state = _project(tmp_path)
+    _history(root, list(map(str, range(1, 15))))
     for definition in (
         _child("1", None), _child("2", None, ["1"]),          # completed input of open work
         _child("3", None),                                     # unrelated completed root
@@ -220,6 +241,7 @@ def test_current_view_keeps_reached_finished_roots_coarse_and_counts_the_rest(tm
                   for task in retired],
         "caused_by_event_ids": [], "evidence_refs": ["evidence.md"], "product_preserving": True,
     })
+    _history(root, [])
 
     graph = _graph(root, details=["3"])
     nodes = {task["task_id"]: task for task in graph["tasks"]}

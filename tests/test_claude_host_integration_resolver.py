@@ -117,7 +117,7 @@ def test_host_serves_main_while_the_conflict_resolver_waits_for_its_reply(
         send(2, 'subagents', 'reply', {'agent': 'resolver', 'request': 'permission',
                                     'response': {'decision': 'accept'}})
         send(3, 'tasks', 'task_members', {})
-        send(4, 'tasks', 'task_register', _task('90', 'unrelated'))
+        send(4, 'tasks', 'task_register', _task('90', 'follow-up', dependencies=['83']))
         received = collect({1, 2, 3, 4}, 60)
         assert set(received) == {1, 2, 3, 4}, f'host answered only {sorted(received)} within 60 s'
     finally:

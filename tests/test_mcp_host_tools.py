@@ -400,7 +400,7 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
         "evidence_refs":       ["evidence.md"],
         "tasks":             [
             # Each project observes its own current definition before revising.
-            {**_task("74", "second-graph"), "current_definition": None}
+            {**dependent, "body": "Deliver the revised second graph.", "current_definition": None}
         ],
     }
     change = {
@@ -1752,17 +1752,20 @@ def test_installed_mcp_server_returns_each_caller_its_own_stop(
 
     from test_execution_budgets import _budget_body
     from test_session_alias_control import _register_ready_task
-    from test_task_graph import _change_status, _register, _task
+    from test_task_graph import _change_status, _complete, _register, _task
 
     harness, _, _, environment = configure_harness(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     require_no_retro_skill(harness)
-    _register_ready_task(installed_commands, harness, body=_budget_body(total=1))
+    # Both dispatched Tasks consume one accepted start.
+    _register(installed_commands, harness, _task("75", "project-start"))
+    _complete(installed_commands, harness, "75")
+    _register_ready_task(installed_commands, harness, body=_budget_body(total=1), dependencies=["75"])
     _register(
         installed_commands,
         harness,
-        {**_task("77", "mcp-cross-caller"), "body": _budget_body(total=1)},
+        {**_task("77", "mcp-cross-caller", dependencies=["75"]), "body": _budget_body(total=1)},
     )
     _change_status(installed_commands, harness, "77", "ready")
     clock = tmp_path / "mcp-cross-clock"

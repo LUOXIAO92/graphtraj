@@ -11,7 +11,7 @@ import yaml
 from conftest import FakeCodex, InstalledCommands, run_process, runner_operation
 from runner_fixtures import configure_harness
 from test_agent_runner_cleanup import DeliveredTask, _cleanup, _deliver_task, _task_mappings
-from test_task_graph import _register, _run, _revised, _task, _write
+from test_task_graph import _complete, _register, _run, _revised, _task, _write
 
 
 # The tail the Worker wrote when member registration raised outside its handled errors.
@@ -33,11 +33,13 @@ def test_a_task_created_by_graph_revision_dispatches_without_a_status_change(
     root, _, _, env = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
     _register(installed_commands, root, _task("1", "earlier-task"))
     (root / "revision-evidence.md").write_text("Main split the work into a new Task.\n", encoding="utf-8")
+    # The new Task consumes the accepted result of Task 1.
+    _complete(installed_commands, root, "1")
     revision = _write(root / "revision.yml", {
         "product_preserving": True,
         "caused_by_event_ids": [],
         "evidence_refs": ["revision-evidence.md"],
-        "tasks": [_revised(_task("148", "revised-task"), None)],
+        "tasks": [_revised(_task("148", "revised-task", dependencies=["1"]), None)],
     })
     revised = _run(installed_commands, root, "revise", "--revision-file", str(revision))
     assert revised.returncode == 0, revised.stderr

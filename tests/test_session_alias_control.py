@@ -17,6 +17,7 @@ def _register_ready_task(
     harness_root: Path,
     *,
     body: str = "Deliver the accepted Session transport behavior.",
+    dependencies: list[str] | None = None,
 ) -> None:
     task = harness_root / "task.yml"
     task.write_text(
@@ -27,7 +28,7 @@ def _register_ready_task(
                 "source": "https://github.com/example/project/issues/76", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
                 "title": "Session alias control",
                 "body": body,
-                "dependencies": [],
+                "dependencies": dependencies or [],
             },
             sort_keys=False,
         ),

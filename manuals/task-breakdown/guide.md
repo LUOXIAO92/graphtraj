@@ -108,6 +108,36 @@ and task 169 needs both 167's fix and 163's independent report, retain
 itself establish that a separate report was included. Never apply automatic
 transitive reduction as a substitute for checking the required artifacts.
 
+### Every added Task consumes an existing result
+
+Edges carry results, so a Task without inputs would produce its result from
+nothing. Once a project has a Task, `task_register` and `task_revise` reject a
+change, before writing anything, when a Task it adds or revises lists no
+`dependencies`, or is not connected to the existing graph through
+`dependencies`, `parent_id` or `replaced_by`. This covers top-level Tasks,
+summary Tasks and the starting children inside a summary: each lists the Tasks
+whose accepted or integrated results it consumes, even when they finished long
+ago. A revision, including `dry_run`, also cannot empty a Task's
+`dependencies` or remove edges so that connected Tasks fall apart.
+
+Only the start of a graph may omit `dependencies`: the first Task of an empty
+project, the first chain of children under it while no other Task exists, and
+a direct replacement of such a starting Task. The tools never guess or add a
+missing edge; name the real inputs.
+
+Older Tasks without inputs stay readable and can still be completed or
+integrated while they are left unchanged. Revising one requires adding its real
+inputs; for an integrated Task, add already-completed inputs with
+`completed_input_corrections`. A standing independent list, such as a ledger of
+occasional low-priority test failures, is declared in the project
+configuration, not in a tool call:
+
+```yaml
+task_graph:
+  exempt_tasks:
+    - "42"
+```
+
 A completed predecessor remains a dependency but no longer blocks readiness.
 Shared files, dispatch order and provenance alone do not create blocking edges.
 When shared behavior requires a common prerequisite, assign that result once

@@ -308,9 +308,14 @@ def test_backup_publishes_only_task_fields_without_credentials_or_sessions(
 
 
 def _register_summary() -> None:
-    """Register local summary 1 with children 2 and 3, where 3 depends on 2."""
-    _operate("task_register", _task(task_id="1", task_name="summary", title="Summary"))
-    _operate("task_register", _task(task_id="2", task_name="first", title="First", parent_id="1"))
+    """Register local summary 1 with children 2 and 3, where 3 depends on 2.
+
+    The summary and its first child consume the project's existing Task 42.
+    """
+    _operate("task_register", _task(task_id="1", task_name="summary", title="Summary",
+                                    dependencies=["42"]))
+    _operate("task_register", _task(task_id="2", task_name="first", title="First", parent_id="1",
+                                    dependencies=["42"]))
     _operate("task_register", _task(task_id="3", task_name="second", title="Second",
                                     parent_id="1", dependencies=["2"]))
 
@@ -394,7 +399,7 @@ def test_other_remote_parent_is_reported_and_never_moved_or_imported(
     assert (local["2"]["parent_id"], local["2"]["status"]) == ("1", "pending")
 
 
-_FIRST  = {"task_id": "2", "task_name": "first", "title": "First"}
+_FIRST  = {"task_id": "2", "task_name": "first", "title": "First", "dependencies": ["42"]}
 _SECOND = {"task_id": "3", "task_name": "second", "title": "Second", "dependencies": ["2"]}
 
 
@@ -448,7 +453,8 @@ def test_child_reparented_to_another_mapped_summary_is_moved_once(
 ) -> None:
     """Both the child's backup and the new summary's backup move a child from a mapped parent."""
     _register_summary()
-    _operate("task_register", _task(task_id="4", task_name="other", title="Other summary"))
+    _operate("task_register", _task(task_id="4", task_name="other", title="Other summary",
+                                    dependencies=["42"]))
     numbers = {key: _backup_task(key)["backup"]["issue"]["number"] for key in "2314"}
     assert json.loads(remote.read_text())["parents"] == {
         str(numbers["2"]): numbers["1"], str(numbers["3"]): numbers["1"]}
@@ -550,7 +556,8 @@ def test_cross_repository_child_is_moved_in_both_directions_once(
 ) -> None:
     """2 moves from owner/repo#43 to owner/other#1 and back, each time with one replacing write."""
     _register_summary()
-    _operate("task_register", _task(task_id="4", task_name="other", title="Other summary"))
+    _operate("task_register", _task(task_id="4", task_name="other", title="Other summary",
+                                    dependencies=["42"]))
     _backup_task("1")
     assert _backup_task("2")["hierarchy"][0]["outcome"] == "linked"
     assert _backup_task("4", repository="owner/other")["backup"]["issue"]["number"] == 1

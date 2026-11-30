@@ -718,9 +718,10 @@ def _summary_chain(root: Path, *, completed: bool) -> None:
 
     runner, _, _ = result_project(root)
     state = root / 'state'
+    # Each level consumes the existing Task 148's result.
     for task_id, name, parent in (('200', 'summary', None), ('201', 'child', '200'),
                                   ('202', 'grandchild', '201')):
-        register_task(state, root, {**_task(task_id, name), 'parent_id': parent})
+        register_task(state, root, {**_task(task_id, name, dependencies=['148']), 'parent_id': parent})
     event = update_task_state(state, root, {
         'task_id': '202', 'status': 'ready', 'active_team_ordinal': None, 'worktree': None,
         'branch': None, 'current_candidate': None, 'caused_by_event_ids': [],

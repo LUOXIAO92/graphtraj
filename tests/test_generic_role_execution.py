@@ -14,7 +14,7 @@ from graphtraj.execution.runner_control import read_session_reports
 from graphtraj.execution.runner_status import runtime_caller
 from runner_fixtures import configure_harness
 from test_project_setup import CODING_METHOD_SKILL_NAMES
-from test_task_graph import _change_status, _register, _task
+from test_task_graph import _change_status, _complete, _register, _task
 
 
 def remove_coding_method_skills(root: Path, user_home: Path) -> None:
@@ -235,8 +235,11 @@ def test_configured_parent_dispatch_and_ordinary_resume_keep_actual_authority(
     )
     fake_codex.executable.write_text(code)
     first_child = None
+    # Both dispatched Tasks consume one accepted start.
+    _register(installed_commands, root, _task('1', 'project-start'))
+    _complete(installed_commands, root, '1')
     for task_id in ('150', '151'):
-        _register(installed_commands, root, _task(task_id, 'dispatch'))
+        _register(installed_commands, root, _task(task_id, 'dispatch', dependencies=['1']))
         _change_status(installed_commands, root, task_id, 'ready')
         if first_child:
             env.update(FOREIGN_CHILD=first_child, CAUSE=events[-1]['event_id'])

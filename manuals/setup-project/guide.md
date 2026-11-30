@@ -27,6 +27,10 @@ question again or make an optional preference a prerequisite for setup.
   using the selected tool or local-file convention. Keep stable task identities,
   completion criteria and artifact dependencies. Native dependency links are
   useful where supported; readable input references suffice otherwise.
+  GraphTraj requires every Task added after the first to consume an existing
+  result; only Tasks the user names as standing independent lists go in the
+  GraphTraj configuration's `task_graph.exempt_tasks` (see
+  [Causal inputs and connection](../task-delivery/references/command-inputs.md#causal-inputs-and-connection)).
 - **Execution resources:** preserve the user's models, providers, permissions,
   budgets and Runtime settings. Record the roles and allowed dispatch tree the
   user actually selects, including a single participant when appropriate. No

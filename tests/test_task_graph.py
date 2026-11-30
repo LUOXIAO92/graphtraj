@@ -104,6 +104,22 @@ def _register(
     assert result.returncode == 0, result.stderr
 
 
+def _complete(
+    commands: InstalledCommands,
+    project: Path,
+    task_id: str,
+) -> None:
+    """Accept one Task without file delivery through the installed command."""
+    (project / "completion-evidence.md").write_text("The owner accepted the result.\n", encoding="utf-8")
+    completion = _write(project / "completion.yml", {
+        "task_id": task_id, "current_definition": current_definition(project, task_id),
+        "reason": "The owner accepts this result.", "cancelled_scope": {},
+        "caused_by_event_ids": [], "evidence_refs": ["completion-evidence.md"],
+    })
+    result = _run(commands, project, "complete", "--completion-file", str(completion))
+    assert result.returncode == 0, result.stderr
+
+
 def _change_status(
     commands: InstalledCommands,
     project: Path,
@@ -356,13 +372,15 @@ def test_installed_command_corrects_a_dependency_and_generates_current_readiness
     project = temporary_git_repository
     state = _configure(project)
     _register(installed_commands, project, _task("1", "foundation"))
+    _register(installed_commands, project, _task("2", "design", dependencies=["1"]))
     _register(
         installed_commands,
         project,
-        _task("2", "feature", dependencies=["1"]),
+        _task("3", "feature", dependencies=["1", "2"]),
     )
+    _complete(installed_commands, project, "1")
     evidence = project / "validation.md"
-    evidence.write_text("The feature is independent.\n", encoding="utf-8")
+    evidence.write_text("The feature needs only the foundation.\n", encoding="utf-8")
     revision = _write(
         project / "revision.yml",
         {
@@ -370,7 +388,7 @@ def test_installed_command_corrects_a_dependency_and_generates_current_readiness
             "caused_by_event_ids": [],
             "evidence_refs": ["validation.md"],
             "tasks": [
-                _revised(_task("2", "feature"), current_definition(state, "2"))
+                _revised(_task("3", "feature", dependencies=["1"]), current_definition(state, "3"))
             ],
         },
     )
@@ -381,20 +399,20 @@ def test_installed_command_corrects_a_dependency_and_generates_current_readiness
 
     assert result.returncode == 0, result.stderr
     event = yaml.safe_load(result.stdout)
-    task_directory = state / "tasks" / "2-feature"
+    task_directory = state / "tasks" / "3-feature"
     task_state = yaml.safe_load(
         (task_directory / "task.yml").read_text(encoding="utf-8")
     )
     assert _metadata((task_directory / task_state["current_definition"]).read_text(
-        encoding="utf-8"))["dependencies"] == []
+        encoding="utf-8"))["dependencies"] == ["1"]
     assert task_state["current_definition"] == (
         f"definitions/{event['event_id']}.md"
     )
     assert (task_directory / task_state["current_definition"]).is_file()
     initial_snapshot = initial_definition(task_directory).read_text(encoding="utf-8")
-    assert _metadata(initial_snapshot)["dependencies"] == ["1"]
+    assert _metadata(initial_snapshot)["dependencies"] == ["1", "2"]
     assert initial_snapshot.endswith("---\nDeliver feature.")
-    graph = _run(installed_commands, project, "graph")
+    graph = _run(installed_commands, project, "graph", "--view", "full")
     assert graph.returncode == 0, graph.stderr
     projection = yaml.safe_load(graph.stdout)
     expected = {
@@ -403,20 +421,30 @@ def test_installed_command_corrects_a_dependency_and_generates_current_readiness
                 "task_id": "1",
                 "task_name": "foundation",
                 "title": "Foundation",
-                "status": "pending",
+                "status": "integrated",
                 "active": True,
-                "ready": True,
+                "ready": False,
                 "dependencies": [],
                 "replaced_by": [],
             },
             {
                 "task_id": "2",
+                "task_name": "design",
+                "title": "Design",
+                "status": "pending",
+                "active": True,
+                "ready": True,
+                "dependencies": ["1"],
+                "replaced_by": [],
+            },
+            {
+                "task_id": "3",
                 "task_name": "feature",
                 "title": "Feature",
                 "status": "pending",
                 "active": True,
                 "ready": True,
-                "dependencies": [],
+                "dependencies": ["1"],
                 "replaced_by": [],
             },
         ]
@@ -434,7 +462,7 @@ def test_installed_command_merges_two_tasks_into_one_new_task_atomically(
     project = temporary_git_repository
     state = _configure(project)
     _register(installed_commands, project, _task("1", "first-half"))
-    _register(installed_commands, project, _task("2", "second-half"))
+    _register(installed_commands, project, _task("2", "second-half", dependencies=["1"]))
     evidence = project / "merge-validation.md"
     evidence.write_text(
         "The halves are not independently deliverable.\n", encoding="utf-8"
@@ -448,8 +476,8 @@ def test_installed_command_merges_two_tasks_into_one_new_task_atomically(
             "tasks": [
                 _revised(_task("1", "first-half"), current_definition(state, "1"), disposition="superseded",
                          replaced_by=["3"], retirement_reason="Merged into Task 3."),
-                _revised(_task("2", "second-half"), current_definition(state, "2"), disposition="superseded",
-                         replaced_by=["3"], retirement_reason="Merged into Task 3."),
+                _revised(_task("2", "second-half", dependencies=["1"]), current_definition(state, "2"),
+                         disposition="superseded", replaced_by=["3"], retirement_reason="Merged into Task 3."),
                 _revised(_task("3", "combined-task"), None),
             ],
         },
@@ -484,7 +512,7 @@ def test_revision_keeps_created_task_evidence_unique_and_worldline_readable(
     project = temporary_git_repository
     state = _configure(project)
     _register(installed_commands, project, _task("1", "first-half"))
-    _register(installed_commands, project, _task("2", "second-half"))
+    _register(installed_commands, project, _task("2", "second-half", dependencies=["1"]))
     (project / "merge-validation.md").write_text("Merge the halves.\n", encoding="utf-8")
     revision = _write(
         project / "merge-with-created-evidence.yml",
@@ -495,8 +523,8 @@ def test_revision_keeps_created_task_evidence_unique_and_worldline_readable(
             "tasks": [
                 _revised(_task("1", "first-half"), current_definition(state, "1"), disposition="superseded",
                          replaced_by=["3"], retirement_reason="Merged into Task 3."),
-                _revised(_task("2", "second-half"), current_definition(state, "2"), disposition="superseded",
-                         replaced_by=["3"], retirement_reason="Merged into Task 3."),
+                _revised(_task("2", "second-half", dependencies=["1"]), current_definition(state, "2"),
+                         disposition="superseded", replaced_by=["3"], retirement_reason="Merged into Task 3."),
                 _revised(_task("3", "combined-task"), None),
             ],
         },
@@ -699,7 +727,7 @@ def test_hidden_runtime_marker_beside_tasks_is_not_a_task(tmp_path: Path) -> Non
     state = tmp_path / "state"
     register_task(state, tmp_path, _task("1", "first"))
     (state / "tasks/.claude/.cc-writes").mkdir(parents=True)
-    register_task(state, tmp_path, _task("2", "second"))
+    register_task(state, tmp_path, _task("2", "second", dependencies=["1"]))
     graph = read_graph(state)
     assert ".claude" not in str(graph)
     assert (state / "tasks/.claude/.cc-writes").is_dir()
@@ -716,7 +744,7 @@ def test_one_task_load_ignores_unrelated_half_written_task(tmp_path: Path) -> No
     state = tmp_path / "state"
     tasks = state / "tasks"
     register_task(state, tmp_path, _task("1", "first"))
-    register_task(state, tmp_path, _task("12", "twelfth"))
+    register_task(state, tmp_path, _task("12", "twelfth", dependencies=["1"]))
     (tasks / "2-half-written").mkdir()
 
     directory, record = _load_task_state(tasks, "1")
@@ -750,13 +778,13 @@ def test_registration_never_shows_a_task_directory_without_its_state(
         write(path, value)
 
     monkeypatch.setattr(task_graph, "_write_yaml", read_while_writing)
-    task_graph.register_task(state, tmp_path, _task("2", "second"))
+    task_graph.register_task(state, tmp_path, _task("2", "second", dependencies=["1"]))
     (tmp_path / "revision.md").write_text("Add a Task.\n", encoding="utf-8")
     task_graph.revise_tasks(state, tmp_path, {
         "product_preserving": True,
         "caused_by_event_ids": [],
         "evidence_refs": ["revision.md"],
-        "tasks": [_revised(_task("3", "third"), None)],
+        "tasks": [_revised(_task("3", "third", dependencies=["2"]), None)],
     })
     monkeypatch.undo()
 

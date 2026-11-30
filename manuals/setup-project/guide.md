@@ -107,12 +107,16 @@ configuration does not start, stop or reconfigure running Agents.
 
 ### Claude model versions
 
-For a Claude Code role, set the exact model `claude-opus-5-5` and
-`reasoning_effort: high` in the role, or save an explicit model entry with
+For a Claude Code role without a connection, set an official version-pinned
+model ID of the form `claude-<family>-<version>`, such as `claude-opus-5-5`,
+`claude-sonnet-5-5` or `claude-haiku-5-5`, together with a supported
+`reasoning_effort` such as `high`. Otherwise save an explicit model entry with
 `graphtraj connections` and reference it from `graphtraj roles organize`.
 Discovery queries native catalog metadata and does not test account access.
-Claude's `opus` alias is not a version pin. Other model IDs require an explicit
-connection; GraphTraj never substitutes a model or effort.
+Floating aliases such as `opus`, `sonnet`, `haiku`, `default` or `claude-opus`
+are not version pins, and they and other model IDs require an explicit
+connection; `graphtraj doctor` reports such a role. GraphTraj never substitutes
+a model or effort.
 
 ## Apply and check
 

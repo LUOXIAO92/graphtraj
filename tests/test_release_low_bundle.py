@@ -86,7 +86,16 @@ def test_a_missing_sandbox_tool_reads_as_the_missing_tool(
 ROLES = """roles:
   sonnet:
     runtime: claude
+    model: sonnet
+  floating:
+    runtime: claude
+    model: opus
+  pinned-sonnet:
+    runtime: claude
     model: claude-sonnet-5-5
+  pinned-haiku:
+    runtime: claude
+    model: claude-haiku-5-5
   mode:
     runtime: claude
     model: claude-opus-5-5
@@ -107,9 +116,11 @@ def test_doctor_reports_the_claude_role_a_launch_would_refuse(
     monkeypatch.chdir(tmp_path)
     result = CliRunner().invoke(main, ['doctor'])
     assert result.exit_code == 1, result.output
-    assert 'sonnet: Use exact claude-opus-5-5' in result.output
+    refusal = 'Use a version-pinned claude-<family>-<version> model'
+    assert f'sonnet: {refusal}' in result.output and f'floating: {refusal}' in result.output
     assert 'mode: claude.permission_mode must be default or auto' in result.output
-    assert 'opus:' not in result.output and 'roles: OK' not in result.output
+    assert 'roles: OK' not in result.output
+    assert not any(f'{name}:' in result.output for name in ('opus', 'pinned-sonnet', 'pinned-haiku'))
 
 
 def test_an_end_esc_aborted_is_retried_by_a_later_hook_without_an_error(tmp_path: Path) -> None:

@@ -64,6 +64,8 @@ def current_cli() -> tuple[str, str]:
     return binary, version
 
 
+PINNED_MODEL = re.compile(r'claude-[a-z0-9]+-\d+(?:-\d+)+')
+
 def unsupported(*args: object, **kwargs: object) -> Any:
     """Fail closed for interactive Main hosting, outside this child Adapter."""
     raise RuntimeAdapterError('RUNTIME_UNSUPPORTED', 'Claude Code interactive Main hosting is unavailable.')
@@ -79,8 +81,12 @@ def check_role_settings(settings: Any) -> None:
         raise RuntimeAdapterError('ROLE_CONFIG_UNSUPPORTED', 'Claude uses native resources and no native helpers.')
     if settings.reasoning_effort not in (None, *EFFORTS):
         raise RuntimeAdapterError('ROLE_CONFIG_INVALID', 'Unsupported Claude effort.')
-    if settings.model != 'claude-opus-5-5' and not settings.connection:
-        raise RuntimeAdapterError('ROLE_CONFIG_INVALID', 'Use exact claude-opus-5-5 or an explicit model connection.')
+    # Without a connection only an official ID with a version pin may start;
+    # floating aliases such as ``opus`` could change model under the role.
+    if not settings.connection and not PINNED_MODEL.fullmatch(settings.model or ''):
+        raise RuntimeAdapterError(
+            'ROLE_CONFIG_INVALID',
+            'Use a version-pinned claude-<family>-<version> model or an explicit model connection.')
     # Only an explicit connection endpoint may replace the official service.
     if settings.base_url:
         from urllib.parse import urlsplit

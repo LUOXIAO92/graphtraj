@@ -17,7 +17,7 @@ from graphtraj.configuration.project_configuration import cli_directory
 from graphtraj.configuration.project_roles import parse_inline_role
 from graphtraj.configuration.role_definitions import resolve_child_role
 from graphtraj.execution.runner_heartbeat import hold_ownership
-from graphtraj.runtimes.claude.adapter import ClaudeContext
+from graphtraj.runtimes.claude.adapter import ClaudeContext, check_role_settings
 from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, select_runtime_adapter
 from test_result_submission import result_project
 
@@ -795,8 +795,25 @@ def test_claude_configuration_is_exact_and_approval_fails_closed(tmp_path: Path,
         adapter.native_replacement_approval()
     with pytest.raises(RuntimeAdapterError, match='effort'):
         context(tmp_path, reasoning_effort='ultra')
-    with pytest.raises(RuntimeAdapterError, match='exact'):
+    with pytest.raises(RuntimeAdapterError, match='version-pinned'):
         context(tmp_path, model='opus')
+
+
+@pytest.mark.parametrize('model', ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-sonnet-4-20250514'])
+def test_a_version_pinned_claude_model_starts_without_a_connection(model: str) -> None:
+    """Any official version-pinned model ID is accepted as written."""
+    _, settings = parse_inline_role({'author': {'runtime': 'claude', 'model': model, 'reasoning_effort': 'high'}})
+    check_role_settings(settings)
+    assert settings.model == model and settings.reasoning_effort == 'high'
+
+
+@pytest.mark.parametrize('model', ['opus', 'sonnet', 'haiku', 'default', 'claude-opus', 'my-model-5-5'])
+def test_a_floating_or_unofficial_claude_model_needs_a_connection(model: str) -> None:
+    """Without a connection an unpinned or unofficial model cannot start."""
+    _, settings = parse_inline_role({'author': {'runtime': 'claude', 'model': model, 'reasoning_effort': 'high'}})
+    with pytest.raises(RuntimeAdapterError, match='version-pinned') as caught:
+        check_role_settings(settings)
+    assert caught.value.code == 'ROLE_CONFIG_INVALID'
 
 
 @pytest.mark.parametrize('access', ['read', 'write'])

@@ -1,0 +1,48 @@
+[I] THE USER, in a normal Terminal, after Main exited and with no agy running. Dialog: none (one Enter). Backup, then ONE pip install of both v0.13.0 wheels into <TMPDIR>/r676a/h/.venv-runtime, the Antigravity configuration --write with the managed Sidecar into <TMPDIR>/r676a/home/.gemini/config, exempt_tasks ["516"], doctor. Enter to continue, Ctrl-C to stop.
+graftling-0.13.0-py3-none-any.whl: OK
+graphtraj-0.1.0-py3-none-any.whl: OK
+guard: no process uses <TMPDIR>/r676a/h/.venv-runtime and no agy runs
+
+### backup to <TMPDIR>/r676a/h/tmp/676/backup (kept until the user releases it)
+CHECK 676 I venv copied to <TMPDIR>/r676a/h/tmp/676/backup/venv: PASS
+absent before (R removes them): harness .agents/plugins/graphtraj/register_agentapi.py;gemini sidecars/graphtraj-b1fee895cd8bc546;
+backup COMPLETE: <TMPDIR>/r676a/h/tmp/676/backup
+Processing <TMPDIR>/r676a/h/tmp/676/wheels-0.13.0/graftling-0.13.0-py3-none-any.whl
+Processing <TMPDIR>/r676a/h/tmp/676/wheels-0.13.0/graphtraj-0.1.0-py3-none-any.whl
+Installing collected packages: graphtraj, graftling
+  Attempting uninstall: graphtraj
+    Found existing installation: graphtraj 0.1.0
+    Uninstalling graphtraj-0.1.0:
+      Successfully uninstalled graphtraj-0.1.0
+  Attempting uninstall: graftling
+    Found existing installation: graftling 0.12.0
+    Uninstalling graftling-0.12.0:
+      Successfully uninstalled graftling-0.12.0
+
+Successfully installed graftling-0.13.0 graphtraj-0.1.0
+CHECK 676 I one pip install of graftling-0.13.0-py3-none-any.whl and graphtraj-0.1.0-py3-none-any.whl: PASS
+CHECK 676 I Antigravity configuration --project <Harness> --write (managed Sidecar into <TMPDIR>/r676a/home/.gemini/config): PASS
+<TMPDIR>/r676a/h/.graphtraj/config.yml: appended task_graph.exempt_tasks ["516"]; other keys unchanged: True
+CHECK 676 I task_graph.exempt_tasks ["516"] in .graphtraj/config.yml (after the new graphtraj is installed): PASS
+  doctor: roles: OK
+CHECK 676 I graphtraj doctor exit 0: PASS
+CHECK 676 I production: graphtraj 0.1.0 | graftling 0.13.0: PASS
+CHECK 676 I graftling installed from graftling-0.13.0-py3-none-any.whl: PASS
+CHECK 676 I graphtraj installed from graphtraj-0.1.0-py3-none-any.whl: PASS
+CHECK 676 I pip check: PASS (No broken requirements found.)
+EQUAL     .agents/plugins/graphtraj/hooks.json (predicted sha256 06e07a743b4da345...)
+EQUAL     .agents/plugins/graphtraj/mcp_config.json (predicted sha256 7e28dc73dbe7e3c7...)
+EQUAL     .agents/plugins/graphtraj/plugin.json (predicted sha256 e81aeed5a9273abd...)
+EQUAL     .agents/plugins/graphtraj/register_agentapi.py (predicted sha256 ede3e756456ed936...)
+EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 5408e0817b997e7e...)
+EQUAL     .graphtraj/config.yml (predicted sha256 a4aaf36436af4010...)
+CHECK 676 I every written Harness file equals P's prediction: PASS
+EQUAL     config.json (predicted sha256 372ce666481f4b74...)
+EQUAL     sidecars/graphtraj-b1fee895cd8bc546/sidecar.json (predicted sha256 80fee8eebab3a8a4...)
+CHECK 676 I config.json and the Sidecar equal P's prediction: PASS
+END-OF-STEP
+
+VERDICT 676 I: PASS
+
+==> next (paste as is): cd <TMPDIR>/r676a/h && claude --continue    (then Main runs: zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh done 0.13.0)
+EXIT 0

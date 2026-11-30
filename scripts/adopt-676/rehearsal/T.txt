@@ -1,0 +1,21 @@
+
+### T Main, Runtime background command; waits for every shard. Full suite of TARGET with the v0.13.0 wheel, pytest temp under TMPDIR=<TMPDIR> (outside the Harness). Dialog: none. Network: none.
+CHECK 676 T pytest temp under TMPDIR <TMPDIR>, outside the Harness: PASS
+candidate: ce26f8bd27b03066c565eee5454eb913c29fb501 (this Worktree, clean at TARGET; editable install)
+graftling wheel sha256 c65b8f5e02ea30dc166de766a49f8fd9930f93a9480cb0096ffd741f0e28a25e (v0.13.0)
+pytest temp root: <TMPDIR>/adopt-676-T-20261201T000700 (outside the Harness)
+launch environment: HOME USER PATH TERM TMPDIR LANG only
+test interpreter: graftling 0.13.0 | graphtraj <TMPDIR>/r676a/gt/src/graphtraj/__init__.py | pytest 9.1.1
+REHEARSAL: extra pytest args: -k connectivity or sidecar
+00:07:03 started (1 shards; this process waits for them)
+00:07:30 ended: 28 passed, 3841 deselected logs: <TMPDIR>/r676a/h/tmp/676/suite-ce26f8bd27b0/shards exit=0 
+Task 516's current definition (its task.yml current_definition): definitions/20261125T162952.084209+0900.md
+totals: ['28 passed, 3841 deselected']; ['exit=0']
+516 known file: 20261125T162952.084209+0900.md; failed ids 0, NEW 0, ABNORMAL 0
+CHECK 676 T tests passed, no NEW failure (Task 516's current definition) and no ABNORMAL shard: PASS
+END-OF-STEP
+
+VERDICT 676 T: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh P 0.13.0
+EXIT 0

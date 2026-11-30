@@ -1,0 +1,22 @@
+
+### prep Main. graftling release commit on dev in <TMPDIR>/r676a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
+CHECK 676 prep <TMPDIR>/r676a/gdev clean on dev, no tag v0.13.0: PASS
+__version__ = "0.13.0"; CHANGELOG.md: "## Unreleased" -> "## 0.13.0 (incompatible)"
+CHECK 676 prep version and CHANGELOG edits: PASS
+CHECK 676 prep commit on dev: aa21abc graftling 0.13.0 (676): PASS
+aa21abc6e284c1b5e42c98b8e851517dff3a6c9d <author> / <author>
+
+ CHANGELOG.md              | 4 +---
+ src/graftling/__init__.py | 2 +-
+ 2 files changed, 2 insertions(+), 4 deletions(-)
+END-OF-STEP
+
+AFTER THE USER CONFIRMS releasing graftling 0.13.0 (and only then), Main runs, in this order:
+  git -C <TMPDIR>/r676a/gmain merge --ff-only dev
+  git -C <TMPDIR>/r676a/gmain tag -a v0.13.0 -m 'graftling 0.13.0 (676)'
+  git -C <TMPDIR>/r676a/gmain push origin dev main v0.13.0
+
+VERDICT 676 prep: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh W 0.13.0    (after the three commands above)
+EXIT 0

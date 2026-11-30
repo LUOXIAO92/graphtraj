@@ -1,0 +1,18 @@
+[R] THE USER, after Main exited and with no agy running. Dialog: none (one Enter). Restores <TMPDIR>/r676a/h/.venv-runtime, the plugin, host and config files, <TMPDIR>/r676a/home/.gemini/config/config.json and this project's Sidecar from <TMPDIR>/r676a/h/tmp/676/backup; the current ones go to <TMPDIR>/r676a/h/tmp/676/backup/after-install-<time>. Enter to continue, Ctrl-C to stop.
+guard: no process uses <TMPDIR>/r676a/h/.venv-runtime and no agy runs
+CHECK 676 R venv restored: PASS
+CHECK 676 R .agents/plugins/graphtraj/plugin.json restored: PASS
+CHECK 676 R .agents/plugins/graphtraj/mcp_config.json restored: PASS
+CHECK 676 R .agents/plugins/graphtraj/hooks.json restored: PASS
+CHECK 676 R .agents/plugins/graphtraj/register_agentapi.py removed (absent before): PASS
+CHECK 676 R .graphtraj/antigravity-host/config.json restored: PASS
+CHECK 676 R .graphtraj/config.yml restored: PASS
+CHECK 676 R <TMPDIR>/r676a/home/.gemini/config/config.json restored: PASS
+CHECK 676 R <TMPDIR>/r676a/home/.gemini/config/sidecars/graphtraj-b1fee895cd8bc546 removed (absent before): PASS
+now: graphtraj 0.1.0 | graftling 0.12.0 | before: graphtraj 0.1.0 | graftling 0.12.0
+END-OF-STEP
+
+VERDICT 676 R: PASS
+
+==> next (paste as is): cd <TMPDIR>/r676a/h && claude --continue    (and tell Main the rollback ran)
+EXIT 0

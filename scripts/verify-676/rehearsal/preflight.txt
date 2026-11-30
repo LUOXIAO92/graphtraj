@@ -1,0 +1,24 @@
+
+### 676 preflight (read only)
+Worktree: <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption | Harness: <Harness> | knobs: V676_ROOT V676_PG V676_PT V676_DEPS V676_CLAUDE V676_HOME (none means Main's run)
+CHECK 676 preflight-zsh: PASS (zsh 5.9)
+CHECK 676 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
+CHECK 676 preflight-graftling: PASS (graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 in <Harness>/.graphtraj/core/worktrees/graftling-dev: Antigravity: official sidecar.json and injectSteps shapes, stdlib registration script in t)
+CHECK 676 preflight-graphtraj: PASS (GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be: 675 correction: guide accuracy, README row, register_main, guided fallback test)
+CHECK 676 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
+CHECK 676 preflight-system-python: PASS (/usr/bin/python3 3.9.6 (runs the plugins' stdlib-only register_agentapi.py in the standard sandbox))
+  agy on PATH (lookup only, not executed): not found
+  claude on PATH (lookup only, not executed): not found
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/root absent)
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/graftling-676 absent)
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/graphtraj-676 absent)
+CHECK 676 preflight-isolated: PASS (<TMPDIR>/r676/graftling-676: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 676 preflight-isolated: PASS (<TMPDIR>/r676/graphtraj-676: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graftling-676/.agents-control/live/channel.json absent)
+CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/live/channel.json absent)
+CHECK 676 preflight-reused-668: PASS (672's retained real-host judge (RESULT c) readable: .graphtraj/core/state/tasks/672-antigravity-notice-and-graph-check-adoption/realhost/main-raw/main-console-judge-1.txt)
+
+VERDICT 676 preflight: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/verify-676/steps.zsh setup
+EXIT 0

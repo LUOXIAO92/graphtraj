@@ -1,0 +1,52 @@
+
+### P Main, scratch only (production and ~/.gemini/config are only read). Dialog: none.
+CHECK 676 P scratch venv with both wheels: PASS
+CHECK 676 P this project's Sidecar id: graphtraj-b1fee895cd8bc546 (scratch project's: graphtraj-819744d97b354a6a): PASS
+CHECK 676 P copy of <TMPDIR>/r676a/home/.gemini/config/config.json (read only): PASS
+CHECK 676 P the new product's Antigravity configuration --write (with its Sidecar) in the scratch project and gemini dir: PASS
+<TMPDIR>/r676a/h/tmp/676/pproject/.graphtraj/config.yml: appended task_graph.exempt_tasks ["516"]; other keys unchanged: True
+CHECK 676 P exempt_tasks append on the scratch config: PASS
+  doctor: GraphTraj Roles is invalid.
+  doctor: - roles.yml was not found at <TMPDIR>/r676a/h/tmp/676/pproject/.graphtraj/roles.yml.
+CHECK 676 P predicted ~/.gemini/config files: config.json and sidecars/graphtraj-b1fee895cd8bc546/sidecar.json: PASS
+UNCHANGED .agents/plugins/graphtraj/plugin.json
+UNCHANGED .agents/plugins/graphtraj/mcp_config.json
+CHANGED   .agents/plugins/graphtraj/hooks.json
+    39a40,46
+    >     ],
+    >     "PreInvocation": [
+    >       {
+    >         "type": "command",
+    >         "command": "<TMPDIR>/r676a/h/.venv-runtime/bin/python -P -m graftling.antigravity.hook --config <TMPDIR>/r676a/h/.graphtraj/antigravity-host/config.json --plugin graphtraj --server graphtraj --tool subagents --tool tasks PreInvocation",
+    >         "timeout": 30
+    >       }
+NEW       .agents/plugins/graphtraj/register_agentapi.py
+UNCHANGED .graphtraj/antigravity-host/config.json
+CHANGED   .graphtraj/config.yml
+    10a11,13
+    > task_graph:
+    >   exempt_tasks:
+    >     - "516"
+CHANGED   ~/.gemini/config/config.json
+    1c1,13
+    < {"unrelated676": {"keep": true}, "sidecars": {"other-676": {"enabled": true}}}
+    ---
+    > {
+    >   "unrelated676": {
+    >     "keep": true
+    >   },
+    >   "sidecars": {
+    >     "other-676": {
+    >       "enabled": true
+    >     },
+    >     "graphtraj-b1fee895cd8bc546": {
+NEW       ~/.gemini/config/sidecars/graphtraj-b1fee895cd8bc546/sidecar.json
+  predicted sidecar.json: {  "command": "<TMPDIR>/r676a/h/.venv-runtime/bin/python",  "args": [    "-P",    "-m",    "graphtraj.runtimes.antigravity.host",    "sidecar",    "--project",    "<TMPDIR>/r676a/h"  ],  "restart_policy": "on-failure",  "description": "GraphTraj Main host: hands agentapi to the host of <TMPDIR>/r676a/h"}
+CHECK 676 P prediction holds the 5 Antigravity files, the config, config.json and sidecar.json: PASS
+CHECK 676 P no scratch path or id left in the prediction: PASS
+END-OF-STEP
+
+VERDICT 676 P: PASS
+
+==> next (paste as is): Main ends its session (/exit); then THE USER, in a normal Terminal, with no agy running: zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh I 0.13.0
+EXIT 0

@@ -1,0 +1,28 @@
+
+### done Main, read only. Dialog: none.
+CHECK 676 done production: graphtraj 0.1.0 | graftling 0.13.0: PASS
+CHECK 676 done graftling from graftling-0.13.0-py3-none-any.whl: PASS
+CHECK 676 done graphtraj from graphtraj-0.1.0-py3-none-any.whl: PASS
+NoticePush, AgentapiHandshake, run_sidecar importable
+CHECK 676 done graftling NoticePush and the handshake importable in production: PASS
+CHECK 676 done .graphtraj/config.yml names task_graph.exempt_tasks ["516"]: PASS
+CHECK 676 done graphtraj doctor exit 0: PASS
+CHECK 676 done public CLI graphtraj task graph --view current exit 0: PASS
+CHECK 676 done graphtraj-mcp initialize + tools/list names subagents and tasks: PASS
+CHECK 676 done the Sidecar graphtraj-b1fee895cd8bc546 runs <TMPDIR>/r676a/h/.venv-runtime/bin/python (production's Python, executable): PASS
+EQUAL     .agents/plugins/graphtraj/hooks.json (predicted sha256 06e07a743b4da345...)
+EQUAL     .agents/plugins/graphtraj/mcp_config.json (predicted sha256 7e28dc73dbe7e3c7...)
+EQUAL     .agents/plugins/graphtraj/plugin.json (predicted sha256 e81aeed5a9273abd...)
+EQUAL     .agents/plugins/graphtraj/register_agentapi.py (predicted sha256 ede3e756456ed936...)
+EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 5408e0817b997e7e...)
+EQUAL     .graphtraj/config.yml (predicted sha256 a4aaf36436af4010...)
+EQUAL     config.json (predicted sha256 372ce666481f4b74...)
+EQUAL     sidecars/graphtraj-b1fee895cd8bc546/sidecar.json (predicted sha256 80fee8eebab3a8a4...)
+CHECK 676 done the written files still equal P's prediction: PASS
+CHECK 676 done backup kept: <TMPDIR>/r676a/h/tmp/676/backup: PASS
+END-OF-STEP
+
+VERDICT 676 done: PASS
+
+==> next (paste as is): none: Task 676 adoption complete (backup <TMPDIR>/r676a/h/tmp/676/backup stays until the user releases it; rollback: zsh <TMPDIR>/r676a/h/tmp/676/backup/tools/steps.zsh R). The Sidecar starts with the next agy launch.
+EXIT 0

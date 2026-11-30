@@ -1,0 +1,151 @@
+"""Task 676 adoption helper for steps.zsh (run with python -I). Reads and edits only the files it is given.
+(Task 672's a672.py, unchanged but for this line; 676 also maps the scratch Sidecar id with ``map``.)
+
+  spec <pyproject.toml> <V>          graphtraj's requirement on graftling: exit 0 when it admits V and excludes the
+                                     published 0.12.0; else print the one-line change and exit 1
+  requires <wheel> <V>               the same test on a built graphtraj wheel's Requires-Dist
+  version-of <wheel>                 print the wheel's Version
+  release <graftling checkout> <V> <compatible|incompatible>
+                                     set src/graftling/__init__.py's __version__ to V and turn CHANGELOG.md's
+                                     "## Unreleased" heading into "## V (<marking>)" (its "unchanged until the
+                                     release" line removed); refuse unless each edit applies exactly once
+  exempt <config.yml>                YAML-check the project configuration: when it has no task_graph, APPEND
+                                     task_graph.exempt_tasks ["516"] (comments and other keys stay as they are);
+                                     when it already names exactly ["516"], change nothing; otherwise exit 2
+  compare <prediction dir> <root>    every file under the prediction dir against the same path under root:
+                                     EQUAL or DIFFERENT; exit 1 on any difference
+  map <from> <to> <file>...          replace every occurrence of the path <from> with <to> in each file
+"""
+import hashlib
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+from pip._vendor.packaging.requirements import Requirement
+
+
+def suggested(version: str) -> str:
+    major, minor, _ = (int(part) for part in version.split('.'))
+    return f'"graftling>={version},<{major}.{minor + 1}",'
+
+
+def judge_requirement(text: str, version: str) -> int:
+    requirement = Requirement(text)
+    ok = requirement.specifier.contains(version) and not requirement.specifier.contains('0.12.0')
+    print(f'graftling requirement {requirement.specifier}: admits {version}: {requirement.specifier.contains(version)}; '
+          f'excludes the published 0.12.0: {not requirement.specifier.contains("0.12.0")}')
+    if not ok:
+        print(f'CHANGE NEEDED (pyproject.toml [project] dependencies, one line): {suggested(version)}')
+    return 0 if ok else 1
+
+
+def spec(pyproject: Path, version: str) -> int:
+    found = re.findall(r'^\s*"(graftling[^"]*)",?\s*$', pyproject.read_text(encoding='utf-8'), re.MULTILINE)
+    if len(found) != 1:
+        print(f'expected one graftling requirement line, found {found}')
+        return 1
+    return judge_requirement(found[0], version)
+
+
+def metadata(wheel: Path) -> str:
+    with zipfile.ZipFile(wheel) as archive:
+        [name] = [item for item in archive.namelist() if item.endswith('.dist-info/METADATA')]
+        return archive.read(name).decode()
+
+
+def requires(wheel: Path, version: str) -> int:
+    found = [line.split(':', 1)[1].strip() for line in metadata(wheel).splitlines()
+             if line.startswith('Requires-Dist:') and line.split(':', 1)[1].strip().startswith('graftling')]
+    print(f'{wheel.name} Requires-Dist: {found}')
+    return judge_requirement(found[0], version) if len(found) == 1 else 1
+
+
+def version_of(wheel: Path) -> int:
+    print(next(line.split(':', 1)[1].strip() for line in metadata(wheel).splitlines() if line.startswith('Version:')))
+    return 0
+
+
+def release(checkout: Path, version: str, marking: str) -> int:
+    if marking not in ('compatible', 'incompatible'):
+        print('marking must be compatible or incompatible')
+        return 1
+    init, changelog = checkout / 'src' / 'graftling' / '__init__.py', checkout / 'CHANGELOG.md'
+    code, log = init.read_text(encoding='utf-8'), changelog.read_text(encoding='utf-8')
+    versions = re.findall(r'^__version__ = "[^"]*"$', code, re.MULTILINE)
+    unreleased = re.findall(r'^## Unreleased\n\n(?:The version number is unchanged until the release[^\n]*\n\n)?',
+                            log, re.MULTILINE)
+    if len(versions) != 1 or len(unreleased) != 1 or f'\n## {version} ' in log:
+        print(f'refused: __version__ lines {len(versions)}, "## Unreleased" headings {len(unreleased)}, '
+              f'{version} already in CHANGELOG.md: {f"## {version} " in log}')
+        return 1
+    init.write_text(code.replace(versions[0], f'__version__ = "{version}"'), encoding='utf-8')
+    changelog.write_text(log.replace(unreleased[0], f'## {version} ({marking})\n\n', 1), encoding='utf-8')
+    print(f'__version__ = "{version}"; CHANGELOG.md: "## Unreleased" -> "## {version} ({marking})"')
+    return 0
+
+
+def exempt(config: Path) -> int:
+    import yaml
+
+    text = config.read_text(encoding='utf-8') if config.is_file() else ''
+    document = yaml.safe_load(text) if text.strip() else {}
+    if not isinstance(document, dict):
+        print(f'{config}: not a mapping; nothing written')
+        return 2
+    current = document.get('task_graph')
+    if current == {'exempt_tasks': ['516']}:
+        print(f'{config}: task_graph.exempt_tasks ["516"] already present; nothing written')
+        return 0
+    if current is not None:
+        print(f'{config}: task_graph is already {current!r}; nothing written (tell Main)')
+        return 2
+    addition = ('' if not text or text.endswith('\n') else '\n') + 'task_graph:\n  exempt_tasks:\n    - "516"\n'
+    config.write_text(text + addition, encoding='utf-8')
+    after = yaml.safe_load(config.read_text(encoding='utf-8'))
+    ok = after.get('task_graph') == {'exempt_tasks': ['516']} and {k: v for k, v in after.items() if k != 'task_graph'} \
+        == {k: v for k, v in document.items()}
+    print(f'{config}: appended task_graph.exempt_tasks ["516"]; other keys unchanged: {ok}')
+    return 0 if ok else 2
+
+
+def compare(prediction: Path, root: Path) -> int:
+    differ = 0
+    predicted = sorted(item for item in prediction.rglob('*') if item.is_file())
+    if not predicted:
+        print(f'no predicted file under {prediction}: nothing to compare')
+        return 1
+    for path in predicted:
+        name = path.relative_to(prediction)
+        target = root / name
+        same = target.is_file() and target.read_bytes() == path.read_bytes()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+        print(f'{"EQUAL    " if same else "DIFFERENT"} {name} (predicted sha256 {digest}...)')
+        differ += not same
+    return 1 if differ else 0
+
+
+def map_paths(source: str, destination: str, files: list) -> int:
+    for name in files:
+        path = Path(name)
+        path.write_text(path.read_text(encoding='utf-8').replace(source, destination), encoding='utf-8')
+    return 0
+
+
+if __name__ == '__main__':
+    command, rest = sys.argv[1], sys.argv[2:]
+    if command == 'spec':
+        sys.exit(spec(Path(rest[0]), rest[1]))
+    if command == 'requires':
+        sys.exit(requires(Path(rest[0]), rest[1]))
+    if command == 'version-of':
+        sys.exit(version_of(Path(rest[0])))
+    if command == 'release':
+        sys.exit(release(Path(rest[0]), rest[1], rest[2]))
+    if command == 'exempt':
+        sys.exit(exempt(Path(rest[0])))
+    if command == 'compare':
+        sys.exit(compare(Path(rest[0]), Path(rest[1])))
+    if command == 'map':
+        sys.exit(map_paths(rest[0], rest[1], rest[2:]))
+    sys.exit(f'unknown command {command}')

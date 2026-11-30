@@ -1,0 +1,8 @@
+CHECK 676 cleanup-removed: PASS (<TMPDIR>/r676/root)
+CHECK 676 cleanup-removed: PASS (<TMPDIR>/r676/graftling-676)
+CHECK 676 cleanup-removed: PASS (<TMPDIR>/r676/graphtraj-676)
+
+VERDICT 676 cleanup: PASS (venv root and both projects removed; evidence kept in <TMPDIR>/r676/ev-token-file/live)
+
+==> next (paste as is): none (done)
+EXIT 0

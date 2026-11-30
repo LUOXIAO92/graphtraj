@@ -1,0 +1,1 @@
+after R: graphtraj 0.1.0 graftling 0.12.0; config task_graph lines: <TMPDIR>/r676a/h/.graphtraj/config.yml:0 ; register_agentapi.py present: no; scratch ~/.gemini/config: ./config.json ./sidecars/other-676/sidecar.json  config.json: {"unrelated676":{"keep":true},"sidecars":{"other-676":{"enabled":true}}}

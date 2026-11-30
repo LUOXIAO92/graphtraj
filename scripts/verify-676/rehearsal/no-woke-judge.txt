@@ -1,0 +1,60 @@
+
+### judge g: <TMPDIR>/r676/graftling-676
+CHECK 676 g0-ended: PASS (project present, host channel gone (the session ended): gone)
+FACT 676 a: MCP server start environment read in 18 of 18 hook runs; ANTIGRAVITY_* names it got: none (672: none)
+FACT 676 a: ANTIGRAVITY_* names in hook environments: ['ANTIGRAVITY_CONVERSATION_ID']
+FACT 676 a: capture records: 19; served conversation: bbd07b1b-4c39-4359-b2c8-339680135573; its hook events: {'SessionStart': 1, 'PreInvocation': 6, 'Stop': 6, 'PostToolUse': 4, 'PreToolUse': 2}; steps seen: [0, 1, 2, 3, 4]; host-tool PreToolUse: [('subagents', 'create', 2), ('subagents', 'discover', 3)]
+FACT 676 a: transcriptPath in hook inputs: True; readable by capture-676 in 19 of 19 hook runs; live transcript readable by judge: True; session file: absent (optional)
+FACT 676 a: marker counts in the transcript at the last hook run: {'woke_a': 0, 'woke_b': 0, 'guide': 1, 'took': 2, 'kept': 0, 'register_failed': 0, 'no_guidance': 0, 'scan': 2, 'no_main_notices': 1}
+FACT 676 a: host.log: guided 1; handshake_ok 1; handshake_kept 0; handshake_refused 0; registered 1; pushed 1; failed 0; other_notice 0; sidecar 0; pushed counts [1]; failed []; refused []
+CHECK 676 a1-guided: PASS (host.log "guided this conversation to register-agentapi" lines: 1; SessionStart/PreInvocation hooks of the served conversation: [('SessionStart', 0), ('PreInvocation', 0), ('PreInvocation', 1), ('PreInvocation', 2), ('PreInvocation', None), ('PreInvocation', 3), ('PreInvocation', 4)]; the model said NO GUIDANCE 676 in step 1: False (capture-676 transcript count 0 -> 0))
+FACT 676 a: run_command PostToolUse naming register_agentapi.py: 1 (steps [1]); their sandbox arguments: ['BypassSandbox=False']; "host took agentapi" appeared in step 1: True (capture-676 transcript count 0 -> 2)
+CHECK 676 a2-handshake: PASS (handshake registered lines 1, agentapi registered lines 1, refused 0, Sidecar lines 0 (--no-sidecar: 0); after the guidance and before the first host-tool call: True)
+CHECK 676 a3-child: PASS (create calls by the served conversation: 1; its Claude children: 1)
+CHECK 676 a4-child-ended: PASS (agent-cf3018ffa26140f083824a4a43738dc6: outcome completed, reply '676-A-CHILD', ended 6.2 s after the create)
+CHECK 676 a5-idle-before-end: PASS (Stops of the served conversation between the create and the child's end: 1; wait or status calls by it after the create: 0)
+CHECK 676 a6-pushed: PASS (host.log pushed lines: 1 (after the end: 1, counts [1]); failed pushes: 0; the end's notification: delivered)
+CHECK 676 a7-push-not-a-result: PASS (host-tool calls served between the end and the push: 0)
+FACT 676 a: woken Stops' lastUserInput carries a step tag: [False]
+CHECK 676 a8-woken: FAIL (Stops of the served conversation after the event and before the next user step: 1 (pushes 1); WOKE-676-A appeared in those turns: False (capture-676 transcript count 0 -> 0))
+CHECK 676 a9-no-repeat: PASS (discover in step 3: 1; the model answered "no main_notices": True (capture-676 transcript count 0 -> 1); pushes in all: 1)
+FACT 676 a: token scan run_command PostToolUse in steps [4]; result: {'token_present': True, 'token_length': 48, 'files': 25, 'bytes': 64960, 'hits': [], 'unreadable': 0, 'special_skipped': 3, 'large_skipped': 0, 'missing_roots': []}
+CHECK 676 a10-no-token-file: PASS (.verify-676/token-scan.json: token in the conversation's shell: True; regular files read: 25; files holding the token: [])
+RESULT a FAIL
+
+### judge t: <TMPDIR>/r676/graphtraj-676
+CHECK 676 t0-ended: PASS (project present, host channel gone (the session ended): gone)
+FACT 676 b: MCP server start environment read in 14 of 14 hook runs; ANTIGRAVITY_* names it got: none (672: none)
+FACT 676 b: ANTIGRAVITY_* names in hook environments: ['ANTIGRAVITY_CONVERSATION_ID']
+FACT 676 b: capture records: 15; served conversation: 900ff5e9-8ea7-408b-9ec6-0d004f35a1e9; its hook events: {'SessionStart': 1, 'PreInvocation': 5, 'Stop': 5, 'PostToolUse': 3, 'PreToolUse': 1}; steps seen: [0, 1, 2, 3]; host-tool PreToolUse: [('tasks', 'swarm', 2)]
+FACT 676 b: transcriptPath in hook inputs: True; readable by capture-676 in 15 of 15 hook runs; live transcript readable by judge: True; session file: absent (optional)
+FACT 676 b: marker counts in the transcript at the last hook run: {'woke_a': 0, 'woke_b': 0, 'guide': 1, 'took': 2, 'kept': 0, 'register_failed': 0, 'no_guidance': 0, 'scan': 2, 'no_main_notices': 0}
+FACT 676 b: host.log: guided 1; handshake_ok 1; handshake_kept 0; handshake_refused 0; registered 1; pushed 1; failed 0; other_notice 0; sidecar 0; pushed counts [2]; failed []; refused []
+CHECK 676 b1-guided: PASS (host.log "guided this conversation to register-agentapi" lines: 1; SessionStart/PreInvocation hooks of the served conversation: [('SessionStart', 0), ('PreInvocation', 0), ('PreInvocation', 1), ('PreInvocation', 2), ('PreInvocation', None), ('PreInvocation', 3)]; the model said NO GUIDANCE 676 in step 1: False (capture-676 transcript count 0 -> 0))
+FACT 676 b: run_command PostToolUse naming register_agentapi.py: 1 (steps [1]); their sandbox arguments: ['BypassSandbox=False']; "host took agentapi" appeared in step 1: True (capture-676 transcript count 0 -> 2)
+CHECK 676 b2-handshake: PASS (handshake registered lines 1, agentapi registered lines 1, refused 0, Sidecar lines 0 (--no-sidecar: 0); after the guidance and before the first host-tool call: True)
+CHECK 676 b3-swarm: PASS (swarm calls by the served conversation: 1; host.log swarm served ok: 1)
+FACT 676 b: Main queue ce9a79d6c61e0e4300188af744bd3c4e17ee572e9bc5264cea486a326a7f3480.jsonl: 2 lines, consumed up to 2; kinds ['report-submitted', 'completed']
+CHECK 676 b4-notices: PASS (report notices: 1; end notices: 1 (submit_result is left out: README))
+CHECK 676 b5-idle-before-notice: PASS (Stops of the served conversation between the swarm call and the first notice: 1; wait or status calls by it after the swarm: 0)
+CHECK 676 b6-pushed-once: PASS (each notice queued once: True (lines 2, ids 2); all consumed: True; notices pushed per host.log: 2 of 2; pushes before the first notice: 0; failed pushes: 0)
+CHECK 676 b7-push-not-a-result: PASS (host-tool calls served between the first notice and the last push: 0)
+FACT 676 b: woken Stops' lastUserInput carries a step tag: [False]
+CHECK 676 b8-woken: FAIL (Stops of the served conversation after the event and before the next user step: 1 (pushes 1); WOKE-676-B appeared in those turns: False (capture-676 transcript count 0 -> 0))
+FACT 676 b: token scan run_command PostToolUse in steps [3]; result: {'token_present': True, 'token_length': 48, 'files': 129, 'bytes': 130348, 'hits': [], 'unreadable': 0, 'special_skipped': 7, 'large_skipped': 0, 'missing_roots': []}
+CHECK 676 b9-no-token-file: PASS (.verify-676/token-scan.json: token in the conversation's shell: True; regular files read: 129; files holding the token: [])
+RESULT b FAIL
+CHECK 676 c1-reused-672: PASS (main-console-judge-1.txt: RESULT c PASS: True; 517 refused in the real agy session: True (reused evidence, Task 672 judge-1))
+CHECK 676 c2-config: PASS (['.graphtraj/config.yml'] names task_graph.exempt_tasks ["516"]: True)
+FACT 676 c: setup: 668 516 accepted (dependencies []; expected accepted): exit 0
+FACT 676 c: setup: 668 517 refused (dependencies []; expected refused): exit 1: Error: Task 517 has no upstream dependencies: a Task added or revised in a non-empty project must list the Tasks whose results it consumes; a standing independent Task must be declared in the project config.yml task_graph.exempt_tasks
+FACT 676 c: setup: 668 518 accepted (dependencies ['1']; expected accepted): exit 0
+CHECK 676 c3-regression: PASS (public task graph ['1', '516', '518']: 516 deps [], 518 deps ['1'], 517 present False; Worldline files naming 517: []; setup refused 517 with "no upstream dependencies": True)
+RESULT c PASS
+
+evidence: <TMPDIR>/r676/ev-no-woke/live/{g,t}/ (27 files)
+
+VERDICT 676 judge: FAIL (2 results or session ends failed; see the CHECK and FACT lines)
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/verify-676/steps.zsh cleanup
+EXIT 0

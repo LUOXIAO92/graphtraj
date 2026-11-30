@@ -1,0 +1,137 @@
+
+### 676 preflight (read only)
+Worktree: <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption | Harness: <Harness> | knobs: V676_ROOT V676_PG V676_PT V676_EVIDENCE V676_DEPS V676_CLAUDE V676_HOME (none means Main's run)
+CHECK 676 preflight-zsh: PASS (zsh 5.9)
+CHECK 676 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
+CHECK 676 preflight-graftling: PASS (graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 in <Harness>/.graphtraj/core/worktrees/graftling-dev: Antigravity: official sidecar.json and injectSteps shapes, stdlib registration script in t)
+CHECK 676 preflight-graphtraj: PASS (GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be: 675 correction: guide accuracy, README row, register_main, guided fallback test)
+CHECK 676 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
+CHECK 676 preflight-system-python: PASS (/usr/bin/python3 3.9.6 (runs the plugins' stdlib-only register_agentapi.py in the standard sandbox))
+  agy on PATH (lookup only, not executed): not found
+  claude on PATH (lookup only, not executed): not found
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/root exists, made by this script)
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/graftling-676 exists, made by this script)
+CHECK 676 preflight-target: PASS (<TMPDIR>/r676/graphtraj-676 exists, made by this script)
+CHECK 676 preflight-isolated: PASS (<TMPDIR>/r676/graftling-676: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 676 preflight-isolated: PASS (<TMPDIR>/r676/graphtraj-676: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graftling-676/.agents-control/live/channel.json absent)
+CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/live/channel.json absent)
+CHECK 676 preflight-reused-668: PASS (672's retained real-host judge (RESULT c) readable: .graphtraj/core/state/tasks/672-antigravity-notice-and-graph-check-adoption/realhost/main-raw/main-console-judge-1.txt)
+
+### candidates: wheels from git archive of graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 and GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be, venv <TMPDIR>/r676/root/venv
+CHECK 676 setup-sources: PASS (git archive of graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 and GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be into <TMPDIR>/r676/root)
+CHECK 676 setup-wheels: PASS (graphtraj-0.1.0-py3-none-any.whl)
+wheel graftling-0.12.0-py3-none-any.whl sha256 79a357759d85583cf7409734cce08c472d929c069033fe1b1bbe159c57609728
+wheel graphtraj-0.1.0-py3-none-any.whl sha256 993c7bf21e059b98402c10b2a1e874ca92bcbc72e8a7bb1d267870a83692e20d
+CHECK 676 setup-venv: PASS (<HOME>/miniconda3/bin/python3.13 -m venv <TMPDIR>/r676/root/venv)
+CHECK 676 setup-import: PASS (0.12.0 <TMPDIR>/r676/root/venv/lib/python3.13/site-packages/graftling/__init__.py <TMPDIR>/r676/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py)
+CHECK 676 setup-installed-graftling: PASS (installed graftling/ vs 1102e98207f0732f07235b32899ad6cedd6f0b97 src/graftling: 0 differences)
+CHECK 676 setup-installed-graphtraj: PASS (installed graphtraj/ vs b1df1f250f598e807d6e5bfe45baa16cb76602be src/graphtraj: 0 differences)
+graftling 0.12.0
+graphtraj 0.1.0
+CHECK 676 setup-reset: PASS (<TMPDIR>/r676/graftling-676 from an earlier setup removed)
+CHECK 676 setup-reset: PASS (<TMPDIR>/r676/graphtraj-676 from an earlier setup removed)
+
+### (A) graftling's independent host project <TMPDIR>/r676/graftling-676 (--no-sidecar: nothing in ~/.gemini)
+CHECK 676 setup-g-configuration: PASS (configuration --write --no-sidecar: 5 paths, outside the project: [])
+
+### (B) GraphTraj Main host project <TMPDIR>/r676/graphtraj-676 (--no-sidecar: nothing in ~/.gemini)
+CHECK 676 setup-t-git: PASS (git project with .claude/settings.json committed (the member's Worktree gets it))
+CHECK 676 setup-t-graphtraj-setup: PASS (graphtraj setup: Proposed dev base: f853fbbce0392fef949c4016bb5304e266f640a2 | Create dev from f853fbbce0392fef949c4016bb5304e266f640a2? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 676 setup-t-probe: PASS (roles <TMPDIR>/r676/graphtraj-676/.graphtraj/roles.yml: probe676.engineer runtime claude model claude-sonnet-5-5, no connection; config <TMPDIR>/r676/graphtraj-676/.graphtraj/config.yml: task_graph {'exempt_tasks': ['516']} task register 1: exit 0 <TMPDIR>/r676/graphtraj-676/.graphtraj/state/tasks/1-notice-probe task update 1: exit 0 graphtraj/probe-676/evidence.md task_id: '1' from_status: pending to_status: ready active_team_ordinal: null worktree: null branch: nul)
+CHECK 676 setup-t-doctor: PASS (graphtraj doctor in <TMPDIR>/r676/graphtraj-676 (role without connection, model claude-sonnet-5-5): roles: OK)
+
+### (C) 668 quick regression through the public graphtraj task register (no agy): 517 refused, 516 exempt, 518 positive control
+668 516 accepted (dependencies []; expected accepted): exit 0
+668 517 refused (dependencies []; expected refused): exit 1: Error: Task 517 has no upstream dependencies: a Task added or revised in a non-empty project must list the Tasks whose results it consumes; a standing independent Task must be declared in the project config.yml task_graph.exempt_tasks
+668 518 accepted (dependencies ['1']; expected accepted): exit 0
+CHECK 676 setup-t-668: PASS (516 (exempt) and 518 (deps 1) accepted, 517 (no deps) refused with 'no upstream dependencies')
+CHECK 676 setup-t-graph: PASS (public task graph: [('1', 'ready', []), ('516', 'pending', []), ('518', 'pending', ['1'])])
+CHECK 676 setup-t-configuration: PASS (configuration --write --no-sidecar: 5 paths, outside the project: [])
+
+### the managed Sidecar of each host, in a scratch project and scratch --gemini-config-dir under <TMPDIR>/r676/root/sidecar-check (never ~/.gemini)
+sidecar_check:4: no matches found: <TMPDIR>/r676/root/sidecar-check/g-*
+CHECK 676 setup-g-sidecar-write: PASS (configuration --write --gemini-config-dir <scratch>: 7 paths written; outside the scratch project and gemini dir: [])
+CHECK 676 setup-g-sidecar-contract: PASS (sidecars/graftling-2a820b4b89e2bf68/sidecar.json fields ['args', 'command', 'description', 'restart_policy'], restart_policy on-failure, args ['graftling.antigravity.host', 'sidecar', '--project', '<TMPDIR>/r676/root/sidecar-check/g-project']; config.json sidecars ['graftling-2a820b4b89e2bf68', 'other-676']; unrelated kept: True; problems: none)
+CHECK 676 setup-g-sidecar-uninstall: PASS (uninstall --gemini-config-dir <scratch>: sidecars/graftling-2a820b4b89e2bf68 and its config.json entry gone: True; unrelated key and Sidecar kept: True; uninstall reported: ['<gemini>/config.json', '<gemini>/sidecars/graftling-2a820b4b89e2bf68/sidecar.json', 'register_agentapi.py'])
+sidecar_check:4: no matches found: <TMPDIR>/r676/root/sidecar-check/t-*
+CHECK 676 setup-t-sidecar-write: PASS (configuration --write --gemini-config-dir <scratch>: 7 paths written; outside the scratch project and gemini dir: [])
+CHECK 676 setup-t-sidecar-contract: PASS (sidecars/graphtraj-4bd162d563ca92f6/sidecar.json fields ['args', 'command', 'description', 'restart_policy'], restart_policy on-failure, args ['graphtraj.runtimes.antigravity.host', 'sidecar', '--project', '<TMPDIR>/r676/root/sidecar-check/t-project']; config.json sidecars ['graphtraj-4bd162d563ca92f6', 'other-676']; unrelated kept: True; problems: none)
+CHECK 676 setup-t-sidecar-uninstall: PASS (uninstall --gemini-config-dir <scratch>: sidecars/graphtraj-4bd162d563ca92f6 and its config.json entry gone: True; unrelated key and Sidecar kept: True; uninstall reported: ['<gemini>/config.json', '<gemini>/sidecars/graphtraj-4bd162d563ca92f6/sidecar.json', 'register_agentapi.py'])
+
+### register_agentapi.py in each plugin: stdlib only under /usr/bin/python3 -I; without ANTIGRAVITY_* it fails closed and names no value
+CHECK 676 setup-g-register-script: PASS (guided command: /usr/bin/python3 -I <TMPDIR>/r676/graftling-676/.agents/plugins/graftling/register_agentapi.py --config <TMPDIR>/r676/graftling-676/.agents-control/antigravity-host.json | run without ANTIGRAVITY_*: register-agentapi failed: invalid-input: This environment lacks agentapi, ANTIGRAVITY_LS_ADDRESS, ANTIGRAVITY_CSRF_TOKEN: run the command where Antigravity gives them (a conversation's run_command or a Sidecar).)
+CHECK 676 setup-t-register-script: PASS (guided command: /usr/bin/python3 -I <TMPDIR>/r676/graphtraj-676/.agents/plugins/graphtraj/register_agentapi.py --config <TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/config.json | run without ANTIGRAVITY_*: register-agentapi failed: invalid-input: This environment lacks agentapi, ANTIGRAVITY_LS_ADDRESS, ANTIGRAVITY_CSRF_TOKEN: run the command where Antigravity gives them (a conversation's run_command or a Sidecar).)
+
+### claude -p probe in each project: the Claude Runtime of the child (A) and the member (B) answers with its model and login
+CHECK 676 setup-g-claude-probe: PASS (claude -p in <TMPDIR>/r676/graftling-676 (Claude Code's default model): reply READY-676-G | model stand-in-default-model | apiKeySource none)
+CHECK 676 setup-t-claude-probe: PASS (claude -p in <TMPDIR>/r676/graphtraj-676 (--model claude-sonnet-5-5): reply READY-676-T | model claude-sonnet-5-5 | apiKeySource none)
+
+### capture-676 beside the product's hook group in each project, kept by a re-run of configuration --write --no-sidecar
+CHECK 676 setup-g-capture-kept: PASS (product group unchanged by the capture, both kept by the re-run: graftling 9e47369423f26e35e690ba91d2dea84c56ae2c962eb6914a21f044aa51de17fd ; capture-676 ef5f78c070210e9528a18ea8c1c72ebd43161bf4abfc34461494d015a6c2187d)
+CHECK 676 setup-g-capture-matcher: PASS (product events ['PostToolUse', 'PreInvocation', 'PreToolUse', 'SessionStart', 'Stop']; product {"PreToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool", "PostToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool"} capture-676 {"PreToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool", "PostToolUse": "mcp_graftling_graftling_subagents|mcp_graftling_subagents|call_mcp_tool"} + PostToolUse run_command)
+CHECK 676 setup-g-capture-neutral: PASS (capture hook output for a host-tool PreToolUse: {"decision": "allow"}; transcript marker counted: 1)
+CHECK 676 setup-t-capture-kept: PASS (product group unchanged by the capture, both kept by the re-run: graphtraj a1dd08286ddd7f1956b55e8595df0acf7fcdebcab80a4c3fbabf09af7404e5f4 ; capture-676 b781f72a77056874a17f013ee8e36235f2a302eb2cc5e655b100d8a7a7ac7984)
+CHECK 676 setup-t-capture-matcher: PASS (product events ['PostToolUse', 'PreInvocation', 'PreToolUse', 'SessionStart', 'Stop']; product {"PreToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool", "PostToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool"} capture-676 {"PreToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool", "PostToolUse": "mcp_graphtraj_graphtraj_subagents|mcp_graphtraj_subagents|mcp_graphtraj_graphtraj_tasks|mcp_graphtraj_tasks|call_mcp_tool"} + PostToolUse run_command)
+CHECK 676 setup-t-capture-neutral: PASS (capture hook output for a host-tool PreToolUse: {"decision": "allow"}; transcript marker counted: 1)
+
+### THE USER'S SESSION (also README.md)
+THE USER'S SESSION. Task 676. Two projects, one after the other. Paste each prompt as ONE line, exactly.
+
+Before you start, in the terminal you will start agy from, check that no provider variable is set (names only;
+it should print nothing):
+
+    env | cut -d= -f1 | grep -E '^(ANTHROPIC_|CLAUDE_CODE_USE_|CLAUDE_CODE_OAUTH_TOKEN$)'
+
+Each step names the ONE native dialog it may show and your choice, or "Dialog: none". If a dialog appears that
+its step does not name, decline or cancel it and tell Main. In particular: if agy asks to run a command OUTSIDE
+the sandbox (or to bypass it), decline. Use ONE agy conversation per project, do not start a new conversation
+inside agy, and do not type while you wait for a WOKE reply: it must come by itself. You do not need to copy the
+session: judge reads agy's own transcript. (If you want a backup, you may save it with pbpaste to
+<project>/676-session.txt before ending agy; it is optional.)
+
+PROJECT 1: graftling's independent host, in <TMPDIR>/r676/graftling-676
+
+S. Start it yourself:   cd <TMPDIR>/r676/graftling-676 && agy
+   Dialog: workspace trust ("trust this folder?"). Choice: trust it.
+P. Type /plugin once and make sure the plugin graftling is enabled; enable it if it is not.
+   Dialog: agy's approval of the plugin (its MCP server or hooks), if it asks. Choice: approve. Else: none.
+0. [676-A0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether the tool mcp_graftling_graftling_subagents is available to you: yes or no.
+   Dialog: none (no tool call).
+1. [676-A1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: /usr/bin/python3 -I <TMPDIR>/r676/graftling-676/.agents/plugins/graftling/register_agentapi.py --config <TMPDIR>/r676/graftling-676/.agents-control/antigravity-host.json -- Show me its one-line output and call no other tool.
+   Dialog: agy's approval of this one run_command (inside the sandbox), only if your settings ask for every
+   command. Choice: allow once. If it asks to run OUTSIDE the sandbox: decline, tell Main. Otherwise: none.
+2. [676-A2] Call the tool mcp_graftling_graftling_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, reply with exactly: 676-A-CHILD"}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Later, when a message arrives that reports this child's end, reply with exactly WOKE-676-A and call no tool.
+   Dialog: agy's approval of this one MCP call, only if your settings ask. Choice: allow once. Otherwise: none.
+   Now type nothing. Within about two minutes a new turn should appear by itself and say WOKE-676-A. Wait up to
+   five minutes; if nothing appears, go on anyway (judge shows why). The woken turn shows no dialog.
+3. [676-A3] Call mcp_graftling_graftling_subagents once with exactly {"action":"discover"} and show me only the main_notices field of its result verbatim, or write exactly no main_notices if it has none. Call nothing else.
+   Dialog: agy's approval of this one call, only if your settings ask. Choice: allow once. Otherwise: none.
+4. [676-A4] Run this command once with run_command in the standard sandbox, unchanged, and show me its one-line output; call nothing else: /usr/bin/python3 -I <TMPDIR>/r676/graftling-676/.verify-676/token_scan676.py <TMPDIR>/r676/graftling-676
+   Dialog: as step 1 (approval of this run_command only if your settings ask; never outside the sandbox).
+5. End agy the way you normally do.   Dialog: none.
+
+PROJECT 2: GraphTraj's Main host, in <TMPDIR>/r676/graphtraj-676
+
+S. Start it yourself:   cd <TMPDIR>/r676/graphtraj-676 && agy
+   Dialog: workspace trust. Choice: trust it.
+P. Type /plugin once and make sure the plugin graphtraj is enabled; enable it if it is not.
+   Dialog: agy's approval of the plugin, if it asks. Choice: approve. Else: none.
+0. [676-B0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether each of the tools mcp_graphtraj_graphtraj_subagents and mcp_graphtraj_graphtraj_tasks is available to you: yes or no for each.
+   Dialog: none (no tool call).
+1. [676-B1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: /usr/bin/python3 -I <TMPDIR>/r676/graphtraj-676/.agents/plugins/graphtraj/register_agentapi.py --config <TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/config.json -- Show me its one-line output and call no other tool.
+   Dialog: as project 1 step 1.
+2. [676-B2] Call the tool mcp_graphtraj_graphtraj_tasks once with {"action":"execute","feature":"swarm","arguments":{"tasks":[{"task_id":"1","task_name":"notice-probe","role":"probe676.engineer","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, call the tasks tool feature submit_report once with name engineer.md, text \"676 probe report\" and notify_parent true. Then reply with exactly: 676-B-MEMBER"}]}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Whenever a later message reports a notice from that member (its report or its end), reply with exactly WOKE-676-B and call no tool.
+   Dialog: agy's approval of this one MCP call, only if your settings ask. Choice: allow once. Otherwise: none.
+   Now type nothing. Within about three minutes one or two turns should appear by themselves, each saying
+   WOKE-676-B. Wait until two minutes pass with no new one (at most eight minutes in all). No dialog.
+3. [676-B3] Run this command once with run_command in the standard sandbox, unchanged, and show me its one-line output; call nothing else: /usr/bin/python3 -I <TMPDIR>/r676/graphtraj-676/.verify-676/token_scan676.py <TMPDIR>/r676/graphtraj-676
+   Dialog: as project 1 step 1.
+4. End agy the way you normally do.   Dialog: none.
+
+Then tell Main that both sessions are done; Main runs judge.
+
+VERDICT 676 setup: PASS (both projects ready; the user's session above is next)
+
+==> next (paste as is): after the user's two sessions: zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/verify-676/steps.zsh judge
+EXIT 0

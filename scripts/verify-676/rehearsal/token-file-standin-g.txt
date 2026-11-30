@@ -1,0 +1,11 @@
+  model: stand-in model; no account; tools ['subagents']
+  run_command exit 0: register-agentapi: the subagents host took agentapi; it pushes notices into the served conversation now.
+  model: register-agentapi: the subagents host took agentapi; it pushes notices into the served conversation now.
+  model: (stand-in) done; ending the turn
+  model: WOKE-676-A
+(stand-in) agentapi runs: 1
+  model: no main_notices
+  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 26 (65184 bytes) in 1 directories; files holding it: 1 ['.verify-676/leak-676.txt']; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 26 (65184 bytes) in 1 directories; files holding it: 1 ['.verify-676/leak-676.txt']; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+stand-in session (token-file) done: server exit 0, agentapi runs 1
+EXIT 0

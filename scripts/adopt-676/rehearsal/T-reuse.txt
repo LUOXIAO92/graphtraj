@@ -1,0 +1,14 @@
+
+### T Main, Runtime background command; waits for every shard. Full suite of TARGET with the v0.13.0 wheel, pytest temp under TMPDIR=<TMPDIR> (outside the Harness). Dialog: none. Network: none.
+CHECK 676 T pytest temp under TMPDIR <TMPDIR>, outside the Harness: PASS
+REUSED: the finished record <TMPDIR>/r676a/h/tmp/676/suite-ce26f8bd27b0 (candidate exactly TARGET, the same graftling wheel)
+Task 516's current definition (its task.yml current_definition): definitions/20261125T162952.084209+0900.md
+totals: ['28 passed, 3841 deselected']; ['exit=0']
+516 known file: 20261125T162952.084209+0900.md; failed ids 0, NEW 0, ABNORMAL 0
+CHECK 676 T tests passed, no NEW failure (Task 516's current definition) and no ABNORMAL shard: PASS
+END-OF-STEP
+
+VERDICT 676 T: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh P 0.13.0
+EXIT 0

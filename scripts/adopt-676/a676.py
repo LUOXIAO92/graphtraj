@@ -6,9 +6,12 @@
   requires <wheel> <V>               the same test on a built graphtraj wheel's Requires-Dist
   version-of <wheel>                 print the wheel's Version
   release <graftling checkout> <V> <compatible|incompatible>
-                                     set src/graftling/__init__.py's __version__ to V and turn CHANGELOG.md's
-                                     "## Unreleased" heading into "## V (<marking>)" (its "unchanged until the
-                                     release" line removed); refuse unless each edit applies exactly once
+                                     STOP (writing nothing) unless PUBLIC_API.md section 7 (root and packaged copy)
+                                     records "- V is compatible|incompatible"; then set src/graftling/__init__.py's
+                                     __version__ and the bundled manifests' "version" (MANIFESTS) to V and turn
+                                     CHANGELOG.md's "## Unreleased" heading into "## V (<marking>)" (its "unchanged
+                                     until the release" line removed); refuse unless each edit applies exactly once
+  wheel-manifests <wheel> <V>        the built graftling wheel's __version__ and bundled manifests all equal V
   exempt <config.yml>                YAML-check the project configuration: when it has no task_graph, APPEND
                                      task_graph.exempt_tasks ["516"] (comments and other keys stay as they are);
                                      when it already names exactly ["516"], change nothing; otherwise exit 2
@@ -17,12 +20,19 @@
   map <from> <to> <file>...          replace every occurrence of the path <from> with <to> in each file
 """
 import hashlib
+import json
 import re
 import sys
 import zipfile
 from pathlib import Path
 
 from pip._vendor.packaging.requirements import Requirement
+
+# The bundled manifests that carry the package version (test_agents_mcp_bridge checks they equal __version__;
+# the 0.13.0 tag missed them, Task 676 T), and the PUBLIC_API.md copies whose section 7 records each version.
+MANIFESTS = ('src/graftling/dsh/package.json', 'src/graftling/pi/package.json',
+             'src/graftling/claude-plugin/.claude-plugin/plugin.json')
+API_FILES = ('PUBLIC_API.md', 'src/graftling/PUBLIC_API.md')
 
 
 def suggested(version: str) -> str:
@@ -70,19 +80,52 @@ def release(checkout: Path, version: str, marking: str) -> int:
     if marking not in ('compatible', 'incompatible'):
         print('marking must be compatible or incompatible')
         return 1
+    unclassified = [name for name in API_FILES if (checkout / name).is_file() and not re.search(
+        rf'^- {re.escape(version)} is (compatible|incompatible)\b', (checkout / name).read_text(encoding='utf-8'),
+        re.MULTILINE)]
+    if unclassified or not any((checkout / name).is_file() for name in API_FILES):
+        print(f'STOP: PUBLIC_API.md section 7 has no recorded classification line "- {version} is {marking} ..." in '
+              f'{unclassified or list(API_FILES)}; nothing written. Add it (and the README / install docs a release '
+              f'updates, as the 0.12.0 release commit did) on dev first, then rerun prep.')
+        return 1
     init, changelog = checkout / 'src' / 'graftling' / '__init__.py', checkout / 'CHANGELOG.md'
     code, log = init.read_text(encoding='utf-8'), changelog.read_text(encoding='utf-8')
     versions = re.findall(r'^__version__ = "[^"]*"$', code, re.MULTILINE)
     unreleased = re.findall(r'^## Unreleased\n\n(?:The version number is unchanged until the release[^\n]*\n\n)?',
                             log, re.MULTILINE)
-    if len(versions) != 1 or len(unreleased) != 1 or f'\n## {version} ' in log:
+    manifests = {name: (checkout / name).read_text(encoding='utf-8') for name in MANIFESTS}
+    fields = {name: re.findall(r'^  "version": "[^"]*",?$', text, re.MULTILINE) for name, text in manifests.items()}
+    if len(versions) != 1 or len(unreleased) != 1 or f'\n## {version} ' in log \
+            or any(len(found) != 1 for found in fields.values()):
         print(f'refused: __version__ lines {len(versions)}, "## Unreleased" headings {len(unreleased)}, '
-              f'{version} already in CHANGELOG.md: {f"## {version} " in log}')
+              f'{version} already in CHANGELOG.md: {f"## {version} " in log}, top-level "version" fields '
+              f'{ {name: len(found) for name, found in fields.items()} }')
         return 1
     init.write_text(code.replace(versions[0], f'__version__ = "{version}"'), encoding='utf-8')
+    for name, text in manifests.items():
+        line = fields[name][0]
+        new = re.sub(r'"version": "[^"]*"', f'"version": "{version}"', line)
+        (checkout / name).write_text(text.replace(line, new, 1), encoding='utf-8')
+        assert json.loads((checkout / name).read_text(encoding='utf-8'))['version'] == version
     changelog.write_text(log.replace(unreleased[0], f'## {version} ({marking})\n\n', 1), encoding='utf-8')
-    print(f'__version__ = "{version}"; CHANGELOG.md: "## Unreleased" -> "## {version} ({marking})"')
+    print(f'__version__ = "{version}"; {", ".join(MANIFESTS)}: "version": "{version}"; CHANGELOG.md: '
+          f'"## Unreleased" -> "## {version} ({marking})"')
     return 0
+
+
+def wheel_manifests(wheel: Path, version: str) -> int:
+    """The built graftling wheel's __version__ and its bundled manifests' "version": each must be V."""
+    found = {}
+    with zipfile.ZipFile(wheel) as archive:
+        names = archive.namelist()
+        init = archive.read('graftling/__init__.py').decode()
+        found['graftling/__init__.py'] = (re.findall(r'^__version__ = "([^"]*)"$', init, re.MULTILINE) or [None])[0]
+        for name in MANIFESTS:
+            inside = name.removeprefix('src/')
+            found[inside] = json.loads(archive.read(inside))['version'] if inside in names else 'MISSING'
+    for name, value in found.items():
+        print(f'{"OK       " if value == version else "DIFFERENT"} {name}: {value}')
+    return 0 if all(value == version for value in found.values()) else 1
 
 
 def exempt(config: Path) -> int:
@@ -142,6 +185,8 @@ if __name__ == '__main__':
         sys.exit(version_of(Path(rest[0])))
     if command == 'release':
         sys.exit(release(Path(rest[0]), rest[1], rest[2]))
+    if command == 'wheel-manifests':
+        sys.exit(wheel_manifests(Path(rest[0]), rest[1]))
     if command == 'exempt':
         sys.exit(exempt(Path(rest[0])))
     if command == 'compare':

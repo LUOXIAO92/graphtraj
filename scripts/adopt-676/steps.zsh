@@ -67,13 +67,18 @@ UHOME=${ADOPT676_HOME:-$HOME}
 GEM=$UHOME/.gemini/config                                      # Antigravity's user configuration (the product's default)
 STEP=${1:-}
 V=${2:-}
-VUSER=0.13.0                                                   # the version the user confirmed
+VMIN=0.13.0                                                    # V is a parameter: 0.13.0 or a later x.y.z (e.g. 0.13.1)
 path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
 [[ -n ${ADOPT676_STUB:-} ]] && path=($ADOPT676_STUB $path)
 CONDA=$HOME/miniconda3/bin/python3.13
 GBASE=d5445ad791713f6997a04bad1ae3c1f8d5b0005a      # graftling dev with 674 r3 + 677 (agy agentapi send-message)
 TBASE=3adf26cbd4ad28341cd07b286f62df1f51cbc808      # GraphTraj dev with 668 + 673 + 674 bundle + 675 + 677 bundle
-MARKING=incompatible                                # the user's recorded marking of 0.13.0 (user-decision 20261201T005746.440353+0900)
+# The user's recorded markings, <version>:<marking> (prep refuses a version or marking not listed here; add a new
+# entry only when Main names the user's recorded decision for it):
+RECORDED=(0.13.0:incompatible)                      # 0.13.0: user-decision 20261201T005746.440353+0900
+[[ -n ${ADOPT676_RECORDED:-} ]] && RECORDED+=(${=ADOPT676_RECORDED})   # rehearsal only (scratch versions)
+recorded() { local e; for e in $RECORDED; do [[ ${e%%:*} == $1 ]] && { print -r -- ${e#*:}; return 0; }; done; return 1; }
+MARKING=$(recorded ${2:-} || print -r -- NONE)
 RT=$H/.venv-runtime
 SCR=$H/tmp/676
 RAW=$SCR/raw
@@ -101,7 +106,7 @@ verdict() {  # $1 step, $2 next command on PASS, $3 next on FAIL
   if (( OK )); then touch $RAW/$1.ok; print -r -- ''; print -r -- "VERDICT 676 $1: PASS"; next "$2"; return 0; fi
   print -r -- ''; print -r -- "VERDICT 676 $1: FAIL (see the FAIL and STOP lines)"; next "$3"; return 1
 }
-need_v() { [[ $V == <->.<->.<-> ]] || { print -r -- "usage: zsh $THIS $STEP <V> (x.y.z; the user confirmed $VUSER)"; exit 2; }; }
+need_v() { [[ $V == <->.<->.<-> ]] || { print -r -- "usage: zsh $THIS $STEP <V> (x.y.z, at least $VMIN: the version the user chose)"; exit 2; }; }
 tag_commit() { gg -C $G rev-parse -q --verify "refs/tags/v$V^{commit}" 2>/dev/null; }
 target() { gg -C $WT rev-parse HEAD; }
 site() { local s=($1/lib/python*/site-packages(N)); print -r -- ${s[1]}; }
@@ -127,7 +132,7 @@ case $STEP in
 00) need_v
   say "00 Main, read only. Dialog: none."
   { [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? "00 TMPDIR ${TMPDIR:-/tmp} outside the Harness"
-    [[ $V == $VUSER ]]; ck $? "00 V $V is the version the user confirmed ($VUSER)"
+    clean $CONDA -I -c 'import sys; v, m = (tuple(map(int, a.split("."))) for a in sys.argv[1:3]); sys.exit(v < m)' $V $VMIN; ck $? "00 V $V is at least $VMIN"
     gg -C $G merge-base --is-ancestor $GBASE dev && [[ $(gg -C $G branch --show-current) == dev ]]; ck $? "00 graftling dev checkout $G on dev, at or after ${GBASE[1,8]} (dev $(gg -C $G rev-parse --short dev))"
     [[ -z $(gg -C $G status --porcelain) ]]; ck $? "00 graftling dev checkout clean"
     gg -C $G merge-base --is-ancestor main dev; ck $? "00 graftling main is an ancestor of dev (main can fast-forward)"
@@ -146,14 +151,19 @@ case $STEP in
   } 2>&1 | tee $RAW/00.txt
   grep -q 'CHANGE NEEDED' $RAW/00.txt && { print -r -- ''; print -r -- "STOP: commit that one-line pyproject.toml change in this Worktree (Stage 2), then rerun 00."; }
   settle $RAW/00.txt
-  print -r -- "  marking of $V: $MARKING (the user's recorded decision, Worldline user-decision 20261201T005746.440353+0900)"
-  verdict 00 "zsh $THIS prep $V $MARKING    (the user's recorded marking)" "report this output to the team"
+  if [[ $MARKING == NONE ]]; then
+    print -r -- "  marking of $V: NONE recorded (RECORDED: $RECORDED). Before prep, Main records the user's marking for $V in RECORDED."
+    verdict 00 "zsh $THIS prep $V <the user's recorded marking>    (prep refuses a marking not in RECORDED)" "report this output to the team"
+  else
+    print -r -- "  marking of $V: $MARKING (the user's recorded decision; RECORDED: $RECORDED)"
+    verdict 00 "zsh $THIS prep $V $MARKING    (the user's recorded marking)" "report this output to the team"
+  fi
   ;;
 prep) need_v
   say "prep Main. graftling release commit on dev in $G. Dialog: none. Nothing is tagged, merged or pushed here."
   { [[ -z $(tag_commit) && -z $(gg -C $G status --porcelain) && $(gg -C $G branch --show-current) == dev ]]; ck $? "prep $G clean on dev, no tag v$V"
-    [[ ${3:-} == $MARKING ]]; ck $? "prep marking '${3:-}' is the user's recorded marking of $V: $MARKING (user-decision 20261201T005746.440353+0900)"
-    (( OK )) && { clean $CONDA -I $SD/a676.py release $G $V ${3:-}; ck $? "prep version and CHANGELOG edits"; }
+    [[ -n ${3:-} && ${3:-} == $MARKING ]]; ck $? "prep marking '${3:-}' is the user's recorded marking of $V: $MARKING (RECORDED: $RECORDED)"
+    (( OK )) && { clean $CONDA -I $SD/a676.py release $G $V ${3:-}; ck $? "prep PUBLIC_API.md section 7 records $V; __version__, the three bundled manifests and the CHANGELOG heading set to $V"; }
     (( OK )) && { gg -C $G commit -qam "graftling $V (676)"; ck $? "prep commit on dev: $(gg -C $G log -1 --format='%h %s')"; }
     gg -C $G show --stat --format='%H %an <%ae> / %cn <%ce>' HEAD | head -6
     print -r -- END-OF-STEP
@@ -177,6 +187,7 @@ W) need_v
     done
     wheels; ck $? "W one graftling $V wheel and one graphtraj wheel: ${WG:t} ${WT8:t}"
     [[ $(a676 version-of $WG[1]) == $V ]]; ck $? "W graftling wheel version $V"
+    a676 wheel-manifests $WG[1] $V; ck $? "W graftling wheel's __version__ and bundled manifests (dsh, pi, claude-plugin) all $V"
     a676 requires $WT8[1] $V; ck $? "W graphtraj wheel's Requires-Dist admits $V and excludes 0.12.0"
     (cd $SCR/wheels-$V && shasum -a 256 *.whl > SHA256SUMS && cat SHA256SUMS) && print -r -- "graftling v$V $tc | graphtraj $T" > $SCR/wheels-$V/COMMITS
     print -r -- END-OF-STEP

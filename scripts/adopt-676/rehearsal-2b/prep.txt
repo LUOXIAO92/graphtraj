@@ -1,0 +1,24 @@
+
+### prep Main. graftling release commit on dev in <TMPDIR>/r676b/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
+CHECK 676 prep <TMPDIR>/r676b/gdev clean on dev, no tag v0.13.1: PASS
+CHECK 676 prep marking 'incompatible' is the user's recorded marking of 0.13.1: incompatible (RECORDED: 0.13.0:incompatible 0.13.1:incompatible): PASS
+__version__ = "0.13.1"; src/graftling/dsh/package.json, src/graftling/pi/package.json, src/graftling/claude-plugin/.claude-plugin/plugin.json: "version": "0.13.1"; CHANGELOG.md: "## Unreleased" -> "## 0.13.1 (incompatible)"
+CHECK 676 prep PUBLIC_API.md section 7 records 0.13.1; __version__, the three bundled manifests and the CHANGELOG heading set to 0.13.1: PASS
+CHECK 676 prep commit on dev: 32999e4 graftling 0.13.1 (676): PASS
+32999e4afffee37ec1167d9746df3841b3489951 <author> / <author>
+
+ CHANGELOG.md                                           | 2 +-
+ src/graftling/__init__.py                              | 2 +-
+ src/graftling/claude-plugin/.claude-plugin/plugin.json | 2 +-
+ src/graftling/dsh/package.json                         | 2 +-
+END-OF-STEP
+
+AFTER THE USER CONFIRMS releasing graftling 0.13.1 (and only then), Main runs, in this order:
+  git -C <TMPDIR>/r676b/gmain merge --ff-only dev
+  git -C <TMPDIR>/r676b/gmain tag -a v0.13.1 -m 'graftling 0.13.1 (676)'
+  git -C <TMPDIR>/r676b/gmain push origin dev main v0.13.1
+
+VERDICT 676 prep: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh W 0.13.1    (after the three commands above)
+EXIT 0

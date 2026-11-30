@@ -1,0 +1,17 @@
+
+### prep Main. graftling release commit on dev in <TMPDIR>/r676b/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
+CHECK 676 prep <TMPDIR>/r676b/gdev clean on dev, no tag v0.13.1: PASS
+CHECK 676 prep marking 'incompatible' is the user's recorded marking of 0.13.1: incompatible (RECORDED: 0.13.0:incompatible 0.13.1:incompatible): PASS
+STOP: PUBLIC_API.md section 7 has no recorded classification line "- 0.13.1 is incompatible ..." in ['PUBLIC_API.md', 'src/graftling/PUBLIC_API.md']; nothing written. Add it (and the README / install docs a release updates, as the 0.12.0 release commit did) on dev first, then rerun prep.
+CHECK 676 prep PUBLIC_API.md section 7 records 0.13.1; __version__, the three bundled manifests and the CHANGELOG heading set to 0.13.1: FAIL
+da9e4caaa8e0f3e479bf97ee6a568f680df7276d <author> / <author>
+
+ CHANGELOG.md              | 4 +---
+ src/graftling/__init__.py | 2 +-
+ 2 files changed, 2 insertions(+), 4 deletions(-)
+END-OF-STEP
+
+VERDICT 676 prep: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): report this output to the team
+EXIT 1

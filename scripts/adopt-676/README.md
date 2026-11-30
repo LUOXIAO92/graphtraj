@@ -1,7 +1,20 @@
 # Task 676 stage 2: release graftling 0.13.0 and adopt it with GraphTraj (668 + 673 + 675 + 677) into production
 
-V is **0.13.0**, the version the user confirmed (Worldline `user-decision` `20261130T192724.703057+0900`); step 00
-refuses any other. Adapted from `scripts/adopt-672/` (Task 672's bundle). Nothing in this directory tags, merges or
+V is a parameter: **0.13.0** was the version the user confirmed (Worldline `user-decision`
+`20261130T192724.703057+0900`; tag v0.13.0 = `da9e4ca` is published and stays unchanged). Since Stage 2b, 00 accepts
+any x.y.z at or above 0.13.0 (for example 0.13.1, should the user choose a follow-up release); prep accepts only a
+version and marking in `steps.zsh`'s RECORDED list (now `0.13.0:incompatible`), which Main extends with the user's
+recorded decision.
+
+**Stage 2b (release completeness).** Main's T on 0.13.0 found the bundled manifests `dsh/package.json`,
+`pi/package.json` and `claude-plugin/.claude-plugin/plugin.json` still at 0.12.0 in v0.13.0 (the 672-inherited prep
+changed only `__version__` and CHANGELOG). Now prep STOPs, writing nothing, unless both `PUBLIC_API.md` copies record
+`- V is <marking>` in section 7, then sets `__version__`, the three manifests and the CHANGELOG heading; W fails unless
+the built wheel's `__version__` and all three manifests equal V (`a676.py wheel-manifests`; the published v0.13.0 wheel
+fails it). README and install-doc release edits remain the releaser's dev commit, as for 0.12.0. Rehearsal:
+`rehearse-2b.zsh` → `rehearsal-2b/` (prep STOP, prep, merge+tag in a clone, W for 0.13.1).
+
+Adapted from `scripts/adopt-672/` (Task 672's bundle). Nothing in this directory tags, merges or
 pushes by itself, starts agy, agentapi, the Sidecar or Antigravity, or touches production or `~/.gemini` before the
 USER's step I. Stage 1 ran it only against scratch copies (rehearsal below).
 

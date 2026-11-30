@@ -27,10 +27,10 @@ class AntigravityRuntimeAdapter:
         return None
 
     def send_host_event(self, connection: Mapping[str, Any], event: dict) -> dict:
-        """Queue a notice for this Main's next ``subagents`` or ``tasks`` result.
+        """Queue a notice in the project's durable queue (``main_continuity``) for this Main.
 
-        Nothing is pushed into an idle Antigravity conversation; the host reads
-        the project's durable queue (``main_continuity``) once per result.
+        The host pushes it into the idle conversation (``host.notice_push``),
+        or the next ``subagents`` or ``tasks`` result carries it.
         """
         from graphtraj.execution.main_continuity import queue_host_notice
 

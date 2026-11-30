@@ -13,7 +13,9 @@ across all hosts.
 ## Antigravity is a Main host only
 
 GraphTraj never launches Antigravity—not as a child, not headlessly, and not
-through `agy -p`, ACP, `agentapi` or its SDK. Any `roles.yml` role, inline role
+through `agy -p`, ACP, `agentapi` or its SDK. The only `agentapi` command it
+runs is `send-message` to the conversation it already serves (see
+[Notices](#notices-and-approvals)); it never creates a conversation. Any `roles.yml` role, inline role
 or Runtime connection naming `antigravity` (in any letter case) is rejected
 before anything is created or started, and `subagents` `create` and `models`
 reject it with `unsupported-runtime`. Each message states that Antigravity is
@@ -76,10 +78,33 @@ Antigravity starts the host again.
 
 ## Notices and approvals
 
-Member ends and requests arrive through `subagents` `wait` and `status`;
-anything neither has shown yet arrives once on the next `subagents` or `tasks`
-result under `main_notices`. No sidecar runs, and nothing injects messages into
-an idle conversation.
+Member ends and requests arrive through `subagents` `wait` and `status`.
+Anything neither has shown yet reaches the served conversation once, by
+whichever comes first:
+
+- **Push into the idle conversation.** Once the conversation's turn has ended
+  (its `Stop` hook) and none of its calls is prepared or running, the host runs
+  `agentapi send-message <conversationId> <text>`. The message goes to that
+  conversation only, and it starts a new turn there. This covers every notice
+  queued for this Main: member ends and failures, `submit_report` with
+  `notify_parent`, `submit_result`, permission and dialog requests and
+  execution-budget notices, including those that Runner workers in other
+  processes queue. Notices that arrive together, or during a turn, go out as
+  one message after that turn's `Stop`. The `ANTIGRAVITY_*` variables
+  Antigravity started the server with are passed to that `agentapi` process
+  only; they are never logged. No other `agentapi` command runs.
+- **`main_notices`.** The next `subagents` or `tasks` result the host runs
+  carries them, whether the call succeeded or returned a business error.
+
+If `agentapi` is not available, does not finish within 30 seconds or exits
+non-zero, the host returns the notices to the queue in their order and writes
+one `subagents-notice push failed: <reason>` line to `host.log`. That line
+holds no variable value and no output of the command. The notices then come
+with `wait`, `status`, the next result's `main_notices` or the push after the
+next `Stop`; a failed push is not retried on its own. Nothing is pushed before a
+conversation is served or after the host starts stopping. The push has run
+only against stand-ins in automated tests so far, not on a real Antigravity
+host.
 
 Operations requiring review (budget recovery, role changes, retirement or
 replacement across owners, and saving Runtime connections) prompt you through
@@ -90,10 +115,11 @@ changes. There is no completion check for an Antigravity Main.
 ## Stop and refusals
 
 When Antigravity closes the server's input or stops it with SIGINT or SIGTERM,
-the host shuts down what it runs within 10 seconds and logs
-`subagents host stopped: Antigravity ended the session (signal).` At startup,
-the host strips Antigravity's `ANTIGRAVITY_*` environment variables so nothing
-it launches inherits them.
+the host first stops its notice push, then shuts down what it runs within 10
+seconds and logs `subagents host stopped: Antigravity ended the session
+(signal).` At startup, the host keeps Antigravity's `ANTIGRAVITY_*` environment
+variables for its `agentapi send-message` process only, then strips them from
+its own environment so nothing else it launches inherits them.
 
 If the host refuses to start, it still replies to every call with the refusal
 reason and writes that reason to `.graphtraj/antigravity-host/host.log`. This

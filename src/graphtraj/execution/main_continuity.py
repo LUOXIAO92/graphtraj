@@ -255,6 +255,15 @@ def _inbox(runner: Path, runtime: str, session: str) -> Path:
     return _directory(runner) / 'inbox' / (key + '.jsonl')
 
 
+def inbox_path(runner: Path, runtime: str, session: str) -> Path:
+    """Return the file of one pull-only Main host's notice queue, which may not exist yet.
+
+    Every writer appends to it, in any process, so a host that pushes notices
+    watches it for new ones; reading and claiming stay with this module.
+    """
+    return _inbox(runner, runtime, session)
+
+
 def _write_cursor(cursor: Path, position: int) -> None:
     """Atomically replace one queue cursor."""
     temporary = cursor.with_suffix('.cursor-new')

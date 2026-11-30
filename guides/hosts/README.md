@@ -56,6 +56,8 @@ Member events and results route to the active Main according to the host:
 - **Claude Code, Pi and DSH** read them from the project's durable notice
   queue; the host integration delivers each notice into the Main Session while
   the host process is running and acknowledges it only afterward.
-- **Google Antigravity** receives them through its own tool calls.
+- **Google Antigravity** reads them from the same durable queue. The host
+  pushes them into the served conversation with `agentapi send-message` while
+  that conversation is idle. Otherwise they arrive with its next tool result.
 
 See each host page for details.

@@ -101,7 +101,13 @@ def event(conversation: str, project: Path) -> dict:
     return {'conversationId': conversation, 'workspacePaths': [str(project)], 'lastUserInput': 'go'}
 
 
-def wake_and_drain(host: StandInAntigravity, tmp_path: Path, agentapi: Path, conversation: str, agent: str) -> None:
+def wake_and_drain(
+    host: StandInAntigravity,
+    tmp_path: Path,
+    agentapi: Path,
+    conversation: str,
+    agent: str,
+) -> None:
     """Idle conversation; a report, a result and a budget notice from a worker process and the member's end.
 
     Each push starts a turn; its Stop lets the next push take what arrived
@@ -195,10 +201,18 @@ def test_without_a_sidecar_the_conversation_is_guided_once_and_registers_through
     """--no-sidecar: one guidance, a registration from the conversation's shell, then the pending notice is pushed."""
     project, home = project_in(tmp_path, '--no-sidecar')
     assert not (home / '.gemini').exists()
+    if registration == 'plugin script':
+        command = guided_command(project)
+    else:
+        # Without the plugin's script (uninstall removes it) the guidance names the host's own command.
+        removed = subprocess.run([*HOST, 'uninstall', '--project', str(project), '--no-sidecar'],
+                                 capture_output=True, text=True, timeout=60, env=environment(home))
+        assert removed.returncode == 0, removed.stderr
+        command = shlex.join([*HOST[:1], '-P', *HOST[1:], 'register-agentapi', '--project', str(project)])
     host = served(tmp_path, project, home)
     try:
         conversation = str(uuid4())
-        assert guided_command(project) in guidance(host.hook('SessionStart', event(conversation, project)))
+        assert command in guidance(host.hook('SessionStart', event(conversation, project)))
         assert host.hook('PreInvocation', event(conversation, project)) == {}
         _, created = host.call(conversation, 'subagents', execute('create', runtime='claude', instruction='work'))
         assert not created['isError'], created
@@ -209,11 +223,9 @@ def test_without_a_sidecar_the_conversation_is_guided_once_and_registers_through
         quiet()
         assert sent(agentapi) == []
 
-        # The conversation's run_command: a child of Antigravity with its variables.
-        command = (guided_command(project) if registration == 'plugin script'
-                   else shlex.join([*HOST, 'register-agentapi', '--project', str(project)]))
-        shell   = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=60,
-                                 env=environment(home, **variables(agentapi), ANTIGRAVITY_CONVERSATION_ID=conversation))
+        # The conversation's run_command of the guided command: a child of Antigravity with its variables.
+        shell = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=60,
+                               env=environment(home, **variables(agentapi), ANTIGRAVITY_CONVERSATION_ID=conversation))
         assert shell.returncode == 0, shell.stderr
         assert TOKEN not in shell.stdout + shell.stderr
         until(lambda: sent(agentapi))

@@ -451,14 +451,14 @@ def start_handshake(
 
 
 def register_main(channel_file: Path) -> int:
-    """``register-agentapi``: hand this shell's agentapi to the live host; print the outcome, never a value."""
+    """``register-agentapi``: hand this shell's agentapi to the live host; print the outcome, never a value.
+
+    graftling's ``register_agentapi`` raises every failure as an ``AgentsError``.
+    """
     try:
         taken = register_agentapi(channel_file)
     except AgentsError as error:
         print(f'register-agentapi failed: {error.code}: {error.message}', file=sys.stderr)
-        return 1
-    except Exception as error:  # noqa: BLE001 - one clear line, never a traceback that might hold a value
-        print(f'register-agentapi failed: operation-failed: {type(error).__name__}', file=sys.stderr)
         return 1
     print('register-agentapi: the GraphTraj host took agentapi; it pushes notices into the served conversation now.'
           if taken else 'register-agentapi: the GraphTraj host already holds agentapi.')

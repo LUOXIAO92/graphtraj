@@ -2,15 +2,15 @@
 ### 00 Main, read only. Dialog: none.
 CHECK 676 00 TMPDIR <TMPDIR> outside the Harness: PASS
 CHECK 676 00 V 0.13.0 is the version the user confirmed (0.13.0): PASS
-CHECK 676 00 graftling dev checkout <TMPDIR>/r676a/gdev on dev, at or after 1102e982 (dev 1102e98): PASS
+CHECK 676 00 graftling dev checkout <TMPDIR>/r676a/gdev on dev, at or after d5445ad7 (dev d5445ad): PASS
 CHECK 676 00 graftling dev checkout clean: PASS
 CHECK 676 00 graftling main is an ancestor of dev (main can fast-forward): PASS
 CHECK 676 00 graftling main checkout <TMPDIR>/r676a/gmain on main, clean: PASS
 CHECK 676 00 no tag v0.13.0 yet: PASS
   graftling __version__ on dev: __version__ = "0.12.0"
-CHECK 676 00 GraphTraj TARGET ce26f8bd27b03066c565eee5454eb913c29fb501 (this Worktree's HEAD) contains b1df1f25 (668 + 673 + 675): PASS
+CHECK 676 00 GraphTraj TARGET cb7fbf967c6be486ed6081083e07ed5ea995bc60 (this Worktree's HEAD) contains 3adf26cb (668 + 673 + 675 + 677): PASS
 CHECK 676 00 this Worktree clean: PASS
-  src/ changed since b1df1f25: 0 files; pyproject.toml changed: yes
+  src/ changed since 3adf26cb: 0 files; pyproject.toml changed: yes
 graftling requirement <0.14,>=0.13.0: admits 0.13.0: True; excludes the published 0.12.0: True
 CHECK 676 00 pyproject.toml's graftling requirement admits 0.13.0 and excludes 0.12.0: PASS
 CHECK 676 00 no backup <TMPDIR>/r676a/h/tmp/676/backup yet (I never overwrites one): PASS
@@ -18,8 +18,9 @@ CHECK 676 00 no backup <TMPDIR>/r676a/h/tmp/676/backup yet (I never overwrites o
   Antigravity user configuration (information): <TMPDIR>/r676a/home/.gemini/config/config.json present
 CHECK 676 00 production project config .graphtraj/config.yml present: PASS
 END-OF-STEP
+  marking of 0.13.0: incompatible (the user's recorded decision, Worldline user-decision 20261201T005746.440353+0900)
 
 VERDICT 676 00: PASS
 
-==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh prep 0.13.0 incompatible    (PUBLIC_API.md section 7: configuration --write now also writes a managed Sidecar into ~/.gemini/config by default; see README)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption/scripts/adopt-676/steps.zsh prep 0.13.0 incompatible    (the user's recorded marking)
 EXIT 0

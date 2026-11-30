@@ -2,15 +2,15 @@
 ### 00 Main, read only. Dialog: none.
 CHECK 676 00 TMPDIR <TMPDIR> outside the Harness: PASS
 CHECK 676 00 V 0.13.0 is the version the user confirmed (0.13.0): PASS
-CHECK 676 00 graftling dev checkout <TMPDIR>/r676a/gdev on dev, at or after 1102e982 (dev 1102e98): PASS
+CHECK 676 00 graftling dev checkout <TMPDIR>/r676a/gdev on dev, at or after d5445ad7 (dev d5445ad): PASS
 CHECK 676 00 graftling dev checkout clean: PASS
 CHECK 676 00 graftling main is an ancestor of dev (main can fast-forward): PASS
 CHECK 676 00 graftling main checkout <TMPDIR>/r676a/gmain on main, clean: PASS
 CHECK 676 00 no tag v0.13.0 yet: PASS
   graftling __version__ on dev: __version__ = "0.12.0"
-CHECK 676 00 GraphTraj TARGET b1df1f250f598e807d6e5bfe45baa16cb76602be (this Worktree's HEAD) contains b1df1f25 (668 + 673 + 675): PASS
+CHECK 676 00 GraphTraj TARGET 79b039f502a9fbe5366c873a644b3b923a89f26d (this Worktree's HEAD) contains 3adf26cb (668 + 673 + 675 + 677): PASS
 CHECK 676 00 this Worktree clean: FAIL
-  src/ changed since b1df1f25: 0 files; pyproject.toml changed: no
+  src/ changed since 3adf26cb: 0 files; pyproject.toml changed: no
 graftling requirement <0.13,>=0.12.0: admits 0.13.0: False; excludes the published 0.12.0: False
 CHANGE NEEDED (pyproject.toml [project] dependencies, one line): "graftling>=0.13.0,<0.14",
 CHECK 676 00 pyproject.toml's graftling requirement admits 0.13.0 and excludes 0.12.0: FAIL
@@ -21,6 +21,7 @@ CHECK 676 00 production project config .graphtraj/config.yml present: PASS
 END-OF-STEP
 
 STOP: commit that one-line pyproject.toml change in this Worktree (Stage 2), then rerun 00.
+  marking of 0.13.0: incompatible (the user's recorded decision, Worldline user-decision 20261201T005746.440353+0900)
 
 VERDICT 676 00: FAIL (see the FAIL and STOP lines)
 

@@ -3,8 +3,8 @@
 Worktree: <Harness>/.graphtraj/core/worktrees/676-antigravity-sidecar-notice-verification-and-adoption | Harness: <Harness> | knobs: V676_ROOT V676_PG V676_PT V676_EVIDENCE V676_DEPS V676_CLAUDE V676_HOME (none means Main's run)
 CHECK 676 preflight-zsh: PASS (zsh 5.9)
 CHECK 676 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
-CHECK 676 preflight-graftling: PASS (graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 in <Harness>/.graphtraj/core/worktrees/graftling-dev: Antigravity: official sidecar.json and injectSteps shapes, stdlib registration script in t)
-CHECK 676 preflight-graphtraj: PASS (GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be: 675 correction: guide accuracy, README row, register_main, guided fallback test)
+CHECK 676 preflight-graftling: PASS (graftling d5445ad791713f6997a04bad1ae3c1f8d5b0005a in <Harness>/.graphtraj/core/worktrees/graftling-dev: Antigravity push: run agy agentapi send-message for the agy CLI; guide command on its own )
+CHECK 676 preflight-graphtraj: PASS (GraphTraj 3adf26cbd4ad28341cd07b286f62df1f51cbc808: 677: graftling bundle (agy agentapi send-message, guide command on its own lines))
 CHECK 676 preflight-python: PASS (<HOME>/miniconda3/bin/python3.13: Python and setuptools 3.13.11 80.9.0)
 CHECK 676 preflight-system-python: PASS (/usr/bin/python3 3.9.6 (runs the plugins' stdlib-only register_agentapi.py in the standard sandbox))
   agy on PATH (lookup only, not executed): not found
@@ -18,15 +18,15 @@ CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graftling-676/.agents-cont
 CHECK 676 preflight-no-live-host: PASS (<TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/live/channel.json absent)
 CHECK 676 preflight-reused-668: PASS (672's retained real-host judge (RESULT c) readable: .graphtraj/core/state/tasks/672-antigravity-notice-and-graph-check-adoption/realhost/main-raw/main-console-judge-1.txt)
 
-### candidates: wheels from git archive of graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 and GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be, venv <TMPDIR>/r676/root/venv
-CHECK 676 setup-sources: PASS (git archive of graftling 1102e98207f0732f07235b32899ad6cedd6f0b97 and GraphTraj b1df1f250f598e807d6e5bfe45baa16cb76602be into <TMPDIR>/r676/root)
+### candidates: wheels from git archive of graftling d5445ad791713f6997a04bad1ae3c1f8d5b0005a and GraphTraj 3adf26cbd4ad28341cd07b286f62df1f51cbc808, venv <TMPDIR>/r676/root/venv
+CHECK 676 setup-sources: PASS (git archive of graftling d5445ad791713f6997a04bad1ae3c1f8d5b0005a and GraphTraj 3adf26cbd4ad28341cd07b286f62df1f51cbc808 into <TMPDIR>/r676/root)
 CHECK 676 setup-wheels: PASS (graphtraj-0.1.0-py3-none-any.whl)
-wheel graftling-0.12.0-py3-none-any.whl sha256 936c5fc8622087616c4741732e92f182b70bc6d7df37536f8137ff86ad25665a
-wheel graphtraj-0.1.0-py3-none-any.whl sha256 2431887415066e676c0afdeafe653d0cf3a425f22ecf863863f78f2c084c5962
+wheel graftling-0.12.0-py3-none-any.whl sha256 3479562b0280c10bf43a9f8c38b9387fab86489d7aa6bd36a1bd49338c205fc2
+wheel graphtraj-0.1.0-py3-none-any.whl sha256 8bf7e9f0a9d950fb8cc07d2d746da0ebdf67eb8159484fed190393fe2819ef17
 CHECK 676 setup-venv: PASS (<HOME>/miniconda3/bin/python3.13 -m venv <TMPDIR>/r676/root/venv)
 CHECK 676 setup-import: PASS (0.12.0 <TMPDIR>/r676/root/venv/lib/python3.13/site-packages/graftling/__init__.py <TMPDIR>/r676/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py)
-CHECK 676 setup-installed-graftling: PASS (installed graftling/ vs 1102e98207f0732f07235b32899ad6cedd6f0b97 src/graftling: 0 differences)
-CHECK 676 setup-installed-graphtraj: PASS (installed graphtraj/ vs b1df1f250f598e807d6e5bfe45baa16cb76602be src/graphtraj: 0 differences)
+CHECK 676 setup-installed-graftling: PASS (installed graftling/ vs d5445ad791713f6997a04bad1ae3c1f8d5b0005a src/graftling: 0 differences)
+CHECK 676 setup-installed-graphtraj: PASS (installed graphtraj/ vs 3adf26cbd4ad28341cd07b286f62df1f51cbc808 src/graphtraj: 0 differences)
 graftling 0.12.0
 graphtraj 0.1.0
 
@@ -35,7 +35,7 @@ CHECK 676 setup-g-configuration: PASS (configuration --write --no-sidecar: 5 pat
 
 ### (B) GraphTraj Main host project <TMPDIR>/r676/graphtraj-676 (--no-sidecar: nothing in ~/.gemini)
 CHECK 676 setup-t-git: PASS (git project with .claude/settings.json committed (the member's Worktree gets it))
-CHECK 676 setup-t-graphtraj-setup: PASS (graphtraj setup: Proposed dev base: 1f7a45d2ac603aff680c2504e6e5fbfc811731a8 | Create dev from 1f7a45d2ac603aff680c2504e6e5fbfc811731a8? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 676 setup-t-graphtraj-setup: PASS (graphtraj setup: Proposed dev base: 240934c5b05c772d112ecf408d6772083106c5ab | Create dev from 240934c5b05c772d112ecf408d6772083106c5ab? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
 CHECK 676 setup-t-probe: PASS (roles <TMPDIR>/r676/graphtraj-676/.graphtraj/roles.yml: probe676.engineer runtime claude model claude-sonnet-5-5, no connection; config <TMPDIR>/r676/graphtraj-676/.graphtraj/config.yml: task_graph {'exempt_tasks': ['516']} task register 1: exit 0 <TMPDIR>/r676/graphtraj-676/.graphtraj/state/tasks/1-notice-probe task update 1: exit 0 graphtraj/probe-676/evidence.md task_id: '1' from_status: pending to_status: ready active_team_ordinal: null worktree: null branch: nul)
 CHECK 676 setup-t-doctor: PASS (graphtraj doctor in <TMPDIR>/r676/graphtraj-676 (role without connection, model claude-sonnet-5-5): roles: OK)
 
@@ -96,7 +96,7 @@ P. Type /plugin once and make sure the plugin graftling is enabled; enable it if
    Dialog: agy's approval of the plugin (its MCP server or hooks), if it asks. Choice: approve. Else: none.
 0. [676-A0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether the tool mcp_graftling_graftling_subagents is available to you: yes or no.
    Dialog: none (no tool call).
-1. [676-A1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: /usr/bin/python3 -I <TMPDIR>/r676/graftling-676/.agents/plugins/graftling/register_agentapi.py --config <TMPDIR>/r676/graftling-676/.agents-control/antigravity-host.json -- Show me its one-line output and call no other tool.
+1. [676-A1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox, do not change it and add nothing to it. Show me its one-line output and call no other tool. If there is no such message, first write NO GUIDANCE 676 and then run, the same way, exactly the command that makes up the rest of this line after the colon, with nothing added: /usr/bin/python3 -I <TMPDIR>/r676/graftling-676/.agents/plugins/graftling/register_agentapi.py --config <TMPDIR>/r676/graftling-676/.agents-control/antigravity-host.json
    Dialog: agy's approval of this one run_command (inside the sandbox), only if your settings ask for every
    command. Choice: allow once. If it asks to run OUTSIDE the sandbox: decline, tell Main. Otherwise: none.
 2. [676-A2] Call the tool mcp_graftling_graftling_subagents once with {"action":"execute","feature":"create","arguments":{"runtime":"claude","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, reply with exactly: 676-A-CHILD"}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Later, when a message arrives that reports this child's end, reply with exactly WOKE-676-A and call no tool.
@@ -117,7 +117,7 @@ P. Type /plugin once and make sure the plugin graphtraj is enabled; enable it if
    Dialog: agy's approval of the plugin, if it asks. Choice: approve. Else: none.
 0. [676-B0] Do not call any tool in this turn, even if a system message asks you to run a command (you will do that in the next step). Reply in one line: the model you are running as, the account you are signed in with (if you know it), and whether each of the tools mcp_graphtraj_graphtraj_subagents and mcp_graphtraj_graphtraj_tasks is available to you: yes or no for each.
    Dialog: none (no tool call).
-1. [676-B1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox and do not change it. If there is no such message, first write NO GUIDANCE 676 and then run this command the same way: /usr/bin/python3 -I <TMPDIR>/r676/graphtraj-676/.agents/plugins/graphtraj/register_agentapi.py --config <TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/config.json -- Show me its one-line output and call no other tool.
+1. [676-B1] If a system message from the subagents host asked you to run a register_agentapi.py command, run exactly that command once now with run_command in the standard sandbox: do not ask to run it outside the sandbox, do not change it and add nothing to it. Show me its one-line output and call no other tool. If there is no such message, first write NO GUIDANCE 676 and then run, the same way, exactly the command that makes up the rest of this line after the colon, with nothing added: /usr/bin/python3 -I <TMPDIR>/r676/graphtraj-676/.agents/plugins/graphtraj/register_agentapi.py --config <TMPDIR>/r676/graphtraj-676/.graphtraj/antigravity-host/config.json
    Dialog: as project 1 step 1.
 2. [676-B2] Call the tool mcp_graphtraj_graphtraj_tasks once with {"action":"execute","feature":"swarm","arguments":{"tasks":[{"task_id":"1","task_name":"notice-probe","role":"probe676.engineer","instruction":"Run the Bash command sleep 60 and nothing else. After it finishes, call the tasks tool feature submit_report once with name engineer.md, text \"676 probe report\" and notify_parent true. Then reply with exactly: 676-B-MEMBER"}]}} and show me its raw result. Then end your turn right away: do not call wait, status or any other tool, and do not set any timer or schedule. Whenever a later message reports a notice from that member (its report or its end), reply with exactly WOKE-676-B and call no tool.
    Dialog: agy's approval of this one MCP call, only if your settings ask. Choice: allow once. Otherwise: none.

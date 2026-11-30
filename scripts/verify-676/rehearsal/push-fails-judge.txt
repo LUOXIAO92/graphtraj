@@ -3,7 +3,7 @@
 CHECK 676 g0-ended: PASS (project present, host channel gone (the session ended): gone)
 FACT 676 a: MCP server start environment read in 16 of 16 hook runs; ANTIGRAVITY_* names it got: none (672: none)
 FACT 676 a: ANTIGRAVITY_* names in hook environments: ['ANTIGRAVITY_CONVERSATION_ID']
-FACT 676 a: capture records: 17; served conversation: a7b59aaf-9899-4b69-9cee-9b4655b1beb8; its hook events: {'SessionStart': 1, 'PreInvocation': 5, 'Stop': 5, 'PostToolUse': 4, 'PreToolUse': 2}; steps seen: [0, 1, 2, 3, 4]; host-tool PreToolUse: [('subagents', 'create', 2), ('subagents', 'discover', 3)]
+FACT 676 a: capture records: 17; served conversation: 1fea597b-2a9f-4652-91c0-6cb991882d87; its hook events: {'SessionStart': 1, 'PreInvocation': 5, 'Stop': 5, 'PostToolUse': 4, 'PreToolUse': 2}; steps seen: [0, 1, 2, 3, 4]; host-tool PreToolUse: [('subagents', 'create', 2), ('subagents', 'discover', 3)]
 FACT 676 a: transcriptPath in hook inputs: True; readable by capture-676 in 17 of 17 hook runs; live transcript readable by judge: True; session file: absent (optional)
 FACT 676 a: marker counts in the transcript at the last hook run: {'woke_a': 0, 'woke_b': 0, 'guide': 1, 'took': 2, 'kept': 0, 'register_failed': 0, 'no_guidance': 0, 'scan': 2, 'no_main_notices': 0}
 FACT 676 a: host.log: guided 1; handshake_ok 1; handshake_kept 0; handshake_refused 0; registered 1; pushed 0; failed 1; other_notice 0; sidecar 0; pushed counts []; failed ['subagents-notice push failed: agentapi send-message exited with code 1; 1 kept for wait, status or main_notices']; refused []
@@ -11,14 +11,14 @@ CHECK 676 a1-guided: PASS (host.log "guided this conversation to register-agenta
 FACT 676 a: run_command PostToolUse naming register_agentapi.py: 1 (steps [1]); their sandbox arguments: ['BypassSandbox=False']; "host took agentapi" appeared in step 1: True (capture-676 transcript count 0 -> 2)
 CHECK 676 a2-handshake: PASS (handshake registered lines 1, agentapi registered lines 1, refused 0, Sidecar lines 0 (--no-sidecar: 0); after the guidance and before the first host-tool call: True)
 CHECK 676 a3-child: PASS (create calls by the served conversation: 1; its Claude children: 1)
-CHECK 676 a4-child-ended: PASS (agent-60f862d8fbb74e7eb64034fc42533a72: outcome completed, reply '676-A-CHILD', ended 6.2 s after the create)
+CHECK 676 a4-child-ended: PASS (agent-4fa87e66d3284b428c2dac7c410c07c4: outcome completed, reply '676-A-CHILD', ended 6.2 s after the create)
 CHECK 676 a5-idle-before-end: PASS (Stops of the served conversation between the create and the child's end: 1; wait or status calls by it after the create: 0)
 CHECK 676 a6-pushed: FAIL (host.log pushed lines: 0 (after the end: 0, counts []); failed pushes: 1; the end's notification: delivered)
 CHECK 676 a7-push-not-a-result: FAIL (host-tool calls served between the end and the push: 0)
 FACT 676 a: woken Stops' lastUserInput carries a step tag: []
 CHECK 676 a8-woken: FAIL (Stops of the served conversation after the event and before the next user step: 0 (pushes 0); WOKE-676-A appeared in those turns: False (capture-676 transcript count 0 -> 0))
 CHECK 676 a9-no-repeat: FAIL (discover in step 3: 1; the model answered "no main_notices": False (capture-676 transcript count 0 -> 0); pushes in all: 0)
-FACT 676 a: token scan run_command PostToolUse in steps [4]; result: {'token_present': True, 'token_length': 48, 'files': 25, 'bytes': 62160, 'hits': [], 'unreadable': 0, 'special_skipped': 3, 'large_skipped': 0, 'missing_roots': []}
+FACT 676 a: token scan run_command PostToolUse in steps [4]; result: {'token_present': True, 'token_length': 48, 'files': 25, 'bytes': 62162, 'hits': [], 'unreadable': 0, 'special_skipped': 3, 'large_skipped': 0, 'missing_roots': []}
 CHECK 676 a10-no-token-file: PASS (.verify-676/token-scan.json: token in the conversation's shell: True; regular files read: 25; files holding the token: [])
 RESULT a FAIL
 
@@ -26,7 +26,7 @@ RESULT a FAIL
 CHECK 676 t0-ended: PASS (project present, host channel gone (the session ended): gone)
 FACT 676 b: MCP server start environment read in 12 of 12 hook runs; ANTIGRAVITY_* names it got: none (672: none)
 FACT 676 b: ANTIGRAVITY_* names in hook environments: ['ANTIGRAVITY_CONVERSATION_ID']
-FACT 676 b: capture records: 13; served conversation: da965925-23a5-42b4-9154-7e25aeb9e767; its hook events: {'SessionStart': 1, 'PreInvocation': 4, 'Stop': 4, 'PostToolUse': 3, 'PreToolUse': 1}; steps seen: [0, 1, 2, 3]; host-tool PreToolUse: [('tasks', 'swarm', 2)]
+FACT 676 b: capture records: 13; served conversation: 2507e992-830a-48ab-aefb-e4828c97829b; its hook events: {'SessionStart': 1, 'PreInvocation': 4, 'Stop': 4, 'PostToolUse': 3, 'PreToolUse': 1}; steps seen: [0, 1, 2, 3]; host-tool PreToolUse: [('tasks', 'swarm', 2)]
 FACT 676 b: transcriptPath in hook inputs: True; readable by capture-676 in 13 of 13 hook runs; live transcript readable by judge: True; session file: absent (optional)
 FACT 676 b: marker counts in the transcript at the last hook run: {'woke_a': 0, 'woke_b': 0, 'guide': 1, 'took': 2, 'kept': 0, 'register_failed': 0, 'no_guidance': 0, 'scan': 2, 'no_main_notices': 0}
 FACT 676 b: host.log: guided 1; handshake_ok 1; handshake_kept 0; handshake_refused 0; registered 1; pushed 0; failed 2; other_notice 0; sidecar 0; pushed counts []; failed ['subagents-notice push failed: agentapi send-message exited with code 1; 2 kept for wait, status or main_notices', 'subagents-notice push failed: agentapi send-message exited with code 1; 2 kept for wait, status or main_notices']; refused []
@@ -34,14 +34,14 @@ CHECK 676 b1-guided: PASS (host.log "guided this conversation to register-agenta
 FACT 676 b: run_command PostToolUse naming register_agentapi.py: 1 (steps [1]); their sandbox arguments: ['BypassSandbox=False']; "host took agentapi" appeared in step 1: True (capture-676 transcript count 0 -> 2)
 CHECK 676 b2-handshake: PASS (handshake registered lines 1, agentapi registered lines 1, refused 0, Sidecar lines 0 (--no-sidecar: 0); after the guidance and before the first host-tool call: True)
 CHECK 676 b3-swarm: PASS (swarm calls by the served conversation: 1; host.log swarm served ok: 1)
-FACT 676 b: Main queue 1a1f67f12060511f1a3287313e6a7e3b3a9e9a0994846af64213fcb4ea2b056d.jsonl: 6 lines, consumed up to 4; kinds ['report-submitted', 'completed', 'report-submitted', 'completed', 'report-submitted', 'completed']
+FACT 676 b: Main queue a53b940464e017ff6a77ca7452ea3b9a8a30412c47501e43ab13d4b7418cc6d9.jsonl: 6 lines, consumed up to 4; kinds ['report-submitted', 'completed', 'report-submitted', 'completed', 'report-submitted', 'completed']
 CHECK 676 b4-notices: PASS (report notices: 3; end notices: 3 (submit_result is left out: README))
 CHECK 676 b5-idle-before-notice: PASS (Stops of the served conversation between the swarm call and the first notice: 1; wait or status calls by it after the swarm: 0)
 CHECK 676 b6-pushed-once: FAIL (each notice queued once: False (lines 6, ids 2); all consumed: False; notices pushed per host.log: 0 of 6; pushes before the first notice: 0; failed pushes: 2)
 CHECK 676 b7-push-not-a-result: FAIL (host-tool calls served between the first notice and the last push: 0)
 FACT 676 b: woken Stops' lastUserInput carries a step tag: []
 CHECK 676 b8-woken: FAIL (Stops of the served conversation after the event and before the next user step: 0 (pushes 0); WOKE-676-B appeared in those turns: False (capture-676 transcript count 0 -> 0))
-FACT 676 b: token scan run_command PostToolUse in steps [3]; result: {'token_present': True, 'token_length': 48, 'files': 129, 'bytes': 127851, 'hits': [], 'unreadable': 0, 'special_skipped': 7, 'large_skipped': 0, 'missing_roots': []}
+FACT 676 b: token scan run_command PostToolUse in steps [3]; result: {'token_present': True, 'token_length': 48, 'files': 129, 'bytes': 127863, 'hits': [], 'unreadable': 0, 'special_skipped': 7, 'large_skipped': 0, 'missing_roots': []}
 CHECK 676 b9-no-token-file: PASS (.verify-676/token-scan.json: token in the conversation's shell: True; regular files read: 129; files holding the token: [])
 RESULT b FAIL
 CHECK 676 c1-reused-672: PASS (main-console-judge-1.txt: RESULT c PASS: True; 517 refused in the real agy session: True (reused evidence, Task 672 judge-1))

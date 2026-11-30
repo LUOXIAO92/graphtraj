@@ -4,7 +4,7 @@
   model: (stand-in) done; ending the turn
   model: OK
 (stand-in) agentapi runs: 1
-  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130348 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
-  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130348 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
+  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130353 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
+  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130353 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
 stand-in session (no-woke) done: server exit 0, agentapi runs 1
 EXIT 0

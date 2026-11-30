@@ -2,8 +2,8 @@
   model: (stand-in) not running the command
   model: (stand-in) done; ending the turn
 (stand-in) agentapi runs: 0
-  model: [{"id": "3e5a82ff60924a6b8b264cc9659f6e55:completed", "event": {"alias": "agent-a5aa049e5f0048d7882d617768fc0eed", "event": "completed", "message": "676-A-CHILD", "execution": "3e5a82ff60924a6b8b264cc9659f6e55"}, "text": "[Graftling notice from agent-a5aa049e5f0048d7882d617768fc0eed \u00b7 completed
-  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (60149 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
-  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (60149 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+  model: [{"id": "43d35022304f418f9b34ec092770ec9b:completed", "event": {"alias": "agent-e5bad93f307e4ff7858bb52935beaa63", "event": "completed", "message": "676-A-CHILD", "execution": "43d35022304f418f9b34ec092770ec9b"}, "text": "[Graftling notice from agent-e5bad93f307e4ff7858bb52935beaa63 \u00b7 completed
+  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (60152 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (60152 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
 stand-in session (no-handshake) done: server exit 0, agentapi runs 0
 EXIT 0

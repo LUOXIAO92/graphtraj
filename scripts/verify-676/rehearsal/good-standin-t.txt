@@ -3,8 +3,9 @@
   model: register-agentapi: the subagents host took agentapi; it pushes notices into the served conversation now.
   model: (stand-in) done; ending the turn
   model: WOKE-676-B
-(stand-in) agentapi runs: 1
-  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130235 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
-  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (130235 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
-stand-in session (good) done: server exit 0, agentapi runs 1
+  model: WOKE-676-B
+(stand-in) agentapi runs: 2
+  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (133006 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
+  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 129 (133006 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 7; over-size skipped 0
+stand-in session (good) done: server exit 0, agentapi runs 2
 EXIT 0

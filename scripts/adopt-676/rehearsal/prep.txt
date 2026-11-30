@@ -1,10 +1,11 @@
 
 ### prep Main. graftling release commit on dev in <TMPDIR>/r676a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
 CHECK 676 prep <TMPDIR>/r676a/gdev clean on dev, no tag v0.13.0: PASS
+CHECK 676 prep marking 'incompatible' is the user's recorded marking of 0.13.0: incompatible (user-decision 20261201T005746.440353+0900): PASS
 __version__ = "0.13.0"; CHANGELOG.md: "## Unreleased" -> "## 0.13.0 (incompatible)"
 CHECK 676 prep version and CHANGELOG edits: PASS
-CHECK 676 prep commit on dev: aa21abc graftling 0.13.0 (676): PASS
-aa21abc6e284c1b5e42c98b8e851517dff3a6c9d <author> / <author>
+CHECK 676 prep commit on dev: b726f3a graftling 0.13.0 (676): PASS
+b726f3abb9541bb95fc806d82c968a994ea56178 <author> / <author>
 
  CHANGELOG.md              | 4 +---
  src/graftling/__init__.py | 2 +-

@@ -1,4 +1,4 @@
-# Task 676 stage 2: release graftling 0.13.0 and adopt it with GraphTraj (668 + 673 + 675) into production
+# Task 676 stage 2: release graftling 0.13.0 and adopt it with GraphTraj (668 + 673 + 675 + 677) into production
 
 V is **0.13.0**, the version the user confirmed (Worldline `user-decision` `20261130T192724.703057+0900`); step 00
 refuses any other. Adapted from `scripts/adopt-672/` (Task 672's bundle). Nothing in this directory tags, merges or
@@ -13,10 +13,9 @@ USER's step I. Stage 1 ran it only against scratch copies (rehearsal below).
   Stage 2 commits that line (and any `guides/hosts/antigravity.md` prerequisite version line) after the real judge
   passed; its HEAD is then TARGET, the graphtraj that W builds and I installs.
 - **The marking.** graftling's CHANGELOG marks each version compatible or incompatible (PUBLIC_API.md section 7).
-  This README proposes **incompatible**: since 674, `configuration --write` also writes a managed Sidecar into
-  `~/.gemini/config` by default (section 7: "a default that changes observable behaviour"); the push and the
-  handshake themselves are new features. `prep` takes the marking as its third argument; 00 prints
-  `prep 0.13.0 incompatible`. Change it only if the team decides otherwise.
+  0.13.0 is **incompatible**, the user's recorded decision (Worldline `user-decision`
+  `20261201T005746.440353+0900`; since 674, `configuration --write` also writes a managed Sidecar into
+  `~/.gemini/config` by default). 00 prints `prep 0.13.0 incompatible`; `prep` refuses any other marking.
 
 ## Steps (`zsh scripts/adopt-676/steps.zsh <step> 0.13.0 ...`)
 
@@ -26,7 +25,7 @@ verdict, and LAST the ready-to-paste next command with real values. Raw outputs 
 
 | step | who | what |
 | --- | --- | --- |
-| `00 V` | Main, read only | TMPDIR outside the Harness; V = 0.13.0; graftling dev checkout on dev at/after `1102e982`, clean, main an ancestor of dev, `<Harness>/graftling` on main and clean, no tag vV; TARGET = this Worktree's HEAD contains `b1df1f25`, clean; the pyproject requirement (STOP + one-line change); no backup yet; production config present; production versions and `~/.gemini/config/config.json` presence (information) |
+| `00 V` | Main, read only | TMPDIR outside the Harness; V = 0.13.0; graftling dev checkout on dev at/after `d5445ad7` (677), clean, main an ancestor of dev, `<Harness>/graftling` on main and clean, no tag vV; TARGET = this Worktree's HEAD contains `3adf26cb` (677 bundle), clean; the pyproject requirement (STOP + one-line change); no backup yet; production config present; production versions and `~/.gemini/config/config.json` presence (information) |
 | `prep V M` | Main | In `<Harness>/.graphtraj/core/worktrees/graftling-dev`: `__version__ = V`, CHANGELOG `## Unreleased` → `## V (M)`, one commit on dev. Prints, for after the user confirms: `git -C <Harness>/graftling merge --ff-only dev`, `tag -a vV`, `push origin dev main vV` (the user authorized merging the release into main) |
 | `W V` | Main | tag vV = main = dev; wheels from `git archive vV` and `git archive TARGET` into `<Harness>/tmp/676/wheels-V` (SHA256SUMS, COMMITS); graftling wheel version V; graphtraj Requires-Dist admits V, excludes 0.12.0 |
 | `T V` | Main, Runtime background command (waits for every shard) | Reuses a finished record `<Harness>/tmp/676/suite-<TARGET>` for exactly TARGET and the same graftling wheel; otherwise the full suite through `scripts/run_test_shards.py`, 6 shards, in this Worktree (clean, HEAD = TARGET) installed editable in a scratch venv with the vV wheel; pytest temp under `TMPDIR=${TMPDIR:-/tmp}`, outside the Harness (checked, and said in its output). FAILED/ERROR ids against Task 516's CURRENT definition only (its `task.yml` `current_definition`); ABNORMAL shards fail |

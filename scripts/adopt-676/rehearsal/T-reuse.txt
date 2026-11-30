@@ -1,7 +1,7 @@
 
 ### T Main, Runtime background command; waits for every shard. Full suite of TARGET with the v0.13.0 wheel, pytest temp under TMPDIR=<TMPDIR> (outside the Harness). Dialog: none. Network: none.
 CHECK 676 T pytest temp under TMPDIR <TMPDIR>, outside the Harness: PASS
-REUSED: the finished record <TMPDIR>/r676a/h/tmp/676/suite-ce26f8bd27b0 (candidate exactly TARGET, the same graftling wheel)
+REUSED: the finished record <TMPDIR>/r676a/h/tmp/676/suite-cb7fbf967c6b (candidate exactly TARGET, the same graftling wheel)
 Task 516's current definition (its task.yml current_definition): definitions/20261125T162952.084209+0900.md
 totals: ['28 passed, 3841 deselected']; ['exit=0']
 516 known file: 20261125T162952.084209+0900.md; failed ids 0, NEW 0, ABNORMAL 0

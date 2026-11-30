@@ -5,7 +5,7 @@
   model: WOKE-676-A
 (stand-in) agentapi runs: 1
   model: no main_notices
-  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (64812 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
-  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (64812 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+  run_command exit 0: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (64808 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
+  model: TOKEN-SCAN-676 token in environment: yes (length 48); files read 25 (64808 bytes) in 1 directories; files holding it: 0 []; unreadable 0; links/FIFOs/sockets skipped 3; over-size skipped 0
 stand-in session (good) done: server exit 0, agentapi runs 1
 EXIT 0

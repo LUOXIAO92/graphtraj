@@ -16,8 +16,13 @@ conversation is then a verified Main Session with Runtime ``antigravity``:
 reads never take control, and its first control call in this host process
 continues the project's Main (``main_continuity``), exactly as the Claude Code
 host's calls do. Reviewed changes ask Antigravity through MCP elicitation.
-There is no finish check and no sidecar, nothing calls ``agentapi``, and
-Antigravity itself is never started here.
+
+Notices queued for that conversation (``main_continuity``'s durable queue,
+written by this process or by any Runner worker) are pushed into it while it
+is idle with ``agentapi send-message`` (:func:`notice_push`); otherwise they
+come with the next result as ``main_notices``. There is no finish check and no
+sidecar, no ``agentapi`` command other than ``send-message`` to that
+conversation runs, and Antigravity itself is never started here.
 """
 from __future__ import annotations
 
@@ -28,15 +33,18 @@ import os
 from pathlib import Path
 import signal
 import sys
+import threading
 import time
-from typing import Iterator
+from typing import Callable, Iterator
 
 from graftling import AgentsError, exit_if_owned_unconfirmed, stop_owned, worker_connection
-from graftling.antigravity import AntigravityCalls, antigravity_plugin, verify_hook_caller
+from graftling.antigravity import (AgentapiEnvironment, AntigravityCalls, NoticePush, antigravity_plugin,
+                                   verify_hook_caller)
 from graftling.claude import (REFUSAL_FILE, claim_channel, kept_host_paths, log_replaced_channel,
                               require_free_channel, write_adoption)
+from graphtraj.configuration.project_configuration import runner_directory
 from graphtraj.runtimes.antigravity import RUNTIME
-from graphtraj.runtimes.claude.host import ADDED_TOOLS, isolate_stdio, main_calls, refuse
+from graphtraj.runtimes.claude.host import ADDED_TOOLS, claim_main_notices, isolate_stdio, main_calls, refuse
 from graphtraj.runtimes.claude.mcp import SERVER, serve as serve_mcp
 
 
@@ -47,6 +55,10 @@ DESCRIPTION = 'GraphTraj Main host: the subagents and tasks tools of this projec
 # The host configuration, relative to the project; host.log and the channel stay beside it.
 CONFIG      = Path('.graphtraj') / 'antigravity-host' / 'config.json'
 CONFIG_KEYS = frozenset({'root', 'cwd', 'channel_file'})
+# Seconds between looks at the served conversation's notice queue, and the
+# longest one agentapi send-message may run (graftling's documented default).
+WATCH_INTERVAL = 0.5
+PUSH_TIMEOUT   = 30.0
 
 
 def configuration_material(project: Path) -> dict[str, object]:
@@ -93,6 +105,102 @@ def main_host_calls(root: Path, cwd: Path, backend: object, archive: object) -> 
     reaches Main.
     """
     return AntigravityCalls(main_calls(root, backend, archive, RUNTIME), cwd, tools=ADDED_TOOLS, plugin=PLUGIN)
+
+
+def notice_push(
+    calls: AntigravityCalls,
+    runner: Path,
+    agentapi: AgentapiEnvironment,
+    *,
+    interval: float = WATCH_INTERVAL,
+    timeout: float = PUSH_TIMEOUT,
+) -> Callable[[], None]:
+    """Push the served conversation's queued Main notices into it while it is idle; return ``stop``.
+
+    graftling's :class:`NoticePush` does the pushing over GraphTraj's durable
+    queue: while ``calls.idle()`` it claims the conversation's notices
+    (``claim_main_notices``), runs one ``agentapi send-message <served> <texts>``
+    and keeps them claimed on exit 0, or gives them back in order
+    (``requeue_notices``) on any failure, so the next ``wait``, ``status`` or
+    result's ``main_notices`` takes them.
+
+    The conversation's ``Stop`` hook pokes the push; so does this function's
+    watcher, which looks at the queue file every ``interval`` seconds, since
+    Runner workers in other processes append notices to it (a member's end, a
+    ``submit_report`` with ``notify_parent``, ``submit_result``, a request or
+    a budget notice). It pokes only when the file changed and holds a pending
+    notice other than those a failed push gave back, so a failure is not
+    retried by itself::
+
+        queue file grows -> pending id not given back -> poke -> idle? -> claim -> send
+
+    Claiming is atomic under the queue lock and happens only while no call of
+    the conversation is prepared or running, so a notice reaches it once:
+    pushed, or carried by ``wait``, ``status`` or ``main_notices``.
+
+    Parameters
+    ----------
+    calls
+        The host's associations; nothing is sent before a conversation is served.
+    runner
+        The project's Runner directory holding the queue.
+    agentapi
+        The ``ANTIGRAVITY_*`` variables and ``PATH`` kept at the host's start;
+        only the ``agentapi`` process gets them.
+    interval, timeout
+        Seconds between looks at the queue, and for one ``send-message``.
+
+    Returns
+    -------
+    Callable
+        ``stop()``: no push starts and no queue is read after it (one already
+        sending finishes on its own).
+    """
+    from graphtraj.execution.main_continuity import inbox_path, pending_notices, requeue_notices
+
+    # Notices a failed push gave back; their requeue alone is not news.
+    returned: set[str] = set()
+
+    def requeue(session: str, notices: list[dict]) -> None:
+        """Give back notices the push could not deliver, in their order."""
+        identities = [notice['id'] for notice in notices]
+        returned.update(identities)
+        requeue_notices(runner, RUNTIME, session, identities)
+
+    push    = NoticePush(calls, agentapi, lambda session: claim_main_notices(runner, session, RUNTIME),
+                         lambda session, notices: None, requeue, timeout=timeout)
+    stopped = threading.Event()
+
+    def watch() -> None:
+        """Poke the push when the served conversation's queue holds a new pending notice."""
+        seen = None
+        while not stopped.wait(interval):
+            session = calls.served
+            if session is None:
+                continue
+            try:
+                status    = inbox_path(runner, RUNTIME, session).stat()
+                signature = (session, status.st_size, status.st_mtime_ns)
+                if signature == seen:
+                    continue
+                seen = signature
+                pending, _ = pending_notices(runner, RUNTIME, session)
+            except FileNotFoundError:
+                continue
+            except Exception as error:  # noqa: BLE001 - the next look or the Stop hook tries again
+                print(time.strftime('%Y-%m-%dT%H:%M:%S%z'),
+                      f'subagents-notice queue unreadable: {type(error).__name__}', file=sys.stderr, flush=True)
+                continue
+            if any(notice.get('id') not in returned for notice in pending):
+                push.poke()
+
+    def stop() -> None:
+        """Close the push and its watcher."""
+        push.close()
+        stopped.set()
+
+    threading.Thread(target=watch, name='antigravity-notice-watch', daemon=True).start()
+    return stop
 
 
 def read_configuration(config: Path) -> tuple[Path, Path, Path]:
@@ -158,10 +266,13 @@ def serve(config_file: Path) -> None:
     A refused start still completes the MCP handshake and answers every
     ``subagents`` and ``tasks`` call with its reason, also kept in ``host.log``
     beside the configuration. On input end, SIGINT or SIGTERM the host stops
-    the work this process runs (``stop_owned``) before it exits.
+    its notice push, then the work this process runs (``stop_owned``), before
+    it exits.
     """
     from graphtraj.interfaces.agents import GraphTrajAgents, configured_archive
 
+    # Kept for the notice push's agentapi process only, before the variables leave this environment.
+    agentapi = AgentapiEnvironment(os.environ)
     # Antigravity's own variables stay with Antigravity: nothing this host starts inherits one.
     for name in [name for name in os.environ if name.upper().startswith('ANTIGRAVITY_')]:
         del os.environ[name]
@@ -188,7 +299,8 @@ def serve(config_file: Path) -> None:
     except Exception as error:
         refuse(error, log)
         return
-    calls = main_host_calls(root, cwd, agents, archive)
+    calls     = main_host_calls(root, cwd, agents, archive)
+    stop_push = notice_push(calls, runner_directory(root), agentapi)
 
     def authenticate(pid: int) -> None:
         """Accept only a hook Antigravity itself ran, under the process that started this host."""
@@ -220,6 +332,8 @@ def serve(config_file: Path) -> None:
                 finally:
                     channel_file.unlink(missing_ok=True)
     finally:
+        # Stopping: no agentapi starts from here on, not for the ends of the children stopped below.
+        stop_push()
         # A refused start has nothing to stop, and its stdout is still the MCP channel.
         if refused is None:
             exit_if_owned_unconfirmed(stop_owned(agents.control))

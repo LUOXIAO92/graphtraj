@@ -7,19 +7,20 @@
 | Item | graftling |
 | --- | --- |
 | Base commit (`dev`) | `8a56ba1d4f7a8f17d3fbd3f14e6f523660814736` |
-| Head commit | `8beae3c7b717ec51a542abccba05a5bdfa727f75` |
+| Head commit | `1102e98207f0732f07235b32899ad6cedd6f0b97` |
 | Branch | `refs/heads/agent/674-graftling-antigravity-sidecar-and-handshake` (in the bundle) |
-| Bundle sha256 | `78d8eb372a221e9a9655af23ac81ef545905b3c2b7306ea6fd12453ca2d52f0a` |
+| Bundle sha256 | `12fe270d162dfa06e052ad98c3e95f8643c3949b6665da4bffaecf674c66b176` |
 | Commit identity | `LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>` (author and committer) |
 
 graftling commits (base..head):
 
 ```text
+1102e98 Antigravity: official sidecar.json and injectSteps shapes, stdlib registration script in the plugin (674 r3)
 8beae3c Antigravity handshake: content-bound lock byte, safe agentapi only, clear failures (674 r2)
 c7a209d Antigravity host: get agentapi from a managed Sidecar or a 0600 FIFO handshake (674)
 ```
 
-Files changed (19, +2044/-85): new `src/graftling/antigravity/handshake.py`;
+Files changed (20, +2400/-89): new `src/graftling/antigravity/handshake.py` and `register_script.py` (round 3);
 `src/graftling/antigravity/{__init__,host,hook,plugin,push}.py`;
 `src/graftling/{connection,_channel_posix}.py` (`record_lock_owner` takes an optional byte
 range), `src/graftling/claude/plugin.py` (`write_adoption` writes atomically, round 2);
@@ -33,6 +34,25 @@ command list, 1.3 `record_lock_owner` and the `graftling.antigravity` row, 1.8),
 `pyproject.toml` change.
 
 ## What changed
+
+Round 3 (correction 2, `8beae3c..1102e98`):
+
+- The guidance is `{"injectSteps": [{"systemMessage": {"systemMessage": <text>}}]}`, the
+  shape of Antigravity's `hooks.md` (protojson).
+- `sidecar.json` holds only `command`, `args`, `restart_policy: "on-failure"` and
+  `description`; no `cwd` (the project is an absolute `--project`; a test runs the
+  Sidecar in its `sidecar.json` folder).
+- New stdlib-only `graftling.antigravity.register_script`: the caller side of the
+  handshake. `register_agentapi` runs it (one source of truth); `antigravity_plugin`
+  copies its text into the workspace plugin as `register_agentapi.py` (POSIX, also with
+  `--no-sidecar`); `uninstall` removes it. The guided command is `/usr/bin/python3 -I
+  <plugin>/register_agentapi.py --config <host configuration>` (else `python3`, else this
+  Python); `python -m graftling.antigravity.host register-agentapi --project <dir>` stays.
+  New public names: `registration_command`, `registration_interpreter`,
+  `registration_script`, `remove_registration_script`.
+- Docs: the real-host facts (run_command ancestry, high-byte record lock, the real
+  `agentapi` passing the executable check, the sandbox running `/usr/bin/python3` on a
+  workspace script) and the official shapes moved off the unverified lists.
 
 Round 2 (correction, `c7a209d..8beae3c`):
 
@@ -119,12 +139,20 @@ into temp dirs, so the real `~/.gemini` is never touched.
   system failure (a `Traceback`), the swapped FIFO and the EPERM message. Against the base
   (`8a56ba1`) the module fails at collection (`ImportError: cannot import name
   'AgentapiHandshake'`).
-- Full suite at the head: `1100 passed, 49 skipped`.
+- Round 3: the module has 33 tests, `33 passed` in three repeated runs; the plugin script
+  run with `-I -S` (graftling not importable) registers into the real `serve` started
+  with zero `ANTIGRAVITY_*` and the waiting notice is pushed; the guided path runs it
+  under `/usr/bin/python3 -I`; the script fails with one line (no traceback, no value)
+  without variables, without a live host or with an unreadable configuration;
+  `configuration --write` creates it (byte-identical to the module), `--no-sidecar`
+  writes it, `uninstall` removes it; a pin test checks the script imports only the
+  standard library and the library uses its functions.
+- Full suite at the head: `1103 passed, 49 skipped`.
 - `python -m compileall -q src tests` and `git diff --cached --check` clean.
 - Wheel: round 1 added only `graftling/antigravity/handshake.py` (112 -> 113 entries);
   round 2 adds no module.
 
-Commands, environment and full results are in the Task's round 1 and round 2
+Commands, environment and full results are in the Task's round 1-3
 `validation.md` reports.
 
 ## Integrate
@@ -136,7 +164,7 @@ GraphTraj checkout that holds this directory.
 git bundle verify "$GRAPHTRAJ/scripts/verify-674/graftling-674.bundle"
 git fetch "$GRAPHTRAJ/scripts/verify-674/graftling-674.bundle" \
   agent/674-graftling-antigravity-sidecar-and-handshake:agent/674-graftling-antigravity-sidecar-and-handshake
-git rev-parse agent/674-graftling-antigravity-sidecar-and-handshake   # 8beae3c7b717ec51a542abccba05a5bdfa727f75
+git rev-parse agent/674-graftling-antigravity-sidecar-and-handshake   # 1102e98207f0732f07235b32899ad6cedd6f0b97
 git merge --ff-only agent/674-graftling-antigravity-sidecar-and-handshake
 git push origin dev agent/674-graftling-antigravity-sidecar-and-handshake
 ```

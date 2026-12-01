@@ -145,18 +145,24 @@ def test_a_role_runs_an_agy_acp_child_with_its_settings(tmp_path: Path, agy: Pat
     assert len(rows(agy, 'calls.jsonl')) == 2
 
 
-def test_the_child_calls_subagents_on_its_own_channel_after_the_parent_allows(tmp_path: Path, agy: Path) -> None:
-    """agy asks before each MCP tool call; the parent answers through requests and reply."""
+@pytest.mark.parametrize(('tool', 'expected'), [('subagents', 'create'), ('tasks', 'task-delivery')])
+def test_the_child_calls_its_graphtraj_tools_after_the_parent_allows(
+    tmp_path: Path,
+    agy: Path,
+    tool: str,
+    expected: str,
+) -> None:
+    """The child has subagents and tasks on its own graphtraj server; agy asks before each call."""
     agents = GraphTrajAgents(project(tmp_path))
-    call   = 'MCP call graftling subagents {"action": "discover"}'
+    call   = f'MCP call graphtraj {tool} {{"action": "discover"}}'
     agent  = agents.operate('create', {'runtime': 'antigravity', 'instruction': call}, MAIN).result['agent']
 
     request = until(lambda: (agents.operate('requests', {'agent': agent}, MAIN).result['requests'] or [None])[0])
-    assert request['params']['toolCall']['name'] == 'mcp_graftling_subagents'
+    assert request['params']['toolCall']['name'] == f'mcp_graphtraj_{tool}'
     agents.operate('reply', {'agent': agent, 'request': request, 'response': {'optionId': 'allow'}}, MAIN)
 
     discovered = json.loads(ended(agents, agent)['last_message'])
-    assert 'error' not in discovered and 'create' in json.dumps(discovered), discovered
+    assert 'error' not in discovered and expected in json.dumps(discovered), discovered
 
 
 def test_interrupt_cancels_the_running_turn(tmp_path: Path, agy: Path) -> None:

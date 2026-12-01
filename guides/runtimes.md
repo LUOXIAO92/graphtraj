@@ -53,11 +53,10 @@ explicit finite `timeout_seconds`.
 
 ## The `tasks` tool on a child
 
-Every Codex, Claude Code, Pi and DSH child created via `subagents` in a GraphTraj
-project receives `tasks` alongside `subagents` under GraphTraj's server name
+Every child created via `subagents` in a GraphTraj project receives `tasks`
+alongside `subagents` on every Runtime under GraphTraj's server name
 (`mcp__graphtraj__subagents` and `mcp__graphtraj__tasks`, matching Task
-members). An Antigravity child has only `subagents`, on Graftling's own server
-(see [Antigravity children](#antigravity-children)). That server belongs to its owner alone: a Claude child loads no other
+members; agy names them `mcp_graphtraj_subagents` and `mcp_graphtraj_tasks`). That server belongs to its owner alone: a Claude child loads no other
 MCP configuration, and a Codex child's entry replaces any captured server of
 the same name.
 
@@ -111,9 +110,9 @@ entry with `runtime: antigravity` names models only: it takes no `home`,
 `discover` asks agy for this login's models.
 
 agy asks before every shell command and every MCP tool call, including the
-child's own `subagents` calls; the parent answers each one with `requests` and
-`reply` (`{"optionId": "allow"}` or `"deny"`). The child gets `subagents`
-only, without `tasks`. Its Session archive records `native.runtime:
+child's own `subagents` and `tasks` calls; the parent answers each one with
+`requests` and `reply` (`{"optionId": "allow"}` or `"deny"`). The role's
+`mode`, `sandbox` and `add_dirs` apply to that launch only. Its Session archive records `native.runtime:
 antigravity`, so it appears in the desktop member tree, Activity and Usage
 like other children. The user's own Antigravity `/swarm` and native subagents
 are never managed or recorded by GraphTraj.

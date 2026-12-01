@@ -11,11 +11,20 @@ from pathlib import Path
 from typing import Any
 
 from graftling import AgentsError
+from graftling.antigravity import AntigravityExecution
 
 # Role fields that agy acp has no channel for, so a role setting them is refused
 # rather than started without them.
 UNAPPLIED_FIELDS = ('instructions', 'system_prompt', 'developer_prompt',
                     'base_url', 'api_key_env', 'codex', 'pi', 'claude')
+# The role settings graftling takes per launch; ``executable`` is the driver's.
+LAUNCH_SETTINGS = ('mode', 'sandbox', 'add_dirs')
+
+
+class AntigravityChildExecution(AntigravityExecution):
+    """A Task-free child's execution: ``subagents`` and ``tasks`` as ``mcp__graphtraj__*``, like other children."""
+
+    mcp_server = 'graphtraj'
 
 
 def host_settings(preset: Any) -> dict:
@@ -61,9 +70,18 @@ def child_driver(preset: Any, cwd: Path) -> Any:
 def prepare_child(preset: Any, caller: Any, cwd: Path) -> dict:
     """Return the frozen launch request for one Task-free antigravity child of ``preset``.
 
-    The role's ``model`` and ``reasoning_effort`` go to graftling as the
-    create's selection, so graftling switches to exactly that model and
-    refuses an effort that contradicts the model id.
+    The role's ``executable`` selects the driver's agy; its ``mode``,
+    ``sandbox`` and ``add_dirs`` go to graftling as this launch's settings,
+    and its ``model`` and ``reasoning_effort`` as the create's selection, so
+    graftling switches to exactly that model and refuses an effort that
+    contradicts the model id.
     """
+    from graftling.antigravity import antigravity_child_driver
+
+    # graftling checks both parts: unknown keys and wrong values are invalid-config.
+    settings  = host_settings(preset)
+    launch    = {key: settings[key] for key in LAUNCH_SETTINGS if key in settings}
+    driver    = antigravity_child_driver({key: value for key, value in settings.items()
+                                          if key not in LAUNCH_SETTINGS}, cwd)
     selection = {'model': preset.model, 'reasoning_effort': preset.reasoning_effort}
-    return child_driver(preset, cwd).prepare('antigravity', caller, selection=selection)
+    return driver.prepare('antigravity', caller, selection=selection, settings=launch)

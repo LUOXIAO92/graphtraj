@@ -271,7 +271,7 @@ class AdapterDriver:
         self.cwd  = Path(cwd)
         from graftling.antigravity import AntigravityDriver
         from graftling.codex import CodexDriver
-        from graphtraj.runtimes.antigravity.child import AntigravityChildExecution
+        from graphtraj.runtimes.antigravity.managed_session import AntigravityChildExecution
         from graphtraj.runtimes.codex.managed_session import CodexManagedExecution
 
         self.codex = CodexDriver(execution=CodexManagedExecution, extra_tools=self.child_tools)
@@ -337,8 +337,6 @@ class AdapterDriver:
             raise AgentsError("unsupported-runtime", f"The Task-free driver does not run {runtime!r} yet.")
         cwd = self.cwd if workspace is None else within_workspace(workspace, self._own_directory(caller))
         name, preset = select_role(self.root, runtime, configuration)
-        if runtime == 'antigravity':
-            return self._prepare_antigravity(name, preset, caller, cwd, tools)
         try:
             role     = resolve_child_role(name, preset, self.root)
             adapter  = select_runtime_adapter(runtime)
@@ -367,35 +365,6 @@ class AdapterDriver:
             # Codex drops a disallowed owner tool (tasks) at start (551).
             **({"disallowed_tools": list(tools.get("disallowed_tools") or ())}
                if tools is not None and runtime == 'codex' else {}),
-        }
-
-    def _prepare_antigravity(
-        self,
-        name: str,
-        preset: Any,
-        caller: Caller,
-        cwd: Path,
-        tools: Mapping[str, Any] | None,
-    ) -> dict:
-        """Freeze an antigravity child's launch request through graftling's driver.
-
-        The role's ``antigravity`` mapping becomes graftling's host settings and
-        its model and effort the selection; graftling refuses what agy cannot
-        run. The child reaches ``subagents`` over graftling's own channel.
-        """
-        from graphtraj.runtimes.antigravity.child import prepare_child
-
-        if tools is not None:
-            apply_child_tools('antigravity', {}, tools)
-        prepared = prepare_child(preset, caller, cwd)
-        return {
-            "role":            name,
-            "cwd":             prepared["cwd"],
-            "adapter_request": prepared["adapter_request"],
-            "evidence":        prepared["evidence"],
-            "applied":         {"configuration": name, "model": preset.model,
-                                "reasoning_effort": preset.reasoning_effort},
-            **({"pass_env": list(preset.pass_env)} if preset.pass_env else {}),
         }
 
     def start(self, run: Run) -> None:

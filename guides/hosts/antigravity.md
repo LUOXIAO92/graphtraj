@@ -15,9 +15,9 @@ across all hosts.
 As Main, GraphTraj never launches an Antigravity conversation: the only
 `agentapi` command it runs is `send-message` to the conversation it already
 serves (see [Notices](#notices-and-approvals)), and it never runs `agy -p` or
-Antigravity's SDK. Antigravity can also be a child Runtime: `subagents`
-`create` with an `antigravity` role starts the official `agy acp --stdio`
-through Graftling, as described in
+Antigravity's SDK. Antigravity can also be a child Runtime: a Runner Task
+member or a `subagents` `create` child with an `antigravity` role runs the
+official `agy acp --stdio` through Graftling, as described in
 [Antigravity children](../runtimes.md#antigravity-children). The Runtime
 name is exact: `Antigravity` in another letter case names no Runtime.
 

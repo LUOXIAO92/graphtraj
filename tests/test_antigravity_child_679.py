@@ -21,8 +21,6 @@ from graphtraj.configuration.project_diagnosis import diagnose_project
 from graphtraj.configuration.project_roles import ProjectRolesError, parse_inline_role
 from graphtraj.interfaces.agents import GraphTrajAgents, swarm_root
 from graphtraj.interfaces.gateway import handle_request
-from graphtraj.runtimes.antigravity import NOT_A_TASK_MEMBER
-from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, select_runtime_adapter
 from test_role_organization import CONFIG
 
 STANDIN = Path(__file__).with_name('agy_acp_standin.py')
@@ -99,16 +97,20 @@ def ended(agents: GraphTrajAgents, agent: str) -> dict:
 
 
 def test_a_role_runs_an_agy_acp_child_with_its_settings(tmp_path: Path, agy: Path) -> None:
-    """create, a second turn (session/load), the role's agy settings, env and the Session archive."""
+    """create, a second turn (session/load), the role's agy settings and text, env and the Session archive."""
     extra = tmp_path / 'extra'
     extra.mkdir()
-    root   = project(tmp_path, f'    antigravity:\n      sandbox: true\n      mode: plan\n'
+    root   = project(tmp_path, f'    instructions: role.md\n'
+                               f'    antigravity:\n      sandbox: true\n      mode: plan\n'
                                f'      add_dirs: ["{extra}"]\n')
+    (root / 'role.md').write_text('Be brief.\n', encoding='utf-8')
     agents = GraphTrajAgents(root)
 
     created = agents.operate('create', {'runtime': 'antigravity', 'instruction': 'hello'}, MAIN).result
     agent   = created['agent']
-    assert ended(agents, agent)['last_message'] == 'standin: hello'
+    # ACP has no system prompt: the role text leads the new Session's first prompt.
+    first = ended(agents, agent)['last_message']
+    assert first.startswith('standin: Be brief.') and first.endswith('\n\nhello')
 
     agents.operate('send', {'agent': agent, 'message': 'again'}, MAIN)
     until(lambda: len(rows(agy, 'calls.jsonl')) == 2)
@@ -135,7 +137,7 @@ def test_a_role_runs_an_agy_acp_child_with_its_settings(tmp_path: Path, agy: Pat
              if event['type'] == 'assistant/message' and event['data'].get('usage')]
     assert len(usage) == 2 and {'inputTokens', 'outputTokens', 'cacheReadTokens', 'totalTokens'} <= set(usage[0])
     read = agents.operate('session_read', {'agent': agent, 'start': 0}, MAIN).result
-    assert [event['text'] for event in read['events']] == ['hello', 'standin: hello', 'again', 'standin: again']
+    assert [event['text'] for event in read['events']][1:] == [first, 'again', 'standin: again']
 
     assert agents.operate('retire', {'agent': agent}, MAIN).result['retired'] is True
     assert agents.operate('status', {'agent': agent}, MAIN).result['retired_at']
@@ -176,7 +178,7 @@ def test_interrupt_cancels_the_running_turn(tmp_path: Path, agy: Path) -> None:
 
 
 @pytest.mark.parametrize(('lines', 'expected'), [
-    ('    instructions: role.md\n', 'instructions'),
+    ('    base_url: https://example.invalid/v1\n', 'base_url'),
     ('    worktree_access: read\n', 'worktree_access: read'),
     ('    antigravity:\n      sandbox: "yes"\n', 'sandbox must be true or false'),
     ('    antigravity:\n      model: other\n', 'antigravity.model'),
@@ -251,14 +253,6 @@ def test_connections_save_discover_and_run_an_antigravity_model(tmp_path: Path, 
     assert [(model['id'], model['configuration']) for model in listed['models']] == [('gemini-4-neon-low',
                                                                                       'explorer')]
     agent = agents.operate('create', {'runtime': 'antigravity', 'instruction': 'hi'}, MAIN).result['agent']
-    assert ended(agents, agent)['last_message'] == 'standin: hi'
+    assert ended(agents, agent)['last_message'].endswith('\n\nhi')
     assert [row['params']['modelId'] for row in rows(agy, 'requests.jsonl')
             if row['method'] == 'session/set_model'] == ['gemini-4-neon-low']
-
-
-def test_runner_does_not_launch_an_antigravity_task_member(tmp_path: Path) -> None:
-    """The Runner member path stays refused; only subagents create runs an antigravity child."""
-    with pytest.raises(RuntimeAdapterError) as launched:
-        select_runtime_adapter('antigravity').managed_execution({}, 'prompt', tmp_path, None, {},
-                                                                trace_file=tmp_path)
-    assert (launched.value.code, launched.value.message) == ('unsupported-runtime', NOT_A_TASK_MEMBER)

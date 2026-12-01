@@ -12,11 +12,13 @@ from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError
 # The layer each Runtime's existing instructions file and role boilerplate use.
 # Codex delivers them as developer instructions; Pi and DSH have one system
 # prompt channel and merge authored developer text into that channel.
+# Antigravity has none: the merged text leads a new Session's first prompt.
 _RUNTIME_INSTRUCTION_LAYER = {
-    "claude": "system",
-    "pi":    "system",
-    "dsh":   "system",
-    "codex": "developer",
+    "claude":      "system",
+    "pi":          "system",
+    "dsh":         "system",
+    "antigravity": "system",
+    "codex":       "developer",
 }
 # Configured preset field to the native layer its text names.
 _PROMPT_FIELDS = (

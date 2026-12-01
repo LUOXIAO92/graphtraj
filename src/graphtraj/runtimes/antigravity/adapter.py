@@ -1,27 +1,166 @@
-"""The Antigravity Main host's side of the Runtime Adapter: notices and approvals.
+"""The Antigravity Runtime Adapter: Runner members on ``agy acp``, and the Main host's notices and approvals.
 
-Task-free children run through graftling's driver (``AdapterDriver``), never
-this Adapter, so a Runner member launch is refused.
+A member runs graftling's ``agy acp`` execution through
+:class:`~graphtraj.runtimes.antigravity.managed_session.AntigravityManagedExecution`;
+Task-free children reuse :meth:`AntigravityRuntimeAdapter.preflight_runtime_context`.
 """
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 from typing import Any, Mapping
 
-from graphtraj.runtimes.antigravity import NOT_A_TASK_MEMBER
-from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, current_recovery_reviewer
+from graftling import AgentsError
+from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, current_recovery_reviewer, finalize_usage
 
 
-def child_refused(*args: object, **kwargs: object) -> Any:
-    """Refuse preparing or running Antigravity as a Runner Task member."""
-    raise RuntimeAdapterError('unsupported-runtime', NOT_A_TASK_MEMBER)
+class AntigravityContext:
+    """A frozen, credential-free ``agy acp`` launch request; agy keeps its own login."""
+
+    runtime = 'antigravity'
+
+    def __init__(self, request: dict, role: str) -> None:
+        """Keep a detached copy, so preparation and recovery cannot change an earlier launch."""
+        self.request = copy.deepcopy(request)
+        self.role    = role
+
+    def finalize(self) -> AntigravityContext:
+        """Return the validated Context; nothing starts at preparation."""
+        return self
+
+    def launch_document(self) -> dict:
+        """Return the launch request; it holds no credential."""
+        return {'runtime': self.runtime, 'adapter_request': copy.deepcopy(self.request), 'connection': {}}
+
+    def evidence_document(self) -> dict:
+        """Disclose the effective model and agy settings, and the missing read-only mode."""
+        return {'runtime': self.runtime, 'effective_role': self.role,
+                'model': self.request.get('model'), 'reasoning_effort': self.request.get('reasoning_effort'),
+                'mode': self.request.get('mode'), 'arguments': list(self.request.get('arguments') or []),
+                'auto_review': {'requested': 'default', 'native': 'unavailable',
+                                'reason': 'agy asks before each shell command and MCP tool call; '
+                                          'the parent answers each request.'}}
+
+    def session_document(self) -> dict:
+        """Return the same request for native Session operations."""
+        return self.launch_document()
+
+    def runtime_environment(self) -> Mapping[str, str]:
+        """agy uses its own login; no credential is resolved here."""
+        return {}
 
 
 class AntigravityRuntimeAdapter:
-    """Deliver notices to, and take approvals from, a verified Antigravity Main."""
+    """Prepare and run Antigravity members; deliver notices to, and take approvals from, an Antigravity Main."""
 
-    preflight_runtime_context = staticmethod(child_refused)
-    managed_execution         = staticmethod(child_refused)
+    finalize_usage = staticmethod(finalize_usage)
+
+    def preflight_runtime_context(
+        self,
+        *,
+        harness_root: Path,
+        git_common_directory: Path,
+        role: Any,
+        worktree: Path,
+        evidence: Path,
+        requested_skills: tuple[str, ...],
+        report_files: tuple[Path, ...] = (),
+    ) -> AntigravityContext:
+        """Check the role and agy through graftling and freeze the launch request; nothing starts."""
+        from graphtraj.runtimes.antigravity.child import launch_request
+
+        if requested_skills:
+            raise RuntimeAdapterError('ROLE_CONFIG_UNSUPPORTED', 'Antigravity uses its own Skill discovery.')
+        for path in report_files:
+            if path.is_absolute() or '..' in path.parts or path.parts[:1] != ('.state',):
+                raise RuntimeAdapterError('ROLE_CONFIG_INVALID', 'Reports must be assigned inside .state.')
+        try:
+            request = launch_request(role, worktree, harness_root)
+        except AgentsError as error:
+            raise RuntimeAdapterError(error.code, error.message) from None
+        request['reports'] = [str(path) for path in report_files]
+        return AntigravityContext(request, role.name)
+
+    def managed_execution(
+        self,
+        request: dict,
+        prompt: str,
+        session_directory: Path,
+        session_started: Any,
+        context_evidence: dict,
+        *,
+        trace_file: Path,
+        expected_session: str | None = None,
+        session_created: Any,
+    ) -> Any:
+        """Construct one unstarted member execution; its Session reaches both Worker callbacks."""
+        from graphtraj.runtimes.antigravity.managed_session import runner_execution
+
+        return runner_execution(request, prompt, session_directory, session_started, session_created,
+                                expected_session)
+
+    def read_session_identity(self, session_directory: Path) -> str:
+        """Read the native Session the member's execution recorded."""
+        from graphtraj.runtimes.antigravity.managed_session import read_session
+
+        try:
+            return read_session(session_directory)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            raise RuntimeAdapterError('RUNTIME_SESSION_MISSING', 'The agy Session is unavailable.') from error
+
+    def recovery_environment(self, connection: Mapping[str, Any]) -> Mapping[str, str]:
+        """Recovery needs no credential: agy keeps its own login."""
+        if connection:
+            raise RuntimeAdapterError('RUNTIME_REQUEST_INVALID', 'Unexpected antigravity connection settings.')
+        return {}
+
+    def recover_report_files(self, request: Mapping[str, Any], evidence: Path) -> tuple[str, ...]:
+        """Recover the original report assignments."""
+        return tuple(request['reports'])
+
+    def refresh_report_paths(
+        self,
+        request: Mapping[str, Any],
+        *,
+        worktree: Path,
+        evidence: Path,
+        report_files: tuple[Path, ...],
+        role: str,
+        reports_only: bool = False,
+        session_directory: Path | None = None,
+    ) -> dict:
+        """Refresh the report assignments; agy cannot be narrowed to reports only."""
+        if str(worktree) != request['worktree_path']:
+            raise RuntimeAdapterError('RUNTIME_REQUEST_INVALID', 'An antigravity resume cannot change workspace.')
+        if reports_only:
+            raise RuntimeAdapterError('RUNTIME_UNSUPPORTED', 'agy has no read-only mode for a reports-only resume.')
+        return {**copy.deepcopy(dict(request)), 'reports': [str(path) for path in report_files]}
+
+    def operation_total(self, trace_file: Path, session: str) -> int:
+        """Count the tool calls in the member's Session archive (the project's data root)."""
+        from graftling.sessions import find_session
+        from graphtraj.interfaces.agents import swarm_root
+        from graphtraj.workspace.runner_project import discover_project_root
+
+        store = find_session(swarm_root(discover_project_root(Path(trace_file).parent)), session)
+        if store is None:
+            return 0
+        return sum(1 for event in store.events() if event['type'] == 'tool/call')
+
+    def current_execution_diagnostic(
+        self,
+        session_directory: Path,
+        trace_file: Path,
+        stderr_offset: int,
+        trace_offset: int,
+    ) -> str:
+        """Read the current execution's agy stderr only."""
+        try:
+            with (session_directory / 'stderr.log').open('rb') as stream:
+                stream.seek(stderr_offset)
+                return stream.read().decode('utf-8', errors='replace')
+        except OSError:
+            return ''
 
     def current_host_connection(self) -> None:
         """The Main host supplies its connection per call, not this Adapter."""

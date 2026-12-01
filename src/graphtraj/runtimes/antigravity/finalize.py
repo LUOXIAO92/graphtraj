@@ -52,8 +52,6 @@ CHECKER_ENV = 'GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER'
 STRIPPED_PREFIXES = ('ANTIGRAVITY_', 'GRAFTLING_', 'GRAPHTRAJ_')
 # agy marks a compaction by a step holding this tag; the slice starts there.
 SUMMARY_TAG = '<CONTEXT_SUMMARY>'
-# graftling.notice_text's title line, as an agentapi push or main_notices carries it.
-NOTICE_TITLE = '[Graftling notice from '
 # The slice keeps the last few user turns, each text cut to this many characters.
 SLICE_TURNS = 8
 SLICE_CHARACTERS = 4000
@@ -109,11 +107,6 @@ def read_steps(path: Path, end: int | None = None) -> tuple[list[dict], int]:
 def is_user_input(step: dict) -> bool:
     """Whether a step is input the user typed (agy's ``USER_INPUT``)."""
     return step.get('type') == 'USER_INPUT'
-
-
-def is_notice(step: dict) -> bool:
-    """Whether a step is a member notice a push or a result delivered as a system message."""
-    return step.get('type') == 'SYSTEM_MESSAGE' and NOTICE_TITLE in str(step.get('content') or '')
 
 
 def verify_main(connection: dict) -> str:
@@ -465,7 +458,6 @@ def check(
     from graphtraj.runtimes.claude.finalize import _terminate, _unfenced, decide_before_checker, pause_or_input
 
     directory = session_binding(Path(binding['cwd']), 'antigravity', binding['session']).parent
-    zero      = CheckUsage(0, 0, 0, 0, 0, 0, 0)
     receipt   = pause_or_input(binding, directory, lambda: new_input(context))
     decided, early, boundary = decide_before_checker(binding, context, directory, receipt, completion_boundary)
     if decided:

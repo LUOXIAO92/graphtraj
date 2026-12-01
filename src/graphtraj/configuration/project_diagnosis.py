@@ -49,7 +49,10 @@ class ProjectDiagnosis:
 
 
 def _claude_launch_diagnostics(roles: ProjectRoles) -> Tuple[str, ...]:
-    """Report the refusal a Claude role's launch would hit, starting nothing."""
+    """Report the refusal a Claude or Antigravity role's launch would hit, starting nothing."""
+    from graftling import AgentsError
+
+    from graphtraj.runtimes.antigravity.child import child_driver
     from graphtraj.runtimes.claude.adapter import check_role_settings
     from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError
 
@@ -60,6 +63,11 @@ def _claude_launch_diagnostics(roles: ProjectRoles) -> Tuple[str, ...]:
             settings = resolve_preset(preset)
             if settings.runtime == "claude":
                 check_role_settings(settings)
+            if settings.runtime == "antigravity":
+                # graftling's own check of the settings and of agy; nothing starts.
+                child_driver(settings, Path.cwd())
+        except AgentsError as error:
+            diagnostics.append("{0}: {1}".format(reference, error.message))
         except RuntimeAdapterError as error:
             diagnostics.append("{0}: {1}".format(reference, error.message))
         except ProjectRolesError as error:

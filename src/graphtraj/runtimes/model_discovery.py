@@ -42,7 +42,8 @@ def discover_models(runtime: dict, provider: str | None = None) -> dict:
     if provider is not None:
         declared = runtime['providers'].get(provider, {})
         connection.update({field: declared[field] for field in ('base_url', 'api_key_env') if field in declared})
-        if not (runtime['runtime'] == 'dsh' and declared.get('base_url')):
+        # agy lists only its own login's models, so an antigravity provider filters nothing.
+        if not (runtime['runtime'] == 'dsh' and declared.get('base_url')) and runtime['runtime'] != 'antigravity':
             connection['provider'] = provider
     found = agents_discover_models(connection)
 

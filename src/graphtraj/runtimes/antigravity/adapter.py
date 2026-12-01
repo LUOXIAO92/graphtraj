@@ -1,19 +1,20 @@
-"""The Antigravity Main host's side of the Runtime Adapter: notices and approvals only.
+"""The Antigravity Main host's side of the Runtime Adapter: notices and approvals.
 
-Antigravity is never a child Runtime, so every child operation is refused.
+Task-free children run through graftling's driver (``AdapterDriver``), never
+this Adapter, so a Runner member launch is refused.
 """
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Mapping
 
-from graphtraj.runtimes.antigravity import HOST_ONLY
+from graphtraj.runtimes.antigravity import NOT_A_TASK_MEMBER
 from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, current_recovery_reviewer
 
 
 def child_refused(*args: object, **kwargs: object) -> Any:
-    """Refuse preparing or running Antigravity as a child Runtime."""
-    raise RuntimeAdapterError('unsupported-runtime', HOST_ONLY)
+    """Refuse preparing or running Antigravity as a Runner Task member."""
+    raise RuntimeAdapterError('unsupported-runtime', NOT_A_TASK_MEMBER)
 
 
 class AntigravityRuntimeAdapter:

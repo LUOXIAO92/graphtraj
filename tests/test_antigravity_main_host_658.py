@@ -25,13 +25,11 @@ from graftling import AgentControl, AgentsError, Binding, Caller, bind
 from graftling.antigravity import registration_command
 import graphtraj
 from graphtraj.configuration.project_configuration import runner_directory
-from graphtraj.configuration.project_roles import ProjectRolesError, load_project_roles, parse_inline_role
 from graphtraj.execution.main_continuity import (MainRoots, claim_main, current_main, pending_notices,
                                                  queue_notice, route_notice)
-from graphtraj.runtimes.antigravity import HOST_ONLY
 from graphtraj.runtimes.antigravity.host import main_host_calls
 from graphtraj.runtimes.claude.host import main_calls
-from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, select_runtime_adapter
+from graphtraj.runtimes.runtime_adapter import select_runtime_adapter
 from agents_helpers import ScriptedDriver
 from test_role_organization import CONFIG, ROLES
 
@@ -506,46 +504,25 @@ def test_reviewed_change_asks_antigravity_through_elicitation(tmp_path: Path, ki
         assert result['structuredContent']['error']['code'] == 'native-approval-unavailable'
 
 
-def test_antigravity_is_refused_as_a_child_runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """roles.yml, inline roles, Runtime connections, models and the Adapter refuse antigravity in any case."""
-    from graphtraj.configuration import runtime_connections
+def test_antigravity_child_runtime_name_is_exact(tmp_path: Path) -> None:
+    """Only ``antigravity`` names the child Runtime; another letter case names no driver, and no Agent is made.
+
+    The child Runtime itself is covered by test_antigravity_child_679.py.
+    """
     from graphtraj.interfaces.agents import GraphTrajAgents
-    from graphtraj.interfaces.gateway import handle_request
 
     project = tmp_path / 'project'
     (project / '.graphtraj').mkdir(parents=True)
     (project / '.graphtraj' / 'config.yml').write_text(CONFIG, encoding='utf-8')
-    (project / '.graphtraj' / 'roles.yml').write_text(
-        ROLES.replace('  analyst:\n', '  watcher:\n    runtime: Antigravity\n    model: any\n  analyst:\n'),
-        encoding='utf-8')
-    before = sorted(project.rglob('*'))
-    with pytest.raises(ProjectRolesError) as roles:
-        load_project_roles(project)
-    assert f'watcher.runtime: {HOST_ONLY}' in roles.value.diagnostics
-    with pytest.raises(ProjectRolesError) as inline:
-        parse_inline_role({'helper': {'runtime': 'ANTIGRAVITY', 'model': 'any'}})
-    assert inline.value.diagnostics == (f'helper.runtime: {HOST_ONLY}',)
-    assert sorted(project.rglob('*')) == before
-
-    monkeypatch.setattr(runtime_connections, 'connections_file', lambda: tmp_path / 'connections.yml')
-    catalog = {'version': 1, 'runtimes': {'agy': {'runtime': 'antigravity', 'providers': {'google': {
-        'models': {'m': {'id': 'm', 'source': 'manual'}}}}}}}
-    # The MCP hosts answer this ValueError as an operation-failed result.
-    with pytest.raises(ValueError) as connection:
-        handle_request(execute('runtime_connections', action='preview', catalog=catalog), cwd=project)
-    assert str(connection.value) == HOST_ONLY
-    assert not (tmp_path / 'connections.yml').exists()
+    (project / '.graphtraj' / 'roles.yml').write_text(ROLES, encoding='utf-8')
 
     main   = Binding(Caller('graphtraj-gateway', None, 'codex-main', 'codex'))
     agents = GraphTrajAgents(project)
-    with pytest.raises(AgentsError) as models:
-        agents.operate('models', {'runtime': 'Antigravity'}, main)
-    assert (models.value.code, models.value.message) == ('unsupported-runtime', HOST_ONLY)
-    # graftling refuses the create itself (657) before any Agent record is made.
-    with pytest.raises(AgentsError) as created:
-        agents.operate('create', {'runtime': 'antigravity', 'instruction': 'work'}, main)
-    assert created.value.code == 'unsupported-runtime' and 'only as an interactive host' in created.value.message
+    for name in ('Antigravity', 'ANTIGRAVITY'):
+        with pytest.raises(AgentsError) as models:
+            agents.operate('models', {'runtime': name}, main)
+        assert models.value.code == 'unsupported-runtime'
+        with pytest.raises(AgentsError) as created:
+            agents.operate('create', {'runtime': name, 'instruction': 'work'}, main)
+        assert created.value.code == 'unsupported-runtime'
     assert not list(project.rglob('control/agents/*.json'))
-    with pytest.raises(RuntimeAdapterError) as launched:
-        select_runtime_adapter('antigravity').managed_execution({}, 'prompt', project, None, {}, trace_file=project)
-    assert (launched.value.code, launched.value.message) == ('unsupported-runtime', HOST_ONLY)

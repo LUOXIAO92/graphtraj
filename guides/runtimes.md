@@ -27,8 +27,7 @@ and Runtime-specific settings. Configure shared models and providers with
 | Claude Code (`claude`) | Official CLI 2.1.299 or later, authenticated separately. Uses structured CLI input/output, native permission prompts and mandatory native sandboxing. Finds `claude` on PATH or `~/.local/bin/claude`. |
 | Pi (`pi`) | An installed Pi backend, existing Pi configuration, a Python that has `agent_sandbox`, and `srt`, `node` and ripgrep on the child's PATH; see [what a Pi child needs](https://github.com/LUOXIAO92/graftling/blob/main/docs/install/pi.md#what-a-pi-child-needs). The role's optional `pi.sandbox_python`, `pi.sandbox_path` and `pi.agent_dir` select those locations. |
 | DeepSeek Harness (`dsh`) | DSH `0.2.0-rc.2` or later on a host that supports its native subprocess sandbox. Provider, endpoint and key handling follow Graftling's [DSH child rules](https://github.com/LUOXIAO92/graftling/blob/main/docs/configuration.md#a-dsh-childs-provider-home-and-key). Native replacement and recovery approval routes are unavailable, and its native file tools can read outside the task worktree. |
-
-Google Antigravity is never a child; see [Antigravity as Main](hosts/antigravity.md).
+| Google Antigravity (`antigravity`) | The Antigravity CLI (`agy`), logged in separately; Graftling runs the official, unmodified `agy acp --stdio` under its own login. `subagents` `create` only: Runner does not dispatch an antigravity role as a Task member yet. See [Antigravity children](#antigravity-children). |
 
 The host running GraphTraj must have access to the chosen Runtime executable,
 credentials, project files and subprocess sandbox. Role permissions never
@@ -37,7 +36,7 @@ bypass the Runtime's filesystem restrictions.
 ## Where a Task member's child starts
 
 When a Task member calls `create` without `workspace`, the child starts in that
-member's Worktree across all four Runtimes, and both the result and the
+member's Worktree on every Runtime, and both the result and the
 record report that path as `workspace`. Descendants inherit it and may only
 narrow it; the caller's working directory does not override it. Children of Main
 and Task-free Agents stay in the host's directory. If the member's record is
@@ -54,10 +53,11 @@ explicit finite `timeout_seconds`.
 
 ## The `tasks` tool on a child
 
-Every child created via `subagents` in a GraphTraj project receives `tasks`
-alongside `subagents` on all four Runtimes under GraphTraj's server name
+Every Codex, Claude Code, Pi and DSH child created via `subagents` in a GraphTraj
+project receives `tasks` alongside `subagents` under GraphTraj's server name
 (`mcp__graphtraj__subagents` and `mcp__graphtraj__tasks`, matching Task
-members). That server belongs to its owner alone: a Claude child loads no other
+members). An Antigravity child has only `subagents`, on Graftling's own server
+(see [Antigravity children](#antigravity-children)). That server belongs to its owner alone: a Claude child loads no other
 MCP configuration, and a Codex child's entry replaces any captured server of
 the same name.
 
@@ -74,6 +74,52 @@ never as Main or its parent. Calling `tasks` requires no approval unless
 Otherwise, a child's tools follow its Runtime's local configuration unless
 `create` (or a `config.yml` preset) lists `tools` or `disallowed_tools` using
 that Runtime's tool names. Task members keep their fixed Claude tool list.
+
+## Antigravity children
+
+An `antigravity` role runs Graftling's Antigravity child driver, which starts
+the official `agy acp --stdio` and never reads or forwards agy's login; the
+protocol, approvals, interrupt, resume and Session archive follow Graftling's
+[Antigravity note](https://github.com/LUOXIAO92/graftling/blob/main/docs/install/antigravity.md).
+The role's `model` is an id agy offers (its thinking level is part of the id,
+such as `-high`), and `reasoning_effort` may set agy's thinking level. An
+optional `antigravity` mapping passes Graftling's settings for this child:
+
+```yaml
+roles:
+  explorer:
+    runtime: antigravity
+    model: gemini-4-neon-high
+    antigravity:
+      sandbox: true                 # agy acp --sandbox
+      mode: plan                    # an ACP session mode agy offers
+      add_dirs: [/absolute/shared]  # each --add-dir
+      executable: /opt/agy/bin/agy  # default: agy on PATH; refused in inline roles
+```
+
+Graftling checks these settings and finds `agy` when a child is created, and
+`graphtraj doctor` runs the same check without starting anything: a wrong key
+or value fails with `invalid-config`, a missing `agy` with
+`runtime-unavailable`. A role field agy cannot apply is refused rather than
+ignored: `instructions`, `system_prompt`, `developer_prompt`,
+`worktree_access: read` (agy has no read-only mode), a key or endpoint, or
+another Runtime's settings. agy reads its own workspace rules instead.
+
+A [shared connection](../manuals/setup-project/guide.md#share-runtime-connections-across-projects)
+entry with `runtime: antigravity` names models only: it takes no `home`,
+`base_url`, `api_key_env` or `api`, because agy keeps its own login, and
+`discover` asks agy for this login's models.
+
+agy asks before every shell command and every MCP tool call, including the
+child's own `subagents` calls; the parent answers each one with `requests` and
+`reply` (`{"optionId": "allow"}` or `"deny"`). The child gets `subagents`
+only, without `tasks`. Its Session archive records `native.runtime:
+antigravity`, so it appears in the desktop member tree, Activity and Usage
+like other children. The user's own Antigravity `/swarm` and native subagents
+are never managed or recorded by GraphTraj.
+
+These children are shown by tests against a stand-in `agy acp` only; no
+GraphTraj-managed child has yet run on a real `agy`.
 
 ## Claude children: sandbox and permission mode
 

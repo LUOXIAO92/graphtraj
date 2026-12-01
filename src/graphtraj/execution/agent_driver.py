@@ -29,7 +29,7 @@ from graphtraj.runtimes.runtime_adapter import (
 
 
 # Runtime owners with Task-free host bindings.
-SUPPORTED_RUNTIMES = frozenset({"claude", "codex", "dsh", "pi"})
+SUPPORTED_RUNTIMES = frozenset({"antigravity", "claude", "codex", "dsh", "pi"})
 
 # Native owners of this process's running executions, by core execution ID.
 _TURNS: dict[str, RuntimeTurn] = {}
@@ -226,10 +226,7 @@ def role_models(root: Path, runtime: str, provider: str | None = None) -> dict:
         catalog provider is in the ``provider: None`` group.
     """
     from graphtraj.configuration.runtime_connections import read_catalog
-    from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
 
-    if is_antigravity(runtime):
-        raise AgentsError("unsupported-runtime", HOST_ONLY)
     if runtime not in SUPPORTED_RUNTIMES:
         raise AgentsError("unsupported-runtime", f"No driver is available for Runtime {runtime!r}.")
     presets = _candidates(root, runtime)
@@ -272,10 +269,14 @@ class AdapterDriver:
         """Bind the project and the host-chosen working directory."""
         self.root = Path(root)
         self.cwd  = Path(cwd)
+        from graftling.antigravity import AntigravityDriver
         from graftling.codex import CodexDriver
         from graphtraj.runtimes.codex.managed_session import CodexManagedExecution
 
         self.codex = CodexDriver(execution=CodexManagedExecution, extra_tools=self.child_tools)
+        # Its start and later operations read each Run's own frozen request, so
+        # one driver owns every antigravity execution of this process.
+        self.antigravity = AntigravityDriver({})
 
     def child_tools(self, run: Run) -> list:
         """Return the tools a Task-free child gets beside ``subagents``: GraphTraj's ``tasks`` entry.
@@ -334,6 +335,8 @@ class AdapterDriver:
             raise AgentsError("unsupported-runtime", f"The Task-free driver does not run {runtime!r} yet.")
         cwd = self.cwd if workspace is None else within_workspace(workspace, self._own_directory(caller))
         name, preset = select_role(self.root, runtime, configuration)
+        if runtime == 'antigravity':
+            return self._prepare_antigravity(name, preset, caller, cwd, tools)
         try:
             role     = resolve_child_role(name, preset, self.root)
             adapter  = select_runtime_adapter(runtime)
@@ -364,6 +367,35 @@ class AdapterDriver:
                if tools is not None and runtime == 'codex' else {}),
         }
 
+    def _prepare_antigravity(
+        self,
+        name: str,
+        preset: Any,
+        caller: Caller,
+        cwd: Path,
+        tools: Mapping[str, Any] | None,
+    ) -> dict:
+        """Freeze an antigravity child's launch request through graftling's driver.
+
+        The role's ``antigravity`` mapping becomes graftling's host settings and
+        its model and effort the selection; graftling refuses what agy cannot
+        run. The child reaches ``subagents`` over graftling's own channel.
+        """
+        from graphtraj.runtimes.antigravity.child import prepare_child
+
+        if tools is not None:
+            apply_child_tools('antigravity', {}, tools)
+        prepared = prepare_child(preset, caller, cwd)
+        return {
+            "role":            name,
+            "cwd":             prepared["cwd"],
+            "adapter_request": prepared["adapter_request"],
+            "evidence":        prepared["evidence"],
+            "applied":         {"configuration": name, "model": preset.model,
+                                "reasoning_effort": preset.reasoning_effort},
+            **({"pass_env": list(preset.pass_env)} if preset.pass_env else {}),
+        }
+
     def start(self, run: Run) -> None:
         """Start the native owner and return once the Runtime confirms its Session.
 
@@ -372,6 +404,15 @@ class AdapterDriver:
         """
         if run.runtime == 'codex':
             self.codex.start(run)
+            return
+        if run.runtime == 'antigravity':
+            from dataclasses import replace
+
+            from graphtraj.interfaces.agents import graphtraj_fields
+
+            # The child's Session header names this project and Agent, as other children's do.
+            fields = graphtraj_fields(str(self.root), run.agent, extra_fields=run.extra_fields)
+            self.antigravity.start(replace(run, extra_fields=fields))
             return
         adapter = select_runtime_adapter(run.runtime)
         ready   = threading.Event()
@@ -506,29 +547,33 @@ class AdapterDriver:
 
     def deliver(self, run: Run, message: str) -> None:
         """Send input into the running native execution."""
-        if run.runtime == 'codex':
-            self.codex.deliver(run, message)
+        if run.runtime in ('codex', 'antigravity'):
+            self._graftling_driver(run).deliver(run, message)
             return
         self._operate(run, operation="send", instruction=message)
 
     def interrupt(self, run: Run) -> bool:
         """Request the native stop; ``run()`` keeps ownership until it ends."""
-        if run.runtime == 'codex':
-            return self.codex.interrupt(run)
+        if run.runtime in ('codex', 'antigravity'):
+            return self._graftling_driver(run).interrupt(run)
         return self._turn(run).terminate()
 
     def requests(self, run: Run) -> list[dict]:
         """Return the native approval or input requests still pending."""
-        if run.runtime == 'codex':
-            return self.codex.requests(run)
+        if run.runtime in ('codex', 'antigravity'):
+            return self._graftling_driver(run).requests(run)
         return self._operate(run, operation="requests")["requests"]
 
     def reply(self, run: Run, request: Mapping[str, Any], response: Mapping[str, Any]) -> dict:
         """Submit one explicit native allow/deny reply."""
-        if run.runtime == 'codex':
-            return self.codex.reply(run, request, response)
+        if run.runtime in ('codex', 'antigravity'):
+            return self._graftling_driver(run).reply(run, request, response)
         return self._operate(run, operation="reply", request_token=request.get("request_token"),
                              response=dict(response))
+
+    def _graftling_driver(self, run: Run) -> Any:
+        """Return graftling's own driver that owns ``run``: Codex's or Antigravity's."""
+        return self.codex if run.runtime == 'codex' else self.antigravity
 
     @staticmethod
     def _turn(run: Run) -> RuntimeTurn:

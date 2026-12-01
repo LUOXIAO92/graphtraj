@@ -39,12 +39,30 @@ def append_command(
     click.echo(yaml.safe_dump(recorded, sort_keys=False, allow_unicode=True), nl=False)
 
 
+def _slice_arguments(start: int | None, stop: int | None) -> dict[str, int]:
+    """Return only the slice options the caller supplied."""
+    return {name: value for name, value in (("start", start), ("stop", stop)) if value is not None}
+
+
+def _read_events(feature: str, start: int | None, stop: int | None) -> list[dict]:
+    """Read the selected events through the shared operation.
+
+    Printing never reaches an MCP frame, so the CLI asks for the unbounded
+    form: without options it prints every event, as it always has. A command
+    forwarded from inside an Agent Session reaches the host as an ordinary tool
+    call and receives that call's bounds; ``invoke_tool`` reports its refusal.
+    """
+    return invoke_tool(feature, _slice_arguments(start, stop), bounded=False).document["events"]
+
+
 @worldline.command("read", cls=OperationCommand, feature="worldline_read")
-def read_command() -> None:
-    """Read the complete Worldline as chronological JSONL."""
+@click.option("--start", type=int, default=None)
+@click.option("--stop", type=int, default=None)
+def read_command(start: int | None, stop: int | None) -> None:
+    """Read Worldline events as chronological JSONL; without options, every event."""
 
     try:
-        events = invoke_tool("worldline_read", {}).document["events"]
+        events = _read_events("worldline_read", start, stop)
     except (
         OSError,
         UnicodeError,
@@ -58,11 +76,13 @@ def read_command() -> None:
 
 
 @worldline.command("render", cls=OperationCommand, feature="worldline_render")
-def render_command() -> None:
-    """Render a ledger-shaped YAML view without persisting it."""
+@click.option("--start", type=int, default=None)
+@click.option("--stop", type=int, default=None)
+def render_command(start: int | None, stop: int | None) -> None:
+    """Render a ledger-shaped YAML view without persisting it; without options, the whole trajectory."""
 
     try:
-        events = invoke_tool("worldline_render", {}).document["events"]
+        events = _read_events("worldline_render", start, stop)
     except (
         OSError,
         UnicodeError,

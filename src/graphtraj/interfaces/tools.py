@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable, Mapping
@@ -100,6 +101,25 @@ _WORLDLINE_APPEND_SCHEMA = {
     "required":             ["event"],
     "additionalProperties": False,
 }
+_WORLDLINE_SLICE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "start": {"type": "integer",
+                  "description": "First event index, Python slice semantics; negative counts from the end."},
+        "stop":  {"type": "integer",
+                  "description": "End event index (exclusive), Python slice semantics; negative counts "
+                                 "from the end."},
+    },
+    "additionalProperties": False,
+}
+# Without start or stop a tool call returns at most this many latest events.
+WORLDLINE_DEFAULT_COUNT = 20
+# A worldline tool document may serialize to at most this many UTF-8 bytes.
+# graftling's MCP reply carries the document twice (JSON-escaped text plus
+# structuredContent), so one stdio frame is roughly 2.2 times the document;
+# 256 KiB keeps that frame well under 1 MiB, the smallest line limit we can
+# rely on in stdio MCP hosts (graftling's own arguments_file limit is 1 MiB).
+WORLDLINE_DOCUMENT_LIMIT = 256 * 1024
 _DELIVERY_STATE_SCHEMA = {
     "type": "object",
     "properties": {
@@ -338,13 +358,66 @@ def append_worldline_event(
 
 
 def read_project_worldline(
-    arguments: Mapping[str, Any], *, cwd: Path | None = None
+    arguments: Mapping[str, Any], *, cwd: Path | None = None, bounded: bool = True,
 ) -> ToolResult:
-    """Return the project's complete Worldline as one event sequence."""
+    """Return one slice of the project's Worldline with its position.
+
+    ``start`` and ``stop`` slice the chronological events like a Python list.
+    The document is ``{"total", "start", "stop", "events"}``, where ``start``
+    and ``stop`` are the resolved non-negative indices of the returned events,
+    so a caller pages backwards with ``stop`` set to the returned ``start``.
+
+    A tool call (``bounded``, the default) without ``start`` or ``stop``
+    returns the latest :data:`WORLDLINE_DEFAULT_COUNT` events, dropping the
+    oldest of them while the document exceeds :data:`WORLDLINE_DOCUMENT_LIMIT`.
+    An explicit slice over that limit, or a latest event that alone exceeds
+    it, fails as ``invalid-input`` instead of producing an oversized frame.
+    The in-process CLI passes ``bounded=False``: it never reaches an MCP frame,
+    so it keeps the complete Worldline by default and has no size limit.
+    """
 
     configuration = load_project_configuration(cwd or Path.cwd())
     events = read_worldline(configuration.state, configuration.harness_root)
-    return ToolResult({"events": events})
+
+    start, stop = arguments.get("start"), arguments.get("stop")
+    default     = bounded and start is None and stop is None
+    if default:
+        start = -WORLDLINE_DEFAULT_COUNT
+    selected = range(len(events))[start:stop]
+
+    def document_for(indices: range) -> dict[str, Any]:
+        """Build the slice document for resolved event indices."""
+        return {
+            "total":  len(events),
+            "start":  indices.start,
+            "stop":   max(indices.start, indices.stop),
+            "events": [events[index] for index in indices],
+        }
+
+    document = document_for(selected)
+    if not bounded:
+        return ToolResult(document)
+
+    def size(candidate: dict[str, Any]) -> int:
+        """Return the document's UTF-8 JSON size in bytes."""
+        return len(json.dumps(candidate, ensure_ascii=False).encode("utf-8"))
+
+    # The default tail shrinks from its oldest end; an explicit slice is the
+    # caller's choice and is refused whole.
+    while default and len(selected) > 1 and size(document) > WORLDLINE_DOCUMENT_LIMIT:
+        selected = selected[1:]
+        document = document_for(selected)
+    if size(document) > WORLDLINE_DOCUMENT_LIMIT:
+        reason = (
+            f"events [{document['start']}, {document['stop']}) of {document['total']} serialize to more "
+            f"than {WORLDLINE_DOCUMENT_LIMIT} bytes; narrow [start, stop). An event that alone exceeds "
+            "the limit is readable with `graphtraj worldline read --start N --stop N+1`."
+        )
+        return ToolResult({**{key: document[key] for key in ("total", "start", "stop")}, "error": {
+            "code": "invalid-input", "message": reason,
+            "errors": [{"path": "arguments", "reason": reason}],
+        }}, failed=True)
+    return ToolResult(document)
 
 
 def apply_state_request(
@@ -705,19 +778,25 @@ register_tool(
 )
 register_tool(
     "worldline_read",
-    "Read the complete Worldline as chronological JSONL. Equivalent to "
-    "`graphtraj worldline read`.",
-    _EMPTY_SCHEMA,
+    "Read a slice of the chronological Worldline events: `start`/`stop` slice like a Python list "
+    "(negatives count from the end); without them, the latest 20 events (fewer if needed to stay "
+    "within the size limit). Returns total and the resolved start/stop, so pass stop=<returned "
+    "start> to page back. A slice over 256 KiB is refused as invalid-input; narrow it. "
+    "Equivalent to `graphtraj worldline read`, whose output without options is every event.",
+    _WORLDLINE_SLICE_SCHEMA,
     read_project_worldline,
     manual_ref="manuals/task-delivery/guide.md",
+    examples=({}, {"start": -50, "stop": -20}),
 )
 register_tool(
     "worldline_render",
-    "Render a ledger-shaped YAML view without persisting it. Equivalent to "
-    "`graphtraj worldline render`.",
-    _EMPTY_SCHEMA,
+    "Render a ledger-shaped YAML view of a Worldline slice without persisting it; slices, "
+    "default and limit as worldline_read. Equivalent to `graphtraj worldline render`, whose "
+    "output without options is the whole trajectory.",
+    _WORLDLINE_SLICE_SCHEMA,
     read_project_worldline,
     manual_ref="manuals/task-delivery/guide.md",
+    examples=({}, {"start": 0, "stop": 20}),
 )
 register_tool(
     "delivery_state_apply",

@@ -35,8 +35,10 @@ def test_project_definitions_name_the_cli_inputs() -> None:
     assert integrate["properties"]["validation_command"]["items"] == {"type": "string"}
     assert integrate["properties"]["role"]["type"] == ["string", "object", "null"]
 
-    for name in ("project_doctor", "worldline_read", "worldline_render"):
-        assert tools.TOOLS[name].input_schema["properties"] == {}
+    assert tools.TOOLS["project_doctor"].input_schema["properties"] == {}
+    for name in ("worldline_read", "worldline_render"):
+        assert set(tools.TOOLS[name].input_schema["properties"]) == {"start", "stop"}
+        assert "required" not in tools.TOOLS[name].input_schema
     assert tools.TOOLS["worldline_read"].handler is tools.TOOLS["worldline_render"].handler
 
 

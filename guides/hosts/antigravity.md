@@ -91,8 +91,10 @@ plugin and the host configuration stay. It takes the same
 
 Open the project in Antigravity yourself (for the CLI, start `agy` in the
 project directory), trust the workspace, and make sure the `graphtraj` plugin
-is enabled. The model sees `mcp_graphtraj_graphtraj_subagents` and
-`mcp_graphtraj_graphtraj_tasks`, or invokes them through Antigravity's
+is enabled. In a folder where you have not used the plugin before, trusting
+the workspace turns on only its hooks: type `/plugin` and enable `graphtraj`,
+then `/mcp` to load its tools, before your first prompt. The model sees
+`mcp_graphtraj_graphtraj_subagents` and `mcp_graphtraj_graphtraj_tasks`, or invokes them through Antigravity's
 `call_mcp_tool` with `ServerName` `graphtraj_graphtraj`.
 
 Each call is served only for the top-level conversation whose `PreToolUse`
@@ -210,11 +212,14 @@ No checker starts, and no model is asked, when:
   `tasks` tool's `bind_main_finalize` (`paused` `true` or `false`).
 
 Otherwise the hook starts a separate checker: the official `agy acp --stdio`
-found on `PATH`, in an empty temporary directory (so no workspace plugin loads
-there), with `--add-dir` naming the project's Task state, and without any
+found on `PATH`, in an empty temporary directory, with `--add-dir` naming the
+project's Task state, and without any
 `ANTIGRAVITY_*`, `GRAFTLING_*` or `GRAPHTRAJ_*` variable. It opens a new
 Session with `session/new`; Main's own conversation is never loaded or
-continued. When agy asks permission for a read-only tool (kind `read` or
+continued. agy may still load the project's workspace plugin into the checker;
+its `Stop` hook skips the checker and the host refuses its MCP server there,
+so the checker has no project tools and starts no check of its own. When agy
+asks permission for a read-only tool (kind `read` or
 `search`, such as reading a project file or Main's transcript), the checker
 allows it once. It refuses every other kind, so it never writes, changes or runs
 anything. A checker that ends without a verdict is an error naming its stop

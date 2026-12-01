@@ -43,7 +43,7 @@ names it holds. The child model reaches the judge through its environment, and `
 | 5 | `cross` | Main | none | `claude -p`, with only the graphtraj `subagents` tool allowed, creates an antigravity child through the public MCP tool (a verified Claude Code Main). |
 | 6 | `user1` | **USER** | one: agy asks to write `probe-680.txt`; choose **Allow** | Stop: actionable, then continue, then completed or waiting. |
 | 7 | `replay` | Main (agy exited) | none | Replays user1's last Main Stop into the installed hook four ways: same boundary, as a member, as a subagent, and into the empty project. Each must cause zero paid checker launches. |
-| 8 | `user2` | **USER** | one: agy asks to call the `tasks` MCP tool; choose **Allow** | `bind_main_finalize paused=true`, then a second turn. There must be no checker. |
+| 8 | `user2` | **USER** | one: agy asks to call the `tasks` MCP tool; choose **Allow** | First, where the folder's plugin is not enabled yet, `/plugin` (enable `graphtraj`; approve if agy asks) and `/mcp`, before the first prompt: workspace trust turns on only `hooks.json`, not the plugin's MCP tools. Then `bind_main_finalize paused=true`, then a second turn. There must be no checker. |
 | 9 | `judge` | Main | none | `drive680.py paused`, then `judge680.py all`. Prints `RESULT all PASS` or `FAIL`. |
 | 10 | `cleanup` | Main | none | Removes ROOT and the two projects, each only if it carries this script's mark. The evidence stays. |
 

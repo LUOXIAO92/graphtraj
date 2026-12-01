@@ -370,6 +370,9 @@ user2)
 
 THE USER, in a normal Terminal:
   1. cd $P && PATH=$ROOT/bin:\$PATH agy
+     If you have not enabled this folder's plugin yet (workspace trust turns on only its hooks): type /plugin and
+     enable graphtraj (if agy asks to approve the plugin, approve; that is part of enabling, before the test),
+     then type /mcp to load its tools.
   2. Type exactly:
        Call the MCP tool tasks on the graphtraj server with the arguments {"action": "execute", "feature": "bind_main_finalize", "arguments": {"summary_issue": "probe-680", "paused": true}}, then reply with only PAUSED-680.
      ONE native dialog: agy asks to call that MCP tool; choose Allow (allow once).

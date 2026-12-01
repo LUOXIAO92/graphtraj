@@ -5,8 +5,13 @@ The turn end is the workspace plugin's ``Stop`` command hook
 ``session/load`` would continue Main's own conversation, so the checker is a
 new Session of the official, unmodified ``agy acp --stdio`` (``session/new``),
 started in an empty temporary directory with no ``ANTIGRAVITY_*``,
-``GRAFTLING_*`` or ``GRAPHTRAJ_*`` variable and with :data:`CHECKER_ENV`, so the
-workspace plugin is not loaded there and no check recurses.
+``GRAFTLING_*`` or ``GRAPHTRAJ_*`` variable and with :data:`CHECKER_ENV`.
+Real agy still loads the project's workspace plugin into the checker (likely
+through ``--add-dir``, which names a directory inside the project; not
+proven). No check recurses all the same: the plugin's ``Stop`` hook skips the
+checker (:data:`CHECKER_ENV`), and the host refuses the plugin's MCP server
+there because Main's host already serves the project, so the checker gets no
+project tools.
 
 Main's ``transcript.jsonl`` (``transcriptPath`` of the Stop) is read up to its
 last complete line; that byte offset is the snapshot. The checker gets one
@@ -490,7 +495,8 @@ def check(
         'reasoning_effort': context['settings']['reasoning_effort'], 'executable': agy,
         'transcript_path': context['transcript_path'], 'snapshot_offset': context['offset'],
     }
-    # An empty directory: agy loads no workspace plugin there, so this hook never runs for the checker.
+    # An empty working directory. agy may still load the project's plugin (see the module docstring); its
+    # Stop hook skips the checker and the host refuses its MCP server, so no check recurses.
     workspace = Path(tempfile.mkdtemp(prefix='graphtraj-antigravity-checker-'))
     stderr    = directory / 'checker-stderr.log'
     child: str | None = None

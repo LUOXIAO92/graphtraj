@@ -153,6 +153,10 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
     checks = []
     import yaml
     for path in sorted(runner.glob('finalize_*/checks/*/execution.yml')):   # not refresh's .before-<time> copies
+        # only Antigravity Mains' checks: the same project also holds Claude Code Mains' (setup's probe, cross)
+        if (yaml.safe_load((path.parents[2] / 'session.yml').read_text(encoding='utf-8')) or {}).get('runtime') \
+                != 'antigravity':
+            continue
         document = yaml.safe_load(path.read_text(encoding='utf-8')) or {}
         document['_path'] = str(path)
         checks.append(document)

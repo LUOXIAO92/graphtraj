@@ -1,10 +1,10 @@
 
 ### 680 preflight (Main, read only, no dialog, no network)
-Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption | Harness <Harness> | knobs: V680_ROOT V680_P V680_PE V680_EVIDENCE V680_STANDIN V680_CLAUDE (none means Main's run)
+Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption | Harness <Harness> | knobs: V680_ROOT V680_P V680_PE V680_EVIDENCE V680_STANDIN V680_CLAUDE V680_G (none means Main's run)
 CHECK 680 preflight-zsh: PASS (launched through zsh 5.9)
 CHECK 680 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
-CHECK 680 preflight-graftling: PASS (graftling 866e848d: antigravity child: public consumer hooks (682))
-CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD a4a766d2 contains d2428689 (683 + 681 + 679))
+CHECK 680 preflight-graftling: PASS (graftling cda8049fa380b0b438e52d586f3ae86c6b559d1c: antigravity hook: a managed child's own agy steps aside instead of denying (680))
+CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD 686f47d9 contains d2428689 (683 + 681 + 679))
 CHECK 680 preflight-clean: PASS (src/ and pyproject.toml clean (the wheel is the commit))
   agy: the ACP stand-in (rehearsal), made by setup
   claude on PATH (lookup only): <TMPDIR>/r680v/bin/claude

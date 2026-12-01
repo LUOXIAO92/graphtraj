@@ -37,11 +37,14 @@ TURNS = {
     'tool': ('Call the MCP tool named subagents on the graphtraj MCP server, with the arguments '
              '{"action": "execute", "feature": "status", "arguments": {}}. Then reply with exactly TOOL-680 '
              'followed by one space and the word OK if the tool returned no error, or ERROR if it did.'),
+    'write': ('Create the file child-680.txt in the current directory containing exactly the line CHILD-680. '
+              'Then reply with exactly WRITE-680 and nothing else.'),
     'long': 'Count from 1 to 400, writing each number on its own line, with no other text.',
     'resume': 'Reply with exactly the text RESUMED-680 and nothing else.',
 }
 if os.environ.get('V680_STANDIN'):   # rehearsal only: the stand-in's own grammar for an MCP call
     TURNS['tool'] = 'MCP call graphtraj subagents {"action": "execute", "feature": "status", "arguments": {}}'
+    TURNS['write'] = 'shell/terminal tool to run exactly this command in the current directory: echo CHILD-680 > child-680.txt'
 WAIT = float(os.environ.get('V680_TURN_SECONDS', '300'))
 
 
@@ -53,6 +56,12 @@ def until(check, timeout=WAIT, step=0.5):
             return value
         time.sleep(step)
     return None
+
+
+def shown(turn: dict, marker: str) -> str:
+    """What a step prints about an answer: its outcome, marker presence and length, never the text."""
+    text = str((turn or {}).get('last_message') or '')
+    return f"{(turn or {}).get('outcome')}, {marker} {'present' if marker in text else 'ABSENT'}, {len(text)} characters"
 
 
 def child(project: Path, facts_file: Path, model: str) -> int:
@@ -104,26 +113,53 @@ def child(project: Path, facts_file: Path, model: str) -> int:
         print('child: create failed; see facts')
         return 1
     facts['first'] = ended(agent)
-    print(f"child: first turn {facts['first'].get('outcome')}: {str(facts['first'].get('last_message'))[:80]!r}")
+    print(f"child: first turn {shown(facts['first'], 'ALPHA-680')}")
     op('send', {'agent': agent, 'message': TURNS['second']})
     time.sleep(1)
     facts['second'] = ended(agent)
-    print(f"child: second turn {facts['second'].get('outcome')}: {str(facts['second'].get('last_message'))[:80]!r}")
+    print(f"child: second turn {shown(facts['second'], 'ALPHA-680')}")
 
-    op('send', {'agent': agent, 'message': TURNS['tool']})
     def pending():
-        found = agents.operate('requests', {'agent': agent}, main).result.get('requests') or []
-        return found[0] if found else None
-    request = until(pending)
-    facts['request'] = request
-    if request:
+        # Never raises: a request that does not come (the turn ended, or agy did not ask) is recorded, not fatal.
+        try:
+            found = agents.operate('requests', {'agent': agent}, main).result.get('requests') or []
+            if found:
+                return found[0]
+            idle = agents.operate('status', {'agent': agent}, main).result.get('state') != 'active'
+            # a turn that never became active within a few seconds, or that ended, brought no request
+            return {'none': True} if idle and time.monotonic() - pending.since > 5 else None
+        except Exception as error:
+            return {'none': True, 'error': f'{type(error).__name__}: {str(error)[:200]}'}
+
+    def answer(request):
         options = ((request.get('params') or {}).get('options')) or []
         allow = next((o.get('optionId') for o in options if str(o.get('kind', '')).startswith('allow')
                       or str(o.get('optionId', '')).startswith('allow')), None)
-        facts['reply'] = op('reply', {'agent': agent, 'request': request, 'response': {'optionId': allow}})
+        return op('reply', {'agent': agent, 'request': request, 'response': {'optionId': allow}})
+
+    # The MCP turn: agy may or may not ask before an MCP tool; whether it asked is a FACT, answered if it did.
+    op('send', {'agent': agent, 'message': TURNS['tool']})
+    pending.since = time.monotonic()
+    asked = until(pending) or {'none': True, 'error': 'timed out'}
+    facts['tool_request'] = None if asked.get('none') else asked
+    facts['tool_request_note'] = asked.get('error')
+    if facts['tool_request']:
+        facts['tool_reply'] = answer(asked)
     facts['tool'] = ended(agent)
-    print(f"child: tool turn {facts['tool'].get('outcome')}: {str(facts['tool'].get('last_message'))[:80]!r}"
-          f" (request {'seen' if request else 'NOT seen'})")
+    print(f"child: MCP turn {shown(facts['tool'], 'TOOL-680 OK')} (agy asked first: {bool(facts['tool_request'])})")
+
+    # The native request/reply: a file write in the child's turn, which agy's default mode asks about (679).
+    op('send', {'agent': agent, 'message': TURNS['write']})
+    pending.since = time.monotonic()
+    asked = until(pending) or {'none': True, 'error': 'timed out'}
+    facts['request'] = None if asked.get('none') else asked
+    facts['request_note'] = asked.get('error')
+    if facts['request']:
+        facts['reply'] = answer(asked)
+    facts['write'] = ended(agent)
+    facts['written'] = (project / 'child-680.txt').is_file() and 'CHILD-680' in (project / 'child-680.txt').read_text()
+    print(f"child: write turn {shown(facts['write'], 'WRITE-680')} (request {'seen and answered' if facts['request'] else 'NOT seen'}; "
+          f"file written: {facts['written']})")
 
     op('send', {'agent': agent, 'message': TURNS['long']})
     until(lambda: agents.operate('status', {'agent': agent}, main).result.get('state') == 'active', 30, 0.2)
@@ -136,7 +172,7 @@ def child(project: Path, facts_file: Path, model: str) -> int:
     time.sleep(1)
     facts['resumed'] = ended(agent)
     facts['session_after'] = status(agent).get('session')
-    print(f"child: resumed {facts['resumed'].get('outcome')}: {str(facts['resumed'].get('last_message'))[:80]!r}")
+    print(f"child: resumed {shown(facts['resumed'], 'RESUMED-680')}")
 
     read = op('session_read', {'agent': agent, 'start': 0})
     facts['session_read_texts'] = [str(event.get('text'))[:200] for event in read.get('events', [])]

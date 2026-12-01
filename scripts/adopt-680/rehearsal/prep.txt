@@ -4,8 +4,8 @@ CHECK 680 prep <TMPDIR>/r680a/gdev clean on dev, no tag v0.14.0: PASS
 CHECK 680 prep marking 'incompatible' given (release refuses it unless PUBLIC_API.md section 7 records '- 0.14.0 is incompatible'): PASS
 __version__ = "0.14.0"; src/graftling/dsh/package.json, src/graftling/pi/package.json, src/graftling/claude-plugin/.claude-plugin/plugin.json: "version": "0.14.0"; CHANGELOG.md: "## Unreleased" -> "## 0.14.0 (incompatible)"
 CHECK 680 prep PUBLIC_API.md section 7 records 0.14.0; __version__, the three bundled manifests and the CHANGELOG heading set to 0.14.0: PASS
-CHECK 680 prep commit on dev: 19d7237 graftling 0.14.0 (680): PASS
-19d7237f558f647fe6fc68d18e8072350ddfa12b <author> / <author>
+CHECK 680 prep commit on dev: e1d602b graftling 0.14.0 (680): PASS
+e1d602b1cd8d6ae7a5769e507784c019ff75feb6 <author> / <author>
 
  CHANGELOG.md                                           | 2 +-
  src/graftling/__init__.py                              | 2 +-

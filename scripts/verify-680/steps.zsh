@@ -36,7 +36,8 @@ path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
 CONDA=$HOME/miniconda3/bin/python3.13
 [[ -x $CONDA ]] || CONDA=/usr/bin/python3
 G=${V680_G:-$H/.graphtraj/core/worktrees/graftling-dev}
-GNEW=866e848d                                       # graftling dev: 678 + 682 (antigravity child and consumer hooks)
+GNEW=cda8049fa380b0b438e52d586f3ae86c6b559d1c       # graftling agent/680-member-hook: dev 866e848d (678 + 682) + the member hook fix (680)
+BUNDLE=$SD/evidence/graftling-680-member-hook.bundle   # where the fix commit can be fetched from (git-ignored)
 TBASE=d2428689                                      # GraphTraj dev: 683 + 681 + 679; TCOMMIT is this Worktree's HEAD
 ROOT=${V680_ROOT:-$H/tmp/680/verify}
 VENV=$ROOT/venv PY=$ROOT/venv/bin/python
@@ -102,7 +103,8 @@ preflight() {
   print -r -- "Worktree $WT | Harness $H | knobs: ${V680_ROOT:+V680_ROOT }${V680_P:+V680_P }${V680_PE:+V680_PE }${V680_EVIDENCE:+V680_EVIDENCE }${STANDIN:+V680_STANDIN }${V680_CLAUDE:+V680_CLAUDE }${V680_G:+V680_G }(none means Main's run)"
   [[ -n $ZSH_VERSION ]]; ck $? preflight-zsh "launched through zsh $ZSH_VERSION"
   [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? preflight-tmpdir "TMPDIR ${TMPDIR:-/tmp} outside the Harness"
-  [[ $(gg -C $G cat-file -t $GNEW 2>/dev/null) == commit ]]; ck $? preflight-graftling "graftling $GNEW: $(gg -C $G log -1 --format=%s $GNEW 2>/dev/null | cut -c1-80)"
+  [[ $(gg -C $G cat-file -t $GNEW 2>/dev/null) == commit ]]; ck $? preflight-graftling "graftling $GNEW: $(gg -C $G log -1 --format=%s $GNEW 2>/dev/null | cut -c1-80 || true)"
+  gg -C $G cat-file -e $GNEW 2>/dev/null || print -r -- "  the fix commit is not in $G yet; fetch it once: git -C $G fetch $BUNDLE agent/680-member-hook:agent/680-member-hook"
   gg -C $WT merge-base --is-ancestor $TBASE HEAD; ck $? preflight-graphtraj "GraphTraj HEAD $(gg -C $WT rev-parse --short HEAD) contains $TBASE (683 + 681 + 679)"
   [[ -z $(gg -C $WT status --porcelain -- src pyproject.toml) ]]; ck $? preflight-clean "src/ and pyproject.toml clean (the wheel is the commit)"
   local a found; a=$(real_agy)
@@ -137,6 +139,7 @@ setup)
   preflight; (( OK )) || { verdict setup "" "fix the preflight FAIL lines; nothing was changed"; exit 1; }
   need_models
   say "setup (Main). Dialog: none. Network: Claude (one claude -p probe). ~2 min."
+  [[ -d $EV ]] && { mv $EV ${EV:h}/run-$(date +%Y%m%dT%H%M%S) && print -r -- "  earlier evidence kept as ${EV:h}/run-<time>: $(ls -d ${EV:h}/run-* | tail -1)"; }
   mkdir -p $EV
   mark $ROOT; rm -rf $ROOT/src-* $ROOT/wheels $VENV $ROOT/bin; mkdir -p $ROOT/src-graftling $ROOT/src-graphtraj $ROOT/wheels $ROOT/bin
   T=$(gg -C $WT rev-parse HEAD)
@@ -149,7 +152,12 @@ setup)
   clean $PY -I -c 'import graftling, graphtraj, yaml, click, websockets; print("venv:", graftling.__version__, graphtraj.__file__)'; ck $? setup-venv "both wheels installed; click/yaml/websockets copied from production's venv (offline)"
   if [[ -n $STANDIN ]]; then   # rehearsal only: the ACP stand-in, and the stand-in checker for a completion check
     mkdir -p $ROOT/standin
-    print -- "#!/bin/sh\n[ -n \"\$GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER\" ] && exec \"$PY\" \"$SD/standin_checker680.py\" --state \"$ROOT/standin/state\" \"\$@\"\nexec \"$PY\" \"$WT/tests/agy_acp_standin.py\" --state \"$ROOT/standin/state\" \"\$@\"" > $ROOT/standin/agy; chmod +x $ROOT/standin/agy
+    print -- "#!/bin/sh\n[ -n \"\$GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER\" ] && exec \"$PY\" \"$SD/standin_checker680.py\" --state \"$ROOT/standin/state\" \"\$@\"\nexec \"$PY\" \"$ROOT/standin/agy_acp_standin.py\" --state \"$ROOT/standin/state\" \"\$@\"" > $ROOT/standin/agy; chmod +x $ROOT/standin/agy
+    # a copy of the repository's stand-in shaped by the real host's facts (680 run 1): agy does not ask before an MCP tool
+    clean $PY -I -c 'import sys; from pathlib import Path
+s = Path(sys.argv[1]).read_text(); a = "    answer = ask(\"session/request_permission\", {".replace(chr(34), chr(39))
+assert s.count(a) == 1
+Path(sys.argv[2]).write_text(s.replace(a, "    answer = {\"result\": {\"outcome\": {\"outcome\": \"selected\", \"optionId\": \"allow\"}}} if name.startswith(\"mcp_\") else ask(\"session/request_permission\", {".replace(chr(34), chr(39))))' $WT/tests/agy_acp_standin.py $ROOT/standin/agy_acp_standin.py
   fi
   A=$(real_agy)
   print -- "#!/bin/sh\nexec \"$PY\" -I \"$SD/agyproxy680.py\" \"$A\" \"$EV/agy\" \"\$@\"" > $PROXY; chmod +x $PROXY
@@ -201,9 +209,11 @@ EOF
   v=$(cd $PE && clean $VENV/bin/graphtraj task graph --view full 2>&1 | clean $PY -I -c 'import sys, yaml; g = yaml.safe_load(sys.stdin) or {}; print(len(g.get("tasks") or []))')
   [[ $v == 0 ]]; ck $? setup-empty-graph "public task graph of ${PE:t}: $v Tasks"
   for proj in $P $PE; do v=$(cd $proj && clean $VENV/bin/graphtraj doctor 2>&1); r=$?; ck $r setup-doctor "${proj:t}: ${${v//$'\n'/ | }[1,300]}"; done
-  say "claude -p probe in ${P:t}: the Claude Code host answers with its model and login (also the cross step's host)"
+  say "Claude Code host in ${P:t} through the product's own entry (guides/hosts/claude-code.md), then the claude -p probe"
   C=${V680_CLAUDE:-$(whence -p claude)}
-  (cd $P && print -r -- "Reply with exactly one line: READY-680 and your model id. Use no tool." | clean /usr/bin/perl -e 'alarm shift; exec @ARGV' 120 $C -p --output-format stream-json --verbose > $EV/claude-probe.jsonl 2>&1)
+  (cd $P && clean $PY -m graphtraj.runtimes.claude.host configuration --write --project $P --claude $C > $ROOT/claude-conf.txt 2>&1); ck $? setup-claude-host "graphtraj.runtimes.claude.host configuration --write --project ${P:t} --claude <claude>"
+  clean $PY -I -c 'import json, sys; sys.exit("graphtraj" not in json.load(open(sys.argv[1])).get("mcpServers", {}))' $P/.mcp.json; ck $? setup-claude-mcp "${P:t}/.mcp.json names the graphtraj server"
+  (cd $P && print -r -- "Reply with exactly one line: READY-680 and your model id. Use no tool." | clean /usr/bin/perl -e 'alarm shift; exec @ARGV' 120 $C -p --mcp-config $P/.mcp.json --output-format stream-json --verbose > $EV/claude-probe.jsonl 2>&1)
   ans=$(clean $PY -I -c 'import json, sys
 init, result = {}, ""
 for line in open(sys.argv[1], errors="replace"):
@@ -211,8 +221,9 @@ for line in open(sys.argv[1], errors="replace"):
     except ValueError: continue
     if r.get("type") == "system" and r.get("subtype") == "init": init = r
     if r.get("type") == "result": result = str(r.get("result", ""))
-print("reply %s | model %s | apiKeySource %s | graphtraj tools %s" % ("READY-680" if "READY-680" in result else "NONE", init.get("model"), init.get("apiKeySource"), sorted(t for t in init.get("tools", []) if "graphtraj" in t)[:4]))' $EV/claude-probe.jsonl 2>&1)
-  [[ $ans == "reply READY-680 |"* && $ans == *'apiKeySource none'* ]]; ck $? setup-claude-probe "$ans"
+tools = sorted(t for t in init.get("tools", []) if "graphtraj" in t)
+print("reply %s | model reported %s | apiKeySource %s | graphtraj tools %s" % ("READY-680" if "READY-680" in result else "NONE", "yes" if init.get("model") else "no", init.get("apiKeySource"), tools[:6]))' $EV/claude-probe.jsonl 2>&1)
+  [[ $ans == "reply READY-680 |"* && $ans == *'apiKeySource none'* && $ans == *graphtraj__subagents* && $ans == *graphtraj__tasks* ]]; ck $? setup-claude-probe "$ans (FAIL unless the graphtraj subagents and tasks tools are listed)"
   verdict setup "zsh $THIS headless" "report this output to the team" ;;
 
 headless)
@@ -224,10 +235,10 @@ headless)
   if [[ -z $FLAG ]]; then
     print -r -- "FACT 680 headless: agy --help names no -p/--print/--prompt; every Stop case runs in the user's interactive sessions (user1, user2) and the replay step"
   else
-    before=$(grep -c '"checker": true' $EV/agy/starts.jsonl 2>/dev/null || print 0)
+    before=${$(grep -c '"checker": true' $EV/agy/starts.jsonl 2>/dev/null):-0}
     (cd $PE && clean /usr/bin/perl -e 'alarm shift; exec @ARGV' 300 agy $FLAG "Reply with exactly one line: READY-680, the model id you are running and the account you are signed in as. Use no tool." > $EV/headless.txt 2>&1); r=$?
-    after=$(grep -c '"checker": true' $EV/agy/starts.jsonl 2>/dev/null || print 0)
-    print -r -- "FACT 680 headless agy $FLAG exit $r: $(tail -3 $EV/headless.txt | tr '\n' ' ' | cut -c1-300)"
+    after=${$(grep -c '"checker": true' $EV/agy/starts.jsonl 2>/dev/null):-0}
+    print -r -- "FACT 680 headless agy $FLAG exit $r: READY-680 $(grep -q READY-680 $EV/headless.txt && print present || print ABSENT), $(wc -c < $EV/headless.txt | tr -d ' ') bytes (answer text not printed)"
     ev=$(cat $PE/.graphtraj/runner/main-sessions/antigravity-stop-{events,skips}.jsonl 2>/dev/null | wc -l | tr -d ' ')
     print -r -- "FACT 680 headless Stop hook fired: $([[ $ev -gt 0 ]] && print "yes ($ev records in ${PE:t}'s main-sessions)" || print 'NO record: the headless entry does not run the workspace Stop hook')"
     grep -q READY-680 $EV/headless.txt; ck $? headless-host-answers "agy answered the one-line model/login prompt"
@@ -256,7 +267,7 @@ for line in open(sys.argv[1], errors="replace"):
     except ValueError: continue
     if r.get("type") == "system" and r.get("subtype") == "init": print(",".join(t for t in r.get("tools", []) if t.endswith("subagents") and "graphtraj" in t))' $EV/claude-probe.jsonl 2>/dev/null)
   [[ -n $tools ]]; ck $? cross-tool-name "the Claude Code host's subagents tool: $tools (from setup's probe)"
-  (cd $P && print -r -- $prompt | clean ANTIGRAVITY_LS_ADDRESS=127.0.0.1:1 /usr/bin/perl -e 'alarm shift; exec @ARGV' 420 $C -p --allowedTools "$tools" --output-format text > $EV/cross.txt 2>&1); print -r -- "FACT 680 claude -p exit $?: $(tail -2 $EV/cross.txt | tr '\n' ' ' | cut -c1-200)"
+  (cd $P && print -r -- $prompt | clean ANTIGRAVITY_LS_ADDRESS=127.0.0.1:1 /usr/bin/perl -e 'alarm shift; exec @ARGV' 420 $C -p --mcp-config $P/.mcp.json --allowedTools "$tools" --output-format text > $EV/cross.txt 2>&1); print -r -- "FACT 680 claude -p exit $?: CROSS-680 $(grep -q CROSS-680 $EV/cross.txt && print present || print ABSENT), $(wc -c < $EV/cross.txt | tr -d ' ') bytes (answer text not printed)"
   clean $PY -I $SD/judge680.py cross $EV $P $JUDGE_FLAGS | tee $EV/judge-cross.txt
   grep -q '^RESULT cross PASS' $EV/judge-cross.txt; ck $? cross-judged "RESULT cross (judge680.py)"
   verdict cross "zsh $THIS user1" "report this output to the team" ;;

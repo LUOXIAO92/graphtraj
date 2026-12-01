@@ -20,7 +20,7 @@
 # ADOPT680_CHECK_MODEL / ADOPT680_CHECK_LEVEL when exported, else from <Harness>/tmp/680/run-values.env (written once by
 # `zsh scripts/verify-680/steps.zsh values`; mode 600, outside Git). Never printed.
 #   00 V    Main, read only. zsh; TMPDIR outside the Harness; V is x.y.z >= 0.14.0; graftling dev checkout at or after
-#           866e848d (678 + 682), clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD,
+#           cda8049f (678 + 682 + 680's member hook fix, merged into dev first), clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD,
 #           a descendant of d2428689 (683 + 681 + 679), clean; pyproject's graftling requirement admits V and excludes
 #           the published 0.13.1 (STOP otherwise, printing the one-line change for Stage 2 to commit after the verify
 #           PASS); the marking FACTS for the user's decision (removed public names, CHANGELOG sections, section 7);
@@ -68,7 +68,8 @@ VMIN=0.14.0                                                    # V is a paramete
 path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
 [[ -n ${ADOPT680_STUB:-} ]] && path=($ADOPT680_STUB $path)
 CONDA=$HOME/miniconda3/bin/python3.13
-GBASE=866e848d                                     # graftling dev with 678 + 682 (antigravity child, consumer hooks)
+GBASE=cda8049fa380b0b438e52d586f3ae86c6b559d1c     # graftling agent/680-member-hook: 678 + 682 + the member hook fix
+                                                   # (680); 00 needs dev to contain it (Main/the user merge it first)
 TBASE=d2428689                                     # GraphTraj dev with 683 + 681 + 679
 # The marking is the user's decision and is not recorded for 0.14.0 yet: prep takes it as its argument and a680's
 # release refuses it unless graftling's PUBLIC_API.md section 7 already records "- V is <marking>".

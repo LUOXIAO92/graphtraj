@@ -38,6 +38,9 @@ print -r -- '{"command": "/bin/true", "args": []}' > $SB/home/.gemini/config/sid
 
 # graftling clone: dev checked out, main in a worktree
 q git clone -q $G0 $SB/gdev && q git -C $SB/gdev branch -q main origin/main && q git -C $SB/gdev worktree add -q $SB/gmain main || exit 1
+# 680 correction 2: dev must contain the member hook fix; the rehearsal fast-forwards the clone's dev to it (Main/the user
+# decide this for the real dev)
+q git -C $SB/gdev fetch -q ${TMPDIR:-/tmp}/gfix680 agent/680-member-hook && q git -C $SB/gdev merge -q --ff-only FETCH_HEAD || exit 1
 # GraphTraj clone with the pyproject change (Stage 2's one line)
 q git clone -q $WT $SB/gt && q git -C $SB/gt checkout -q $(q git -C $WT rev-parse HEAD) || exit 1
 major=${V%%.*} rest=${V#*.} minor=${rest%%.*}

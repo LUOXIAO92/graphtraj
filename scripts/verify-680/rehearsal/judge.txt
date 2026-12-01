@@ -1,58 +1,59 @@
 
 ### judge (Main, agy exited). Dialog: none. Network: none.
-paused: {'since': 1796127351.0, 'stops_after': 2, 'pause_record': {'paused': True, 'revision': 1}, 'paused': True, 'checker_starts': 0}
+paused: {'since': 1796128663.0, 'stops_after': 2, 'pause_record': {'paused': True, 'revision': 1}, 'paused': True, 'checker_starts': 0}
 CHECK 680 judge-paused-facts: PASS (drive680 paused)
-judge 680 all at 2026-12-01T21:15:52+0900 (STAND-IN rehearsal)
+judge 680 all at 2026-12-01T21:37:44+0900 (STAND-IN rehearsal)
 CHECK 680 child-models: PASS (1 models listed; the run-time child model is among them)
-CHECK 680 child-create: PASS (agent agent-487090c9290c43c1bef7430902b61514 first turn completed)
-CHECK 680 child-first-answer: SKIP-STANDIN ('s.\n\n\nReply with exactly the text ALPHA-680 and nothing else.')
-CHECK 680 child-second-turn: SKIP-STANDIN (completed: ' you replied with in your previous answer, and nothing else.')
-FACT 680 child agy acp starts (argv; env ANTIGRAVITY_* names): [(['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], [])]
-CHECK 680 child-multi-turn-load: PASS (session/new 1, session/load 4 across 5 agy acp processes)
+CHECK 680 child-create: PASS (agent agent-cbeabcc66d524d0e949b997e12b735e3 first turn completed)
+CHECK 680 child-first-answer: SKIP-STANDIN (ALPHA-680 present, 321 characters)
+CHECK 680 child-second-turn: SKIP-STANDIN (completed: ALPHA-680 ABSENT, 101 characters)
+FACT 680 child agy acp starts (argv; env ANTIGRAVITY_* names): [(['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], [])]
+CHECK 680 child-multi-turn-load: PASS (session/new 1, session/load 5 across 6 agy acp processes)
 CHECK 680 child-model-selected: PASS (set_model to the run-time child model: True; session/new current model already it: False)
 CHECK 680 child-antigravity-env-stripped: PASS (the driver ran with canary ANTIGRAVITY_LS_ADDRESS and ANTIGRAVITY_CSRF_TOKEN; no agy acp child start names any ANTIGRAVITY_* variable)
-CHECK 680 child-native-request-reply: PASS (request {"sessionUpdate": "tool_call", "toolCallId": "call_8239611414376931700", "name": "mcp_graphtraj_subagents", "args": {"action": "execute", "feature": "status", "arguments": {}}, "kind": "other", "title; reply {"agent": "agent-487090c9290c43c1bef7430902b61514", "name": "agent-487090c9290c43c1bef7430902b61514", "runtime": "antigravity", "preset": null, "configuration":)
-FACT 680 child tool turn answer: '{"action": "status", "agent": null, "session": null, "execution": null, "message": null, "result": {"agents": []}}'
+CHECK 680 child-native-request-reply: PASS (the write turn: agy asked yes (tool kind execute); reply accepted)
+CHECK 680 child-write-after-reply: PASS (child-680.txt holds CHILD-680 after the allowed request: True; turn completed)
+FACT 680 agy asked before the child MCP call: no
+FACT 680 child MCP turn answer: TOOL-680 OK ABSENT, 114 characters
 CHECK 680 child-mcp-own-channel: PASS (the child called subagents status on its own graphtraj server (a managed caller found by kernel PID ancestry) without an authority error)
 CHECK 680 child-mcp-negative-control: PASS (the same call through a bare graphtraj-mcp: {'code': 'authority-unavailable', 'message': 'subagents needs a verified caller: a managed Session or a verified native Main Session. This call has neither.'})
 CHECK 680 child-interrupt: PASS (outcome interrupted; session/cancel sent 1)
 CHECK 680 child-resume: PASS (completed, same native Session <uuid>)
-CHECK 680 child-resume-answer: SKIP-STANDIN ('n: Reply with exactly the text RESUMED-680 and nothing else.')
+CHECK 680 child-resume-answer: SKIP-STANDIN (RESUMED-680 present, 66 characters)
 CHECK 680 child-archive-v5: PASS (header version 5, native {'runtime': 'antigravity', 'sessionId': '<uuid>', 'locator': 'header'}, events ['assistant/message', 'tool/call', 'tool/result', 'turn/end', 'turn/start', 'user/message'])
 CHECK 680 child-split-usage: PASS (archived usage keys ['cacheReadTokens', 'cacheWriteTokens', 'inputTokens', 'outputTokens', 'reasoningTokens', 'totalTokens']; reasoningTokens (agy thoughtTokens) present: True)
-FACT 680 agy native prompt-result usage keys: ['cachedReadTokens', 'cachedWriteTokens', 'inputTokens', 'outputTokens', 'thoughtTokens', 'totalTokens']
-FACT 680 cross claude -p result: stand-in claude: no MCP call possible here
-
+CHECK 680 child-native-usage-split: PASS (agy prompt-result usage keys ['cachedReadTokens', 'cachedWriteTokens', 'inputTokens', 'outputTokens', 'thoughtTokens', 'totalTokens'])
+FACT 680 cross claude -p result: CROSS-680 ABSENT, 43 characters
 CHECK 680 cross-claude-main-creates-antigravity-child: FAIL (0 Agent record(s) created from the Claude Code Main with instruction CROSS-680 (runtime antigravity, parent caller on claude))
 FACT 680 Main Stop events (conversation, termination): [('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED')]
 FACT 680 skipped Stops: [('<uuid>', 'this agy runs as a GraphTraj member.'), ('<uuid>', 'an Antigravity subagent conversation is not Main.')]
 FACT 680 allowed-stop messages recorded (agy has no field): 1
-FACT 680 check 03aa363962d6: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 518, 'stop_reason': 'end_turn', 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'completed'}
-FACT 680 check c24d171c72e8: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 265, 'stop_reason': 'end_turn', 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'actionable'}
+FACT 680 check d3d674071321: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 265, 'stop_reason': 'end_turn', 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'actionable'}
+FACT 680 check f6d472e2f033: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 518, 'stop_reason': 'end_turn', 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'completed'}
 FACT 680 paid checker launches through the proxy: 2
 CHECK 680 stop-checker-launches-recorded: PASS (2 checker agy starts == 2 checker Sessions on record)
-CHECK 680 stop-actionable: SKIP-STANDIN (verdicts in order ['completed', 'actionable'])
-CHECK 680 stop-completed-or-waiting: SKIP-STANDIN (verdicts ['completed', 'actionable'])
+CHECK 680 stop-actionable: SKIP-STANDIN (verdicts in order ['actionable', 'completed'])
+CHECK 680 stop-completed-or-waiting: SKIP-STANDIN (verdicts ['actionable', 'completed'])
 CHECK 680 stop-continue-same-main: PASS (2 model step(s) in conversation <uuid> after the actionable snapshot and before the next user input (decision: continue honoured by agy))
 CHECK 680 stop-completed-not-woken: SKIP-STANDIN (0 model step(s) after the completed/waiting snapshot without a user input)
 CHECK 680 stop-override-recorded: PASS (2 paid checks all ran the local override (model_source checker-config, thinking level as set))
-CHECK 680 stop-override-native-46048: PASS (checker agy 46048: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
-FACT 680 N4 model ids carry a thinking level (46048): ['high', 'low']
-FACT 680 preamble before the JSON verdict (46048): ''
-FACT 680 --add-dir: checker tool calls (46048): []
-FACT 680 checker native usage (46048): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
-CHECK 680 stop-override-native-46061: PASS (checker agy 46061: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
-FACT 680 N4 model ids carry a thinking level (46061): ['high', 'low']
-FACT 680 preamble before the JSON verdict (46061): ''
-FACT 680 --add-dir: checker tool calls (46061): []
-FACT 680 checker native usage (46061): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
+CHECK 680 stop-override-native-50001: PASS (checker agy 50001: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
+FACT 680 N4 model ids carry a thinking level (50001): ['high', 'low']
+FACT 680 preamble before the JSON verdict (50001): ''
+FACT 680 --add-dir: checker tool calls (50001): []
+FACT 680 checker native usage (50001): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
+CHECK 680 stop-override-native-50014: PASS (checker agy 50014: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
+FACT 680 N4 model ids carry a thinking level (50014): ['high', 'low']
+FACT 680 preamble before the JSON verdict (50014): ''
+FACT 680 --add-dir: checker tool calls (50014): []
+FACT 680 checker native usage (50014): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
 FACT 680 Stop hook timeout configured (s): [600]
 FACT 680 paid check durations (s; the 600 s limit itself is exercised only by a check that long): []
 FACT 680 N3 host.log push lines (time-ordered; compare with the actionable Stop): none
 CHECK 680 stop-zero-same-boundary: PASS (hook exit 0, answer {}, new paid checker launches 0, )
-CHECK 680 stop-zero-member: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796127350.781892, "pid": 46086, "reason": "this agy runs as a GraphTraj member.", "session": "<uuid>"})
-CHECK 680 stop-zero-subagent: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796127351.008974, "pid": 46088, "reason": "an Antigravity subagent conversation is not Main.", "session": "<uuid>"})
-CHECK 680 stop-zero-empty-graph: PASS (hook exit 0, answer {}, new paid checker launches 0, last message record: {"at": 1796127351.2581189, "message": "Completion Check · completed\nConclusion · Main may end this turn: the project has no local Task to check.\nReason · The task graph has no local Task; no checker ran.", "pid": 46090, "session": "<uuid>"})
+CHECK 680 stop-zero-member: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796128662.863471, "pid": 50039, "reason": "this agy runs as a GraphTraj member.", "session": "<uuid>"})
+CHECK 680 stop-zero-subagent: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796128663.097887, "pid": 50041, "reason": "an Antigravity subagent conversation is not Main.", "session": "<uuid>"})
+CHECK 680 stop-zero-empty-graph: PASS (hook exit 0, answer {}, new paid checker launches 0, last message record: {"at": 1796128663.3507771, "message": "Completion Check · completed\nConclusion · Main may end this turn: the project has no local Task to check.\nReason · The task graph has no local Task; no checker ran.", "pid": 50043, "session": "<uuid>"})
 CHECK 680 stop-zero-paused: PASS (binding user_pause {'paused': True, 'revision': 1}; paid checker launches after the pause: 0; Stops after it: 2)
 RESULT all FAIL ['cross-claude-main-creates-antigravity-child']
 CHECK 680 judge-all: FAIL (RESULT all (judge680.py); evidence in <TMPDIR>/r680v/ev/live)

@@ -63,14 +63,16 @@ def child(evidence: Path, project: Path) -> None:
     facts = json.loads((evidence / 'child.json').read_text(encoding='utf-8'))
     model = os.environ['V680_CHILD_MODEL']   # given by steps.zsh through the environment; never printed
     message = lambda key: str((facts.get(key) or {}).get('last_message') or '')
+    # what a line shows about an answer: marker presence and length, never the text (names may be in it)
+    about = lambda key, marker: f'{marker} {"present" if marker in message(key) else "ABSENT"}, {len(message(key))} characters'
     outcome = lambda key: (facts.get(key) or {}).get('outcome')
     check('child-models', facts.get('child_model_listed') is True, f'{facts.get("models_listed")} models listed; '
           f'the run-time child model {"is" if facts.get("child_model_listed") else "is NOT"} among them')
     check('child-create', bool(facts.get('agent')) and outcome('first') == 'completed', f'agent {facts.get("agent")} '
           f'first turn {outcome("first")}')
-    check('child-first-answer', 'ALPHA-680' in message('first'), repr(message('first')[-60:]), model_answer=True)
+    check('child-first-answer', 'ALPHA-680' in message('first'), about('first', 'ALPHA-680'), model_answer=True)
     check('child-second-turn', outcome('second') == 'completed' and 'ALPHA-680' in message('second'),
-          f'{outcome("second")}: {message("second")[-60:]!r}', model_answer=True)
+          f'{outcome("second")}: {about("second", "ALPHA-680")}', model_answer=True)
     acps = [row for row in starts(evidence) if row['argv'][:1] == ['acp'] and not row.get('checker')]
     fact('child agy acp starts (argv; env ANTIGRAVITY_* names)', [(row['argv'], [n for n in row['env_names']
          if n.startswith('ANTIGRAVITY_')]) for row in acps])
@@ -89,10 +91,16 @@ def child(evidence: Path, project: Path) -> None:
           'and ANTIGRAVITY_CSRF_TOKEN; no agy acp child start names any ANTIGRAVITY_* variable')
     request = facts.get('request') or {}
     reply = facts.get('reply') or {}
-    check('child-native-request-reply', bool(request) and 'error' not in reply, f'request '
-          f'{json.dumps((request.get("params") or {}).get("toolCall", request.get("method")))[:200]}; reply {json.dumps(reply)[:160]}')
+    call = (request.get('params') or {}).get('toolCall') or {}
+    check('child-native-request-reply', bool(request) and bool(reply) and 'error' not in reply,
+          f'the write turn: agy asked {"yes" if request else "NO"} (tool kind {call.get("kind")}); reply '
+          f'{"accepted" if reply and "error" not in reply else reply.get("error") if reply else "not sent"}'
+          f'{"; note " + str(facts.get("request_note")) if facts.get("request_note") else ""}')
+    check('child-write-after-reply', facts.get('written') is True and outcome('write') == 'completed',
+          f'child-680.txt holds CHILD-680 after the allowed request: {facts.get("written")}; turn {outcome("write")}')
+    fact('agy asked before the child MCP call', 'yes' if facts.get('tool_request') else 'no')
     tool = message('tool')
-    fact('child tool turn answer', repr(tool[-200:]))
+    fact('child MCP turn answer', about('tool', 'TOOL-680 OK'))
     managed_ok = ('TOOL-680 OK' in tool) if not STANDIN else ('authority' not in tool and '"error"' not in tool)
     check('child-mcp-own-channel', outcome('tool') == 'completed' and managed_ok, 'the child called subagents status on '
           'its own graphtraj server (a managed caller found by kernel PID ancestry) without an authority error')
@@ -104,7 +112,7 @@ def child(evidence: Path, project: Path) -> None:
           f'outcome {outcome("interrupted")}; session/cancel sent {len(cancels)}')
     check('child-resume', outcome('resumed') == 'completed' and facts.get('session_before') == facts.get('session_after')
           and facts.get('session_after'), f'{outcome("resumed")}, same native Session {facts.get("session_after")}')
-    check('child-resume-answer', 'RESUMED-680' in message('resumed'), repr(message('resumed')[-60:]), model_answer=True)
+    check('child-resume-answer', 'RESUMED-680' in message('resumed'), about('resumed', 'RESUMED-680'), model_answer=True)
     archive = facts.get('archive') or {}
     usage = archive.get('usage') or []
     keys = sorted({key for item in usage for key in item})
@@ -116,7 +124,9 @@ def child(evidence: Path, project: Path) -> None:
     native_usage = [((row['msg'].get('result') or {}).get('usage')) for start in acps
                     for row in acp_log(evidence, start['pid']) if row['dir'] == 'out' and isinstance(row['msg'].get('result'), dict)
                     and 'usage' in row['msg']['result']]
-    fact('agy native prompt-result usage keys', sorted({key for item in native_usage if item for key in item}))
+    native_keys = sorted({key for item in native_usage if item for key in item})
+    check('child-native-usage-split', {'inputTokens', 'cachedReadTokens', 'outputTokens', 'thoughtTokens',
+                                       'totalTokens'} <= set(native_keys), f'agy prompt-result usage keys {native_keys}')
 
 
 def cross(evidence: Path, project: Path) -> None:
@@ -125,8 +135,8 @@ def cross(evidence: Path, project: Path) -> None:
         text = record.read_text(encoding='utf-8', errors='replace')
         if 'CROSS-680' in text:
             found.append(text)
-    fact('cross claude -p result', (evidence / 'cross.txt').read_text(errors='replace')[-300:]
-         if (evidence / 'cross.txt').is_file() else 'none')
+    text = (evidence / 'cross.txt').read_text(errors='replace') if (evidence / 'cross.txt').is_file() else ''
+    fact('cross claude -p result', f'CROSS-680 {"present" if "CROSS-680" in text else "ABSENT"}, {len(text)} characters')
     check('cross-claude-main-creates-antigravity-child', any('"antigravity"' in text and 'claude' in text for text in found),
           f'{len(found)} Agent record(s) created from the Claude Code Main with instruction CROSS-680 '
           '(runtime antigravity, parent caller on claude)')

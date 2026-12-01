@@ -19,7 +19,7 @@ scrub() { sed -E -e 's/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 rm -rf $SB $OUT; mkdir -p $SB/bin $OUT
 { print -r -- "#!$HOME/miniconda3/bin/python3.13"; cat $SD/standin_claude680.py; } > $SB/bin/claude; chmod +x $SB/bin/claude
 export V680_ROOT=$SB/root V680_P=$SB/graphtraj-680 V680_PE=$SB/graphtraj-680-empty V680_EVIDENCE=$SB/ev V680_STANDIN=1 \
-  V680_CLAUDE=$SB/bin/claude V680_TURN_SECONDS=30 V680_VALUES=$SB/run-values.env
+  V680_CLAUDE=$SB/bin/claude V680_TURN_SECONDS=30 V680_VALUES=$SB/run-values.env V680_G=${TMPDIR:-/tmp}/gfix680   # the graftling fix clone
 # Correction 1: the run-time values are given ONLY on the values step's command line; every other step runs without
 # them (as Main's separate tool commands do) and reads the untracked values file. Distinct strings, grepped at the end.
 VALUES=(gemini-4-neon-medium standin-check-r680x lvl-r680x)

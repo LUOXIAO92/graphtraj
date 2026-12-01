@@ -3,8 +3,10 @@
 V is a parameter: **0.13.0** was the version the user confirmed (Worldline `user-decision`
 `20261130T192724.703057+0900`; tag v0.13.0 = `da9e4ca` is published and stays unchanged). Since Stage 2b, 00 accepts
 any x.y.z at or above 0.13.0 (for example 0.13.1, should the user choose a follow-up release); prep accepts only a
-version and marking in `steps.zsh`'s RECORDED list (now `0.13.0:incompatible`), which Main extends with the user's
-recorded decision.
+version and marking in `steps.zsh`'s RECORDED list (now `0.13.0:incompatible` and `0.13.1:compatible`, user-decision
+`20261201T104804.639054+0900`: Main runs `00 0.13.1`, then `prep 0.13.1 compatible`). Stage 2c: T's Task 516 matcher
+compares ids without `tests/` and reads ids written in Markdown bold (evidence `rehearsal-2c/T-516-matcher.txt`, Main's
+T 0.13.0 record: NEW 6 -> 4, the two timing tests known).
 
 **Stage 2b (release completeness).** Main's T on 0.13.0 found the bundled manifests `dsh/package.json`,
 `pi/package.json` and `claude-plugin/.claude-plugin/plugin.json` still at 0.12.0 in v0.13.0 (the 672-inherited prep

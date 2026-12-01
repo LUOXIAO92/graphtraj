@@ -1,6 +1,6 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
-# Task 676 stage 2 steps: release graftling V (the user confirmed 0.13.0, Worldline 20261130T192724.703057+0900) and
+# Task 676 stage 2 steps: release graftling V (0.13.0 published; the user chose 0.13.1, user-decision 20261201T104804.639054+0900) and
 # adopt it with GraphTraj dev (668 + 673 + 674 bundle + 675, plus Stage 2's pyproject requirement change) into this
 # Harness's production: <Harness>/.venv-runtime, <Harness>/.agents/plugins/graphtraj/ (refreshed by the product's own
 # configuration --write, now with register_agentapi.py), the managed Sidecar of this project in the user's
@@ -13,7 +13,7 @@
 #   -> done V.   Rollback: R (the USER, after Main exits), from the backup's own copy: zsh <Harness>/tmp/676/backup/tools/steps.zsh R
 # Each step prints who runs it and its one dialog (none in every step), its CHECK lines, its verdict and, LAST, the
 # ready-to-paste next command with real values.
-#   00 V    Main, read only. zsh; TMPDIR outside the Harness; V is the user's 0.13.0; graftling dev checkout at or after
+#   00 V    Main, read only. zsh; TMPDIR outside the Harness; V is x.y.z >= 0.13.0 (now 0.13.1); graftling dev checkout at or after
 #           d5445ad7 (677), clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD, a
 #           descendant of 3adf26cb (677 bundle), clean; pyproject's graftling requirement admits V and excludes the published 0.12.0 (STOP
 #           otherwise, printing the one-line change for Stage 2 to commit); production's versions (information);
@@ -75,7 +75,8 @@ GBASE=d5445ad791713f6997a04bad1ae3c1f8d5b0005a      # graftling dev with 674 r3 
 TBASE=3adf26cbd4ad28341cd07b286f62df1f51cbc808      # GraphTraj dev with 668 + 673 + 674 bundle + 675 + 677 bundle
 # The user's recorded markings, <version>:<marking> (prep refuses a version or marking not listed here; add a new
 # entry only when Main names the user's recorded decision for it):
-RECORDED=(0.13.0:incompatible)                      # 0.13.0: user-decision 20261201T005746.440353+0900
+RECORDED=(0.13.0:incompatible 0.13.1:compatible)    # 0.13.0: user-decision 20261201T005746.440353+0900;
+                                                    # 0.13.1: user-decision 20261201T104804.639054+0900
 [[ -n ${ADOPT676_RECORDED:-} ]] && RECORDED+=(${=ADOPT676_RECORDED})   # rehearsal only (scratch versions)
 recorded() { local e; for e in $RECORDED; do [[ ${e%%:*} == $1 ]] && { print -r -- ${e#*:}; return 0; }; done; return 1; }
 MARKING=$(recorded ${2:-} || print -r -- NONE)
@@ -225,9 +226,13 @@ T) need_v
     clean $CONDA -I - $O/suite.txt $D516/$def <<'EOF'
 import re, sys
 suite, known_file = open(sys.argv[1]).read(), open(sys.argv[2]).read()
-failed = sorted({m for line in suite.splitlines() if line.startswith(('FAILED', 'ERROR'))
+# Task 516 lists ids with or without the leading tests/, often in Markdown bold followed directly by a full-width
+# parenthesis (**...py::name[param]**（502...): an id ends at whitespace, `, *, comma, ;, ), （, ） or ：.
+# Both sides are compared without tests/.
+bare = lambda item: item[len('tests/'):] if item.startswith('tests/') else item
+failed = sorted({bare(m) for line in suite.splitlines() if line.startswith(('FAILED', 'ERROR'))
                  for m in re.findall(r'(tests/[\w/.-]+\.py::[^\s]+)', line)})
-known = set(re.findall(r'(tests/[\w/.-]+\.py::[^\s`,;)]+)', known_file))
+known = {bare(m) for m in re.findall(r'((?:tests/)?[\w/.-]+\.py::[^\s`*,;)（）：]+)', known_file)}
 new = [item for item in failed if item not in known]
 abnormal = [line for line in suite.splitlines() if 'ABNORMAL' in line]
 exit_line = [line for line in suite.splitlines() if line.startswith('exit=')]

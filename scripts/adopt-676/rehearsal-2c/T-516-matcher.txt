@@ -1,0 +1,12 @@
+Task 516's current definition (its task.yml current_definition): definitions/20261125T162952.084209+0900.md
+suite: .state/realhost/adopt-raw-1/suite-bec34504df11/suite.txt (Main's T 0.13.0 record)
+block: the python block of scripts/adopt-676/steps.zsh step T, run alone
+totals: ['6 failed, 3815 passed, 48 skipped']; ['exit=1']
+  NEW: test_agents_mcp_bridge.py::test_mcp_server_version_is_the_single_package_version
+  NEW: test_antigravity_sidecar_handshake_675.py::test_the_managed_sidecar_registers_and_the_idle_conversation_is_woken
+  NEW: test_antigravity_sidecar_handshake_675.py::test_without_a_sidecar_the_conversation_is_guided_once_and_registers_through_the_fifo[plugin
+  NEW: test_antigravity_sidecar_handshake_675.py::test_without_a_sidecar_the_conversation_is_guided_once_and_registers_through_the_fifo[register-agentapi]
+  known (516): test_claude_runner.py::test_second_child_batch_starts_while_first_batch_is_running
+  known (516): test_codex_app_server.py::test_unhandled_server_requests_fail_visibly_without_blocking_peers[absent-RUNTIME_REQUEST_UNHANDLED]
+516 known file: 20261125T162952.084209+0900.md; failed ids 6, NEW 4, ABNORMAL 0
+exit 1

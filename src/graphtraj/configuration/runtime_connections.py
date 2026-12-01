@@ -14,7 +14,6 @@ import yaml
 from graphtraj import file_lock
 from graphtraj.execution.runner_io import write_yaml_durably
 from graphtraj.execution.runner_models import RunnerError
-from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
 
 
 NAME = re.compile(r"^[A-Za-z0-9_-]+$")
@@ -24,7 +23,11 @@ EFFORTS = {
     'codex': ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'),
     'pi': ('off', 'minimal', 'low', 'medium', 'high', 'xhigh'),
     'dsh': ('off', 'low', 'high', 'max'),
+    # agy's thought_level values (graftling sets the one a child asks for).
+    'antigravity': ('low', 'medium', 'high', 'xhigh'),
 }
+# agy keeps its own login, home and endpoint, which graftling never reads or replaces.
+ANTIGRAVITY_REFUSED = ('base_url', 'api_key_env', 'api')
 
 
 def connections_file() -> Path:
@@ -66,10 +69,10 @@ def validate_catalog(document: object) -> dict:
     for runtime in entries(document['runtimes']).values():
         fields(runtime, {'runtime', 'home', 'providers'}, {'runtime', 'providers'})
         kind = runtime['runtime']
-        if is_antigravity(kind):
-            raise ValueError(HOST_ONLY)
         if not isinstance(kind, str) or kind not in EFFORTS:
-            raise ValueError('Choose codex, pi, dsh or claude.')
+            raise ValueError('Choose codex, pi, dsh, claude or antigravity.')
+        if kind == 'antigravity' and 'home' in runtime:
+            raise ValueError('An antigravity entry takes no home: agy keeps its own.')
         if 'home' in runtime and (
             not isinstance(runtime['home'], str) or not Path(runtime['home']).is_absolute()
             or '\x00' in runtime['home']
@@ -77,6 +80,9 @@ def validate_catalog(document: object) -> dict:
             raise ValueError('Runtime home must be an absolute directory path.')
         for provider_id, provider in entries(runtime['providers']).items():
             fields(provider, {'base_url', 'api_key_env', 'pass_env', 'api', 'models'}, {'models'})
+            if kind == 'antigravity' and set(provider) & set(ANTIGRAVITY_REFUSED):
+                raise ValueError('An antigravity provider takes no base_url, api_key_env or api: '
+                                 'agy runs with its own login and endpoint.')
             endpoint = provider.get('base_url')
             if endpoint is not None:
                 if not isinstance(endpoint, str):
@@ -167,13 +173,18 @@ def resolve_connection(reference: str, effort: str | None) -> dict:
         raise ValueError('The selected reasoning effort is not supported by this model.')
     homes = {'codex': ('CODEX_HOME', '.codex'), 'pi': ('PI_CODING_AGENT_DIR', '.pi/agent'),
              'dsh': ('DSH_HOME', '.dsh'), 'claude': ('CLAUDE_CONFIG_DIR', '.claude')}
-    variable, default = homes[runtime['runtime']]
-    home = runtime.get('home') or os.environ.get(variable) or str(Path.home() / default)
+    if runtime['runtime'] == 'antigravity':
+        # agy has no home setting; it keeps its own.
+        home = None
+    else:
+        variable, default = homes[runtime['runtime']]
+        home = runtime.get('home') or os.environ.get(variable) or str(Path.home() / default)
+        if runtime['runtime'] == 'claude' and not runtime.get('home') and not os.environ.get(variable):
+            home = None
     return {
         'runtime': runtime['runtime'],
         'model': f"{provider_id}/{model['id']}" if runtime['runtime'] == 'pi' else model['id'],
-        'runtime_home': (None if runtime['runtime'] == 'claude' and not runtime.get('home')
-                         and not os.environ.get(variable) else str(Path(home).resolve())),
+        'runtime_home': None if home is None else str(Path(home).resolve()),
         'runtime_provider': provider_id,
         'base_url': provider.get('base_url'), 'api_key_env': provider.get('api_key_env'),
         'pass_env': tuple(provider.get('pass_env', ())),
@@ -223,10 +234,12 @@ def _manage_connections(arguments: dict, *, cwd: Path, review: bool) -> dict:
             'capabilities': {'read': True, 'preview': True, 'save': True,
                              # Runtime request values, not a claim of model support.
                              'reasoning_efforts': {kind: list(values) for kind, values in EFFORTS.items()},
-                             'model_discovery': {'codex': 'native', 'pi': 'native', 'dsh': 'native-host', 'claude': 'native'},
+                             'model_discovery': {'codex': 'native', 'pi': 'native', 'dsh': 'native-host', 'claude': 'native',
+                                                 'antigravity': 'native'},
                              'custom_api': {'codex': ['responses'],
                                             'pi': ['openai-completions', 'openai-responses', 'anthropic-messages'],
-                                            'dsh': ['anthropic-messages'], 'claude': ['anthropic-messages']}}}
+                                            'dsh': ['anthropic-messages'], 'claude': ['anthropic-messages'],
+                                            'antigravity': []}}}
     if action == 'read':
         return view
     if action == 'discover':

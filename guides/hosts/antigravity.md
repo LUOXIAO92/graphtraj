@@ -10,18 +10,18 @@ for the underlying plugin contract.
 See [Main hosts](README.md#continuing-main-from-any-runtime) for rules shared
 across all hosts.
 
-## Antigravity is a Main host only
+## What this host launches
 
-GraphTraj never launches Antigravity as a child Agent—not headlessly, and not
-through `agy -p`, `agentapi` or its SDK. It starts Antigravity for two things
-only: `agentapi send-message` to the conversation it already serves (see
-[Notices](#notices-and-approvals)), and the official, unmodified
-`agy acp --stdio` as the separate checker of the
-[completion check](#completion-checking). Any `roles.yml` role, inline role
-or Runtime connection naming `antigravity` (in any letter case) is rejected
-before anything is created or started, and `subagents` `create` and `models`
-reject it with `unsupported-runtime`. Each message states that Antigravity is
-supported only as an interactive Main host; no setting overrides this.
+As Main, GraphTraj never launches an Antigravity conversation: the only
+`agentapi` command it runs is `send-message` to the conversation it already
+serves (see [Notices](#notices-and-approvals)), and it never runs `agy -p` or
+Antigravity's SDK. It also starts the official, unmodified `agy acp --stdio`
+as the separate checker of the [completion check](#completion-checking).
+Antigravity can also be a child Runtime: a Runner Task member or a
+`subagents` `create` child with an `antigravity` role runs the official
+`agy acp --stdio` through Graftling, as described in
+[Antigravity children](../runtimes.md#antigravity-children). The Runtime
+name is exact: `Antigravity` in another letter case names no Runtime.
 
 ## Configure
 

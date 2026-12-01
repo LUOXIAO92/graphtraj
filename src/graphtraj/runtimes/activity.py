@@ -387,6 +387,8 @@ def normalize(runtime: str, record: dict, context: dict) -> list[dict]:
         from graphtraj.runtimes.claude.activity import project
     elif runtime == 'dsh':
         from graphtraj.runtimes.dsh.activity import project
+    elif runtime == 'antigravity':
+        from graphtraj.runtimes.antigravity.activity import project
     else:
         return [{'kind': 'notice', 'text': 'Runtime activity format is unsupported.'}]
     return project(record, context)

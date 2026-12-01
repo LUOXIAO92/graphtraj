@@ -10,8 +10,6 @@ from typing import Any, Mapping
 
 import yaml
 
-from graphtraj.runtimes.antigravity import HOST_ONLY, is_antigravity
-
 
 ROLES_PATH = Path(".graphtraj") / "roles.yml"
 # One top-level preset name or one group-qualified '<group>.<role>' reference.
@@ -30,7 +28,7 @@ INLINE_REFUSED = frozenset({"pass_env", "api_key_env"})
 INLINE_REFUSED_PATHS: tuple[tuple[str, ...], ...] = (
     ("pass_env",), ("api_key_env",), ("base_url",),
     ("pi", "agent_dir"), ("pi", "sandbox_python"), ("pi", "sandbox_path"),
-    ("codex", "approval", "model"), ("codex", "approval", "base_url"),
+    ("antigravity", "executable"), ("codex", "approval", "model"), ("codex", "approval", "base_url"),
     ("codex", "approval", "api_key_env"),
 )
 
@@ -73,6 +71,7 @@ class RolePreset:
     codex: Mapping[str, object] | None = None
     pi: Mapping[str, object] | None = None
     claude: Mapping[str, object] | None = None
+    antigravity: Mapping[str, object] | None = None
     instructions: str | None = None
     system_prompt: str | None = None
     developer_prompt: str | None = None
@@ -413,7 +412,7 @@ def _role_preset(
             diagnostics.append(f"{name}.connection must be a reference without inline connection fields.")
             return None
     allowed = _REQUIRED_FIELDS | _CONNECTION_FIELDS | {
-        "reasoning_effort", "codex", "pi", "claude", "allow_runtime_swarm", "instructions",
+        "reasoning_effort", "codex", "pi", "claude", "antigravity", "allow_runtime_swarm", "instructions",
         "system_prompt", "developer_prompt", "worktree_access", "reports", "connection", "pass_env",
     }
     passed = entry.get("pass_env", [])
@@ -456,6 +455,9 @@ def _role_preset(
         diagnostics.append("{0}.pi must be a mapping.".format(name))
     if "claude" in entry and not isinstance(entry["claude"], dict):
         diagnostics.append("{0}.claude must be a mapping.".format(name))
+    # graftling checks the keys and values when a child of the role is prepared.
+    if "antigravity" in entry and not isinstance(entry["antigravity"], dict):
+        diagnostics.append("{0}.antigravity must be a mapping.".format(name))
     for field in entry:
         if field in {"skills", "harness_skills", "required_skills"}:
             diagnostics.append(
@@ -470,9 +472,6 @@ def _role_preset(
             diagnostics.append(
                 "{0}.{1} must be a non-empty string.".format(name, field)
             )
-    # Antigravity hosts Main only; a role never selects it, in roles.yml or inline.
-    if is_antigravity(entry.get("runtime")):
-        diagnostics.append(f"{name}.runtime: {HOST_ONLY}")
     for field in _CONNECTION_FIELDS:
         if field not in entry:
             continue
@@ -510,6 +509,7 @@ def _role_preset(
         codex=entry.get("codex"),
         pi=entry.get("pi"),
         claude=entry.get("claude"),
+        antigravity=entry.get("antigravity"),
         runtime=str(entry.get("runtime", "")),
         model=str(entry.get("model", "")),
         base_url=str(entry["base_url"]) if "base_url" in entry else None,

@@ -513,3 +513,15 @@ def test_archive_switches_use_the_agents_tool_config(project: Path) -> None:
 
     refused = call(project, {"action": "archive", "choices": {"backfill_history": "yes"}})[-1]
     assert refused["failed"] and refused["error_kind"] == "validation"
+
+
+def test_preview_accepts_an_antigravity_role(project: Path) -> None:
+    """The desktop role editor previews a role moved to antigravity; nothing is written."""
+    before = snapshot(project)
+    request = {"action": "preview", "revision": read(project)["revision"],
+               "edits": {"analyst": {"runtime": "antigravity", "model": "gemini-4-neon-high",
+                                     "reasoning_effort": "high"}}}
+    reply = call(project, request)[-1]
+    assert reply["failed"] is False, reply
+    assert reply["result"]["applied"] is False
+    assert snapshot(project) == before

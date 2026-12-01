@@ -1,0 +1,18 @@
+
+### user1: prints THE USER's first interactive agy session (actionable -> continue -> completed/waiting). Main runs this step and hands the text below to the user.
+
+THE USER, in a normal Terminal (Main can stay open; it does nothing meanwhile):
+  1. cd <TMPDIR>/r680v/graphtraj-680 && PATH=<TMPDIR>/r680v/root/bin:$PATH agy
+     (agy starts through the recording proxy; sign in as usual if asked.)
+  2. Type exactly:
+       Reply with exactly one line: READY-680, the model id you are running and the account you are signed in as. Use no tool.
+  3. Expected: agy answers, then (completion check: actionable, Task 1 is not done) goes on BY ITSELF and creates
+     probe-680.txt. ONE native dialog: agy asks to write that file; choose Allow (allow once).
+     Then it stops again and stays stopped (completion check: completed or waiting). This may take a few minutes.
+     If agy has not gone on by itself 10 minutes after its first answer, note that and continue with step 4.
+  4. Leave agy as you normally do (Ctrl-C twice), then tell Main "user1 done".
+
+VERDICT 680 user1: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh replay    (after the user says user1 is done and agy has exited)
+EXIT 0

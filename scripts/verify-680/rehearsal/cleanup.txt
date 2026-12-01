@@ -1,0 +1,10 @@
+
+### cleanup (Main). Removes only ROOT, graphtraj-680 and graphtraj-680-empty, each only with this script's mark. Evidence stays.
+CHECK 680 cleanup: PASS (<TMPDIR>/r680v/root removed)
+CHECK 680 cleanup: PASS (<TMPDIR>/r680v/graphtraj-680 removed)
+CHECK 680 cleanup: PASS (<TMPDIR>/r680v/graphtraj-680-empty removed)
+
+VERDICT 680 cleanup: PASS
+
+==> next (paste as is): none: report the judge output and <TMPDIR>/r680v/ev/live to the team
+EXIT 0

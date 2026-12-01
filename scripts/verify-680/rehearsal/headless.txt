@@ -1,0 +1,9 @@
+
+### headless (Main). Dialog: none expected (if agy asks anything, answer it and note it). One real agy model turn in graphtraj-680-empty (no local Task: the Stop must start NO checker).
+FACT 680 agy --help exit 0:
+FACT 680 headless: agy --help names no -p/--print/--prompt; every Stop case runs in the user's interactive sessions (user1, user2) and the replay step
+
+VERDICT 680 headless: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh child
+EXIT 0

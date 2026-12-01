@@ -1,0 +1,34 @@
+
+### done Main, read only. Dialog: none.
+CHECK 680 done production: graphtraj 0.1.0 | graftling 0.14.0: PASS
+CHECK 680 done graftling from graftling-0.14.0-py3-none-any.whl: PASS
+CHECK 680 done graphtraj from graphtraj-0.1.0-py3-none-any.whl: PASS
+NoticePush, AgentapiHandshake, run_sidecar importable
+CHECK 680 done graftling NoticePush and the handshake importable in production: PASS
+antigravity child driver, execution, role mapping, managed session and Stop hook importable
+CHECK 680 done antigravity child Runtime available in production (679/678/682) and the Stop hook (681): PASS
+CHECK 680 done production hooks.json names the Stop completion-check hook: PASS
+CHECK 680 done the local checker override holds the run-time model and level: PASS
+worldline_read default: total 0, slice [0, 0), 0 events, response 213 bytes (limit 262144)
+CHECK 680 done 683: a default worldline_read through graphtraj-mcp answers a bounded slice (<= 20 events, <= 256 KiB, total/start/stop): PASS
+CHECK 680 done .graphtraj/config.yml names task_graph.exempt_tasks ["516"]: PASS
+CHECK 680 done graphtraj doctor exit 0: PASS
+CHECK 680 done public CLI graphtraj task graph --view current exit 0: PASS
+CHECK 680 done graphtraj-mcp initialize + tools/list names subagents and tasks: PASS
+CHECK 680 done the Sidecar graphtraj-64108faaf983eebc runs <TMPDIR>/r680a/h/.venv-runtime/bin/python (production's Python, executable): PASS
+EQUAL     .agents/plugins/graphtraj/hooks.json (predicted sha256 8b0d57a837260594...)
+EQUAL     .agents/plugins/graphtraj/mcp_config.json (predicted sha256 3376a4b2d7eb968f...)
+EQUAL     .agents/plugins/graphtraj/plugin.json (predicted sha256 e81aeed5a9273abd...)
+EQUAL     .agents/plugins/graphtraj/register_agentapi.py (predicted sha256 ede3e756456ed936...)
+EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 91f1350017546ed6...)
+EQUAL     .graphtraj/config.yml (predicted sha256 a4aaf36436af4010...)
+EQUAL     config.json (predicted sha256 0260a2b507b5c3d3...)
+EQUAL     sidecars/graphtraj-64108faaf983eebc/sidecar.json (predicted sha256 1ac7b6ce1d746d2d...)
+CHECK 680 done the written files still equal P's prediction: PASS
+CHECK 680 done backup kept: <TMPDIR>/r680a/h/tmp/680/backup: PASS
+END-OF-STEP
+
+VERDICT 680 done: PASS
+
+==> next (paste as is): none: Task 680 adoption complete (backup <TMPDIR>/r680a/h/tmp/680/backup stays until the user releases it; rollback: zsh <TMPDIR>/r680a/h/tmp/680/backup/tools/steps.zsh R). The Sidecar starts with the next agy launch.
+EXIT 0

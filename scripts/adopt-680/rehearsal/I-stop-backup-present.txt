@@ -1,0 +1,8 @@
+[I] THE USER, in a normal Terminal, after Main exited and with no agy running. Dialog: none (one Enter). Backup, then ONE pip install of both v0.14.0 wheels into <TMPDIR>/r680a/h/.venv-runtime, the Antigravity configuration --write with the managed Sidecar into <TMPDIR>/r680a/home/.gemini/config, exempt_tasks ["516"], doctor. Enter to continue, Ctrl-C to stop.
+STOP: <TMPDIR>/r680a/h/tmp/680/backup exists; I never overwrites a backup. Tell Main.
+STOP: the step ended before its last check (see the error above)
+
+VERDICT 680 I: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): tell Main (production unchanged: the install had not started)
+EXIT 1

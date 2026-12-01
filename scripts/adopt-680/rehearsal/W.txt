@@ -1,0 +1,22 @@
+
+### W Main. Wheels from git archive into <TMPDIR>/r680a/h/tmp/680/wheels-0.14.0. Dialog: none. Network: none.
+CHECK 680 W tag v0.14.0 = main = dev = 888b0d72777b7eab359078058b656bd2badde368: PASS
+CHECK 680 W git archive v0.14.0 and TARGET d3442ef7aeeb349ec9377269fe3e05a46505fd04: PASS
+CHECK 680 W one graftling 0.14.0 wheel and one graphtraj wheel: graftling-0.14.0-py3-none-any.whl graphtraj-0.1.0-py3-none-any.whl: PASS
+CHECK 680 W graftling wheel version 0.14.0: PASS
+OK        graftling/__init__.py: 0.14.0
+OK        graftling/dsh/package.json: 0.14.0
+OK        graftling/pi/package.json: 0.14.0
+OK        graftling/claude-plugin/.claude-plugin/plugin.json: 0.14.0
+CHECK 680 W graftling wheel's __version__ and bundled manifests (dsh, pi, claude-plugin) all 0.14.0: PASS
+graphtraj-0.1.0-py3-none-any.whl Requires-Dist: ['graftling<0.15,>=0.14.0']
+graftling requirement <0.15,>=0.14.0: admits 0.14.0: True; excludes the published 0.13.1: True
+CHECK 680 W graphtraj wheel's Requires-Dist admits 0.14.0 and excludes the published 0.13.1: PASS
+5c588c1fd6af4c53a5159473d74e793324c8a570637790e0322c4c92c88007d2  graftling-0.14.0-py3-none-any.whl
+eb8a49d21125c4bd7b7ba36f7a016cc203484654b473444b1a33f06978281785  graphtraj-0.1.0-py3-none-any.whl
+END-OF-STEP
+
+VERDICT 680 W: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/adopt-680/steps.zsh T 0.14.0    (Main starts it as a Runtime background command; it ends with its own verdict)
+EXIT 0

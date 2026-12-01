@@ -1,0 +1,4 @@
+== simulated Stop stop-1: {"decision": "continue", "reason": "Completion Check · actionable\nConclusion · Main must continue.\nReason · Task 1 is not done.\nRelated · 1\nReviewer Usage · This Check · Input 1,000 total · Requests unknown (largest input unknown) · Cached 100 (10.0%) · Output 40 (Reasoning 10) · Tools 0"}
+== simulated Stop stop-2: {}
+== simulated Stop stop-3: {}
+== simulated Stop stop-4: {}

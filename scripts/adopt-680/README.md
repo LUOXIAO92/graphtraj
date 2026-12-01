@@ -1,0 +1,63 @@
+# Task 680 scope 2: graftling 0.14.0 release and production adoption
+
+These steps adapt `scripts/adopt-676`. The step list, who runs each step, and what each step checks are at the
+top of `steps.zsh`. Every step prints its CHECK lines and its VERDICT. Last, it prints the next command to paste.
+
+## Prerequisites (in order)
+
+1. `scripts/verify-680`'s `judge` reports `RESULT all PASS` on the real host.
+2. Stage 2's one-line change is committed in this Worktree only after step 1. `00` STOPs and prints the line:
+   `"graftling>=0.14.0,<0.15",`
+3. **The marking (the user's open decision).** The user chose the version 0.14.0. No compatible or incompatible
+   marking is recorded yet. `00` prints FACT lines for the decision:
+   - public names removed since `v0.13.1`;
+   - the CHANGELOG `## Unreleased` sections;
+   - 657's withdrawn "Antigravity is never a child" refusal;
+   - whether section 7 records 0.14.0.
+
+   The user's decision is recorded in graftling's `PUBLIC_API.md` section 7, in both copies, on dev. Only after
+   that does `prep 0.14.0 <marking>` pass. prep never chooses the marking.
+4. `P`, `I` and `done` need `ADOPT680_CHECK_MODEL` and `ADOPT680_CHECK_LEVEL` in their shell. These are the local
+   lightweight checker model and thinking level. They are written only into the untracked
+   `<Harness>/.graphtraj/antigravity-host/config.json`, as `"checker": {"model", "reasoning_effort"}`, and are
+   never printed.
+
+## Order
+
+```
+00 0.14.0 -> prep 0.14.0 <the recorded marking> -> [user confirms; Main runs the printed merge/tag/push]
+-> W 0.14.0 -> T 0.14.0 (Runtime background) -> P 0.14.0 -> [Main exits] USER: I 0.14.0 -> USER resumes Main
+-> done 0.14.0          rollback: zsh <Harness>/tmp/680/backup/tools/steps.zsh R
+```
+
+## Changes from adopt-676
+
+- **The excluded version** is now the published 0.13.1, which lacks the antigravity child hooks.
+- **The marking** is an argument, not a recorded table.
+- **The new backup** goes in `<Harness>/tmp/680/backup`. The 662 and 676 backups are never touched.
+- **P maps this project's existing Sidecar id** into its scratch copy of `config.json`. Production has had that
+  Sidecar since 676. Without this, the prediction would duplicate the entry, and I's compare would fail. The
+  rehearsal showed this.
+- **P and I write the local checker override idempotently**, after the product's `configuration --write`.
+  681's `configuration --write` keeps it.
+- **`done` also checks:**
+  - the antigravity child Runtime is available: graftling's `AntigravityDriver`, `antigravity_child_driver`
+    and `AntigravityExecution`, GraphTraj's role mapping, the managed session and the Stop hook import in
+    production;
+  - production `hooks.json` names the Stop hook;
+  - the override holds the given values;
+  - 683: a default `worldline_read` through `graphtraj-mcp` answers a bounded slice (at most 20 events, at most
+    256 KiB, with `total`/`start`/`stop`).
+
+## Rehearsal
+
+`zsh scripts/adopt-680/rehearse.zsh` runs every step against scratch copies under `$TMPDIR/r680a`:
+
+- a graftling clone;
+- a GraphTraj clone with the pyproject change;
+- a fake production of graftling v0.13.1 and GraphTraj `96e502ba`, with a Sidecar;
+- a scratch `~/.gemini/config`.
+
+It runs prep once without a record (an expected STOP). For the second run it adds a scratch-only section 7 line
+marked "REHEARSAL ONLY", an arbitrary choice that is not a decision. T runs 44 real tests through
+`scripts/run_test_shards.py` with repository fixtures. The outputs are in `rehearsal/`.

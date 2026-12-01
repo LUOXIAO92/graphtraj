@@ -1,0 +1,48 @@
+
+### 680 preflight (Main, read only, no dialog, no network)
+Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption | Harness <Harness> | knobs: V680_ROOT V680_P V680_PE V680_EVIDENCE V680_STANDIN V680_CLAUDE (none means Main's run)
+CHECK 680 preflight-zsh: PASS (launched through zsh 5.9)
+CHECK 680 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
+CHECK 680 preflight-graftling: PASS (graftling 866e848d: antigravity child: public consumer hooks (682))
+CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD d2428689 contains d2428689 (683 + 681 + 679))
+CHECK 680 preflight-clean: PASS (src/ and pyproject.toml clean (the wheel is the commit))
+  agy: the ACP stand-in (rehearsal), made by setup
+  claude on PATH (lookup only): <TMPDIR>/r680v/bin/claude
+CHECK 680 preflight-run-time-values: PASS (V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL set in this shell (values not printed))
+CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/root absent)
+CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680 absent)
+CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680-empty absent)
+CHECK 680 preflight-isolated: PASS (<TMPDIR>/r680v/graphtraj-680: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 680 preflight-isolated: PASS (<TMPDIR>/r680v/graphtraj-680-empty: ancestors hold none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude)
+CHECK 680 preflight-no-live-host: PASS (no agy session live in <TMPDIR>/r680v/graphtraj-680)
+
+### setup (Main). Dialog: none. Network: Claude (one claude -p probe). ~2 min.
+<Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh:120: no matches found: <TMPDIR>/r680v/root/src-*
+CHECK 680 setup-sources: PASS (git archive graftling 866e848d and GraphTraj d24286895aa298156589da9c85e9b8f4cd88ce57)
+CHECK 680 setup-wheels: PASS (graphtraj-0.1.0-py3-none-any.whl)
+venv: 0.13.1 <TMPDIR>/r680v/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py
+CHECK 680 setup-venv: PASS (both wheels installed; click/yaml/websockets copied from production's venv (offline))
+CHECK 680 setup-proxy: PASS (agy resolves to the recording proxy <TMPDIR>/r680v/root/bin/agy in the step environment)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680: Create dev from 0e01edb80b56475103ac1c398450a17fa8c5efe7? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-antigravity-host: PASS (graphtraj-680: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
+CHECK 680 setup-checker-override: PASS (graphtraj-680: local checker override written (model and thinking level from the run-time values))
+CHECK 680 setup-override-kept: PASS (graphtraj-680: a second configuration --write keeps the checker override)
+CHECK 680 setup-stop-hook: PASS (graphtraj-680: hooks.json names the Stop hook)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680-empty: Create dev from fd8998cfca2dd8dd038c8b00ba2e090744f7097f? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-antigravity-host: PASS (graphtraj-680-empty: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
+CHECK 680 setup-checker-override: PASS (graphtraj-680-empty: local checker override written (model and thinking level from the run-time values))
+CHECK 680 setup-override-kept: PASS (graphtraj-680-empty: a second configuration --write keeps the checker override)
+CHECK 680 setup-stop-hook: PASS (graphtraj-680-empty: hooks.json names the Stop hook)
+CHECK 680 setup-probe-task: PASS (task register 1: exit 0 <TMPDIR>/r680v/graphtraj-680/.graphtraj/state/tasks/1-stop-check-probe task update 1: exit 0  '1' from_status: pending to_status: ready active_team_ordinal: null worktree: null branch: null current_candidate: null )
+CHECK 680 setup-probe-ready: PASS (public task graph of graphtraj-680: [('1', 'ready')])
+CHECK 680 setup-empty-graph: PASS (public task graph of graphtraj-680-empty: 0 Tasks)
+CHECK 680 setup-doctor: PASS (graphtraj-680: roles: OK)
+CHECK 680 setup-doctor: PASS (graphtraj-680-empty: roles: OK)
+
+### claude -p probe in graphtraj-680: the Claude Code host answers with its model and login (also the cross step's host)
+CHECK 680 setup-claude-probe: PASS (reply READY-680 | model stand-in-model | apiKeySource none | graphtraj tools ['mcp__graphtraj__subagents', 'mcp__graphtraj__tasks'])
+
+VERDICT 680 setup: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh headless
+EXIT 0

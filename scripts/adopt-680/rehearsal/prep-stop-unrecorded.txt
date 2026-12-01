@@ -1,0 +1,18 @@
+
+### prep Main. graftling release commit on dev in <TMPDIR>/r680a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
+CHECK 680 prep <TMPDIR>/r680a/gdev clean on dev, no tag v0.14.0: PASS
+CHECK 680 prep marking 'incompatible' given (release refuses it unless PUBLIC_API.md section 7 records '- 0.14.0 is incompatible'): PASS
+STOP: PUBLIC_API.md section 7 has no recorded classification line "- 0.14.0 is incompatible ..." in ['PUBLIC_API.md', 'src/graftling/PUBLIC_API.md']; nothing written. Add it (and the README / install docs a release updates, as the 0.12.0 release commit did) on dev first, then rerun prep.
+CHECK 680 prep PUBLIC_API.md section 7 records 0.14.0; __version__, the three bundled manifests and the CHANGELOG heading set to 0.14.0: FAIL
+866e848ded48650333771f7d5cb83476369ffc41 <author> / <author>
+
+ CHANGELOG.md                                 |   8 ++
+ PUBLIC_API.md                                |  33 +++++-
+ src/graftling/antigravity/__init__.py        |   4 +-
+ src/graftling/antigravity/acp.py             |  39 +++++--
+END-OF-STEP
+
+VERDICT 680 prep: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): report this output to the team
+EXIT 1

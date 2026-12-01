@@ -1,0 +1,24 @@
+
+### prep Main. graftling release commit on dev in <TMPDIR>/r680a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
+CHECK 680 prep <TMPDIR>/r680a/gdev clean on dev, no tag v0.14.0: PASS
+CHECK 680 prep marking 'incompatible' given (release refuses it unless PUBLIC_API.md section 7 records '- 0.14.0 is incompatible'): PASS
+__version__ = "0.14.0"; src/graftling/dsh/package.json, src/graftling/pi/package.json, src/graftling/claude-plugin/.claude-plugin/plugin.json: "version": "0.14.0"; CHANGELOG.md: "## Unreleased" -> "## 0.14.0 (incompatible)"
+CHECK 680 prep PUBLIC_API.md section 7 records 0.14.0; __version__, the three bundled manifests and the CHANGELOG heading set to 0.14.0: PASS
+CHECK 680 prep commit on dev: 888b0d7 graftling 0.14.0 (680): PASS
+888b0d72777b7eab359078058b656bd2badde368 <author> / <author>
+
+ CHANGELOG.md                                           | 2 +-
+ src/graftling/__init__.py                              | 2 +-
+ src/graftling/claude-plugin/.claude-plugin/plugin.json | 2 +-
+ src/graftling/dsh/package.json                         | 2 +-
+END-OF-STEP
+
+AFTER THE USER CONFIRMS releasing graftling 0.14.0 (and only then), Main runs, in this order:
+  git -C <TMPDIR>/r680a/gmain merge --ff-only dev
+  git -C <TMPDIR>/r680a/gmain tag -a v0.14.0 -m 'graftling 0.14.0 (680)'
+  git -C <TMPDIR>/r680a/gmain push origin dev main v0.14.0
+
+VERDICT 680 prep: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/adopt-680/steps.zsh W 0.14.0    (after the three commands above)
+EXIT 0

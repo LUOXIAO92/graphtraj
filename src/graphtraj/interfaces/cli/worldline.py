@@ -50,9 +50,18 @@ def _read_events(feature: str, start: int | None, stop: int | None) -> list[dict
     Printing never reaches an MCP frame, so the CLI asks for the unbounded
     form: without options it prints every event, as it always has. A command
     forwarded from inside an Agent Session reaches the host as an ordinary tool
-    call and receives that call's bounds; ``invoke_tool`` reports its refusal.
+    call and receives that call's bounds; ``invoke_tool`` reports its refusal,
+    and a no-option read that did not return every event fails here instead of
+    printing a partial Worldline.
     """
-    return invoke_tool(feature, _slice_arguments(start, stop), bounded=False).document["events"]
+    document = invoke_tool(feature, _slice_arguments(start, stop), bounded=False).document
+    if start is None and stop is None and (document["start"], document["stop"]) != (0, document["total"]):
+        raise click.ClickException(
+            f"This CLI is forwarded through a host channel that returns bounded slices; it returned "
+            f"events [{document['start']}, {document['stop']}) of {document['total']}. Page with "
+            "--start/--stop to read the whole Worldline."
+        )
+    return document["events"]
 
 
 @worldline.command("read", cls=OperationCommand, feature="worldline_read")

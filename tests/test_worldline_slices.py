@@ -136,3 +136,22 @@ def test_cli_start_and_stop_select_a_slice(events: list[dict]) -> None:
     render = runner.invoke(main, ["worldline", "render", "--start", "5", "--stop=-40"])
     assert render.exit_code == 0, render.output
     assert yaml.safe_load(render.stdout) == {"trajectory": events[5:10]}
+
+
+@pytest.mark.parametrize("command", ["read", "render"])
+def test_forwarded_cli_refuses_a_partial_worldline(
+    events: list[dict], monkeypatch: pytest.MonkeyPatch, command: str,
+) -> None:
+    """A no-option CLI forwarded to a bounded host fails rather than truncating."""
+    from graphtraj.interfaces import hosted_cli
+    from graphtraj.interfaces.cli.graphtraj import main
+
+    monkeypatch.setattr(hosted_cli, "forward_cli", lambda feature, arguments, cwd: _execute(feature, arguments))
+
+    result = CliRunner().invoke(main, ["worldline", command])
+
+    assert result.exit_code != 0
+    assert "forwarded through a host channel that returns bounded slices" in result.output
+    assert "[30, 50) of 50" in result.output
+    assert "--start/--stop" in result.output
+    assert "e30" not in result.stdout

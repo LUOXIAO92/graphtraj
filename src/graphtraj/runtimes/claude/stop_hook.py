@@ -27,13 +27,13 @@ SKIPS = 'claude-stop-skips.jsonl'
 EVENT_FIELDS = ('hook_event_name', 'session_id', 'transcript_path', 'cwd', 'permission_mode', 'stop_hook_active')
 
 
-def _recorded(runner: Path, session: str) -> str | None:
-    """Name the Runner record that makes ``session`` a checker or a member, if any."""
+def _recorded(runner: Path, session: str, runtime: str = 'claude') -> str | None:
+    """Name the Runner record that makes ``session`` of ``runtime`` a checker or a member, if any."""
     from graphtraj.execution.runner_status import retained_session_directories
 
     for path in (runner / 'main-sessions').glob('*/checks/*/session.yml'):
         child = yaml.safe_load(path.read_text(encoding='utf-8'))
-        if child.get('runtime') == 'claude' and child.get('session') == session:
+        if child.get('runtime') == runtime and child.get('session') == session:
             return 'checker'
     for directory in [*(runner / 'sessions').glob('*'), *retained_session_directories(runner)]:
         try:

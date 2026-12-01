@@ -35,18 +35,18 @@ def bind_main_finalize(summary_issue: str, cwd: Path, paused: bool | None = None
         raise ValueError('A summary Issue reference is required.')
     connection = current_host_connection()
     if connection is None:
-        # The Claude Main host binds its verified Session to this call only
-        # (``claude.host.main_calls``); no model argument or environment does.
+        # The Claude Code and Antigravity Main hosts bind their verified Session
+        # to this call only (``claude.host.main_calls``); no model argument or environment does.
         from graphtraj.execution.runner_connection import current_parent_connection
 
         host = current_parent_connection()
-        if isinstance(host, dict) and host.get('runtime') == 'claude':
+        if isinstance(host, dict) and host.get('runtime') in ('claude', 'antigravity'):
             connection = dict(host)
     if connection is None:
         raise RunnerError('unsupported-operation', 'The current native Main host is unavailable.')
-    if paused is not None and connection['runtime'] not in ('codex', 'claude'):
+    if paused is not None and connection['runtime'] not in ('codex', 'claude', 'antigravity'):
         raise RunnerError('unsupported-operation',
-                          'Explicit user pause is supported by the Codex and Claude Code Stop hooks.')
+                          'Explicit user pause is supported by the Codex, Claude Code and Antigravity Stop hooks.')
     return bind_session(connection, cwd, summary_issue, paused=paused)
 
 

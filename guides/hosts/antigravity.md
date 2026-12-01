@@ -12,10 +12,12 @@ across all hosts.
 
 ## Antigravity is a Main host only
 
-GraphTraj never launches Antigravity—not as a child, not headlessly, and not
-through `agy -p`, ACP, `agentapi` or its SDK. The only `agentapi` command it
-runs is `send-message` to the conversation it already serves (see
-[Notices](#notices-and-approvals)); it never creates a conversation. Any `roles.yml` role, inline role
+GraphTraj never launches Antigravity as a child Agent—not headlessly, and not
+through `agy -p`, `agentapi` or its SDK. It starts Antigravity for two things
+only: `agentapi send-message` to the conversation it already serves (see
+[Notices](#notices-and-approvals)), and the official, unmodified
+`agy acp --stdio` as the separate checker of the
+[completion check](#completion-checking). Any `roles.yml` role, inline role
 or Runtime connection naming `antigravity` (in any letter case) is rejected
 before anything is created or started, and `subagents` `create` and `models`
 reject it with `unsupported-runtime`. Each message states that Antigravity is
@@ -43,15 +45,20 @@ Without `--write` nothing is written. With `--write` it writes:
   directory via this Python with
   `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>`;
 - `.agents/plugins/graphtraj/hooks.json`: the hook group `graphtraj` with
-  `SessionStart`, `PreInvocation`, `PreToolUse`, `PostToolUse` and `Stop`,
-  each running `python -P -m graftling.antigravity.hook --config <host
+  `SessionStart`, `PreInvocation`, `PreToolUse` and `PostToolUse`, each
+  running `python -P -m graftling.antigravity.hook --config <host
   configuration> --plugin graphtraj --server graphtraj --tool subagents --tool
-  tasks <event>`;
+  tasks <event>`, and `Stop`, running the
+  [completion check](#completion-checking)
+  `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host
+  configuration>` (timeout 600 seconds), which then hands the event to that
+  same Graftling command;
 - `.agents/plugins/graphtraj/register_agentapi.py` (not on Windows), a script
   that needs only the Python standard library; it is written with
   `--no-sidecar` too;
-- `.graphtraj/antigravity-host/config.json`: the host configuration, containing
-  only `root`, `cwd` and `channel_file`;
+- `.graphtraj/antigravity-host/config.json`: the host configuration with
+  `root`, `cwd` and `channel_file`, plus the optional `checker` you may add
+  (see [Completion checking](#completion-checking));
 - unless `--no-sidecar` is given (and not on Windows), the managed Sidecar in
   Antigravity's user configuration directory:
   `sidecars/graphtraj-<16 hex digits>/sidecar.json` with only `command`,
@@ -178,7 +185,79 @@ Operations requiring review (budget recovery, role changes, retirement or
 replacement across owners, and saving Runtime connections) prompt you through
 MCP elicitation in Antigravity, and apply only if you accept. A client that
 did not declare elicitation gets `native-approval-unavailable` and makes no
-changes. There is no completion check for an Antigravity Main.
+changes.
+
+## Completion checking
+
+The plugin's `Stop` hook runs after every turn. It checks only a top-level
+Main conversation; it skips, and records why in the Runner directory's
+`main-sessions/antigravity-stop-skips.jsonl`, a completion checker, a GraphTraj
+member, an Antigravity subagent (a `rootConversationId` other than its own, a
+`parentConversationId`, or no user input) and a turn you cancelled
+(`terminationReason` `USER_CANCELED`). The first checked `Stop` associates the
+conversation, as for Claude Code. After the check, the event goes on to
+Graftling's own `Stop` handling, so the turn end still pushes notices.
+
+No checker starts, and no model is asked, when:
+
+- the project has no local Task (a brief `completed` result);
+- a child Agent this Main created directly has a pending request or an
+  undecided submitted result (`actionable`, naming it);
+- the same turn end, a turn of only assistant text or a member notice that
+  changed no Task or member fact already has a valid result (it is reused,
+  never shown twice);
+- you paused the work: Main records an explicit pause or resume with the
+  `tasks` tool's `bind_main_finalize` (`paused` `true` or `false`).
+
+Otherwise the hook starts a separate checker: the official `agy acp --stdio`
+found on `PATH`, in an empty temporary directory (so no workspace plugin loads
+there), with `--add-dir` naming the project's Task state, and without any
+`ANTIGRAVITY_*`, `GRAFTLING_*` or `GRAPHTRAJ_*` variable. It opens a new
+Session with `session/new`; Main's own conversation is never loaded or
+continued. The checker refuses every permission request agy asks, so it only
+reads. Its one prompt holds, after agy's own system prompt, the fixed checker
+instructions and Task-state access note first, then Main's recent turns since
+the latest `<CONTEXT_SUMMARY>` up to the snapshot: user input, assistant text
+and one line per tool call (its name and summary; tool results and thinking are
+left out), with the `transcriptPath` and the snapshot's byte offset. Successive
+checks therefore start with the same text.
+
+The checker uses the model the turn's last model step recorded in Main's
+transcript (agy's model ids end with their thinking level). To use another,
+add to `.graphtraj/antigravity-host/config.json`, which is local to your
+checkout and kept by `configuration --write`:
+
+```json
+"checker": {"model": "<a model id your agy offers>", "reasoning_effort": "low"}
+```
+
+Both keys are optional; `reasoning_effort` sets agy's `thought_level`.
+
+Results:
+
+- **actionable**: the hook answers `{"decision": "continue", "reason":
+  <message>}` and the same Main goes on with the named work.
+- **completed**, **waiting** and **error**: the hook answers `{}` and the
+  turn ends. agy's documented `Stop` output has no field that shows a message
+  while allowing the stop, so the message is written to the Runner directory's
+  `main-sessions/antigravity-stop-messages.jsonl`; a checker's full record,
+  with its usage, is kept in its `checks/*/execution.yml` beside the Main
+  binding.
+- If you type a new request while the check runs, the hook sends
+  `session/cancel` to the checker and the check ends silently as `cancelled`;
+  the next turn end checks again. A checker left by a hook that ended early is
+  stopped and recorded by the next `Stop`.
+
+The usage line covers only this check: input is agy's `inputTokens` plus
+`cachedReadTokens` (agy reports them separately), cached is
+`cachedReadTokens`, reasoning is `thoughtTokens` (part of output), and tools
+counts the checker's tool calls. agy does not report model requests, so those
+stay unknown.
+
+**Verified so far.** The completion check has run only against an `agy acp`
+stand-in in automated tests. Whether a real agy honours the 600-second hook
+timeout and `{"decision": "continue"}`, and the exact form of its compaction
+step, have not been observed yet.
 
 ## Stop and refusals
 

@@ -485,14 +485,15 @@ def _terminate(process: subprocess.Popen) -> None:
 def end_stale_check(binding: dict, child: str) -> dict | None:
     """Stop a checker whose hook ended before recording it; return facts only if confirmed.
 
-    Its process group was recorded when it was bound; a process that no longer
-    runs the Claude CLI is not touched.
+    Its process group was recorded when it was bound (``process.yml``); a
+    process that no longer runs the recorded executable is not touched. The
+    Antigravity checker (``agy acp``) records its process the same way.
     """
     import yaml
     from graphtraj.execution.main_finalize import session_binding
     from graphtraj.execution.runner_process import process_executable
 
-    directory = (session_binding(Path(binding['cwd']), 'claude', binding['session']).parent
+    directory = (session_binding(Path(binding['cwd']), binding['runtime'], binding['session']).parent
                  / 'checks' / hashlib.sha256(child.encode()).hexdigest())
     path = directory / 'process.yml'
     if not path.is_file():
@@ -512,6 +513,73 @@ def end_stale_check(binding: dict, child: str) -> dict | None:
     return None
 
 
+def pause_or_input(binding: dict, directory: Path, later_input: Callable[[], dict | None]) -> Callable[[], dict | None]:
+    """Return ``receipt()``: accepted later input or an explicit owning-Main pause transition, else None.
+
+    ``directory`` holds the Main binding ``session.yml``; ``later_input`` reads
+    the Runtime's own record of input after the snapshot.
+    """
+    import yaml
+
+    def receipt() -> dict | None:
+        """Read accepted later input or an explicit owning-Main pause transition."""
+        current = yaml.safe_load((directory / 'session.yml').read_text(encoding='utf-8'))
+        default_pause = {'paused': False, 'revision': 0}
+        if current.get('user_pause', default_pause) != binding.get('user_pause', default_pause):
+            return {'reason': 'The owning Main changed the explicit user pause state.',
+                    'user_pause': current.get('user_pause')}
+        return later_input()
+
+    return receipt
+
+
+def decide_before_checker(
+    binding: dict,
+    context: dict,
+    directory: Path,
+    receipt: Callable[[], dict | None],
+    boundary_of: Callable[[dict, dict], dict | None],
+) -> tuple[bool, dict | None, dict | None]:
+    """Settle a Stop without a checker when the shared rules allow it.
+
+    The order is the Codex and Claude Code one: an explicit user pause allows
+    the stop; a direct child's pending request or undecided result is
+    actionable without a model; a valid earlier result for the same boundary
+    is reused (completed/waiting once, never shown twice); later input
+    cancels silently.
+
+    Returns
+    -------
+    ``(decided, result, boundary)``: when ``decided`` the caller returns
+    ``result`` as its check result; otherwise it runs a checker and keeps
+    ``boundary`` (None when no reusable boundary exists) for its record.
+    """
+    import asyncio
+    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
+
+    zero = CheckUsage(0, 0, 0, 0, 0, 0, 0)
+    if binding.get('user_pause', {}).get('paused') is True:
+        return True, None, None  # Explicit user pause outranks notifications and pending results.
+    gated = asyncio.run(_owned_request_result(binding))
+    if gated:
+        if receipt() is not None:
+            return True, {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero}, None
+        return True, gated, None
+    boundary = boundary_of(binding, context) if gated is None else None
+    reused = previous_result(directory, boundary)
+    if reused is not None:
+        if receipt() is not None or boundary_of(binding, context) != boundary:
+            return True, {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero}, None
+        if reused['status'] in ('completed', 'waiting'):
+            return True, None, None  # Already displayed; no second verdict or wakeup.
+        return True, {'outcome': 'completed', 'decided_before_fork': True, 'usage': zero,
+                      'output': json.dumps(reused)}, None
+    if (accepted := receipt()) is not None:
+        return True, {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero,
+                      'cancellation': accepted}, None
+    return False, None, boundary
+
+
 def check(
     binding: dict,
     context: dict,
@@ -522,40 +590,13 @@ def check(
     import yaml
     from graphtraj.configuration.project_configuration import load_project_configuration
     from graphtraj.execution.main_finalize import session_binding
-    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
-    import asyncio
 
     directory = session_binding(Path(binding['cwd']), 'claude', binding['session']).parent
     zero = CheckUsage(0, 0, 0, 0, 0, 0, 0)
-
-    def receipt() -> dict | None:
-        """Read accepted later input or an explicit owning-Main pause transition."""
-        current = yaml.safe_load((directory / 'session.yml').read_text(encoding='utf-8'))
-        default_pause = {'paused': False, 'revision': 0}
-        if current.get('user_pause', default_pause) != binding.get('user_pause', default_pause):
-            return {'reason': 'The owning Main changed the explicit user pause state.',
-                    'user_pause': current.get('user_pause')}
-        return new_input(context)
-
-    if binding.get('user_pause', {}).get('paused') is True:
-        return None  # Explicit user pause outranks notifications and pending results.
-    gated = asyncio.run(_owned_request_result(binding))
-    if gated:
-        if receipt() is not None:
-            return {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero}
-        return gated
-    boundary = completion_boundary(binding, context) if gated is None else None
-    reused = previous_result(directory, boundary)
-    if reused is not None:
-        if receipt() is not None or completion_boundary(binding, context) != boundary:
-            return {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero}
-        if reused['status'] in ('completed', 'waiting'):
-            return None  # Already displayed; no second verdict or wakeup.
-        return {'outcome': 'completed', 'decided_before_fork': True, 'usage': zero,
-                'output': json.dumps(reused)}
-    if (accepted := receipt()) is not None:
-        return {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero,
-                'cancellation': accepted}
+    receipt = pause_or_input(binding, directory, lambda: new_input(context))
+    decided, early, boundary = decide_before_checker(binding, context, directory, receipt, completion_boundary)
+    if decided:
+        return early
 
     state = load_project_configuration(Path(binding['cwd'])).state
     executable = checker_executable(binding)

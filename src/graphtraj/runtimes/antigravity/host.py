@@ -36,9 +36,12 @@ with them hands them over through graftling's handshake
   plugin's ``register_agentapi.py`` (or ``register-agentapi --project <dir>``)
   with ``run_command``.
 
-There is no finish check, no ``agentapi`` command other than
-``send-message`` to that conversation runs, and Antigravity itself is never
-started here.
+The plugin's ``Stop`` handler is the Main completion check
+(``graphtraj.runtimes.antigravity.stop_hook``), which then runs graftling's
+own ``Stop`` handling, so the turn end still pokes the push. The check starts
+its checker with the official ``agy acp`` (``finalize``); the host itself
+runs no ``agentapi`` command other than ``send-message`` to the served
+conversation and never starts Antigravity.
 """
 from __future__ import annotations
 
@@ -90,6 +93,18 @@ def host_command(operation: str, project: Path) -> list[str]:
     return [sys.executable, '-P', '-m', HOST_MODULE, operation, '--project', str(Path(project).resolve())]
 
 
+def graftling_hook_argv(config: Path) -> list[str]:
+    """graftling's hook command for this plugin, without the event name.
+
+    ``SessionStart``, ``PreInvocation``, ``PreToolUse`` and ``PostToolUse`` run
+    it directly; the ``Stop`` handler (``stop_hook``) runs it after the
+    completion check.
+    """
+    tools = [item for tool in ('subagents', *ADDED_TOOLS) for item in ('--tool', tool)]
+    return [sys.executable, '-P', '-m', 'graftling.antigravity.hook', '--config', str(config),
+            '--plugin', PLUGIN, '--server', SERVER['name'], *tools]
+
+
 def configuration_material(
     project: Path,
     *,
@@ -99,9 +114,12 @@ def configuration_material(
     """Return the host configuration, the plugin's files and the managed Sidecar's, keyed by absolute path.
 
     Nothing is written here. A re-run keeps the ``root`` and ``channel_file``
-    an existing host configuration declares (``kept_host_paths``). The plugin
-    holds ``plugin.json``, ``mcp_config.json``, ``hooks.json`` and, on POSIX,
-    graftling's stdlib-only ``register_agentapi.py``.
+    an existing host configuration declares (``kept_host_paths``), and
+    ``write_adoption`` keeps its other keys, such as the optional ``checker``.
+    The plugin holds ``plugin.json``, ``mcp_config.json``, ``hooks.json``
+    (graftling's hook command for every event but ``Stop``, which runs the
+    completion check, ``finalize.stop_handler``) and, on POSIX, graftling's
+    stdlib-only ``register_agentapi.py``.
 
     Parameters
     ----------
@@ -122,6 +140,8 @@ def configuration_material(
         An existing host configuration, or Antigravity's ``config.json`` or its
         ``sidecars``, does not parse or hold an object.
     """
+    from graphtraj.runtimes.antigravity.finalize import stop_handler
+
     project = Path(project).resolve()
     config  = project / CONFIG
     kept    = kept_host_paths(config, project, {'root': str(project),
@@ -129,17 +149,16 @@ def configuration_material(
 
     # -P: the project and the plugin directory (the hook's cwd), which a model
     # can write, never come first on sys.path.
-    python = sys.executable
-    server = {'command': python, 'args': ['-P', '-m', HOST_MODULE, 'serve', '--config', str(config)],
+    server = {'command': sys.executable, 'args': ['-P', '-m', HOST_MODULE, 'serve', '--config', str(config)],
               'cwd': str(project)}
-    tools  = [item for tool in ('subagents', *ADDED_TOOLS) for item in ('--tool', tool)]
-    hook   = [python, '-P', '-m', 'graftling.antigravity.hook', '--config', str(config),
-              '--plugin', PLUGIN, '--server', SERVER['name'], *tools]
     material = {
         str(config): {'root': kept['root'], 'cwd': str(project), 'channel_file': kept['channel_file']},
-        **antigravity_plugin(plugin_directory(project), PLUGIN, DESCRIPTION, server, hook,
+        **antigravity_plugin(plugin_directory(project), PLUGIN, DESCRIPTION, server, graftling_hook_argv(config),
                              server=SERVER['name'], tools=ADDED_TOOLS),
     }
+    # The completion check runs at Stop and then hands the event to graftling's handler, which pokes the push.
+    hooks = material[str(plugin_directory(project) / 'hooks.json')][PLUGIN]
+    hooks['Stop'] = [stop_handler(config)]
 
     if sidecar and os.name != 'nt':
         material.update(sidecar_material(gemini_config_dir or default_gemini_config_dir(),
@@ -276,10 +295,13 @@ def notice_push(
 
 
 def read_configuration(config: Path) -> tuple[Path, Path, Path]:
-    """Return the configured ``root``, ``cwd`` and ``channel_file``; raise ``ValueError`` naming the file."""
+    """Return the configured ``root``, ``cwd`` and ``channel_file``; raise ``ValueError`` naming the file.
+
+    The optional ``checker`` key is the completion checker's own (``finalize.checker_override``).
+    """
     try:
         document = json.loads(config.read_text(encoding='utf-8'))
-        if not isinstance(document, dict) or set(document) != CONFIG_KEYS:
+        if not isinstance(document, dict) or set(document) - {'checker'} != CONFIG_KEYS:
             raise ValueError('Expected root, cwd and channel_file in the host configuration.')
         if not all(isinstance(document[key], str) and os.path.isabs(document[key]) for key in CONFIG_KEYS):
             raise ValueError('Host configuration paths must be absolute.')

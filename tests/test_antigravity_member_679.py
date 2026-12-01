@@ -65,6 +65,16 @@ def allowed(call: Callable[..., dict], alias: str, tool: str) -> dict:
     raise AssertionError(f'{alias} asked nothing')
 
 
+def desktop_activity(root: Path, alias: str) -> list[dict]:
+    """The member's events as the desktop reads them, through the same public operation."""
+    from graphtraj.interfaces.local_tool import bind
+
+    result = bind(root, desktop_observer=True)({'action': 'execute', 'feature': 'desktop_activity',
+                                                'arguments': {'task_id': '113', 'alias': alias}})
+    assert not result.failed, result.document
+    return result.document['events']
+
+
 def last_message(root: Path, alias: str) -> str:
     """The member execution's last agent message, from its terminal record."""
     from graphtraj.execution.runner_status import read_alias_mapping
@@ -112,6 +122,15 @@ def test_a_member_submits_its_report_and_result_through_its_own_tasks_tool(
     # The second execution resumed the same agy Session.
     methods = [row['method'] for row in rows(agy_state, 'requests.jsonl')]
     assert methods.count('session/new') == 1 and methods.count('session/load') == 1
+
+    # The desktop's Activity and Usage read the member's archived turns.
+    activity = desktop_activity(root, alias)
+    assert [event['name'] for event in activity if event['kind'] == 'tool' and event['phase'] == 'call'] == [
+        'mcp_graphtraj_tasks', 'mcp_graphtraj_tasks']
+    usage = [event['usage'] for event in activity if event['kind'] == 'usage']
+    assert len(usage) == 2 and all(fact['runtime'] == 'antigravity' and fact['agent'] == alias for fact in usage)
+    assert all(fact['tokens']['input'] == fact['tokens']['input_uncached'] + fact['tokens']['cache_read']
+               + fact['tokens']['cache_write'] for fact in usage)
 
 
 def test_interrupt_cancels_the_members_turn_and_its_session_continues(

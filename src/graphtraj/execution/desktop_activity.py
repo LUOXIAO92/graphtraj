@@ -375,6 +375,11 @@ def read_page(
 ) -> dict:
     """Normalize a recorded source before applying Main's per-record project scope."""
     source = Path(mapping['trace_file']).resolve()
+    if mapping['runtime'] == 'antigravity':
+        from graphtraj.runtimes.antigravity.activity import member_source
+
+        # agy's records are only in the member's Session archive, never in its Trace file.
+        source = member_source(root, mapping['session'])
     key = (str(root), mapping['runtime'], mapping['session'], str(source))
     if key not in _READERS:
         _READERS[key] = TraceReader(source, mapping['runtime'], mapping['session'])

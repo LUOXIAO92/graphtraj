@@ -123,11 +123,10 @@ stops and retirement work as for other members. The role's `mode`, `sandbox`
 and `add_dirs` apply to that launch only.
 
 The Session archive records `native.runtime: antigravity` with GraphTraj's
-project, Agent and Task fields, so `session_read` and the member tree show it.
-The desktop Activity and Usage views read a Task member's own trace, which an
-antigravity member does not write, so they do not show its records yet. The
-user's own Antigravity `/swarm` and native subagents are never managed or
-recorded by GraphTraj.
+project, Agent and Task fields. `session_read`, the member tree and, for a Task
+member, the desktop Activity and Usage views read it: agy writes no other
+record of its turns. The user's own Antigravity `/swarm` and native subagents
+are never managed or recorded by GraphTraj.
 
 Members and children are shown by tests against a stand-in `agy acp` only; none
 has yet run on a real `agy`.

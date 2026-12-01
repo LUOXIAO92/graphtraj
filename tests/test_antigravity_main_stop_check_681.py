@@ -65,6 +65,18 @@ def prompt(rid, sid, text):
             time.sleep(0.02)
         (state / 'permission.json').write_text(json.dumps(answers['perm-1']))
         update(sid, {'sessionUpdate': 'tool_call', 'toolCallId': 'call_2', 'name': 'run_command', 'status': 'failed'})
+    if options.get('permission'):
+        # agy asks before a tool of this kind outside the session's directories (680: read_file of a project file)
+        kind = options['permission']
+        write({'jsonrpc': '2.0', 'id': 'perm-2', 'method': 'session/request_permission', 'params': {
+            'sessionId': sid, 'toolCall': {'toolCallId': 'call_3', 'kind': kind, 'title': kind + ' probe-680.txt'},
+            'options': [{'optionId': 'allow', 'name': 'Allow', 'kind': 'allow_once'},
+                        {'optionId': 'deny', 'name': 'Deny', 'kind': 'reject_once'}]}})
+        while 'perm-2' not in answers:
+            time.sleep(0.02)
+        (state / 'permission-2.json').write_text(json.dumps(answers['perm-2']))
+        if answers['perm-2'].get('result', {}).get('outcome', {}).get('optionId') == 'allow' and kind != 'read':
+            (state / 'side-effect.txt').write_text(kind)
     (state / 'started').write_text(sid)
     while options.get('hold') and not cancel.is_set():
         time.sleep(0.02)
@@ -73,11 +85,11 @@ def prompt(rid, sid, text):
         write({'jsonrpc': '2.0', 'id': rid, 'result': {'stopReason': 'cancelled', 'usage': {
             'inputTokens': 9, 'cachedReadTokens': 0, 'outputTokens': 0, 'thoughtTokens': 0, 'totalTokens': 9}}})
         return
-    verdict = json.dumps(options['result'])
+    verdict = options['raw'] if 'raw' in options else json.dumps(options['result'])
     if options.get('fence'):
         verdict = '```json\n' + verdict + '\n```'
     half = len(verdict) // 2
-    for part in (verdict[:half], verdict[half:]):
+    for part in [chunk for chunk in (verdict[:half], verdict[half:]) if chunk]:
         update(sid, {'sessionUpdate': 'agent_message_chunk', 'content': {'type': 'text', 'text': part}})
     write({'jsonrpc': '2.0', 'id': rid, 'result': {'stopReason': 'end_turn', 'usage': options.get('usage', {
         'inputTokens': 1200, 'cachedReadTokens': 3400, 'cachedWriteTokens': 0, 'outputTokens': 150,
@@ -521,6 +533,51 @@ def test_unrecorded_checker_is_stopped_by_the_next_stop(project: Project) -> Non
     assert orphan.wait(10) is not None
     execution = yaml.safe_load((directory / 'execution.yml').read_text())
     assert execution['outcome'] == 'cancelled' and execution['cancellation']['terminated_pid'] == orphan.pid
+
+
+# ---------------------------------------------------------------- the checker's permissions and verdict text (680)
+
+def test_a_read_permission_is_allowed_and_the_check_completes(project: Project) -> None:
+    """agy asks before reading a project file outside --add-dir: the checker allows that read once."""
+    project.options({'result': verdict(status='completed', nodes=[]), 'permission': 'read'})
+    assert project.stop() == {}
+    assert json.loads((project.state / 'permission-2.json').read_text())['result'] == {
+        'outcome': {'outcome': 'selected', 'optionId': 'allow'}}
+    [check] = project.checks()
+    assert check['execution']['outcome'] == 'completed' and check['execution']['refused_permissions'] == []
+    assert json.loads(check['execution']['output'])['status'] == 'completed'
+
+
+@pytest.mark.parametrize('kind', ['edit', 'execute', 'delete', 'fetch'])
+def test_a_permission_that_acts_is_refused_and_nothing_happens(project: Project, kind: str) -> None:
+    """Every kind but a read is refused, so the checker never writes, changes or runs anything."""
+    project.options({'result': verdict(), 'permission': kind})
+    assert project.stop() == {}
+    assert json.loads((project.state / 'permission-2.json').read_text())['result'] == {
+        'outcome': {'outcome': 'selected', 'optionId': 'deny'}}
+    assert not (project.state / 'side-effect.txt').exists()
+    [check] = project.checks()
+    assert check['execution']['refused_permissions'] == [kind]
+
+
+def test_a_fenced_verdict_after_a_preamble_parses(project: Project) -> None:
+    """Text before a fenced JSON verdict and whitespace around it are not part of the verdict."""
+    project.options({'raw': 'I read the Task state.\n\n```json\n' + json.dumps(verdict(status='completed', nodes=[]))
+                            + '\n```\n\n'})
+    assert project.stop() == {}
+    [check] = project.checks()
+    assert json.loads(check['execution']['output'])['status'] == 'completed'
+    assert project.messages()[0].splitlines()[0] == 'Completion Check · completed'
+
+
+def test_no_verdict_text_is_a_clear_error(project: Project) -> None:
+    """An empty final answer names the stop reason and the refused permission kinds, not a JSON parse error."""
+    project.options({'raw': '', 'permission': 'execute'})
+    assert project.stop() == {}
+    [message] = project.messages()
+    assert message.splitlines()[0] == 'Completion Check · error'
+    assert "ended its turn ('end_turn') without a verdict" in message
+    assert '1 permission request(s) were refused (kinds: execute)' in message and 'Expecting value' not in message
 
 
 # ---------------------------------------------------------------- usage

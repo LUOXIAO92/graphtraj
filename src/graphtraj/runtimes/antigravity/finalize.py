@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -57,6 +58,11 @@ SLICE_TURNS = 8
 SLICE_CHARACTERS = 4000
 # The optional checker override in the host configuration (.graphtraj/antigravity-host/config.json).
 CHECKER_KEYS = frozenset({'model', 'reasoning_effort'})
+# agy tool-call kinds that only read. The checker may read project files, its Task state and Main's
+# transcript (the spec's read-only access); every other kind is refused, so it never writes or executes.
+READ_KINDS = frozenset({'read', 'search'})
+# The verdict is the last ```json fenced block when the checker wrote one, else the whole final text.
+VERDICT_FENCE = re.compile(r'```(?:json)?[ \t]*\n(.*?)\n[ \t]*```', re.DOTALL | re.IGNORECASE)
 ACCESS_NOTE = """
 This checker is a separate `agy acp` session started only for this check. It is not
 Main and has none of Main's tools: do not run commands, call MCP tools or change files.
@@ -344,8 +350,9 @@ class AntigravityCheckUsage:
 class AcpSession:
     """One ``agy acp --stdio`` process: JSON-RPC requests out; responses, updates and agy's requests in.
 
-    agy's permission requests are refused (the checker reads, never acts);
-    any other method agy calls is answered ``-32601``.
+    agy's permission requests are allowed once for a read-only tool kind
+    (:data:`READ_KINDS`) and refused for every other kind, recorded in
+    ``refused``; any other method agy calls is answered ``-32601``.
     """
 
     def __init__(self, process: subprocess.Popen, observe: Callable[[dict], None]) -> None:
@@ -356,6 +363,7 @@ class AcpSession:
         self.writing   = threading.Lock()
         self.counter   = 0
         self.closed    = False
+        self.refused: list[str] = []
         threading.Thread(target=self._read, daemon=True).start()
 
     def _write(self, message: dict) -> None:
@@ -399,12 +407,19 @@ class AcpSession:
         return message.get('result') or {}
 
     def _answer(self, message: dict) -> None:
-        """Answer a request agy sent: a permission is refused, anything else is not offered."""
+        """Answer a request agy sent: a read is allowed once, any other permission refused, anything else not offered."""
         if message['method'] == 'session/request_permission':
-            options = (message.get('params') or {}).get('options') or []
-            refuse  = next((option['optionId'] for option in options if isinstance(option, dict)
-                            and str(option.get('kind', '')).startswith('reject')), None)
-            outcome = {'outcome': 'selected', 'optionId': refuse} if refuse else {'outcome': 'cancelled'}
+            params  = message.get('params') or {}
+            options = [option for option in params.get('options') or [] if isinstance(option, dict)]
+            kind    = (params.get('toolCall') or {}).get('kind')
+            wanted  = 'allow_once' if kind in READ_KINDS else 'reject'
+            chosen  = next((option['optionId'] for option in options
+                            if str(option.get('kind', '')).startswith(wanted)), None)
+            if wanted == 'reject' or chosen is None:
+                self.refused.append(kind if isinstance(kind, str) and kind else 'missing')
+                chosen = next((option['optionId'] for option in options
+                               if str(option.get('kind', '')).startswith('reject')), None)
+            outcome = {'outcome': 'selected', 'optionId': chosen} if chosen else {'outcome': 'cancelled'}
             self._write({'jsonrpc': '2.0', 'id': message['id'], 'result': {'outcome': outcome}})
         else:
             self._write({'jsonrpc': '2.0', 'id': message['id'],
@@ -455,7 +470,7 @@ def check(
     from graphtraj.configuration.project_configuration import load_project_configuration
     from graphtraj.execution.main_finalize import session_binding
     from graphtraj.execution.runner_process import process_executable
-    from graphtraj.runtimes.claude.finalize import _terminate, _unfenced, decide_before_checker, pause_or_input
+    from graphtraj.runtimes.claude.finalize import _terminate, decide_before_checker, pause_or_input
 
     directory = session_binding(Path(binding['cwd']), 'antigravity', binding['session']).parent
     receipt   = pause_or_input(binding, directory, lambda: new_input(context))
@@ -565,6 +580,12 @@ def check(
         evidence['stop_reason'] = result.get('stopReason')
         if result.get('stopReason') != 'end_turn' and outcome == 'completed':
             outcome, failure = 'error', f"The checker turn ended {result.get('stopReason')!r}, not with a result."
+    verdict = checker_verdict(''.join(usage.text))
+    evidence['refused_permissions'] = list(acp.refused)
+    if outcome == 'completed' and not verdict:
+        kinds = ', '.join(sorted(set(acp.refused))) or 'none'
+        outcome, failure = 'error', (f"The checker ended its turn ({evidence.get('stop_reason')!r}) without a verdict; "
+                                     f'{len(acp.refused)} permission request(s) were refused (kinds: {kinds}).')
     if outcome == 'completed' and (accepted := receipt()) is not None:
         evidence['cancellation'] = accepted
         outcome = 'cancelled'
@@ -575,8 +596,17 @@ def check(
         outcome = 'cancelled'
         evidence['cancellation'] = {'reason': 'Task facts changed during the completion check.'}
     return {**evidence, 'outcome': outcome, 'error': failure,
-            'output': _unfenced(''.join(usage.text)) if outcome == 'completed' else None,
+            'output': verdict if outcome == 'completed' else None,
             'native_usage': usage.usage, 'usage': usage.finish()}
+
+
+def checker_verdict(text: str) -> str:
+    """Return the checker's verdict text: its last fenced JSON block, else the whole text, stripped.
+
+    A preamble before a fenced verdict is dropped; an empty result means no verdict.
+    """
+    blocks = VERDICT_FENCE.findall(text)
+    return (blocks[-1] if blocks else text).strip()
 
 
 def response(result: dict | None, continued: bool) -> dict:

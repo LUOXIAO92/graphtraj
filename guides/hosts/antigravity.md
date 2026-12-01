@@ -214,8 +214,12 @@ found on `PATH`, in an empty temporary directory (so no workspace plugin loads
 there), with `--add-dir` naming the project's Task state, and without any
 `ANTIGRAVITY_*`, `GRAFTLING_*` or `GRAPHTRAJ_*` variable. It opens a new
 Session with `session/new`; Main's own conversation is never loaded or
-continued. The checker refuses every permission request agy asks, so it only
-reads. Its one prompt holds, after agy's own system prompt, the fixed checker
+continued. When agy asks permission for a read-only tool (kind `read` or
+`search`, such as reading a project file or Main's transcript), the checker
+allows it once. It refuses every other kind, so it never writes, changes or runs
+anything. A checker that ends without a verdict is an error naming its stop
+reason and the refused kinds. A verdict may follow a preamble in a ```json
+fence. Its one prompt holds, after agy's own system prompt, the fixed checker
 instructions and Task-state access note first, then Main's recent turns since
 the latest `<CONTEXT_SUMMARY>` up to the snapshot: user input, assistant text
 and one line per tool call (its name and summary; tool results and thinking are

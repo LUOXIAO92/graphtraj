@@ -62,6 +62,23 @@ stop $C $T stop-3
 step USER_INPUT 6 'Reply with only the word STILL-680.'; step PLANNER_RESPONSE 7 'STILL-680'
 stop $C $T stop-4
 run judge judge
+# correction 4: refresh (GraphTraj wheel from HEAD, Main-stop state reset), then user1 .. judge again on a new
+# conversation; the stand-in checker's verdict sequence restarts (rehearsal only)
+run refresh refresh
+rm -f $V680_ROOT/standin/state/checker-count
+run user1-after-refresh user1
+C=$(uuidgen | tr A-Z a-z); mkdir -p $SB/brain/$C; T=$SB/brain/$C/transcript.jsonl
+step USER_INPUT 0 'Reply with exactly one line: READY-680 ...'; step PLANNER_RESPONSE 1 'READY-680 standin-main-high'
+stop $C $T stop-r1
+step PLANNER_RESPONSE 2 'Creating probe-680.txt'; step PLANNER_RESPONSE 3 'probe-680.txt holds DONE-680.'
+stop $C $T stop-r2
+run replay-after-refresh replay
+run user2-after-refresh user2
+step USER_INPUT 4 'pause'; step PLANNER_RESPONSE 5 'PAUSED-680'
+$V680_ROOT/venv/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.execution.main_finalize import bind_session; bind_session({"runtime": "antigravity", "session": sys.argv[1], "runner": str(Path(sys.argv[2]) / ".graphtraj" / "runner"), "transcript_path": sys.argv[3]}, Path(sys.argv[2]), "probe-680", paused=True)' $C $V680_P $T > /dev/null
+stop $C $T stop-r3
+run judge-after-refresh judge
+print -r -- "checker read permissions answered (stand-in record): $(cat $V680_ROOT/standin/state/checker-permissions.jsonl | tr -d ' ' | sort | uniq -c | tr '\n' ' ')" | scrub | tee $OUT/checker-permissions.txt
 run cleanup cleanup
 # no run-time value may appear in any rehearsal output (the evidence holds the raw agy traffic and stays git-ignored)
 print -r -- "values file mode: $(stat -f %Lp $SB/run-values.env); value strings in rehearsal/: $(grep -rlF -e $VALUES[1] -e $VALUES[2] -e $VALUES[3] $OUT | wc -l | tr -d ' ') files; in judge/driver evidence text: $(grep -lF -e $VALUES[1] -e $VALUES[2] -e $VALUES[3] $SB/ev/live/*.txt $SB/ev/live/*.json 2>/dev/null | wc -l | tr -d ' ') files" | tee $OUT/values-grep.txt

@@ -291,6 +291,38 @@ for line in open(sys.argv[1], errors="replace"):
   grep -q '^RESULT cross PASS' $EV/judge-cross.txt; ck $? cross-judged "RESULT cross (judge680.py)"
   verdict cross "zsh $THIS user1" "report this output to the team" ;;
 
+refresh)
+  say "refresh (Main). Dialog: none. Network: none. Rebuilds ONLY the GraphTraj wheel from this Worktree's HEAD into the verify venv (graftling wheel, proxy and hook paths kept) and resets ${P:t}'s Main-stop state so user1 can run again. Everything moved is kept as .before-<time>."
+  [[ ! -e $P/.graphtraj/antigravity-host/live/channel.json ]]; ck $? refresh-agy-exited "no live agy session in ${P:t}"
+  [[ -f $P/$MARK && -x $PY ]]; ck $? refresh-layout "${P:t} and the verify venv made by setup"
+  (( OK )) || { verdict refresh "" "end agy or run setup first; nothing changed"; exit 1; }
+  STAMP=$(date +%Y%m%dT%H%M%S) T=$(gg -C $WT rev-parse HEAD)
+  [[ -z $(gg -C $WT status --porcelain -- src pyproject.toml) ]]; ck $? refresh-clean "src/ and pyproject.toml clean at $T (the wheel is the commit)"
+  rm -rf $ROOT/src-graphtraj $ROOT/wheels-refresh; mkdir -p $ROOT/src-graphtraj $ROOT/wheels-refresh
+  gg -C $WT archive $T | tar -x -C $ROOT/src-graphtraj && (cd $ROOT && clean $CONDA -m pip wheel -q --no-deps --no-build-isolation --no-cache-dir --disable-pip-version-check -w $ROOT/wheels-refresh $ROOT/src-graphtraj) 2>&1 | grep -v -i cache | tail -3
+  W=($ROOT/wheels-refresh/graphtraj-*.whl(N)); (( $#W == 1 )); ck $? refresh-wheel "graphtraj wheel from $T: ${W:t}"
+  before=$(clean $PY -I -c 'import importlib.metadata as m; print(m.version("graftling"))' 2>&1)
+  clean $PY -m pip install -q --force-reinstall --no-deps --no-index --disable-pip-version-check $W 2>&1 | grep -v -i cache; ck $? refresh-install "pip --force-reinstall --no-deps --no-index into $VENV"
+  clean $PY -I -c 'import sys, importlib.metadata as m, graphtraj.runtimes.antigravity.finalize as f; sys.exit(not (hasattr(f, "READ_KINDS") and m.version("graftling") == sys.argv[1]))' $before; ck $? refresh-installed "the venv runs the new checker (READ_KINDS present); graftling unchanged ($before)"
+  grep -q "$VENV/bin/python" $P/.agents/plugins/graphtraj/hooks.json; ck $? refresh-hook-paths "${P:t}'s hooks.json still runs the verify venv's python (unchanged)"
+  MS=$P/.graphtraj/runner/main-sessions OLD=$P/.graphtraj/runner/main-sessions.before-$STAMP
+  mkdir -p $OLD
+  for f in $MS/antigravity-stop-{events,skips,messages}.jsonl(N); do mv $f $OLD/; done
+  for d in $MS/finalize_*(N/); do grep -q '^runtime: antigravity' $d/session.yml 2>/dev/null && mv $d $OLD/; done
+  [[ -e $P/probe-680.txt ]] && mv $P/probe-680.txt $OLD/probe-680.txt
+  print -r -- "  moved to ${OLD#$P/}: $(cd $OLD && ls | tr '\n' ' ')"
+  ! ls $MS/antigravity-stop-*.jsonl(N) | grep -q . && [[ ! -e $P/probe-680.txt ]]; ck $? refresh-stop-state "no antigravity Stop record, Main binding or probe-680.txt left in ${P:t}"
+  # stop-check evidence of the earlier user1/replay/user2 runs; child, cross, headless and agy/starts.jsonl stay
+  # (judge counts only checker starts after user1.since, so the earlier checkers are not attributed to the new run)
+  mkdir -p $EV/before-$STAMP
+  for f in $EV/{user1.since,user2.since,replay.json,judge-all.txt}(N); do mv $f $EV/before-$STAMP/; done
+  for f in $EV/agy/acp-*.jsonl(N); do grep -q "\"pid\": ${${f:t:r}#acp-}, .*\"checker\": true" $EV/agy/starts.jsonl && { mkdir -p $EV/before-$STAMP/agy; mv $f $EV/before-$STAMP/agy/; }; done
+  print -r -- "  earlier stop-check evidence moved to ${EV:t}/before-$STAMP: $(cd $EV/before-$STAMP && ls -R | grep -v ':$' | tr '\n' ' ')"
+  v=$(cd $P && clean $VENV/bin/graphtraj task graph --view full 2>&1 | clean $PY -I -c 'import sys, yaml; g = yaml.safe_load(sys.stdin) or {}; print(sorted((str(t["task_id"]), t.get("status")) for t in g.get("tasks") or []))')
+  [[ $v == "[('1', 'ready')]" ]]; ck $? refresh-task-ready "Task 1 still ready: $v"
+  [[ -f $EV/child.json && -f $EV/cross.txt ]]; ck $? refresh-kept "child and cross evidence kept"
+  verdict refresh "zsh $THIS user1" "report this output to the team" ;;
+
 user1)
   say "user1: prints THE USER's first interactive agy session (actionable -> continue -> completed/waiting). Main runs this step and hands the text below to the user."
   date +%s > $EV/user1.since
@@ -344,5 +376,5 @@ cleanup)
   for v in $ROOT $P $PE; do if [[ -f $v/$MARK ]]; then rm -rf $v; ck $? cleanup "$v removed"; else print -r -- "  $v: no mark, left alone"; fi; done
   verdict cleanup "none: report the judge output and $EV to the team" "report this output to the team" ;;
 
-*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|trust|cross|user1|replay|user2|judge|cleanup"; exit 2 ;;
+*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|trust|cross|refresh|user1|replay|user2|judge|cleanup"; exit 2 ;;
 esac

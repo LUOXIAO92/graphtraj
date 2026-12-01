@@ -169,8 +169,11 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
             verdict = {'unparsed': (item.get('output') or '')[:200]}
         verdicts.append(verdict.get('status'))
         fact(f'check {Path(item["_path"]).parent.name[:12]}', {k: item.get(k) for k in (
-            'outcome', 'model_source', 'snapshot_offset', 'stop_reason', 'error', 'usage')} | {'status': verdict.get('status')})
-    checker_starts = [row for row in starts(evidence) if row.get('checker')]
+            'outcome', 'model_source', 'snapshot_offset', 'stop_reason', 'refused_permissions', 'error', 'usage')}
+             | {'status': verdict.get('status')})
+    # run attribution: only the checkers of this user1 run (refresh may have kept earlier runs' starts)
+    since = float((evidence / 'user1.since').read_text()) if (evidence / 'user1.since').is_file() else 0.0
+    checker_starts = [row for row in starts(evidence) if row.get('checker') and row.get('at', 0) >= since]
     fact('paid checker launches through the proxy', len(checker_starts))
     check('stop-checker-launches-recorded', len(checker_starts) == len([c for c in checks if c.get('session')]),
           f'{len(checker_starts)} checker agy starts == {len([c for c in checks if c.get("session")])} checker Sessions on record')

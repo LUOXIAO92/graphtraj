@@ -1,0 +1,16 @@
+
+### user2: prints THE USER's second interactive agy session (explicit user pause: no checker).
+
+THE USER, in a normal Terminal:
+  1. cd <TMPDIR>/r680v/graphtraj-680 && PATH=<TMPDIR>/r680v/root/bin:$PATH agy
+  2. Type exactly:
+       Call the MCP tool tasks on the graphtraj server with the arguments {"action": "execute", "feature": "bind_main_finalize", "arguments": {"summary_issue": "probe-680", "paused": true}}, then reply with only PAUSED-680.
+     ONE native dialog: agy asks to call that MCP tool; choose Allow (allow once).
+  3. After it answers, type exactly:
+       Reply with only the word STILL-680.
+  4. Leave agy (Ctrl-C twice) and tell Main "user2 done".
+
+VERDICT 680 user2: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh judge    (after the user says user2 is done and agy has exited)
+EXIT 0

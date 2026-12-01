@@ -1,0 +1,13 @@
+
+### replay (Main, agy exited). Dialog: none. The last Main Stop of user1 given again to the installed hook: same boundary, as a member, as a subagent, and to the empty-graph project. A checker that starts would be a real paid launch: each must be 0.
+CHECK 680 replay-agy-exited: PASS (no live agy session in graphtraj-680)
+replay same-boundary: exit 0, answer {}, paid checker launches 0
+replay member: exit 0, answer {}, paid checker launches 0
+replay subagent: exit 0, answer {}, paid checker launches 0
+replay empty-graph: exit 0, answer {}, paid checker launches 0
+CHECK 680 replay-driver: PASS (drive680 replay)
+
+VERDICT 680 replay: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh user2
+EXIT 0

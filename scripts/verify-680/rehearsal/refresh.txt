@@ -1,0 +1,19 @@
+
+### refresh (Main). Dialog: none. Network: none. Rebuilds ONLY the GraphTraj wheel from this Worktree's HEAD into the verify venv (graftling wheel, proxy and hook paths kept) and resets graphtraj-680's Main-stop state so user1 can run again. Everything moved is kept as .before-<time>.
+CHECK 680 refresh-agy-exited: PASS (no live agy session in graphtraj-680)
+CHECK 680 refresh-layout: PASS (graphtraj-680 and the verify venv made by setup)
+CHECK 680 refresh-clean: PASS (src/ and pyproject.toml clean at 063f130bb19b3b582b0acb51f2f0b177b81cabc5 (the wheel is the commit))
+CHECK 680 refresh-wheel: PASS (graphtraj wheel from 063f130bb19b3b582b0acb51f2f0b177b81cabc5: graphtraj-0.1.0-py3-none-any.whl)
+CHECK 680 refresh-install: PASS (pip --force-reinstall --no-deps --no-index into <TMPDIR>/r680v/root/venv)
+CHECK 680 refresh-installed: PASS (the venv runs the new checker (READ_KINDS present); graftling unchanged (0.13.1))
+CHECK 680 refresh-hook-paths: PASS (graphtraj-680's hooks.json still runs the verify venv's python (unchanged))
+  moved to .graphtraj/runner/main-sessions.before-20261201T232521: antigravity-stop-events.jsonl antigravity-stop-messages.jsonl antigravity-stop-skips.jsonl finalize_aaed810928475af4d919a97172a668c57a3a822368e81673658787ee8fb7e082
+CHECK 680 refresh-stop-state: PASS (no antigravity Stop record, Main binding or probe-680.txt left in graphtraj-680)
+  earlier stop-check evidence moved to live/before-20261201T232521: agy judge-all.txt replay.json user1.since user2.since  acp-59682.jsonl acp-59699.jsonl
+CHECK 680 refresh-task-ready: PASS (Task 1 still ready: [('1', 'ready')])
+CHECK 680 refresh-kept: PASS (child and cross evidence kept)
+
+VERDICT 680 refresh: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh user1
+EXIT 0

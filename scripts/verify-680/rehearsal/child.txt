@@ -10,9 +10,9 @@ child: facts in <TMPDIR>/r680v/ev/live/child.json
 CHECK 680 child-driver: PASS (drive680 child ended)
 negative: bare graphtraj-mcp subagents status -> {'answer_error': {'code': 'authority-unavailable', 'message': 'subagents needs a verified caller: a managed Session or a verified native Main Session. This call has neither.'}, 'is_error': True}
 CHECK 680 child-negative: PASS (drive680 negative ended)
-judge 680 child at 2026-12-01T21:57:04+0900 (STAND-IN rehearsal)
+judge 680 child at 2026-12-01T23:25:18+0900 (STAND-IN rehearsal)
 CHECK 680 child-models: PASS (1 models listed; the run-time child model is among them)
-CHECK 680 child-create: PASS (agent agent-f8edffb615994b80aa499e13360b1154 first turn completed)
+CHECK 680 child-create: PASS (agent agent-d046945ce6e647aeb627f454e9b4837a first turn completed)
 CHECK 680 child-first-answer: SKIP-STANDIN (ALPHA-680 present, 321 characters)
 CHECK 680 child-second-turn: SKIP-STANDIN (completed: ALPHA-680 ABSENT, 101 characters)
 FACT 680 child agy acp starts (argv; env ANTIGRAVITY_* names): [(['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], [])]

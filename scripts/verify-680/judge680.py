@@ -152,7 +152,7 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
     messages = lines(runner / 'antigravity-stop-messages.jsonl')
     checks = []
     import yaml
-    for path in sorted(project.joinpath('.graphtraj').rglob('checks/*/execution.yml')):
+    for path in sorted(runner.glob('finalize_*/checks/*/execution.yml')):   # not refresh's .before-<time> copies
         document = yaml.safe_load(path.read_text(encoding='utf-8')) or {}
         document['_path'] = str(path)
         checks.append(document)

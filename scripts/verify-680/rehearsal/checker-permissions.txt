@@ -1,0 +1,1 @@
+checker read permissions answered (stand-in record):    4 {"outcome":{"outcome":"selected","optionId":"allow"}}

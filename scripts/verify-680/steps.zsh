@@ -158,6 +158,14 @@ setup)
 s = Path(sys.argv[1]).read_text(); a = "    answer = ask(\"session/request_permission\", {".replace(chr(34), chr(39))
 assert s.count(a) == 1
 Path(sys.argv[2]).write_text(s.replace(a, "    answer = {\"result\": {\"outcome\": {\"outcome\": \"selected\", \"optionId\": \"allow\"}}} if name.startswith(\"mcp_\") else ask(\"session/request_permission\", {".replace(chr(34), chr(39))))' $WT/tests/agy_acp_standin.py $ROOT/standin/agy_acp_standin.py
+    clean $PY -I - $ROOT/standin/agy_acp_standin.py <<'EOF'   # rehearsal ids that no real agy list holds
+import re, sys
+from pathlib import Path
+path = Path(sys.argv[1]); text = path.read_text()
+text, count = re.subn(r"^FAMILIES = \{.*\}$", "FAMILIES = {'standin-model': 'Standin Model'}", text, flags=re.M)
+assert count == 1
+path.write_text(text)
+EOF
   fi
   A=$(real_agy)
   print -- "#!/bin/sh\nexec \"$PY\" -I \"$SD/agyproxy680.py\" \"$A\" \"$EV/agy\" \"\$@\"" > $PROXY; chmod +x $PROXY

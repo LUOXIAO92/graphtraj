@@ -22,7 +22,7 @@ export V680_ROOT=$SB/root V680_P=$SB/graphtraj-680 V680_PE=$SB/graphtraj-680-emp
   V680_CLAUDE=$SB/bin/claude V680_TURN_SECONDS=30 V680_VALUES=$SB/run-values.env V680_G=${TMPDIR:-/tmp}/gfix680   # the graftling fix clone
 # Correction 1: the run-time values are given ONLY on the values step's command line; every other step runs without
 # them (as Main's separate tool commands do) and reads the untracked values file. Distinct strings, grepped at the end.
-VALUES=(gemini-4-neon-medium standin-check-r680x lvl-r680x)
+VALUES=(standin-model-medium standin-check-r680x lvl-r680x)
 run() {  # $1 = output name, rest = the step
   local name=$1; shift
   zsh $SD/steps.zsh "$@" > $SB/$name.txt 2>&1; print -r -- "EXIT $?" >> $SB/$name.txt
@@ -55,7 +55,9 @@ step PLANNER_RESPONSE 2 'Creating probe-680.txt'; step PLANNER_RESPONSE 3 'probe
 stop $C $T stop-2
 run replay replay
 run user2 user2
-# simulated user2: the pause (the product's bind_session in place of Main's tasks bind_main_finalize call), two Stops
+# simulated user2: the pause (the product's bind_session in place of Main's tasks bind_main_finalize call), two Stops,
+# in its own conversation as on the real host
+C=$(uuidgen | tr A-Z a-z); mkdir -p $SB/brain/$C; T=$SB/brain/$C/transcript.jsonl
 step USER_INPUT 4 'pause'; step PLANNER_RESPONSE 5 'PAUSED-680'
 $V680_ROOT/venv/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.execution.main_finalize import bind_session; bind_session({"runtime": "antigravity", "session": sys.argv[1], "runner": str(Path(sys.argv[2]) / ".graphtraj" / "runner"), "transcript_path": sys.argv[3]}, Path(sys.argv[2]), "probe-680", paused=True)' $C $V680_P $T > /dev/null
 stop $C $T stop-3

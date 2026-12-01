@@ -8,11 +8,13 @@ SKIP-STANDIN instead of judging them; protocol checks stay. Parts: child, cross,
 """
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
 
 CHECKER_ENV = 'GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER'
+LEVELS = ('minimal', 'low', 'medium', 'high', 'xhigh')   # agy thinking-level suffixes
 FAILS: list = []
 STANDIN = '--standin' in sys.argv
 
@@ -233,8 +235,10 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
         check(f'stop-override-native-{start["pid"]}', applied and level, f'checker agy {start["pid"]}: currentModelId '
               f'{current == override.get("model") and "is" or "is not"} the override; set_model accepted '
               f'{[("error" not in a) for m, a in sets]}; thought_level accepted {[("error" not in a) for m, a in options]}')
-        fact(f'N4 model ids carry a thinking level ({start["pid"]})',
-             sorted({str(m).rsplit('-', 1)[-1] for m in available})[:12])
+        suffixes = [level for level in LEVELS if any(str(m).endswith('-' + level) for m in available)]
+        fact(f'N4 model ids carry a thinking level ({start["pid"]})',   # suffixes and a count only, never ids
+             f'{len(available)} model ids; thinking-level suffixes present: {suffixes}; '
+             f'ids without one: {sum(1 for m in available if not any(str(m).endswith("-" + l) for l in LEVELS))}')
         text = ''.join(((row['msg'].get('params') or {}).get('update') or {}).get('content', {}).get('text', '')
                        for row in log if row['dir'] == 'out' and row['msg'].get('method') == 'session/update'
                        and ((row['msg'].get('params') or {}).get('update') or {}).get('sessionUpdate') == 'agent_message_chunk')
@@ -242,7 +246,7 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
         tools = [((row['msg'].get('params') or {}).get('update') or {}).get('title')
                  for row in log if row['dir'] == 'out' and ((row['msg'].get('params') or {}).get('update') or {})
                  .get('sessionUpdate') == 'tool_call']
-        fact(f'--add-dir: checker tool calls ({start["pid"]})', [str(t)[:120] for t in tools][:20])
+        fact(f'--add-dir: checker tool calls ({start["pid"]})', [private_path(str(t), project)[:120] for t in tools][:20])
         usage = [row['msg']['result'].get('usage') for row in log if row['dir'] == 'out'
                  and isinstance(row['msg'].get('result'), dict) and 'usage' in row['msg']['result']]
         fact(f'checker native usage ({start["pid"]})', usage[-1:] or 'none')
@@ -284,6 +288,16 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
     check('stop-zero-paused', bool(paused) and paused.get('paused') is True and paused.get('checker_starts') == 0,
           f'binding user_pause {paused and paused.get("pause_record")}; paid checker launches after the pause: '
           f'{paused and paused.get("checker_starts")}; Stops after it: {paused and paused.get("stops_after")}')
+
+
+def private_path(text: str, project: Path) -> str:
+    """A tool title with the project shown as <project> and any home directory as <HOME> (no local paths)."""
+    for form in sorted({str(project), str(project.resolve())}, key=len, reverse=True):
+        text = re.sub(r'(?:\.\./)+(?:private/)?' + re.escape(form.lstrip('/').removeprefix('private/')), '<project>', text)
+        text = text.replace('/private' + form if not form.startswith('/private') else form, '<project>')
+        text = text.replace(form, '<project>')
+    text = text.replace(os.path.expanduser('~'), '<HOME>')
+    return re.sub(r'/Users/[^/\s"\']+', '<HOME>', text)
 
 
 def lines_after(transcript: Path, offset: int) -> list:

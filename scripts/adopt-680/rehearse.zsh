@@ -60,7 +60,7 @@ print -r -- "fake production: $(q $SB/h/.venv-runtime/bin/python -I -c 'import i
 
 # Correction 1: the checker values come from the untracked values file verify-680's values step writes (given only on
 # that command line), not from exported variables; distinct strings, grepped at the end.
-VALUES=(gemini-4-neon-medium standin-check-r680x lvl-r680x)
+VALUES=(standin-model-medium standin-check-r680x lvl-r680x)
 V680_VALUES=$SB/run-values.env V680_CHILD_MODEL=$VALUES[1] V680_CHECK_MODEL=$VALUES[2] V680_CHECK_LEVEL=$VALUES[3] zsh $SD/../verify-680/steps.zsh values 2>&1 | scrub > $OUT/values.txt
 export ADOPT680_VALUES=$SB/run-values.env ADOPT680_H=$SB/h ADOPT680_G=$SB/gdev ADOPT680_GM=$SB/gmain ADOPT680_STUB=$SB/stub ADOPT680_HOME=$SB/home
 run() {  # $1 = output name, rest = the step

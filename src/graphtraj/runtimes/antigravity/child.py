@@ -38,6 +38,9 @@ def host_settings(preset: Any) -> dict:
         ``antigravity`` mapping (the role's ``model`` names it).
     """
     given = [field for field in UNAPPLIED_FIELDS if getattr(preset, field)]
+    # Nothing would apply native helpers to agy, as for Claude and DSH.
+    if preset.allow_runtime_swarm:
+        given.append('allow_runtime_swarm')
     if preset.worktree_access == 'read':
         given.append('worktree_access: read')
     settings = dict(preset.antigravity or {})
@@ -49,36 +52,34 @@ def host_settings(preset: Any) -> dict:
     return settings
 
 
-def child_driver(preset: Any, cwd: Path) -> Any:
-    """Build graftling's antigravity driver for ``preset`` working in ``cwd``; nothing starts.
+def prepare_role(preset: Any, cwd: Path) -> dict:
+    """Return graftling's prepared launch for ``preset`` working in ``cwd``; nothing starts.
 
-    graftling checks the settings and finds ``agy`` (``invalid-config``,
-    ``runtime-unavailable``).
+    The one check ``graphtraj doctor``, ``create`` and Runner members share:
+    graftling checks both setting parts (unknown keys and wrong values are
+    ``invalid-config``), finds ``agy`` (``runtime-unavailable``) and refuses
+    an effort that contradicts the model id (``invalid-reasoning-effort``).
     """
     from graftling.antigravity import antigravity_child_driver
 
-    return antigravity_child_driver(host_settings(preset), cwd)
+    settings  = host_settings(preset)
+    launch    = {key: settings[key] for key in LAUNCH_SETTINGS if key in settings}
+    driver    = antigravity_child_driver({key: value for key, value in settings.items()
+                                          if key not in LAUNCH_SETTINGS}, cwd)
+    selection = {'model': preset.model, 'reasoning_effort': preset.reasoning_effort}
+    return driver.prepare('antigravity', Caller('graphtraj', None), selection=selection, settings=launch)
 
 
 def launch_request(role: Any, cwd: Path, harness_root: Path) -> dict:
     """Return the frozen ``agy acp`` launch request for one execution of a resolved role.
 
     ``role`` is a :class:`~graphtraj.configuration.role_definitions.ResolvedChildRole`.
-    graftling checks both setting parts (unknown keys and wrong values are
-    ``invalid-config``), switches to exactly the role's model and refuses an
-    effort that contradicts the model id. GraphTraj adds the project root and
-    the role text, which leads a new Session's first prompt.
+    graftling switches to exactly the role's model (:func:`prepare_role`).
+    GraphTraj adds the project root and the role text, which leads a new
+    Session's first prompt.
     """
-    from graftling.antigravity import antigravity_child_driver
-
-    preset    = role.settings
-    settings  = host_settings(preset)
-    launch    = {key: settings[key] for key in LAUNCH_SETTINGS if key in settings}
-    driver    = antigravity_child_driver({key: value for key, value in settings.items()
-                                          if key not in LAUNCH_SETTINGS}, cwd)
-    selection = {'model': preset.model, 'reasoning_effort': preset.reasoning_effort}
-    prepared  = driver.prepare('antigravity', Caller('graphtraj', None), selection=selection, settings=launch)
-    request   = dict(prepared['adapter_request'])
+    preset  = role.settings
+    request = dict(prepare_role(preset, cwd)['adapter_request'])
     request.update(harness_root=str(harness_root),
                    instructions=''.join(part for part in (role.system_instructions, role.instructions) if part))
     if preset.pass_env:

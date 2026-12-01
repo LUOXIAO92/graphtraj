@@ -269,16 +269,26 @@ class AdapterDriver:
         """Bind the project and the host-chosen working directory."""
         self.root = Path(root)
         self.cwd  = Path(cwd)
-        from graftling.antigravity import AntigravityDriver
         from graftling.codex import CodexDriver
-        from graphtraj.runtimes.antigravity.managed_session import AntigravityChildExecution
         from graphtraj.runtimes.codex.managed_session import CodexManagedExecution
 
         self.codex = CodexDriver(execution=CodexManagedExecution, extra_tools=self.child_tools)
-        # Its start and later operations read each Run's own frozen request, so
-        # one driver owns every antigravity execution of this process.
-        self.antigravity = AntigravityDriver({}, execution=AntigravityChildExecution,
-                                             extra_tools=self.child_tools)
+        # Built at the first antigravity child, so other Runtimes never import its graftling names.
+        self._antigravity = None
+
+    @property
+    def antigravity(self) -> Any:
+        """graftling's antigravity driver; one owns every antigravity execution of this driver.
+
+        Its start and later operations read each Run's own frozen request.
+        """
+        if self._antigravity is None:
+            from graftling.antigravity import AntigravityDriver
+            from graphtraj.runtimes.antigravity.managed_session import AntigravityChildExecution
+
+            self._antigravity = AntigravityDriver({}, execution=AntigravityChildExecution,
+                                                  extra_tools=self.child_tools)
+        return self._antigravity
 
     def child_tools(self, run: Run) -> list:
         """Return the tools a Task-free child gets beside ``subagents``: GraphTraj's ``tasks`` entry.

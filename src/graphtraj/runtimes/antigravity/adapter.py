@@ -129,12 +129,18 @@ class AntigravityRuntimeAdapter:
         reports_only: bool = False,
         session_directory: Path | None = None,
     ) -> dict:
-        """Refresh the report assignments; agy cannot be narrowed to reports only."""
+        """Refresh the report assignments; a reports-only resume runs in agy's ``default`` mode.
+
+        agy has no read-only mode. Runner's restriction text tells the member
+        to report only; in ``default`` mode agy asks the parent before each
+        edit and command, so the parent's replies are what holds it to that.
+        """
         if str(worktree) != request['worktree_path']:
             raise RuntimeAdapterError('RUNTIME_REQUEST_INVALID', 'An antigravity resume cannot change workspace.')
+        refreshed = {**copy.deepcopy(dict(request)), 'reports': [str(path) for path in report_files]}
         if reports_only:
-            raise RuntimeAdapterError('RUNTIME_UNSUPPORTED', 'agy has no read-only mode for a reports-only resume.')
-        return {**copy.deepcopy(dict(request)), 'reports': [str(path) for path in report_files]}
+            refreshed['mode'] = 'default'
+        return refreshed
 
     def operation_total(self, trace_file: Path, session: str) -> int:
         """Count the tool calls in the member's Session archive (the project's data root)."""

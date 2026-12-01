@@ -21,6 +21,7 @@ from graphtraj.configuration.project_diagnosis import diagnose_project
 from graphtraj.configuration.project_roles import ProjectRolesError, parse_inline_role
 from graphtraj.interfaces.agents import GraphTrajAgents, swarm_root
 from graphtraj.interfaces.gateway import handle_request
+from graphtraj.interfaces.local_tool import bind
 from test_role_organization import CONFIG
 
 STANDIN = Path(__file__).with_name('agy_acp_standin.py')
@@ -127,7 +128,7 @@ def test_a_role_runs_an_agy_acp_child_with_its_settings(tmp_path: Path, agy: Pat
               if row['method'] == 'session/set_model']
     assert set(modes) == {'plan'} and set(models) == {'claude-sonnet-5-5-medium'}
 
-    # The Session v5 archive in the project's data root, which the desktop's Activity and Usage read.
+    # The child's Session v5 archive in the project's data root, read here directly and with session_read.
     status = agents.operate('status', {'agent': agent}, MAIN).result
     store  = find_session(swarm_root(root), status['session'])
     assert store.header['native']['runtime'] == 'antigravity'
@@ -179,6 +180,7 @@ def test_interrupt_cancels_the_running_turn(tmp_path: Path, agy: Path) -> None:
 
 @pytest.mark.parametrize(('lines', 'expected'), [
     ('    base_url: https://example.invalid/v1\n', 'base_url'),
+    ('    allow_runtime_swarm: true\n', 'allow_runtime_swarm'),
     ('    worktree_access: read\n', 'worktree_access: read'),
     ('    antigravity:\n      sandbox: "yes"\n', 'sandbox must be true or false'),
     ('    antigravity:\n      model: other\n', 'antigravity.model'),
@@ -236,8 +238,9 @@ def test_connections_save_discover_and_run_an_antigravity_model(tmp_path: Path, 
         handle_request(execute('runtime_connections', action='preview', catalog=refused), cwd=root)
 
     revision = handle_request(execute('runtime_connections', action='read'), cwd=root).document['revision']
-    saved = runtime_connections._manage_connections(
-        {'action': 'save', 'catalog': catalog, 'expected_revision': revision}, cwd=root, review=False)
+    # Saved through the public operation with an accepting reviewer, as the desktop does.
+    saved = bind(root, recovery_reviewer=lambda proposal: {'decision': 'accept'})(
+        execute('runtime_connections', action='save', catalog=catalog, expected_revision=revision)).document
     assert saved['applied'] is True
 
     found = handle_request(execute('runtime_connections', action='discover', runtime='agy', provider='google'),

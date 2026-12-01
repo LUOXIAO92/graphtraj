@@ -104,8 +104,10 @@ a wrong key or value fails with `invalid-config`, a missing `agy` with
 (`instructions`, `system_prompt`, `developer_prompt` and GraphTraj's role
 guidance) leads the first prompt of a new Session; a resumed Session already
 holds it. A role field agy cannot apply is refused rather than ignored:
-`worktree_access: read` (agy has no read-only mode, so a reports-only resume is
-refused too), a key or endpoint, or another Runtime's settings.
+`worktree_access: read` (agy has no read-only mode), `allow_runtime_swarm`, a
+key or endpoint, or another Runtime's settings. Task `skills` are refused for an
+antigravity member (agy discovers its own), and `create`'s `tools` and
+`disallowed_tools` are unavailable for an antigravity child.
 
 A [shared connection](../manuals/setup-project/guide.md#share-runtime-connections-across-projects)
 entry with `runtime: antigravity` names models only: it takes no `home`,
@@ -119,8 +121,12 @@ command and every MCP tool call, including these; the direct parent answers
 each one with `requests` and `reply` (`{"optionId": "allow"}` or `"deny"`).
 Runner's interrupt sends `session/cancel` and returns once agy has ended the
 turn; a later `send` resumes the same Session with `session/load`; budget
-stops and retirement work as for other members. The role's `mode`, `sandbox`
-and `add_dirs` apply to that launch only.
+stops and retirement work as for other members. A reports-only resume (after a
+budget stop, a `reports_only` send, or a follow-up to a finished Task) carries
+Runner's report-only restriction and runs in agy's `default` mode, in which agy
+asks the parent before each edit and command: agy itself cannot be made
+read-only, so the parent's replies are what hold the member to reporting. The
+role's `mode`, `sandbox` and `add_dirs` apply to that launch only.
 
 The Session archive records `native.runtime: antigravity` with GraphTraj's
 project, Agent and Task fields. `session_read`, the member tree and, for a Task

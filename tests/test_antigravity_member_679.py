@@ -100,7 +100,7 @@ def test_a_member_submits_its_report_and_result_through_its_own_tasks_tool(
     reported = yaml.safe_load(last_message(root, alias))
     assert reported['alias'] == alias and Path(reported['report']).read_text() == 'Probe report.\n'
 
-    # The channel serves only processes in the member's agy tree: the stand-in's MCP server ran there.
+    # The stand-in agy (the only agy started) ran the member's MCP server, whose calls the hosted CLI served.
     call_log = rows(agy_state, 'calls.jsonl')
     assert all(row['argv'][:2] == ['acp', '--stdio'] for row in call_log)
     assert not [name for row in call_log for name in row['env_names'] if name.upper().startswith('ANTIGRAVITY_')]
@@ -131,6 +131,26 @@ def test_a_member_submits_its_report_and_result_through_its_own_tasks_tool(
     assert len(usage) == 2 and all(fact['runtime'] == 'antigravity' and fact['agent'] == alias for fact in usage)
     assert all(fact['tokens']['input'] == fact['tokens']['input_uncached'] + fact['tokens']['cache_read']
                + fact['tokens']['cache_write'] for fact in usage)
+
+
+def test_a_reports_only_resume_submits_the_report_in_agys_asking_mode(
+    agy_state: Path,
+    managed_project: ManagedProject,
+) -> None:
+    """A reports-only send resumes the member in agy's ``default`` mode, which asks before each edit and command."""
+    root, _, call, _ = managed_project
+    alias = call('launch', document('hello'), timeout=30)['tasks'][0]['alias']
+    observe(call, alias, 'idle', 'completed', timeout=30)
+
+    message = tasks_call('submit_report', name='probe.md', text='Reports-only report.\n')
+    call('subagents', ['send', {'agent': alias, 'message': message, 'reports_only': True}, 'main-a'], timeout=30)
+    allowed(call, alias, 'mcp_graphtraj_tasks')
+    observe(call, alias, 'idle', 'completed', timeout=30)
+    reported = yaml.safe_load(last_message(root, alias))
+    assert Path(reported['report']).read_text() == 'Reports-only report.\n'
+    modes = [row['params']['modeId'] for row in rows(agy_state, 'requests.jsonl')
+             if row['method'] == 'session/set_mode']
+    assert modes == ['default']
 
 
 def test_interrupt_cancels_the_members_turn_and_its_session_continues(

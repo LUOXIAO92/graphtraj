@@ -5,7 +5,7 @@ which graftling does not install; GraphTraj's antigravity child tests use it unc
 
 Run as ``python agy_acp_standin.py --state <directory> [agy arguments]``; tests put a
 wrapper named ``agy`` on PATH. It speaks the Agent Client Protocol (newline JSON-RPC 2.0)
-in the shapes the real ``agy acp`` 1.5.20 answered to the probes in ``tests/agy_acp_probe`` (macOS):
+in the shapes the real ``agy acp`` 1.5.20 answered to the probes in graftling's ``tests/agy_acp_probe`` (macOS):
 initialize without ``mcpCapabilities``; models with the effort in the id plus
 ``configOptions`` (model family, ``thought_level``, mode); ``config_option_update`` after
 a switch; tool calls with ``name``/``args``/``rawInput`` that ask

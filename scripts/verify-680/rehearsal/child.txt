@@ -9,16 +9,16 @@ child: facts in <TMPDIR>/r680v/ev/live/child.json
 CHECK 680 child-driver: PASS (drive680 child ended)
 negative: bare graphtraj-mcp subagents status -> {'answer_error': {'code': 'authority-unavailable', 'message': 'subagents needs a verified caller: a managed Session or a verified native Main Session. This call has neither.'}, 'is_error': True}
 CHECK 680 child-negative: PASS (drive680 negative ended)
-judge 680 child at 2026-12-01T21:02:23+0900 (STAND-IN rehearsal)
-CHECK 680 child-models: PASS (1 models listed by agy; the run-time child model is among them)
-CHECK 680 child-create: PASS (agent agent-b9dd8095468d4eb8a48904546cab5eee first turn completed)
+judge 680 child at 2026-12-01T21:15:49+0900 (STAND-IN rehearsal)
+CHECK 680 child-models: PASS (1 models listed; the run-time child model is among them)
+CHECK 680 child-create: PASS (agent agent-487090c9290c43c1bef7430902b61514 first turn completed)
 CHECK 680 child-first-answer: SKIP-STANDIN ('s.\n\n\nReply with exactly the text ALPHA-680 and nothing else.')
 CHECK 680 child-second-turn: SKIP-STANDIN (completed: ' you replied with in your previous answer, and nothing else.')
 FACT 680 child agy acp starts (argv; env ANTIGRAVITY_* names): [(['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], [])]
 CHECK 680 child-multi-turn-load: PASS (session/new 1, session/load 4 across 5 agy acp processes)
-CHECK 680 child-model-selected: PASS (set_model ['gemini-4-neon-low'], session/new currentModelId ['gemini-4-neon-high'])
+CHECK 680 child-model-selected: PASS (set_model to the run-time child model: True; session/new current model already it: False)
 CHECK 680 child-antigravity-env-stripped: PASS (the driver ran with canary ANTIGRAVITY_LS_ADDRESS and ANTIGRAVITY_CSRF_TOKEN; no agy acp child start names any ANTIGRAVITY_* variable)
-CHECK 680 child-native-request-reply: PASS (request {"sessionUpdate": "tool_call", "toolCallId": "call_1554640583429212761", "name": "mcp_graphtraj_subagents", "args": {"action": "execute", "feature": "status", "arguments": {}}, "kind": "other", "title; reply {"agent": "agent-b9dd8095468d4eb8a48904546cab5eee", "name": "agent-b9dd8095468d4eb8a48904546cab5eee", "runtime": "antigravity", "preset": null, "configuration":)
+CHECK 680 child-native-request-reply: PASS (request {"sessionUpdate": "tool_call", "toolCallId": "call_8239611414376931700", "name": "mcp_graphtraj_subagents", "args": {"action": "execute", "feature": "status", "arguments": {}}, "kind": "other", "title; reply {"agent": "agent-487090c9290c43c1bef7430902b61514", "name": "agent-487090c9290c43c1bef7430902b61514", "runtime": "antigravity", "preset": null, "configuration":)
 FACT 680 child tool turn answer: '{"action": "status", "agent": null, "session": null, "execution": null, "message": null, "result": {"agents": []}}'
 CHECK 680 child-mcp-own-channel: PASS (the child called subagents status on its own graphtraj server (a managed caller found by kernel PID ancestry) without an authority error)
 CHECK 680 child-mcp-negative-control: PASS (the same call through a bare graphtraj-mcp: {'code': 'authority-unavailable', 'message': 'subagents needs a verified caller: a managed Session or a verified native Main Session. This call has neither.'})

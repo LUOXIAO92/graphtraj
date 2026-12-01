@@ -5,9 +5,11 @@
 # TCOMMIT (this Worktree's HEAD: 683 + 681 + 679). Specs: docs/specs/antigravity-acp-subagent-runtime.md,
 # docs/specs/main-session-entry-and-finish-check.md (Antigravity Main completion check, acceptance item 2).
 # Run one step at a time:  zsh <this file> <STEP>        ONE ordered list (README.md has the details):
-#   preflight -> setup -> headless -> child -> cross -> user1 (USER) -> replay -> user2 (USER) -> judge -> cleanup
+#   values (once) -> preflight -> setup -> headless -> child -> cross -> user1 (USER) -> replay -> user2 (USER) -> judge -> cleanup
 # Every step prints its CHECK/FACT lines, its VERDICT and LAST a ready-to-paste next command.
-# RUN-TIME VALUES (never committed; Main gives them in its own shell, the same for every step):
+# RUN-TIME VALUES (never committed). Main gives them ONCE on the `values` step's command line; that step writes them
+# to the untracked file <Harness>/tmp/680/run-values.env (mode 600, outside Git), which every later step (and
+# scripts/adopt-680) reads when the variable is not exported (an exported variable wins). No step prints a value:
 #   V680_AGY           the real agy program (default: `whence -p agy`, outside ROOT/bin)
 #   V680_CHILD_MODEL   the model id the antigravity child runs (one of `agy acp`'s models)
 #   V680_CHECK_MODEL   the lightweight checker model id written into the isolated project's local host config
@@ -44,7 +46,13 @@ EV=${V680_EVIDENCE:-$SD/evidence}/live
 MARK=.made-by-verify-680
 ROLE=agy680
 PROXY=$ROOT/bin/agy
-CHILD=${V680_CHILD_MODEL:-} CHECK=${V680_CHECK_MODEL:-} LEVEL=${V680_CHECK_LEVEL:-}
+VALS=${V680_VALUES:-$H/tmp/680/run-values.env}      # untracked run-time values (rehearsal: V680_VALUES)
+VALUE_NAMES=(V680_CHILD_MODEL V680_CHECK_MODEL V680_CHECK_LEVEL V680_AGY)
+# Read NAME=value lines for the four names only (never sourced); RV_<name> holds the file's value.
+read_values() { local line k; [[ -f $VALS ]] || return 0; while IFS= read -r line; do k=${line%%=*}; (( ${VALUE_NAMES[(Ie)$k]} )) && typeset -g "RV_$k=${line#*=}"; done < $VALS; }
+read_values
+CHILD=${V680_CHILD_MODEL:-${RV_V680_CHILD_MODEL:-}} CHECK=${V680_CHECK_MODEL:-${RV_V680_CHECK_MODEL:-}} LEVEL=${V680_CHECK_LEVEL:-${RV_V680_CHECK_LEVEL:-}}
+AGYV=${V680_AGY:-${RV_V680_AGY:-}}
 STANDIN=${V680_STANDIN:-}
 [[ -n $STANDIN ]] && path=(${path:#$HOME/.local/bin} ) && path=(${(@)path:#/opt/homebrew/bin}) && path=(${(@)path:#/usr/local/bin}) && { local d; for d in $path; do [[ -x $d/agy ]] && path=(${(@)path:#$d}); done; }
 JUDGE_FLAGS=(); [[ -n $STANDIN ]] && JUDGE_FLAGS=(--standin)
@@ -67,7 +75,7 @@ ours() { [[ ! -e $1 || -f $1/$MARK ]]; }
 mark() { mkdir -p $1 && print -r -- "made by scripts/verify-680/steps.zsh at $(date '+%Y-%m-%dT%H:%M:%S%z')" > $1/$MARK; }
 real_agy() {
   [[ -n $STANDIN ]] && { print -r -- $ROOT/standin/agy; return; }
-  local a=${V680_AGY:-}; [[ -n $a ]] || a=$(whence -pa agy | grep -v -F -- "$ROOT/bin/" | head -1)
+  local a=$AGYV; [[ -n $a ]] || a=$(whence -pa agy | grep -v -F -- "$ROOT/bin/" | head -1)
   print -r -- $a
 }
 stray() {
@@ -80,7 +88,7 @@ stray() {
 }
 need_models() {
   [[ -n $CHILD && -n $CHECK && -n $LEVEL ]] && return 0
-  print -r -- "STOP: set V680_CHILD_MODEL, V680_CHECK_MODEL and V680_CHECK_LEVEL in this shell first (run-time values, never committed)"; exit 2
+  print -r -- "STOP: no V680_CHILD_MODEL, V680_CHECK_MODEL and V680_CHECK_LEVEL in the environment or $VALS: run the values step first"; exit 2
 }
 cred_guard
 proxy_guard() {  # nothing starts agy unless the step environment resolves agy to the recording proxy
@@ -101,13 +109,26 @@ preflight() {
   if [[ -n $STANDIN ]]; then print -r -- "  agy: the ACP stand-in (rehearsal), made by setup"
   else [[ -n $a && -x $a && $a != $PROXY ]]; ck $? preflight-agy "real agy: ${a:-not found} (path only; not executed here)"; fi
   print -r -- "  claude on PATH (lookup only): $(whence -p ${V680_CLAUDE:-claude} || print -r -- 'not found')"
-  [[ -n $CHILD && -n $CHECK && -n $LEVEL ]]; ck $? preflight-run-time-values "V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL set in this shell (values not printed)"
+  local held=() n; for n in $VALUE_NAMES; do [[ -n ${(P)${:-RV_$n}:-} ]] && held+=$n; done
+  print -r -- "  values file $VALS: $([[ -f $VALS ]] && print -r -- "present, mode $(stat -f %Lp $VALS), names: ${held[*]:-none}" || print absent)"
+  [[ ! -f $VALS || $(stat -f %Lp $VALS) == 600 ]]; ck $? preflight-values-mode "the values file, when present, is mode 600"
+  [[ -n $CHILD && -n $CHECK && -n $LEVEL ]]; ck $? preflight-run-time-values "V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL resolved from the environment or the values file (values not printed)"
   local v; for v in $ROOT $P $PE; do ours $v; ck $? preflight-target "$v $([[ -e $v ]] && print 'exists, made by this script' || print absent)"; done
   for v in $P $PE; do found=$(stray $v); [[ -z $found ]]; ck $? preflight-isolated "$v: ancestors hold ${found:-none of .agents AGENTS.md GEMINI.md .git .graphtraj .claude}"; done
   [[ ! -e $P/.graphtraj/antigravity-host/live/channel.json ]]; ck $? preflight-no-live-host "no agy session live in $P"
 }
 
 case $STEP in
+values)
+  say "values (Main, once). Dialog: none. Writes the given run-time values to $VALS (mode 600, outside Git). Prints only the names."
+  local n given=(); for n in $VALUE_NAMES; do [[ -n ${(P)n:-} ]] && given+=$n; done
+  [[ -n ${V680_CHILD_MODEL:-} && -n ${V680_CHECK_MODEL:-} && -n ${V680_CHECK_LEVEL:-} ]]; ck $? values-given "names given on this command line: ${given[*]:-none} (V680_AGY optional)"
+  for n in $given; do [[ ${(P)n} != *[$'\n'=]* ]] || { ck 1 values-shape "$n holds a newline or '='"; }; done
+  if (( OK )); then
+    mkdir -p ${VALS:h} && (umask 077; for n in $given; do print -r -- "$n=${(P)n}"; done > $VALS.new) && chmod 600 $VALS.new && mv -f $VALS.new $VALS
+    ck $? values-written "$VALS written, mode $(stat -f %Lp $VALS 2>/dev/null), names: ${given[*]}"
+  fi
+  verdict values "zsh $THIS preflight" "fix the FAIL lines; nothing written" ;;
 preflight)
   preflight
   verdict preflight "zsh $THIS setup" "fix the FAIL lines, then: zsh $THIS preflight" ;;
@@ -220,7 +241,7 @@ child)
   mkdir -p $EV
   (cd $P && clean ${STANDIN:+V680_STANDIN=1} $PY -I $SD/drive680.py child $P $EV/child.json $CHILD); ck $? child-driver "drive680 child ended"
   (cd $P && clean $PY -I $SD/drive680.py negative $P $EV/negative.json); ck $? child-negative "drive680 negative ended"
-  clean $PY -I $SD/judge680.py child $EV $P $JUDGE_FLAGS | tee $EV/judge-child.txt
+  clean V680_CHILD_MODEL=$CHILD $PY -I $SD/judge680.py child $EV $P $JUDGE_FLAGS | tee $EV/judge-child.txt
   grep -q '^RESULT child PASS' $EV/judge-child.txt; ck $? child-judged "RESULT child (judge680.py)"
   verdict child "zsh $THIS cross" "report this output to the team" ;;
 
@@ -284,7 +305,7 @@ EOF
 judge)
   say "judge (Main, agy exited). Dialog: none. Network: none."
   (cd $P && clean $PY -I $SD/drive680.py paused $P $EV $(cat $EV/user2.since 2>/dev/null || print 0)); ck $? judge-paused-facts "drive680 paused"
-  clean $PY -I $SD/judge680.py all $EV $P $PE $JUDGE_FLAGS | tee $EV/judge-all.txt
+  clean V680_CHILD_MODEL=$CHILD $PY -I $SD/judge680.py all $EV $P $PE $JUDGE_FLAGS | tee $EV/judge-all.txt
   grep -q '^RESULT all PASS' $EV/judge-all.txt; ck $? judge-all "RESULT all (judge680.py); evidence in $EV"
   verdict judge "zsh $THIS cleanup    (after the team archived $EV)" "report this output to the team" ;;
 
@@ -293,5 +314,5 @@ cleanup)
   for v in $ROOT $P $PE; do if [[ -f $v/$MARK ]]; then rm -rf $v; ck $? cleanup "$v removed"; else print -r -- "  $v: no mark, left alone"; fi; done
   verdict cleanup "none: report the judge output and $EV to the team" "report this output to the team" ;;
 
-*) print -r -- "usage: zsh $THIS preflight|setup|headless|child|cross|user1|replay|user2|judge|cleanup"; exit 2 ;;
+*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|cross|user1|replay|user2|judge|cleanup"; exit 2 ;;
 esac

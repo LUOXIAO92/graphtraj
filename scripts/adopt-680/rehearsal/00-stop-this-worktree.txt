@@ -8,7 +8,7 @@ CHECK 680 00 graftling main is an ancestor of dev (main can fast-forward): PASS
 CHECK 680 00 graftling main checkout <TMPDIR>/r680a/gmain on main, clean: PASS
 CHECK 680 00 no tag v0.14.0 yet: PASS
   graftling __version__ on dev: __version__ = "0.13.1"
-CHECK 680 00 GraphTraj TARGET d24286895aa298156589da9c85e9b8f4cd88ce57 (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
+CHECK 680 00 GraphTraj TARGET a4a766d2b359507712e6409cf3870952d7ecd406 (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
 CHECK 680 00 this Worktree clean: FAIL
   src/ changed since d2428689: 0 files; pyproject.toml changed: no
 graftling requirement <0.14,>=0.13.0: admits 0.14.0: False; excludes the published 0.13.1: False

@@ -1,3 +1,4 @@
+  checker values from <TMPDIR>/r680a/run-values.env (mode 600) (not printed)
 
 ### P Main, scratch only (production and ~/.gemini/config are only read). Dialog: none.
 CHECK 680 P scratch venv with both wheels: PASS
@@ -27,8 +28,8 @@ CHANGED   .graphtraj/antigravity-host/config.json
     ---
     >   "channel_file": "<TMPDIR>/r680a/h/.graphtraj/antigravity-host/live/channel.json",
     >   "checker": {
-    >     "model": "standin-check-low",
-    >     "reasoning_effort": "low"
+    >     "model": "<run-time value>",
+    >     "reasoning_effort": "<run-time value>"
     >   }
 CHANGED   .graphtraj/config.yml
     10a11,13

@@ -56,7 +56,11 @@ cp -Rp $SITE/(click|PyYAML|pyyaml|websockets)-*.dist-info(N) $SB/h/.venv-runtime
 (cd $SB/h && q $SB/h/.venv-runtime/bin/python -m graphtraj.runtimes.antigravity.host configuration --project $SB/h --write --gemini-config-dir $SB/home/.gemini/config > $SB/fake-ag.txt 2>&1)
 print -r -- "fake production: $(q $SB/h/.venv-runtime/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "graftling", m.version("graftling"))') (GraphTraj ${PROD[1,8]}) | files: $(cd $SB/h && find .agents .graphtraj -type f -maxdepth 4 | sort | tr '\n' ' ') | scratch ~/.gemini/config: $(cd $SB/home/.gemini/config && find . -type f | sort | tr '\n' ' ')" | scrub | tee $OUT/fake-production.txt
 
-export ADOPT680_CHECK_MODEL=standin-check-low ADOPT680_CHECK_LEVEL=low ADOPT680_H=$SB/h ADOPT680_G=$SB/gdev ADOPT680_GM=$SB/gmain ADOPT680_STUB=$SB/stub ADOPT680_HOME=$SB/home
+# Correction 1: the checker values come from the untracked values file verify-680's values step writes (given only on
+# that command line), not from exported variables; distinct strings, grepped at the end.
+VALUES=(gemini-4-neon-medium standin-check-r680x lvl-r680x)
+V680_VALUES=$SB/run-values.env V680_CHILD_MODEL=$VALUES[1] V680_CHECK_MODEL=$VALUES[2] V680_CHECK_LEVEL=$VALUES[3] zsh $SD/../verify-680/steps.zsh values 2>&1 | scrub > $OUT/values.txt
+export ADOPT680_VALUES=$SB/run-values.env ADOPT680_H=$SB/h ADOPT680_G=$SB/gdev ADOPT680_GM=$SB/gmain ADOPT680_STUB=$SB/stub ADOPT680_HOME=$SB/home
 run() {  # $1 = output name, rest = the step
   local name=$1; shift
   print | zsh $SD/steps.zsh "$@" > $SB/$name.txt 2>&1; print -r -- "EXIT $?" >> $SB/$name.txt
@@ -92,3 +96,5 @@ run done done $V
 run I-stop-backup-present I $V
 run R R
 print -r -- "after R: $(q $SB/h/.venv-runtime/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "graftling", m.version("graftling"))'); config task_graph lines: $(grep -c task_graph $SB/h/.graphtraj/config.yml $SB/h/.graphtraj/core/config.yml 2>/dev/null | tr '\n' ' '); register_agentapi.py present: $([[ -e $SB/h/.agents/plugins/graphtraj/register_agentapi.py ]] && print yes || print no); scratch ~/.gemini/config: $(cd $SB/home/.gemini/config && find . -type f | sort | tr '\n' ' ') config.json: $(cat $SB/home/.gemini/config/config.json | tr -d '\n ')" | scrub | tee $OUT/after-R.txt
+$CONDA -I -c 'import json, sys; c = json.load(open(sys.argv[1])).get("checker", {}); print("after done, before R: production checker override equals the values file:", c == {"model": sys.argv[2], "reasoning_effort": sys.argv[3]})' $SB/h/tmp/680/predict/harness/.graphtraj/antigravity-host/config.json $VALUES[2] $VALUES[3] | tee -a $OUT/values-grep.txt
+print -r -- "value strings in rehearsal/: $(grep -rlF -e $VALUES[1] -e $VALUES[2] -e $VALUES[3] $OUT | wc -l | tr -d ' ') files" | tee -a $OUT/values-grep.txt

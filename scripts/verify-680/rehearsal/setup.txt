@@ -4,11 +4,13 @@ Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance
 CHECK 680 preflight-zsh: PASS (launched through zsh 5.9)
 CHECK 680 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 680 preflight-graftling: PASS (graftling 866e848d: antigravity child: public consumer hooks (682))
-CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD d2428689 contains d2428689 (683 + 681 + 679))
+CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD a4a766d2 contains d2428689 (683 + 681 + 679))
 CHECK 680 preflight-clean: PASS (src/ and pyproject.toml clean (the wheel is the commit))
   agy: the ACP stand-in (rehearsal), made by setup
   claude on PATH (lookup only): <TMPDIR>/r680v/bin/claude
-CHECK 680 preflight-run-time-values: PASS (V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL set in this shell (values not printed))
+  values file <TMPDIR>/r680v/run-values.env: present, mode 600, names: V680_CHILD_MODEL V680_CHECK_MODEL V680_CHECK_LEVEL
+CHECK 680 preflight-values-mode: PASS (the values file, when present, is mode 600)
+CHECK 680 preflight-run-time-values: PASS (V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL resolved from the environment or the values file (values not printed))
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/root absent)
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680 absent)
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680-empty absent)
@@ -17,18 +19,18 @@ CHECK 680 preflight-isolated: PASS (<TMPDIR>/r680v/graphtraj-680-empty: ancestor
 CHECK 680 preflight-no-live-host: PASS (no agy session live in <TMPDIR>/r680v/graphtraj-680)
 
 ### setup (Main). Dialog: none. Network: Claude (one claude -p probe). ~2 min.
-<Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh:120: no matches found: <TMPDIR>/r680v/root/src-*
-CHECK 680 setup-sources: PASS (git archive graftling 866e848d and GraphTraj d24286895aa298156589da9c85e9b8f4cd88ce57)
+<Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh:141: no matches found: <TMPDIR>/r680v/root/src-*
+CHECK 680 setup-sources: PASS (git archive graftling 866e848d and GraphTraj a4a766d2b359507712e6409cf3870952d7ecd406)
 CHECK 680 setup-wheels: PASS (graphtraj-0.1.0-py3-none-any.whl)
 venv: 0.13.1 <TMPDIR>/r680v/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py
 CHECK 680 setup-venv: PASS (both wheels installed; click/yaml/websockets copied from production's venv (offline))
 CHECK 680 setup-proxy: PASS (agy resolves to the recording proxy <TMPDIR>/r680v/root/bin/agy in the step environment)
-CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680: Create dev from 0e01edb80b56475103ac1c398450a17fa8c5efe7? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680: Create dev from ecd5dd82dfca818e81e9ae887ce0968933e08ce5? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
 CHECK 680 setup-antigravity-host: PASS (graphtraj-680: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
 CHECK 680 setup-checker-override: PASS (graphtraj-680: local checker override written (model and thinking level from the run-time values))
 CHECK 680 setup-override-kept: PASS (graphtraj-680: a second configuration --write keeps the checker override)
 CHECK 680 setup-stop-hook: PASS (graphtraj-680: hooks.json names the Stop hook)
-CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680-empty: Create dev from fd8998cfca2dd8dd038c8b00ba2e090744f7097f? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680-empty: Create dev from 373336e23cc14c99508f648c2fbaab0d7b93e7f3? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
 CHECK 680 setup-antigravity-host: PASS (graphtraj-680-empty: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
 CHECK 680 setup-checker-override: PASS (graphtraj-680-empty: local checker override written (model and thinking level from the run-time values))
 CHECK 680 setup-override-kept: PASS (graphtraj-680-empty: a second configuration --write keeps the checker override)

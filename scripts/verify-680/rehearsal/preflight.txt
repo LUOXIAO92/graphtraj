@@ -4,11 +4,13 @@ Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance
 CHECK 680 preflight-zsh: PASS (launched through zsh 5.9)
 CHECK 680 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 680 preflight-graftling: PASS (graftling 866e848d: antigravity child: public consumer hooks (682))
-CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD d2428689 contains d2428689 (683 + 681 + 679))
+CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD a4a766d2 contains d2428689 (683 + 681 + 679))
 CHECK 680 preflight-clean: PASS (src/ and pyproject.toml clean (the wheel is the commit))
   agy: the ACP stand-in (rehearsal), made by setup
   claude on PATH (lookup only): <TMPDIR>/r680v/bin/claude
-CHECK 680 preflight-run-time-values: PASS (V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL set in this shell (values not printed))
+  values file <TMPDIR>/r680v/run-values.env: present, mode 600, names: V680_CHILD_MODEL V680_CHECK_MODEL V680_CHECK_LEVEL
+CHECK 680 preflight-values-mode: PASS (the values file, when present, is mode 600)
+CHECK 680 preflight-run-time-values: PASS (V680_CHILD_MODEL, V680_CHECK_MODEL, V680_CHECK_LEVEL resolved from the environment or the values file (values not printed))
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/root absent)
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680 absent)
 CHECK 680 preflight-target: PASS (<TMPDIR>/r680v/graphtraj-680-empty absent)

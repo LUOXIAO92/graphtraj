@@ -64,10 +64,11 @@ def child(project: Path, facts_file: Path, model: str) -> int:
     os.environ['ANTIGRAVITY_CSRF_TOKEN'] = 'canary-680'
     main = Binding(Caller('graphtraj-gateway', None, 'probe680-main', 'codex'))
     agents = GraphTrajAgents(project)
-    facts: dict = {'model': model, 'turns': TURNS, 'steps': []}
+    facts: dict = {'turns': TURNS, 'steps': []}
 
-    def save():
-        facts_file.write_text(json.dumps(facts, indent=1, ensure_ascii=False, default=str), encoding='utf-8')
+    def save():  # the run-time model id never reaches the evidence: masked as <V680_CHILD_MODEL>
+        text = json.dumps(facts, indent=1, ensure_ascii=False, default=str).replace(model, '<V680_CHILD_MODEL>')
+        facts_file.write_text(text, encoding='utf-8')
 
     def op(action, arguments):
         try:
@@ -93,7 +94,8 @@ def child(project: Path, facts_file: Path, model: str) -> int:
         return (final or {}).get('last_result') or {}
 
     listed = op('models', {'runtime': 'antigravity'})
-    facts['models'] = [item.get('id') for item in listed.get('models', [])]
+    ids = [item.get('id') for item in listed.get('models', [])]
+    facts['models_listed'], facts['child_model_listed'] = len(ids), model in ids
     created = op('create', {'runtime': 'antigravity', 'configuration': ROLE, 'instruction': TURNS['first']})
     agent = created.get('agent')
     facts['agent'] = agent

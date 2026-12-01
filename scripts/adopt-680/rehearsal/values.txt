@@ -1,0 +1,8 @@
+
+### values (Main, once). Dialog: none. Writes the given run-time values to <TMPDIR>/r680a/run-values.env (mode 600, outside Git). Prints only the names.
+CHECK 680 values-given: PASS (names given on this command line: V680_CHILD_MODEL V680_CHECK_MODEL V680_CHECK_LEVEL (V680_AGY optional))
+CHECK 680 values-written: PASS (<TMPDIR>/r680a/run-values.env written, mode 600, names: V680_CHILD_MODEL V680_CHECK_MODEL V680_CHECK_LEVEL)
+
+VERDICT 680 values: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh preflight

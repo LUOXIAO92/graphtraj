@@ -1,3 +1,4 @@
+  checker values from <TMPDIR>/r680a/run-values.env (mode 600) (not printed)
 
 ### done Main, read only. Dialog: none.
 CHECK 680 done production: graphtraj 0.1.0 | graftling 0.14.0: PASS
@@ -20,7 +21,7 @@ EQUAL     .agents/plugins/graphtraj/hooks.json (predicted sha256 8b0d57a83726059
 EQUAL     .agents/plugins/graphtraj/mcp_config.json (predicted sha256 3376a4b2d7eb968f...)
 EQUAL     .agents/plugins/graphtraj/plugin.json (predicted sha256 e81aeed5a9273abd...)
 EQUAL     .agents/plugins/graphtraj/register_agentapi.py (predicted sha256 ede3e756456ed936...)
-EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 91f1350017546ed6...)
+EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 4fb74e29a2b89199...)
 EQUAL     .graphtraj/config.yml (predicted sha256 a4aaf36436af4010...)
 EQUAL     config.json (predicted sha256 0260a2b507b5c3d3...)
 EQUAL     sidecars/graphtraj-64108faaf983eebc/sidecar.json (predicted sha256 1ac7b6ce1d746d2d...)

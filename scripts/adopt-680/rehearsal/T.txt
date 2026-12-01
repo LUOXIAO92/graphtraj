@@ -1,14 +1,14 @@
 
 ### T Main, Runtime background command; waits for every shard. Full suite of TARGET with the v0.14.0 wheel, pytest temp under TMPDIR=<TMPDIR> (outside the Harness). Dialog: none. Network: none.
 CHECK 680 T pytest temp under TMPDIR <TMPDIR>, outside the Harness: PASS
-candidate: d3442ef7aeeb349ec9377269fe3e05a46505fd04 (this Worktree, clean at TARGET; editable install)
-graftling wheel sha256 5c588c1fd6af4c53a5159473d74e793324c8a570637790e0322c4c92c88007d2 (v0.14.0)
-pytest temp root: <TMPDIR>/adopt-680-T-20261201T210752 (outside the Harness)
+candidate: 85ff04c74e9b6dbf393e9a8264578dfe61fb36bd (this Worktree, clean at TARGET; editable install)
+graftling wheel sha256 2dd8833744af486e767a1a2926bc710d524dd479b516c305b8a62e64d3cffb98 (v0.14.0)
+pytest temp root: <TMPDIR>/adopt-680-T-20261201T211628 (outside the Harness)
 launch environment: HOME USER PATH TERM TMPDIR LANG only
 test interpreter: graftling 0.14.0 | graphtraj <TMPDIR>/r680a/gt/src/graphtraj/__init__.py | pytest 9.1.1
 REHEARSAL: extra pytest args: -k slices or stop_check
-21:07:55 started (1 shards; this process waits for them)
-21:08:18 ended: 44 passed, 3882 deselected logs: <TMPDIR>/r680a/h/tmp/680/suite-d3442ef7aeeb/shards exit=0
+21:16:31 started (1 shards; this process waits for them)
+21:16:54 ended: 44 passed, 3882 deselected logs: <TMPDIR>/r680a/h/tmp/680/suite-85ff04c74e9b/shards exit=0
 Task 516's current definition (its task.yml current_definition): definitions/20261125T162952.084209+0900.md
 totals: ['44 passed, 3882 deselected']; ['exit=0']
 516 known file: 20261125T162952.084209+0900.md; failed ids 0, NEW 0, ABNORMAL 0

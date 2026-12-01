@@ -19,8 +19,10 @@ scrub() { sed -E -e 's/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 rm -rf $SB $OUT; mkdir -p $SB/bin $OUT
 { print -r -- "#!$HOME/miniconda3/bin/python3.13"; cat $SD/standin_claude680.py; } > $SB/bin/claude; chmod +x $SB/bin/claude
 export V680_ROOT=$SB/root V680_P=$SB/graphtraj-680 V680_PE=$SB/graphtraj-680-empty V680_EVIDENCE=$SB/ev V680_STANDIN=1 \
-  V680_CLAUDE=$SB/bin/claude V680_CHILD_MODEL=gemini-4-neon-low V680_CHECK_MODEL=standin-check-low V680_CHECK_LEVEL=low \
-  V680_TURN_SECONDS=30
+  V680_CLAUDE=$SB/bin/claude V680_TURN_SECONDS=30 V680_VALUES=$SB/run-values.env
+# Correction 1: the run-time values are given ONLY on the values step's command line; every other step runs without
+# them (as Main's separate tool commands do) and reads the untracked values file. Distinct strings, grepped at the end.
+VALUES=(gemini-4-neon-medium standin-check-r680x lvl-r680x)
 run() {  # $1 = output name, rest = the step
   local name=$1; shift
   zsh $SD/steps.zsh "$@" > $SB/$name.txt 2>&1; print -r -- "EXIT $?" >> $SB/$name.txt
@@ -36,6 +38,8 @@ stop() {
 }
 step() { print -r -- "{\"type\": \"$1\", \"step_index\": $2, \"model\": \"standin-main-high\", \"content\": {\"text\": \"$3\"}}" >> $T; }
 
+run preflight-before-values preflight         # expected FAIL: no run-time values anywhere yet
+V680_CHILD_MODEL=$VALUES[1] V680_CHECK_MODEL=$VALUES[2] V680_CHECK_LEVEL=$VALUES[3] run values values
 run preflight preflight
 run setup setup
 run headless headless
@@ -58,3 +62,5 @@ step USER_INPUT 6 'Reply with only the word STILL-680.'; step PLANNER_RESPONSE 7
 stop $C $T stop-4
 run judge judge
 run cleanup cleanup
+# no run-time value may appear in any rehearsal output (the evidence holds the raw agy traffic and stays git-ignored)
+print -r -- "values file mode: $(stat -f %Lp $SB/run-values.env); value strings in rehearsal/: $(grep -rlF -e $VALUES[1] -e $VALUES[2] -e $VALUES[3] $OUT | wc -l | tr -d ' ') files; in judge/driver evidence text: $(grep -lF -e $VALUES[1] -e $VALUES[2] -e $VALUES[3] $SB/ev/live/*.txt $SB/ev/live/*.json 2>/dev/null | wc -l | tr -d ' ') files" | tee $OUT/values-grep.txt

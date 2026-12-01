@@ -7,7 +7,7 @@ Under test: graftling dev `866e848d` (678 + 682) and GraphTraj at this Worktree'
 - `docs/specs/antigravity-acp-subagent-runtime.md`
 - `docs/specs/main-session-entry-and-finish-check.md` (the Antigravity Main completion check, acceptance item 2)
 
-Some values are given at run time and are never committed. Main sets them in the shell that runs every step:
+Some values are given at run time and are never committed:
 
 | Variable | Meaning |
 | --- | --- |
@@ -16,11 +16,26 @@ Some values are given at run time and are never committed. Main sets them in the
 | `V680_CHECK_MODEL` | The lightweight checker's model id. |
 | `V680_CHECK_LEVEL` | The lightweight checker's thinking level. |
 
+Main runs each step as a separate command, so exported variables do not carry from one step to the next. Main
+therefore gives the values once, on the `values` step's own command line:
+
+```
+V680_CHILD_MODEL=.. V680_CHECK_MODEL=.. V680_CHECK_LEVEL=.. [V680_AGY=..] zsh scripts/verify-680/steps.zsh values
+```
+
+That step writes them to `<Harness>/tmp/680/run-values.env`. The file is untracked, outside Git and mode 600.
+Every later step reads it when the variable is not exported; an exported variable still wins. The file is read
+as `NAME=value` lines for these four names only and is never sourced. `scripts/adopt-680` reads its checker
+values from the same file. No step prints a value: preflight reports only the file's presence, its mode and the
+names it holds. The child model reaches the judge through its environment, and `drive680` masks it in
+`child.json` as `<V680_CHILD_MODEL>`.
+
 ## Order (`zsh scripts/verify-680/steps.zsh <step>`)
 
 | # | Step | Who | Native dialog | What proves it |
 | --- | --- | --- | --- | --- |
-| 1 | `preflight` | Main | none | Checks zsh, TMPDIR outside the Harness, the commits, that the real agy exists (not run), the run-time values, and that the targets are absent and isolated. |
+| 0 | `values` | Main, once | none | Writes the run-time values file and prints only the names. |
+| 1 | `preflight` | Main | none | Checks zsh, TMPDIR outside the Harness, the commits, that the real agy exists (not run), the run-time values (the values file: present, mode 600, its names), and that the targets are absent and isolated. |
 | 2 | `setup` | Main | none | Builds the venv. Sets up `/tmp/graphtraj-680` (probe Task 1 `ready`) and `/tmp/graphtraj-680-empty` (no Task): `graphtraj setup`, role `agy680` (runtime antigravity, the child model), Antigravity `configuration --write --no-sidecar` (Stop hook in `hooks.json`), the local checker override, a second `--write` keeping it, then doctor. A `claude -p` probe checks the reply word, the model and `apiKeySource none`. |
 | 3 | `headless` | Main | none expected | Captures `agy --help`. If it offers `-p/--print/--prompt`, runs one one-line model/login prompt in the empty project. FACT: does the headless entry fire the Stop hook. CHECK: zero paid checker launches there. |
 | 4 | `child` | Main | none (the driver answers the child's permission request as its parent) | `drive680.py child` and `negative`, then `judge680.py child`. |
@@ -89,6 +104,10 @@ Stop hook starts, runs through the recording proxy.
 agy-starting step STOPs unless agy resolves to the proxy. The two user sessions are simulated: agy-shaped
 transcripts and Stop events go to the installed hook command, and the pause is recorded with the product's
 `bind_session`.
+
+The values are given only on the `values` command line. Every other step runs without them and reads the
+values file. `preflight-before-values` shows the FAIL when no values exist. `values-grep.txt` shows that no value
+string appears in any rehearsal output or in the judge and driver evidence text.
 
 Expected rehearsal results:
 

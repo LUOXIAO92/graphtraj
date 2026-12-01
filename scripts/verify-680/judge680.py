@@ -7,6 +7,7 @@ the host configuration) and the Main transcript the Stop events name. Prints FAC
 SKIP-STANDIN instead of judging them; protocol checks stay. Parts: child, cross, stop, all.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -60,11 +61,11 @@ def answer_to(log: list, identity) -> dict:
 
 def child(evidence: Path, project: Path) -> None:
     facts = json.loads((evidence / 'child.json').read_text(encoding='utf-8'))
-    model = facts['model']
+    model = os.environ['V680_CHILD_MODEL']   # given by steps.zsh through the environment; never printed
     message = lambda key: str((facts.get(key) or {}).get('last_message') or '')
     outcome = lambda key: (facts.get(key) or {}).get('outcome')
-    check('child-models', model in facts.get('models', []), f'{len(facts.get("models", []))} models listed by agy; '
-          f'the run-time child model {"is" if model in facts.get("models", []) else "is NOT"} among them')
+    check('child-models', facts.get('child_model_listed') is True, f'{facts.get("models_listed")} models listed; '
+          f'the run-time child model {"is" if facts.get("child_model_listed") else "is NOT"} among them')
     check('child-create', bool(facts.get('agent')) and outcome('first') == 'completed', f'agent {facts.get("agent")} '
           f'first turn {outcome("first")}')
     check('child-first-answer', 'ALPHA-680' in message('first'), repr(message('first')[-60:]), model_answer=True)
@@ -81,8 +82,8 @@ def child(evidence: Path, project: Path) -> None:
               'session/set_model')]
     current = [(answer_to(acp_log(evidence, row['pid']), msg['id']).get('result') or {}).get('models', {})
                .get('currentModelId') for row in acps for msg in requests_of(acp_log(evidence, row['pid']), 'session/new')]
-    check('child-model-selected', model in models or model in current, f'set_model {sorted(set(map(str, models)))}, '
-          f'session/new currentModelId {sorted(set(map(str, current)))}')
+    check('child-model-selected', model in models or model in current, f'set_model to the run-time child model: '
+          f'{model in models}; session/new current model already it: {model in current}')
     stripped = all(not [n for n in row['env_names'] if n.startswith('ANTIGRAVITY_')] for row in acps)
     check('child-antigravity-env-stripped', bool(acps) and stripped, 'the driver ran with canary ANTIGRAVITY_LS_ADDRESS '
           'and ANTIGRAVITY_CSRF_TOKEN; no agy acp child start names any ANTIGRAVITY_* variable')
@@ -143,8 +144,8 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
         document['_path'] = str(path)
         checks.append(document)
     checks.sort(key=lambda item: item.get('ended_at') or item.get('started_at') or 0)
-    fact('Main Stop events (conversation, termination, model)', [(e.get('conversationId'), e.get('terminationReason'),
-         e.get('modelName')) for e in events])
+    fact('Main Stop events (conversation, termination)', [(e.get('conversationId'), e.get('terminationReason'))
+         for e in events])
     fact('skipped Stops', [(s.get('session'), s.get('reason')) for s in skips])
     fact('allowed-stop messages recorded (agy has no field)', len(messages))
     verdicts = []
@@ -155,8 +156,7 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
             verdict = {'unparsed': (item.get('output') or '')[:200]}
         verdicts.append(verdict.get('status'))
         fact(f'check {Path(item["_path"]).parent.name[:12]}', {k: item.get(k) for k in (
-            'outcome', 'model', 'main_model', 'model_source', 'reasoning_effort', 'snapshot_offset', 'stop_reason',
-            'error', 'usage')} | {'status': verdict.get('status')})
+            'outcome', 'model_source', 'snapshot_offset', 'stop_reason', 'error', 'usage')} | {'status': verdict.get('status')})
     checker_starts = [row for row in starts(evidence) if row.get('checker')]
     fact('paid checker launches through the proxy', len(checker_starts))
     check('stop-checker-launches-recorded', len(checker_starts) == len([c for c in checks if c.get('session')]),

@@ -17,15 +17,18 @@ top of `steps.zsh`. Every step prints its CHECK lines and its VERDICT. Last, it 
 
    The user's decision is recorded in graftling's `PUBLIC_API.md` section 7, in both copies, on dev. Only after
    that does `prep 0.14.0 <marking>` pass. prep never chooses the marking.
-4. `P`, `I` and `done` need `ADOPT680_CHECK_MODEL` and `ADOPT680_CHECK_LEVEL` in their shell. These are the local
-   lightweight checker model and thinking level. They are written only into the untracked
-   `<Harness>/.graphtraj/antigravity-host/config.json`, as `"checker": {"model", "reasoning_effort"}`, and are
-   never printed.
+4. `P`, `I` and `done` need the local lightweight checker model and thinking level. By default they read
+   `V680_CHECK_MODEL` and `V680_CHECK_LEVEL` from the untracked `<Harness>/tmp/680/run-values.env`, which
+   `scripts/verify-680`'s `values` step writes (mode 600, outside Git). Exported `ADOPT680_CHECK_MODEL` and
+   `ADOPT680_CHECK_LEVEL` still win. So the printed next commands, and the user's `I` in a fresh Terminal, need
+   no exported variable. The values are written only into the untracked
+   `<Harness>/.graphtraj/antigravity-host/config.json`, as `"checker": {"model", "reasoning_effort"}`. They are
+   never printed: P's diff shows `<run-time value>` instead.
 
 ## Order
 
 ```
-00 0.14.0 -> prep 0.14.0 <the recorded marking> -> [user confirms; Main runs the printed merge/tag/push]
+(verify-680 values, once) -> 00 0.14.0 -> prep 0.14.0 <the recorded marking> -> [user confirms; Main runs the printed merge/tag/push]
 -> W 0.14.0 -> T 0.14.0 (Runtime background) -> P 0.14.0 -> [Main exits] USER: I 0.14.0 -> USER resumes Main
 -> done 0.14.0          rollback: zsh <Harness>/tmp/680/backup/tools/steps.zsh R
 ```
@@ -57,6 +60,9 @@ top of `steps.zsh`. Every step prints its CHECK lines and its VERDICT. Last, it 
 - a GraphTraj clone with the pyproject change;
 - a fake production of graftling v0.13.1 and GraphTraj `96e502ba`, with a Sidecar;
 - a scratch `~/.gemini/config`.
+
+The checker values come only from a values file written by verify-680's `values` step. `values-grep.txt`
+shows that the production override equals the file and that no value string appears in `rehearsal/`.
 
 It runs prep once without a record (an expected STOP). For the second run it adds a scratch-only section 7 line
 marked "REHEARSAL ONLY", an arbitrary choice that is not a decision. T runs 44 real tests through

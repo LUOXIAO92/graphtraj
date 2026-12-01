@@ -1,3 +1,4 @@
+  checker values from <TMPDIR>/r680a/run-values.env (mode 600) (not printed)
 [I] THE USER, in a normal Terminal, after Main exited and with no agy running. Dialog: none (one Enter). Backup, then ONE pip install of both v0.14.0 wheels into <TMPDIR>/r680a/h/.venv-runtime, the Antigravity configuration --write with the managed Sidecar into <TMPDIR>/r680a/home/.gemini/config, exempt_tasks ["516"], doctor. Enter to continue, Ctrl-C to stop.
 graftling-0.14.0-py3-none-any.whl: OK
 graphtraj-0.1.0-py3-none-any.whl: OK
@@ -36,7 +37,7 @@ EQUAL     .agents/plugins/graphtraj/hooks.json (predicted sha256 8b0d57a83726059
 EQUAL     .agents/plugins/graphtraj/mcp_config.json (predicted sha256 3376a4b2d7eb968f...)
 EQUAL     .agents/plugins/graphtraj/plugin.json (predicted sha256 e81aeed5a9273abd...)
 EQUAL     .agents/plugins/graphtraj/register_agentapi.py (predicted sha256 ede3e756456ed936...)
-EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 91f1350017546ed6...)
+EQUAL     .graphtraj/antigravity-host/config.json (predicted sha256 4fb74e29a2b89199...)
 EQUAL     .graphtraj/config.yml (predicted sha256 a4aaf36436af4010...)
 CHECK 680 I every written Harness file equals P's prediction: PASS
 EQUAL     config.json (predicted sha256 0260a2b507b5c3d3...)

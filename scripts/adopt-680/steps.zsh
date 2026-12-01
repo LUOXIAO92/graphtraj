@@ -16,8 +16,9 @@
 #   -> T V (Main starts it as a Runtime background command) -> P V -> [Main exits] USER: I V -> USER resumes Main
 #   -> done V.   Rollback: R (the USER, after Main exits), from the backup's own copy: zsh <Harness>/tmp/680/backup/tools/steps.zsh R
 # Each step prints who runs it and its one dialog (none in every step), its CHECK lines, its verdict and, LAST, the
-# ready-to-paste next command with real values. P, I and done need ADOPT680_CHECK_MODEL and ADOPT680_CHECK_LEVEL set
-# in the shell that runs them (the user's lightweight checker model id and thinking level; never printed).
+# ready-to-paste next command with real values. P, I and done need the checker model and level: from
+# ADOPT680_CHECK_MODEL / ADOPT680_CHECK_LEVEL when exported, else from <Harness>/tmp/680/run-values.env (written once by
+# `zsh scripts/verify-680/steps.zsh values`; mode 600, outside Git). Never printed.
 #   00 V    Main, read only. zsh; TMPDIR outside the Harness; V is x.y.z >= 0.14.0; graftling dev checkout at or after
 #           866e848d (678 + 682), clean, main an ancestor of dev, no tag vV; GraphTraj TARGET = this Worktree's HEAD,
 #           a descendant of d2428689 (683 + 681 + 679), clean; pyproject's graftling requirement admits V and excludes
@@ -72,8 +73,14 @@ TBASE=d2428689                                     # GraphTraj dev with 683 + 68
 # The marking is the user's decision and is not recorded for 0.14.0 yet: prep takes it as its argument and a680's
 # release refuses it unless graftling's PUBLIC_API.md section 7 already records "- V is <marking>".
 MARKING=${3:-}
-CHECK_MODEL=${ADOPT680_CHECK_MODEL:-} CHECK_LEVEL=${ADOPT680_CHECK_LEVEL:-}
-need_checker() { [[ -n $CHECK_MODEL && -n $CHECK_LEVEL ]] || { print -r -- "STOP: set ADOPT680_CHECK_MODEL and ADOPT680_CHECK_LEVEL (the local lightweight checker model id and thinking level) in this shell first; nothing changed"; exit 2; }; }
+# The checker values: ADOPT680_CHECK_MODEL / ADOPT680_CHECK_LEVEL when exported, else V680_CHECK_MODEL / V680_CHECK_LEVEL
+# from the untracked values file scripts/verify-680's `values` step wrote (mode 600; read, never sourced or printed).
+VALS=${ADOPT680_VALUES:-$H0/tmp/680/run-values.env}
+RV_MODEL= RV_LEVEL=
+if [[ -f $VALS ]]; then while IFS= read -r line; do case ${line%%=*} in V680_CHECK_MODEL) RV_MODEL=${line#*=};; V680_CHECK_LEVEL) RV_LEVEL=${line#*=};; esac; done < $VALS; fi
+CHECK_MODEL=${ADOPT680_CHECK_MODEL:-$RV_MODEL} CHECK_LEVEL=${ADOPT680_CHECK_LEVEL:-$RV_LEVEL}
+need_checker() { [[ -n $CHECK_MODEL && -n $CHECK_LEVEL ]] || { print -r -- "STOP: no checker model and level: neither ADOPT680_CHECK_MODEL/ADOPT680_CHECK_LEVEL exported nor V680_CHECK_MODEL/V680_CHECK_LEVEL in $VALS (write it with: zsh $WT0/scripts/verify-680/steps.zsh values); nothing changed"; exit 2; }
+  print -r -- "  checker values from $([[ -n ${ADOPT680_CHECK_MODEL:-} ]] && print -r -- 'the environment' || print -r -- "$VALS (mode $(stat -f %Lp $VALS))") (not printed)"; }
 HCONF=.graphtraj/antigravity-host/config.json
 RT=$H/.venv-runtime
 SCR=$H/tmp/680
@@ -267,7 +274,7 @@ P) need_v; need_checker
     a680 map $PP $H $PRED/**/*(.D)
     a680 map $PID $HID $PRED/gemini/config.json
     for f in $AGFILES $CONFIG; do
-      if [[ ! -f $H/$f ]]; then print -r -- "NEW       $f"; elif cmp -s $H/$f $PRED/harness/$f; then print -r -- "UNCHANGED $f"; else print -r -- "CHANGED   $f"; diff $H/$f $PRED/harness/$f | head -12 | sed 's/^/    /'; fi
+      if [[ ! -f $H/$f ]]; then print -r -- "NEW       $f"; elif cmp -s $H/$f $PRED/harness/$f; then print -r -- "UNCHANGED $f"; else print -r -- "CHANGED   $f"; diff $H/$f $PRED/harness/$f | head -12 | sed -E -e 's/^/    /' -e 's/("(model|reasoning_effort)": )"[^"]*"/\1"<run-time value>"/'; fi
     done
     for f in config.json sidecars/$HID/sidecar.json; do
       if [[ ! -f $GEM/$f ]]; then print -r -- "NEW       ~/.gemini/config/$f"; elif cmp -s $GEM/$f $PRED/gemini/$f; then print -r -- "UNCHANGED ~/.gemini/config/$f"; else print -r -- "CHANGED   ~/.gemini/config/$f"; diff $GEM/$f $PRED/gemini/$f | head -12 | sed 's/^/    /'; fi

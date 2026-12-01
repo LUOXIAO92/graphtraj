@@ -8,15 +8,16 @@ top of `steps.zsh`. Every step prints its CHECK lines and its VERDICT. Last, it 
 1. `scripts/verify-680`'s `judge` reports `RESULT all PASS` on the real host.
 2. Stage 2's one-line change is committed in this Worktree only after step 1. `00` STOPs and prints the line:
    `"graftling>=0.14.0,<0.15",`
-3. **The marking (the user's open decision).** The user chose the version 0.14.0. No compatible or incompatible
-   marking is recorded yet. `00` prints FACT lines for the decision:
-   - public names removed since `v0.13.1`;
-   - the CHANGELOG `## Unreleased` sections;
-   - 657's withdrawn "Antigravity is never a child" refusal;
-   - whether section 7 records 0.14.0.
+3. **The user's decisions** (Worldline user-decision `20261201T213421.240565+0900`):
+   - **The member hook fix is approved.** `cda8049f` (graftling `agent/680-member-hook`) is merged into dev and
+     released in 0.14.0. If dev lacks it, `00` STOPs and prints the exact fast-forward command:
+     `git -C <graftling-dev> merge --ff-only agent/680-member-hook`.
+   - **0.14.0 is INCOMPATIBLE.** `prep 0.14.0 incompatible` writes the section 7 record into both
+     `PUBLIC_API.md` copies itself (the packaged copy is a symlink) and corrects the stale `Unreleased (674)` label
+     to `0.13.0 (674)`. It does this in the same release commit as `__version__`, the three manifests and the
+     CHANGELOG heading `## 0.14.0 (incompatible)`. The commit message cites the event. prep refuses any other
+     marking.
 
-   The user's decision is recorded in graftling's `PUBLIC_API.md` section 7, in both copies, on dev. Only after
-   that does `prep 0.14.0 <marking>` pass. prep never chooses the marking.
 4. `P`, `I` and `done` need the local lightweight checker model and thinking level. By default they read
    `V680_CHECK_MODEL` and `V680_CHECK_LEVEL` from the untracked `<Harness>/tmp/680/run-values.env`, which
    `scripts/verify-680`'s `values` step writes (mode 600, outside Git). Exported `ADOPT680_CHECK_MODEL` and

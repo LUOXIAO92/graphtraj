@@ -1,0 +1,17 @@
+graftling 0.14.0 (incompatible; 680)
+Section 7 records 0.14.0 as incompatible, by the user's decision (Worldline user-decision 20261201T213421.240565+0900). Includes the member hook fix cda8049f (680).
+
+
+ CHANGELOG.md                                           | 2 +-
+ PUBLIC_API.md                                          | 7 ++++++-
+ src/graftling/__init__.py                              | 2 +-
+ src/graftling/claude-plugin/.claude-plugin/plugin.json | 2 +-
+ src/graftling/dsh/package.json                         | 2 +-
+ src/graftling/pi/package.json                          | 2 +-
+ 6 files changed, 11 insertions(+), 6 deletions(-)
+-  Unreleased (674): `... configuration --project <dir> [--write] [--gemini-config-dir
++  0.13.0 (674): `... configuration --project <dir> [--write] [--gemini-config-dir
++  user-decision 20261201T213421.240565+0900): `antigravity` is a child Runtime (678, 682), so 657's documented
++  refusal of `antigravity` as a child (`unsupported-runtime`, `invalid-config`) is withdrawn, which changes
++  observable behaviour; a managed child's own agy no longer has its tools denied by the workspace hook (680).
++  A GraphTraj on 0.14.x keeps `graftling>=0.14.0,<0.15`.

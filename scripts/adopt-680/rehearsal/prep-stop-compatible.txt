@@ -1,9 +1,8 @@
 
 ### prep Main. graftling release commit on dev in <TMPDIR>/r680a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
 CHECK 680 prep <TMPDIR>/r680a/gdev clean on dev, no tag v0.14.0: PASS
-CHECK 680 prep marking 'incompatible' given (release refuses it unless PUBLIC_API.md section 7 records '- 0.14.0 is incompatible'): PASS
-STOP: PUBLIC_API.md section 7 has no recorded classification line "- 0.14.0 is incompatible ..." in ['PUBLIC_API.md', 'src/graftling/PUBLIC_API.md']; nothing written. Add it (and the README / install docs a release updates, as the 0.12.0 release commit did) on dev first, then rerun prep.
-CHECK 680 prep PUBLIC_API.md section 7 records 0.14.0; __version__, the three bundled manifests and the CHANGELOG heading set to 0.14.0: FAIL
+CHECK 680 prep marking 'compatible' is the user's decision for 0.14.0: incompatible (20261201T213421.240565+0900): FAIL
+CHECK 680 prep dev contains the approved member hook fix cda8049f: PASS
 cda8049fa380b0b438e52d586f3ae86c6b559d1c <author> / <author>
 
  CHANGELOG.md                       |  7 +++++++

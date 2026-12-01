@@ -44,6 +44,7 @@ run preflight preflight
 run setup setup
 run headless headless
 run child child
+run trust trust
 run cross cross
 run user1 user1
 # simulated user1: Main answers (Stop 1 -> actionable, continue), goes on and writes the file (Stop 2 -> completed)

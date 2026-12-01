@@ -6,6 +6,10 @@
                                      published 0.13.1; else print the one-line change and exit 1
   requires <wheel> <V>               the same test on a built graphtraj wheel's Requires-Dist
   version-of <wheel>                 print the wheel's Version
+  record <graftling checkout> <V> <marking> <text>
+                                     write the user's recorded section 7 line "- V is <marking><text>" into both
+                                     PUBLIC_API.md copies (kept when identical, refused when different) and correct
+                                     the stale "Unreleased (674)" label
   release <graftling checkout> <V> <compatible|incompatible>
                                      STOP (writing nothing) unless PUBLIC_API.md section 7 (root and packaged copy)
                                      records "- V is compatible|incompatible"; then set src/graftling/__init__.py's
@@ -87,12 +91,41 @@ def version_of(wheel: Path) -> int:
     return 0
 
 
+STALE_LABEL = ('  Unreleased (674): ', '  0.13.0 (674): ')   # text that shipped in 0.13.0 (680 correction 3)
+
+
+def record(checkout: Path, version: str, marking: str, text: str) -> int:
+    """Write the user's recorded section 7 classification of ``version`` into both PUBLIC_API.md copies.
+
+    Adds ``- <version> is <marking>`` + ``text`` at the top of "Recorded classifications" when absent, keeps an
+    identical record, refuses a different one; also corrects the stale "Unreleased (674)" label.
+    """
+    anchor = 'Recorded classifications:\n\n'
+    for name in API_FILES:
+        path = checkout / name
+        body = path.read_text(encoding='utf-8')
+        found = re.findall(rf'^- {re.escape(version)} is (compatible|incompatible)\b', body, re.MULTILINE)
+        if found and found != [marking]:
+            print(f'STOP: {name} already records {version} as {found}; nothing written')
+            return 1
+        if not found:
+            if body.count(anchor) != 1:
+                print(f'STOP: {name} has no single "Recorded classifications:" anchor; nothing written')
+                return 1
+            body = body.replace(anchor, anchor + f'- {version} is {marking}{text}\n', 1)
+        body = body.replace(*STALE_LABEL)
+        path.write_text(body, encoding='utf-8')
+    print(f'PUBLIC_API.md section 7 (both copies) records "- {version} is {marking} ..."; '
+          f'"Unreleased (674)" label corrected to "0.13.0 (674)"')
+    return 0
+
+
 def release(checkout: Path, version: str, marking: str) -> int:
     if marking not in ('compatible', 'incompatible'):
         print('marking must be compatible or incompatible')
         return 1
     unclassified = [name for name in API_FILES if (checkout / name).is_file() and not re.search(
-        rf'^- {re.escape(version)} is (compatible|incompatible)\b', (checkout / name).read_text(encoding='utf-8'),
+        rf'^- {re.escape(version)} is {marking}\b', (checkout / name).read_text(encoding='utf-8'),
         re.MULTILINE)]
     if unclassified or not any((checkout / name).is_file() for name in API_FILES):
         print(f'STOP: PUBLIC_API.md section 7 has no recorded classification line "- {version} is {marking} ..." in '
@@ -250,6 +283,8 @@ if __name__ == '__main__':
         sys.exit(version_of(Path(rest[0])))
     if command == 'release':
         sys.exit(release(Path(rest[0]), rest[1], rest[2]))
+    if command == 'record':
+        sys.exit(record(Path(rest[0]), rest[1], rest[2], rest[3]))
     if command == 'wheel-manifests':
         sys.exit(wheel_manifests(Path(rest[0]), rest[1]))
     if command == 'exempt':

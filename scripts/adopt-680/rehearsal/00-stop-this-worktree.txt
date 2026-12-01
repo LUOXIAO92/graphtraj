@@ -2,13 +2,14 @@
 ### 00 Main, read only. Dialog: none.
 CHECK 680 00 TMPDIR <TMPDIR> outside the Harness: PASS
 CHECK 680 00 V 0.14.0 is at least 0.14.0: PASS
-CHECK 680 00 graftling dev checkout <TMPDIR>/r680a/gdev on dev, at or after cda8049f (dev cda8049): PASS
+STOP: graftling dev lacks the approved member hook fix cda8049f; fast-forward it (the user's decision 20261201T213421.240565+0900): git -C <TMPDIR>/r680a/gdev merge --ff-only agent/680-member-hook
+CHECK 680 00 graftling dev checkout <TMPDIR>/r680a/gdev on dev, at or after cda8049f (dev 866e848): FAIL
 CHECK 680 00 graftling dev checkout clean: PASS
 CHECK 680 00 graftling main is an ancestor of dev (main can fast-forward): PASS
 CHECK 680 00 graftling main checkout <TMPDIR>/r680a/gmain on main, clean: PASS
 CHECK 680 00 no tag v0.14.0 yet: PASS
   graftling __version__ on dev: __version__ = "0.13.1"
-CHECK 680 00 GraphTraj TARGET 686f47d91d098fe84e17b217e28bf17a023424b1 (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
+CHECK 680 00 GraphTraj TARGET f222056d9e6501dfca489e5b48c8c76c99ae4d4a (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
 CHECK 680 00 this Worktree clean: FAIL
   src/ changed since d2428689: 0 files; pyproject.toml changed: no
 graftling requirement <0.14,>=0.13.0: admits 0.14.0: False; excludes the published 0.13.1: False
@@ -16,7 +17,7 @@ CHANGE NEEDED (pyproject.toml [project] dependencies, one line): "graftling>=0.1
 CHECK 680 00 pyproject.toml's graftling requirement admits 0.14.0 and excludes the published 0.13.1: FAIL
 FACT marking: PUBLIC_API.md names in v0.13.1 but not on dev: []; new names: 41
 FACT marking: graftling __all__ removed [], added []
-FACT marking: CHANGELOG "## Unreleased" sections: ['Added', 'Fixed', 'Changed']
+FACT marking: CHANGELOG "## Unreleased" sections: ['Added', 'Changed']
 FACT marking: Changed: `antigravity` is no longer refused as a child Runtime: `create`, `models`, `config.yml` ... (657's documented "Antigravity is never a child" refusal is withdrawn)
 FACT marking: PUBLIC_API.md section 7 records 0.14.0: nothing yet
 CHECK 680 00 no backup <TMPDIR>/r680a/h/tmp/680/backup yet (I never overwrites one): PASS
@@ -26,7 +27,7 @@ CHECK 680 00 production project config .graphtraj/config.yml present: PASS
 END-OF-STEP
 
 STOP: commit that one-line pyproject.toml change in this Worktree (Stage 2) ONLY after scripts/verify-680's judge PASS, then rerun 00.
-  marking of 0.14.0: the user's decision, not recorded yet (FACT lines above); record it in graftling's PUBLIC_API.md section 7 (both copies) on dev, then run ONE of:
+  marking of 0.14.0: incompatible (the user's decision 20261201T213421.240565+0900; prep writes the section 7 record itself)
 
 VERDICT 680 00: FAIL (see the FAIL and STOP lines)
 

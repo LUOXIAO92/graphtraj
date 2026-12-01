@@ -1,16 +1,19 @@
 
 ### prep Main. graftling release commit on dev in <TMPDIR>/r680a/gdev. Dialog: none. Nothing is tagged, merged or pushed here.
 CHECK 680 prep <TMPDIR>/r680a/gdev clean on dev, no tag v0.14.0: PASS
-CHECK 680 prep marking 'incompatible' given (release refuses it unless PUBLIC_API.md section 7 records '- 0.14.0 is incompatible'): PASS
+CHECK 680 prep marking 'incompatible' is the user's decision for 0.14.0: incompatible (20261201T213421.240565+0900): PASS
+CHECK 680 prep dev contains the approved member hook fix cda8049f: PASS
+PUBLIC_API.md section 7 (both copies) records "- 0.14.0 is incompatible ..."; "Unreleased (674)" label corrected to "0.13.0 (674)"
+CHECK 680 prep section 7 record of 0.14.0 and the 0.13.0 (674) label written in both PUBLIC_API.md copies: PASS
 __version__ = "0.14.0"; src/graftling/dsh/package.json, src/graftling/pi/package.json, src/graftling/claude-plugin/.claude-plugin/plugin.json: "version": "0.14.0"; CHANGELOG.md: "## Unreleased" -> "## 0.14.0 (incompatible)"
 CHECK 680 prep PUBLIC_API.md section 7 records 0.14.0; __version__, the three bundled manifests and the CHANGELOG heading set to 0.14.0: PASS
-CHECK 680 prep commit on dev: e1d602b graftling 0.14.0 (680): PASS
-e1d602b1cd8d6ae7a5769e507784c019ff75feb6 <author> / <author>
+CHECK 680 prep commit on dev: 7122498 graftling 0.14.0 (incompatible; 680): PASS
+7122498af4871e687d7a43de19c92889e83dcdba <author> / <author>
 
  CHANGELOG.md                                           | 2 +-
+ PUBLIC_API.md                                          | 7 ++++++-
  src/graftling/__init__.py                              | 2 +-
  src/graftling/claude-plugin/.claude-plugin/plugin.json | 2 +-
- src/graftling/dsh/package.json                         | 2 +-
 END-OF-STEP
 
 AFTER THE USER CONFIRMS releasing graftling 0.14.0 (and only then), Main runs, in this order:

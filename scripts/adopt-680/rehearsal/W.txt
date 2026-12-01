@@ -1,7 +1,7 @@
 
 ### W Main. Wheels from git archive into <TMPDIR>/r680a/h/tmp/680/wheels-0.14.0. Dialog: none. Network: none.
-CHECK 680 W tag v0.14.0 = main = dev = e1d602b1cd8d6ae7a5769e507784c019ff75feb6: PASS
-CHECK 680 W git archive v0.14.0 and TARGET 58f497939d7158d103ce5aac229aa20c1e9ae401: PASS
+CHECK 680 W tag v0.14.0 = main = dev = 7122498af4871e687d7a43de19c92889e83dcdba: PASS
+CHECK 680 W git archive v0.14.0 and TARGET 64ddfca0518faf19434e8cc999ffffda883b841a: PASS
 CHECK 680 W one graftling 0.14.0 wheel and one graphtraj wheel: graftling-0.14.0-py3-none-any.whl graphtraj-0.1.0-py3-none-any.whl: PASS
 CHECK 680 W graftling wheel version 0.14.0: PASS
 OK        graftling/__init__.py: 0.14.0
@@ -12,8 +12,8 @@ CHECK 680 W graftling wheel's __version__ and bundled manifests (dsh, pi, claude
 graphtraj-0.1.0-py3-none-any.whl Requires-Dist: ['graftling<0.15,>=0.14.0']
 graftling requirement <0.15,>=0.14.0: admits 0.14.0: True; excludes the published 0.13.1: True
 CHECK 680 W graphtraj wheel's Requires-Dist admits 0.14.0 and excludes the published 0.13.1: PASS
-9172d158df50f2aef09d0232e2d27252f82637691fcdbe13accb854d7dcb165b  graftling-0.14.0-py3-none-any.whl
-bc50d2f60dab9d455a5e2532ca47d8a82ff5c5ba05d82f593cab6c674ae30b80  graphtraj-0.1.0-py3-none-any.whl
+cf576bb2d6b3029f1d7d7a5e6ca5ff6783b86c15ef48d3550e8a7416fbad312c  graftling-0.14.0-py3-none-any.whl
+a57f81388463242d4eeffe6f6be0a832259b0a6301b2e8b02f9856287e3860ca  graphtraj-0.1.0-py3-none-any.whl
 END-OF-STEP
 
 VERDICT 680 W: PASS

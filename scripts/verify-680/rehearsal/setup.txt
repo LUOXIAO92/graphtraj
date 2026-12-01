@@ -4,7 +4,7 @@ Worktree <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance
 CHECK 680 preflight-zsh: PASS (launched through zsh 5.9)
 CHECK 680 preflight-tmpdir: PASS (TMPDIR <TMPDIR> outside the Harness)
 CHECK 680 preflight-graftling: PASS (graftling cda8049fa380b0b438e52d586f3ae86c6b559d1c: antigravity hook: a managed child's own agy steps aside instead of denying (680))
-CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD 686f47d9 contains d2428689 (683 + 681 + 679))
+CHECK 680 preflight-graphtraj: PASS (GraphTraj HEAD f222056d contains d2428689 (683 + 681 + 679))
 CHECK 680 preflight-clean: PASS (src/ and pyproject.toml clean (the wheel is the commit))
   agy: the ACP stand-in (rehearsal), made by setup
   claude on PATH (lookup only): <TMPDIR>/r680v/bin/claude
@@ -20,17 +20,17 @@ CHECK 680 preflight-no-live-host: PASS (no agy session live in <TMPDIR>/r680v/gr
 
 ### setup (Main). Dialog: none. Network: Claude (one claude -p probe). ~2 min.
 <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh:144: no matches found: <TMPDIR>/r680v/root/src-*
-CHECK 680 setup-sources: PASS (git archive graftling cda8049fa380b0b438e52d586f3ae86c6b559d1c and GraphTraj 686f47d91d098fe84e17b217e28bf17a023424b1)
+CHECK 680 setup-sources: PASS (git archive graftling cda8049fa380b0b438e52d586f3ae86c6b559d1c and GraphTraj f222056d9e6501dfca489e5b48c8c76c99ae4d4a)
 CHECK 680 setup-wheels: PASS (graphtraj-0.1.0-py3-none-any.whl)
 venv: 0.13.1 <TMPDIR>/r680v/root/venv/lib/python3.13/site-packages/graphtraj/__init__.py
 CHECK 680 setup-venv: PASS (both wheels installed; click/yaml/websockets copied from production's venv (offline))
 CHECK 680 setup-proxy: PASS (agy resolves to the recording proxy <TMPDIR>/r680v/root/bin/agy in the step environment)
-CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680: Create dev from 7edc6896f095540eb4a497269e8589ec3492304a? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680: Create dev from 8ed9faeded30e38e5a8fa668447482b20ca5e0b4? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
 CHECK 680 setup-antigravity-host: PASS (graphtraj-680: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
 CHECK 680 setup-checker-override: PASS (graphtraj-680: local checker override written (model and thinking level from the run-time values))
 CHECK 680 setup-override-kept: PASS (graphtraj-680: a second configuration --write keeps the checker override)
 CHECK 680 setup-stop-hook: PASS (graphtraj-680: hooks.json names the Stop hook)
-CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680-empty: Create dev from 3ba16c532b68e88387c4968865ee78f9856638a7? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
+CHECK 680 setup-graphtraj-setup: PASS (graphtraj-680-empty: Create dev from 51920d4a944e6da0c7a6e67813095bd8fbbcafec? [y/N]: Created Integration Worktree on dev. | GraphTraj project setup complete.)
 CHECK 680 setup-antigravity-host: PASS (graphtraj-680-empty: configuration --write --no-sidecar (Stop hook in .agents/plugins/graphtraj/hooks.json))
 CHECK 680 setup-checker-override: PASS (graphtraj-680-empty: local checker override written (model and thinking level from the run-time values))
 CHECK 680 setup-override-kept: PASS (graphtraj-680-empty: a second configuration --write keeps the checker override)

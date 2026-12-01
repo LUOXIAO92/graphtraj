@@ -254,12 +254,31 @@ child)
   (cd $P && clean $PY -I $SD/drive680.py negative $P $EV/negative.json); ck $? child-negative "drive680 negative ended"
   clean V680_CHILD_MODEL=$CHILD $PY -I $SD/judge680.py child $EV $P $JUDGE_FLAGS | tee $EV/judge-child.txt
   grep -q '^RESULT child PASS' $EV/judge-child.txt; ck $? child-judged "RESULT child (judge680.py)"
-  verdict child "zsh $THIS cross" "report this output to the team" ;;
+  verdict child "zsh $THIS trust" "report this output to the team" ;;
+
+trust)
+  say "trust: prints THE USER's one-time folder trust for ${P:t} (Claude Code loads the project's GraphTraj plugin, whose hook binds the Main, only in a trusted folder, claude -p included; graftling docs/install/claude-code.md). Main runs this step and hands the text below to the user."
+  cat <<EOF
+
+THE USER, in a normal Terminal:
+  1. cd $P && ${V680_CLAUDE:-claude}
+  2. ONE native dialog: Claude Code asks whether you trust this folder; choose Yes (trust).
+     (If it then also asks about the project's MCP servers, either answer is fine: cross loads them with --mcp-config.)
+  3. Type /exit, then tell Main "trust done".
+EOF
+  verdict trust "zsh $THIS cross    (after the user says trust is done)" "report this output to the team" ;;
 
 cross)
   proxy_guard
   say "cross (Main). Dialog: none (claude -p with only the graphtraj subagents tool allowed). A Claude Code Main creates an antigravity child through the public subagents MCP tool."
   C=${V680_CLAUDE:-$(whence -p claude)}
+  for v in $EV/cross.txt $EV/judge-cross.txt; do [[ -e $v ]] && mv $v $v.before-$(date +%Y%m%dT%H%M%S); done   # earlier cross runs kept; child evidence untouched
+  print -r -- "FACT 680 folder trust recorded for ${P:t} in Claude Code's ~/.claude.json: $(clean ${STANDIN:+V680_STANDIN=1} $PY -I -c 'import json, os, sys
+if os.environ.get("V680_STANDIN"): print("not read (rehearsal)"); sys.exit()
+try: projects = json.load(open(os.path.expanduser("~/.claude.json"))).get("projects", {})
+except (OSError, ValueError): print("unknown (file unreadable)"); sys.exit()
+keys = [k for k in projects if k in (sys.argv[1], "/private" + sys.argv[1], os.path.realpath(sys.argv[1]))]
+print("yes" if any(projects[k].get("hasTrustDialogAccepted") for k in keys) else "no" if keys else "no entry")' $P 2>&1) (an inference from the documented key; the cross result decides)"
   prompt="Use the graphtraj MCP tool subagents: execute feature create with arguments {\"runtime\": \"antigravity\", \"configuration\": \"$ROLE\", \"instruction\": \"Reply with exactly the text CROSS-680 and nothing else.\"}; then execute feature wait with that agent and 240 seconds. Reply with only the child's last message."
   tools=$(clean $PY -I -c 'import json, sys
 for line in open(sys.argv[1], errors="replace"):
@@ -325,5 +344,5 @@ cleanup)
   for v in $ROOT $P $PE; do if [[ -f $v/$MARK ]]; then rm -rf $v; ck $? cleanup "$v removed"; else print -r -- "  $v: no mark, left alone"; fi; done
   verdict cleanup "none: report the judge output and $EV to the team" "report this output to the team" ;;
 
-*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|cross|user1|replay|user2|judge|cleanup"; exit 2 ;;
+*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|trust|cross|user1|replay|user2|judge|cleanup"; exit 2 ;;
 esac

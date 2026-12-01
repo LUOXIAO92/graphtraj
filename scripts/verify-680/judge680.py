@@ -137,6 +137,9 @@ def cross(evidence: Path, project: Path) -> None:
             found.append(text)
     text = (evidence / 'cross.txt').read_text(errors='replace') if (evidence / 'cross.txt').is_file() else ''
     fact('cross claude -p result', f'CROSS-680 {"present" if "CROSS-680" in text else "ABSENT"}, {len(text)} characters')
+    codes = [code for code in ('authority-denied', 'authority-unavailable', 'host-unavailable', 'runtime-unavailable')
+             if code in text]
+    fact('cross refusal code', ', '.join(codes) or 'none')
     check('cross-claude-main-creates-antigravity-child', any('"antigravity"' in text and 'claude' in text for text in found),
           f'{len(found)} Agent record(s) created from the Claude Code Main with instruction CROSS-680 '
           '(runtime antigravity, parent caller on claude)')

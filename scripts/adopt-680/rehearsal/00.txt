@@ -8,7 +8,7 @@ CHECK 680 00 graftling main is an ancestor of dev (main can fast-forward): PASS
 CHECK 680 00 graftling main checkout <TMPDIR>/r680a/gmain on main, clean: PASS
 CHECK 680 00 no tag v0.14.0 yet: PASS
   graftling __version__ on dev: __version__ = "0.13.1"
-CHECK 680 00 GraphTraj TARGET 58f497939d7158d103ce5aac229aa20c1e9ae401 (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
+CHECK 680 00 GraphTraj TARGET 64ddfca0518faf19434e8cc999ffffda883b841a (this Worktree's HEAD) contains d2428689 (683 + 681 + 679): PASS
 CHECK 680 00 this Worktree clean: PASS
   src/ changed since d2428689: 0 files; pyproject.toml changed: yes
 graftling requirement <0.15,>=0.14.0: admits 0.14.0: True; excludes the published 0.13.1: True
@@ -23,9 +23,9 @@ CHECK 680 00 no backup <TMPDIR>/r680a/h/tmp/680/backup yet (I never overwrites o
   Antigravity user configuration (information): <TMPDIR>/r680a/home/.gemini/config/config.json present
 CHECK 680 00 production project config .graphtraj/config.yml present: PASS
 END-OF-STEP
-  marking of 0.14.0: the user's decision, not recorded yet (FACT lines above); record it in graftling's PUBLIC_API.md section 7 (both copies) on dev, then run ONE of:
+  marking of 0.14.0: incompatible (the user's decision 20261201T213421.240565+0900; prep writes the section 7 record itself)
 
 VERDICT 680 00: PASS
 
-==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/adopt-680/steps.zsh prep 0.14.0 compatible    OR    zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/adopt-680/steps.zsh prep 0.14.0 incompatible    (exactly the user's recorded decision)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/adopt-680/steps.zsh prep 0.14.0 incompatible
 EXIT 0

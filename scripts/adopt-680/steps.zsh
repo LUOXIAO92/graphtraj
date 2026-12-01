@@ -74,6 +74,16 @@ TBASE=d2428689                                     # GraphTraj dev with 683 + 68
 # The marking is the user's decision and is not recorded for 0.14.0 yet: prep takes it as its argument and a680's
 # release refuses it unless graftling's PUBLIC_API.md section 7 already records "- V is <marking>".
 MARKING=${3:-}
+# The user's decisions (Worldline user-decision 20261201T213421.240565+0900): 0.14.0 is INCOMPATIBLE; the member hook
+# fix cda8049f (graftling agent/680-member-hook) is merged into dev and released in 0.14.0. prep refuses any other marking.
+DECISION_EVENT=20261201T213421.240565+0900
+DECIDED=(0.14.0:incompatible)
+decided() { local e; for e in $DECIDED; do [[ ${e%%:*} == $1 ]] && { print -r -- ${e#*:}; return 0; }; done; return 1; }
+RECORD_TEXT=" and raises the minor version, by the user's decision of 2026-12-01 (Worldline
+  user-decision $DECISION_EVENT): \`antigravity\` is a child Runtime (678, 682), so 657's documented
+  refusal of \`antigravity\` as a child (\`unsupported-runtime\`, \`invalid-config\`) is withdrawn, which changes
+  observable behaviour; a managed child's own agy no longer has its tools denied by the workspace hook (680).
+  A GraphTraj on 0.14.x keeps \`graftling>=0.14.0,<0.15\`."
 # The checker values: ADOPT680_CHECK_MODEL / ADOPT680_CHECK_LEVEL when exported, else V680_CHECK_MODEL / V680_CHECK_LEVEL
 # from the untracked values file scripts/verify-680's `values` step wrote (mode 600; read, never sourced or printed).
 VALS=${ADOPT680_VALUES:-$H0/tmp/680/run-values.env}
@@ -137,6 +147,7 @@ case $STEP in
   say "00 Main, read only. Dialog: none."
   { [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? "00 TMPDIR ${TMPDIR:-/tmp} outside the Harness"
     clean $CONDA -I -c 'import sys; v, m = (tuple(map(int, a.split("."))) for a in sys.argv[1:3]); sys.exit(v < m)' $V $VMIN; ck $? "00 V $V is at least $VMIN"
+    gg -C $G merge-base --is-ancestor $GBASE dev || print -r -- "STOP: graftling dev lacks the approved member hook fix ${GBASE[1,8]}; fast-forward it (the user's decision $DECISION_EVENT): git -C $G merge --ff-only agent/680-member-hook"
     gg -C $G merge-base --is-ancestor $GBASE dev && [[ $(gg -C $G branch --show-current) == dev ]]; ck $? "00 graftling dev checkout $G on dev, at or after ${GBASE[1,8]} (dev $(gg -C $G rev-parse --short dev))"
     [[ -z $(gg -C $G status --porcelain) ]]; ck $? "00 graftling dev checkout clean"
     gg -C $G merge-base --is-ancestor main dev; ck $? "00 graftling main is an ancestor of dev (main can fast-forward)"
@@ -156,15 +167,22 @@ case $STEP in
   } 2>&1 | tee $RAW/00.txt
   grep -q 'CHANGE NEEDED' $RAW/00.txt && { print -r -- ''; print -r -- "STOP: commit that one-line pyproject.toml change in this Worktree (Stage 2) ONLY after scripts/verify-680's judge PASS, then rerun 00."; }
   settle $RAW/00.txt
-  print -r -- "  marking of $V: the user's decision, not recorded yet (FACT lines above); record it in graftling's PUBLIC_API.md section 7 (both copies) on dev, then run ONE of:"
-  verdict 00 "zsh $THIS prep $V compatible    OR    zsh $THIS prep $V incompatible    (exactly the user's recorded decision)" "report this output to the team"
+  if m=$(decided $V); then
+    print -r -- "  marking of $V: $m (the user's decision $DECISION_EVENT; prep writes the section 7 record itself)"
+    verdict 00 "zsh $THIS prep $V $m" "report this output to the team"
+  else
+    print -r -- "  marking of $V: no user decision recorded in this script (DECIDED: $DECIDED)"
+    verdict 00 "report to the team: no recorded marking for $V" "report this output to the team"
+  fi
   ;;
 prep) need_v
   say "prep Main. graftling release commit on dev in $G. Dialog: none. Nothing is tagged, merged or pushed here."
   { [[ -z $(tag_commit) && -z $(gg -C $G status --porcelain) && $(gg -C $G branch --show-current) == dev ]]; ck $? "prep $G clean on dev, no tag v$V"
-    [[ $MARKING == (compatible|incompatible) ]]; ck $? "prep marking '$MARKING' given (release refuses it unless PUBLIC_API.md section 7 records '- $V is $MARKING')"
+    [[ -n $MARKING && $MARKING == $(decided $V) ]]; ck $? "prep marking '$MARKING' is the user's decision for $V: $(decided $V || print none) ($DECISION_EVENT)"
+    gg -C $G merge-base --is-ancestor $GBASE dev; ck $? "prep dev contains the approved member hook fix ${GBASE[1,8]}"
+    (( OK )) && { clean $CONDA -I $SD/a680.py record $G $V $MARKING "$RECORD_TEXT"; ck $? "prep section 7 record of $V and the 0.13.0 (674) label written in both PUBLIC_API.md copies"; }
     (( OK )) && { clean $CONDA -I $SD/a680.py release $G $V ${3:-}; ck $? "prep PUBLIC_API.md section 7 records $V; __version__, the three bundled manifests and the CHANGELOG heading set to $V"; }
-    (( OK )) && { gg -C $G commit -qam "graftling $V (680)"; ck $? "prep commit on dev: $(gg -C $G log -1 --format='%h %s')"; }
+    (( OK )) && { gg -C $G commit -qam "graftling $V ($MARKING; 680)" -m "Section 7 records $V as $MARKING, by the user's decision (Worldline user-decision $DECISION_EVENT). Includes the member hook fix cda8049f (680)."; ck $? "prep commit on dev: $(gg -C $G log -1 --format='%h %s')"; }
     gg -C $G show --stat --format='%H %an <%ae> / %cn <%ce>' HEAD | head -6
     print -r -- END-OF-STEP
   } 2>&1 | tee $RAW/prep.txt

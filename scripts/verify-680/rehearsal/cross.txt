@@ -1,9 +1,11 @@
 
 ### cross (Main). Dialog: none (claude -p with only the graphtraj subagents tool allowed). A Claude Code Main creates an antigravity child through the public subagents MCP tool.
+FACT 680 folder trust recorded for graphtraj-680 in Claude Code's ~/.claude.json: not read (rehearsal) (an inference from the documented key; the cross result decides)
 CHECK 680 cross-tool-name: PASS (the Claude Code host's subagents tool: mcp__graphtraj__subagents (from setup's probe))
 FACT 680 claude -p exit 0: CROSS-680 ABSENT, 43 bytes (answer text not printed)
-judge 680 cross at 2026-12-01T21:37:41+0900 (STAND-IN rehearsal)
+judge 680 cross at 2026-12-01T21:57:04+0900 (STAND-IN rehearsal)
 FACT 680 cross claude -p result: CROSS-680 ABSENT, 43 characters
+FACT 680 cross refusal code: none
 CHECK 680 cross-claude-main-creates-antigravity-child: FAIL (0 Agent record(s) created from the Claude Code Main with instruction CROSS-680 (runtime antigravity, parent caller on claude))
 RESULT cross FAIL ['cross-claude-main-creates-antigravity-child']
 CHECK 680 cross-judged: FAIL (RESULT cross (judge680.py))

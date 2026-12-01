@@ -1,0 +1,13 @@
+
+### trust: prints THE USER's one-time folder trust for graphtraj-680 (Claude Code loads the project's GraphTraj plugin, whose hook binds the Main, only in a trusted folder, claude -p included; graftling docs/install/claude-code.md). Main runs this step and hands the text below to the user.
+
+THE USER, in a normal Terminal:
+  1. cd <TMPDIR>/r680v/graphtraj-680 && <TMPDIR>/r680v/bin/claude
+  2. ONE native dialog: Claude Code asks whether you trust this folder; choose Yes (trust).
+     (If it then also asks about the project's MCP servers, either answer is fine: cross loads them with --mcp-config.)
+  3. Type /exit, then tell Main "trust done".
+
+VERDICT 680 trust: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh cross    (after the user says trust is done)
+EXIT 0

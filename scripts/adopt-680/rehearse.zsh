@@ -2,10 +2,10 @@
 # Task 680 adoption rehearsal (Engineer's sandbox only; Main does not run this). Every step runs through
 # `zsh steps.zsh <step> <V>` against scratch copies under $TMPDIR/r680a; the real graftling repository, this Worktree
 # and production are only read, ~/.gemini not even read (a scratch HOME stands for it). Nothing is pushed.
-#   - graftling: a clone of the dev checkout (dev, main, tags) with a main worktree. prep first runs WITHOUT a section 7
-#     record (expected STOP: the marking is the user's open decision), then the rehearsal adds a scratch-only
-#     "- V is incompatible (REHEARSAL ONLY)" line in the clone (an arbitrary choice to exercise prep; NOT a decision)
-#     and runs prep again, then prep's printed merge and tag commands in the clone (never the push);
+#   - graftling: a clone of the dev checkout (dev, main, tags) with a main worktree, plus the fix branch fetched from
+#     the fix clone. 00 first STOPs with the printed fast-forward command (dev lacks cda8049f); the rehearsal runs that
+#     command in the clone, then 00 passes; prep refuses "compatible" and, with "incompatible" (the user's decision),
+#     writes the section 7 record itself; then prep's printed merge and tag commands run in the clone (never the push);
 #   - GraphTraj: a clone of this Worktree's HEAD with the one-line pyproject change committed (Stage 2's change);
 #   - production: a fake Harness whose .venv-runtime holds graftling v0.13.1 and GraphTraj 96e502ba (676 stage 2c,
 #     what production runs now), set up by that old product (graphtraj setup, Antigravity configuration --write);
@@ -38,9 +38,8 @@ print -r -- '{"command": "/bin/true", "args": []}' > $SB/home/.gemini/config/sid
 
 # graftling clone: dev checked out, main in a worktree
 q git clone -q $G0 $SB/gdev && q git -C $SB/gdev branch -q main origin/main && q git -C $SB/gdev worktree add -q $SB/gmain main || exit 1
-# 680 correction 2: dev must contain the member hook fix; the rehearsal fast-forwards the clone's dev to it (Main/the user
-# decide this for the real dev)
-q git -C $SB/gdev fetch -q ${TMPDIR:-/tmp}/gfix680 agent/680-member-hook && q git -C $SB/gdev merge -q --ff-only FETCH_HEAD || exit 1
+# the fix branch as Main has it after fetching the bundle (correction 2); dev itself is still 866e848d
+q git -C $SB/gdev fetch -q ${TMPDIR:-/tmp}/gfix680 agent/680-member-hook:agent/680-member-hook || exit 1
 # GraphTraj clone with the pyproject change (Stage 2's one line)
 q git clone -q $WT $SB/gt && q git -C $SB/gt checkout -q $(q git -C $WT rev-parse HEAD) || exit 1
 major=${V%%.*} rest=${V#*.} minor=${rest%%.*}
@@ -72,22 +71,15 @@ run() {  # $1 = output name, rest = the step
 }
 ADOPT680_WT=$WT run 00-stop-this-worktree 00 $V          # this Worktree's pyproject still admits 0.13.1: STOP
 export ADOPT680_WT=$SB/gt
+run 00-stop-dev-lacks-fix 00 $V                       # expected STOP: prints the fast-forward command
+cmd=$(grep -o 'git -C [^ ]* merge --ff-only agent/680-member-hook' $SB/00-stop-dev-lacks-fix.txt | head -1)
+print -r -- "running the printed command in the clone: $cmd" | scrub | tee $OUT/ff.txt
+q ${=cmd} 2>&1 | scrub | tee -a $OUT/ff.txt
 run 00 00 $V
-run prep-stop-unrecorded prep $V incompatible
-# REHEARSAL ONLY, in the scratch clone: a section 7 record so prep can be exercised (not the user's decision)
-$CONDA -I - $SB/gdev $V <<'PYEOF'
-import sys
-from pathlib import Path
-root, version = Path(sys.argv[1]), sys.argv[2]
-for name in ('PUBLIC_API.md', 'src/graftling/PUBLIC_API.md'):
-    path = root / name
-    text = path.read_text()
-    anchor = 'Recorded classifications:\n\n'
-    assert text.count(anchor) == 1
-    path.write_text(text.replace(anchor, anchor + f'- {version} is incompatible (REHEARSAL ONLY, scratch clone).\n'))
-PYEOF
-q git -C $SB/gdev -c user.name=r680 -c user.email=r680@invalid commit -qam "rehearsal: section 7 record (scratch only)" || exit 1
+run prep-stop-compatible prep $V compatible             # expected FAIL: not the user's decision
 run prep prep $V incompatible
+q git -C $SB/gdev show --stat --format='%s%n%b' HEAD | scrub > $OUT/prep-commit.txt
+q git -C $SB/gdev show HEAD -- PUBLIC_API.md | grep -E '^[+-][^+-]' | scrub >> $OUT/prep-commit.txt
 # Main's commands after the user confirms (the rehearsal runs the merge and the tag in the clone; never the push)
 { q git -C $SB/gmain merge -q --ff-only dev && q git -C $SB/gmain tag -a v$V -m "graftling $V (680)" && print -r -- "merge and tag v$V done in the clone (push not run)"; } 2>&1 | scrub | tee $OUT/tag.txt
 run W W $V

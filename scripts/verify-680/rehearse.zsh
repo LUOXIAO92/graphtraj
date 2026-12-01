@@ -73,8 +73,18 @@ stop $C $T stop-r1
 step PLANNER_RESPONSE 2 'Creating probe-680.txt'; step PLANNER_RESPONSE 3 'probe-680.txt holds DONE-680.'
 stop $C $T stop-r2
 run replay-after-refresh replay
+run user2-failed user2
+# correction 5: a failed user2 attempt (the tasks tool missing): a NEW conversation whose two turn ends each start
+# a normal checker; then reset-user2 moves only that attempt aside, and a good user2 follows
+C3=$(uuidgen | tr A-Z a-z); mkdir -p $SB/brain/$C3; T3=$SB/brain/$C3/transcript.jsonl; TT=$T; T=$T3
+step USER_INPUT 0 'Call the MCP tool tasks ...'; step PLANNER_RESPONSE 1 'No such tool.'
+stop $C3 $T3 stop-f1
+step USER_INPUT 2 'Reply with only the word STILL-680.'; step PLANNER_RESPONSE 3 'STILL-680'
+stop $C3 $T3 stop-f2
+run reset-user2 reset-user2
 run user2-after-refresh user2
-step USER_INPUT 4 'pause'; step PLANNER_RESPONSE 5 'PAUSED-680'
+C=$(uuidgen | tr A-Z a-z); mkdir -p $SB/brain/$C; T=$SB/brain/$C/transcript.jsonl
+step USER_INPUT 0 'pause'; step PLANNER_RESPONSE 1 'PAUSED-680'
 $V680_ROOT/venv/bin/python -I -c 'import sys; from pathlib import Path; from graphtraj.execution.main_finalize import bind_session; bind_session({"runtime": "antigravity", "session": sys.argv[1], "runner": str(Path(sys.argv[2]) / ".graphtraj" / "runner"), "transcript_path": sys.argv[3]}, Path(sys.argv[2]), "probe-680", paused=True)' $C $V680_P $T > /dev/null
 stop $C $T stop-r3
 run judge-after-refresh judge

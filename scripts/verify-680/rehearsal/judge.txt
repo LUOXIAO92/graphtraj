@@ -1,10 +1,10 @@
 
 ### judge (Main, agy exited). Dialog: none. Network: none.
-paused: {'since': 1796135121.0, 'stops_after': 2, 'pause_record': {'paused': True, 'revision': 1}, 'paused': True, 'checker_starts': 0}
+paused: {'since': 1796137573.0, 'stops_after': 2, 'pause_record': {'paused': True, 'revision': 1}, 'paused': True, 'checker_starts': 0}
 CHECK 680 judge-paused-facts: PASS (drive680 paused)
-judge 680 all at 2026-12-01T23:25:21+0900 (STAND-IN rehearsal)
+judge 680 all at 2026-12-02T00:06:14+0900 (STAND-IN rehearsal)
 CHECK 680 child-models: PASS (1 models listed; the run-time child model is among them)
-CHECK 680 child-create: PASS (agent agent-d046945ce6e647aeb627f454e9b4837a first turn completed)
+CHECK 680 child-create: PASS (agent agent-e31dc9da0b2a454eac679fa2ff53d7aa first turn completed)
 CHECK 680 child-first-answer: SKIP-STANDIN (ALPHA-680 present, 321 characters)
 CHECK 680 child-second-turn: SKIP-STANDIN (completed: ALPHA-680 ABSENT, 101 characters)
 FACT 680 child agy acp starts (argv; env ANTIGRAVITY_* names): [(['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], []), (['acp', '--stdio'], [])]
@@ -29,8 +29,8 @@ CHECK 680 cross-claude-main-creates-antigravity-child: FAIL (0 Agent record(s) c
 FACT 680 Main Stop events (conversation, termination): [('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED'), ('<uuid>', 'COMPLETED')]
 FACT 680 skipped Stops: [('<uuid>', 'this agy runs as a GraphTraj member.'), ('<uuid>', 'an Antigravity subagent conversation is not Main.')]
 FACT 680 allowed-stop messages recorded (agy has no field): 1
-FACT 680 check 41186604c8dd: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 265, 'stop_reason': 'end_turn', 'refused_permissions': [], 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'actionable'}
-FACT 680 check ceefc7dd7369: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 518, 'stop_reason': 'end_turn', 'refused_permissions': [], 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'completed'}
+FACT 680 check ab36e52fb011: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 265, 'stop_reason': 'end_turn', 'refused_permissions': [], 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'actionable'}
+FACT 680 check e498d3ed3579: {'outcome': 'completed', 'model_source': 'checker-config', 'snapshot_offset': 518, 'stop_reason': 'end_turn', 'refused_permissions': [], 'error': None, 'usage': {'input_tokens': 1000, 'cached_input_tokens': 100, 'output_tokens': 40, 'reasoning_tokens': 10, 'tool_calls': 0, 'model_requests': None, 'largest_request_input_tokens': None, 'cache_hit_ratio': 0.1}, 'status': 'completed'}
 FACT 680 paid checker launches through the proxy: 2
 CHECK 680 stop-checker-launches-recorded: PASS (2 checker agy starts == 2 checker Sessions on record)
 CHECK 680 stop-actionable: SKIP-STANDIN (verdicts in order ['actionable', 'completed'])
@@ -38,25 +38,27 @@ CHECK 680 stop-completed-or-waiting: SKIP-STANDIN (verdicts ['actionable', 'comp
 CHECK 680 stop-continue-same-main: PASS (2 model step(s) in conversation <uuid> after the actionable snapshot and before the next user input (decision: continue honoured by agy))
 CHECK 680 stop-completed-not-woken: SKIP-STANDIN (0 model step(s) after the completed/waiting snapshot without a user input)
 CHECK 680 stop-override-recorded: PASS (2 paid checks all ran the local override (model_source checker-config, thinking level as set))
-CHECK 680 stop-override-native-59682: PASS (checker agy 59682: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
-FACT 680 N4 model ids carry a thinking level (59682): ['high', 'low']
-FACT 680 preamble before the JSON verdict (59682): ''
-FACT 680 --add-dir: checker tool calls (59682): []
-FACT 680 checker native usage (59682): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
-CHECK 680 stop-override-native-59699: PASS (checker agy 59699: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
-FACT 680 N4 model ids carry a thinking level (59699): ['high', 'low']
-FACT 680 preamble before the JSON verdict (59699): ''
-FACT 680 --add-dir: checker tool calls (59699): []
-FACT 680 checker native usage (59699): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
+CHECK 680 stop-override-native-63173: PASS (checker agy 63173: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
+FACT 680 N4 model ids carry a thinking level (63173): ['high', 'low']
+FACT 680 preamble before the JSON verdict (63173): ''
+FACT 680 --add-dir: checker tool calls (63173): []
+FACT 680 checker native usage (63173): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
+CHECK 680 stop-override-native-63186: PASS (checker agy 63186: currentModelId is not the override; set_model accepted [True]; thought_level accepted [True])
+FACT 680 N4 model ids carry a thinking level (63186): ['high', 'low']
+FACT 680 preamble before the JSON verdict (63186): ''
+FACT 680 --add-dir: checker tool calls (63186): []
+FACT 680 checker native usage (63186): [{'inputTokens': 900, 'cachedReadTokens': 100, 'outputTokens': 40, 'thoughtTokens': 10, 'totalTokens': 1040}]
 FACT 680 Stop hook timeout configured (s): [600]
 FACT 680 paid check durations (s; the 600 s limit itself is exercised only by a check that long): []
 FACT 680 N3 host.log push lines (time-ordered; compare with the actionable Stop): none
 CHECK 680 stop-zero-same-boundary: PASS (hook exit 0, answer {}, new paid checker launches 0, )
-CHECK 680 stop-zero-member: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796135120.398342, "pid": 59732, "reason": "this agy runs as a GraphTraj member.", "session": "<uuid>"})
-CHECK 680 stop-zero-subagent: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796135120.641551, "pid": 59739, "reason": "an Antigravity subagent conversation is not Main.", "session": "<uuid>"})
-CHECK 680 stop-zero-empty-graph: PASS (hook exit 0, answer {}, new paid checker launches 0, last message record: {"at": 1796135120.895467, "message": "Completion Check · completed\nConclusion · Main may end this turn: the project has no local Task to check.\nReason · The task graph has no local Task; no checker ran.", "pid": 59742, "session": "<uuid>"})
+CHECK 680 stop-zero-member: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796137572.89716, "pid": 63211, "reason": "this agy runs as a GraphTraj member.", "session": "<uuid>"})
+CHECK 680 stop-zero-subagent: PASS (hook exit 0, answer {}, new paid checker launches 0, last skip record: {"at": 1796137573.1250648, "pid": 63213, "reason": "an Antigravity subagent conversation is not Main.", "session": "<uuid>"})
+CHECK 680 stop-zero-empty-graph: PASS (hook exit 0, answer {}, new paid checker launches 0, last message record: {"at": 1796137573.37782, "message": "Completion Check · completed\nConclusion · Main may end this turn: the project has no local Task to check.\nReason · The task graph has no local Task; no checker ran.", "pid": 63215, "session": "<uuid>"})
+CHECK 680 stop-user1-checkers: PASS (user1 Main <uuid>: 2 checker Session(s) on record, 2 checker start(s) between user1.since and user2.since (expected 2 and 2))
+CHECK 680 stop-user2-no-checker: FAIL (user2 Main <uuid>: checker Sessions on record 2, checker starts after user2.since 0)
 CHECK 680 stop-zero-paused: PASS (binding user_pause {'paused': True, 'revision': 1}; paid checker launches after the pause: 0; Stops after it: 2)
-RESULT all FAIL ['cross-claude-main-creates-antigravity-child']
+RESULT all FAIL ['cross-claude-main-creates-antigravity-child', 'stop-user2-no-checker']
 CHECK 680 judge-all: FAIL (RESULT all (judge680.py); evidence in <TMPDIR>/r680v/ev/live)
 
 VERDICT 680 judge: FAIL (see the FAIL and STOP lines)

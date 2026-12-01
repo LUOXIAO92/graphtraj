@@ -350,6 +350,19 @@ replay)
   (cd $P && clean $PY -I $SD/drive680.py replay $P $PE $EV); ck $? replay-driver "drive680 replay"
   verdict replay "zsh $THIS user2" "report this output to the team" ;;
 
+reset-user2)
+  say "reset-user2 (Main, agy exited). Dialog: none. Moves ONLY a failed user2 attempt aside (its Stop lines, bindings, checker starts and ACP logs; user2.since) and ${P:t}/.mcp.json to .mcp.json.claude-cross (cross already passed). user1 and replay stay byte-for-byte."
+  [[ ! -e $P/.graphtraj/antigravity-host/live/channel.json && -f $EV/user2.since ]]; ck $? reset-ready "no live agy in ${P:t}; an earlier user2.since exists"
+  (( OK )) || { verdict reset-user2 "" "end agy first (or user2 has not been run: run user2)"; exit 1; }
+  out=$(cd $P && clean $PY -I $SD/drive680.py reset-user2 $P $EV $(date +%Y%m%dT%H%M%S) 2>&1); r=$?
+  ck $r reset-moved "$(print -r -- $out | clean $PY -I -c 'import json, sys; d = json.loads(sys.stdin.read()); print("failed", d["failed"], "checker pids", d["checker_pids"], "moved", d["moved"], "to", [p.rsplit("/", 3)[-1] for p in d["backups"]])' 2>&1)"
+  for k in events skips messages bindings checker_starts replay_sha; do
+    v=$(print -r -- $out | clean $PY -I -c 'import json, sys; d = json.loads(sys.stdin.read()); k = sys.argv[1]; print(d["before"][k], d["after"][k], d["before"][k] == d["after"][k])' $k 2>&1)
+    [[ $v == *True ]]; ck $? reset-user1-unchanged-$k "user1/replay $k before and after: ${v% *}"
+  done
+  [[ ! -e $P/.mcp.json && -e $P/.mcp.json.claude-cross ]]; ck $? reset-mcp-json "${P:t}/.mcp.json moved to .mcp.json.claude-cross (Claude Code's project server for cross; restore it if cross is run again)"
+  verdict reset-user2 "zsh $THIS user2" "report this output to the team" ;;
+
 user2)
   say "user2: prints THE USER's second interactive agy session (explicit user pause: no checker)."
   date +%s > $EV/user2.since
@@ -378,5 +391,5 @@ cleanup)
   for v in $ROOT $P $PE; do if [[ -f $v/$MARK ]]; then rm -rf $v; ck $? cleanup "$v removed"; else print -r -- "  $v: no mark, left alone"; fi; done
   verdict cleanup "none: report the judge output and $EV to the team" "report this output to the team" ;;
 
-*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|trust|cross|refresh|user1|replay|user2|judge|cleanup"; exit 2 ;;
+*) print -r -- "usage: zsh $THIS values|preflight|setup|headless|child|trust|cross|refresh|user1|replay|reset-user2|user2|judge|cleanup"; exit 2 ;;
 esac

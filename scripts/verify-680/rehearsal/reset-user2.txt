@@ -1,0 +1,16 @@
+
+### reset-user2 (Main, agy exited). Dialog: none. Moves ONLY a failed user2 attempt aside (its Stop lines, bindings, checker starts and ACP logs; user2.since) and graphtraj-680/.mcp.json to .mcp.json.claude-cross (cross already passed). user1 and replay stay byte-for-byte.
+CHECK 680 reset-ready: PASS (no live agy in graphtraj-680; an earlier user2.since exists)
+CHECK 680 reset-moved: PASS (failed ['<uuid>'] checker pids [63454, 63467] moved {'antigravity-stop-events.jsonl': 2, 'antigravity-stop-messages.jsonl': 2, 'antigravity-stop-skips.jsonl': 0, 'bindings': 1, 'starts.jsonl': 4, 'acp_logs': 2, 'mcp_json': 1} to ['main-sessions.before-20261202T000620-user2', 'before-20261202T000620-user2'])
+CHECK 680 reset-user1-unchanged-events: PASS (user1/replay events before and after: 3 3)
+CHECK 680 reset-user1-unchanged-skips: PASS (user1/replay skips before and after: 2 2)
+CHECK 680 reset-user1-unchanged-messages: PASS (user1/replay messages before and after: 1 1)
+CHECK 680 reset-user1-unchanged-bindings: PASS (user1/replay bindings before and after: 1 1)
+CHECK 680 reset-user1-unchanged-checker_starts: PASS (user1/replay checker_starts before and after: 2 2)
+CHECK 680 reset-user1-unchanged-replay_sha: PASS (user1/replay replay_sha before and after: 419a82069a3519c2 419a82069a3519c2)
+CHECK 680 reset-mcp-json: PASS (graphtraj-680/.mcp.json moved to .mcp.json.claude-cross (Claude Code's project server for cross; restore it if cross is run again))
+
+VERDICT 680 reset-user2: PASS
+
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/680-antigravity-acp-real-acceptance-and-adoption/scripts/verify-680/steps.zsh user2
+EXIT 0

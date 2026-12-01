@@ -181,10 +181,14 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
     check('stop-completed-or-waiting', any(v in ('completed', 'waiting') for v in verdicts), f'verdicts {verdicts}',
           model_answer=True)
     # continue honoured: after the actionable check's snapshot the same conversation has later model steps and Stops
-    main = events[0].get('conversationId') if events else None
-    transcript = Path(events[-1]['transcriptPath']) if events and events[-1].get('transcriptPath') else None
-    steps = lines(transcript) if transcript else []
+    # Each check reads the transcript of its own conversation (its record's transcript_path, else that
+    # conversation's Stop events), never simply the last Stop's.
+    paths = {e.get('conversationId'): e.get('transcriptPath') for e in events if e.get('transcriptPath')}
+    own = lambda item: Path(item.get('transcript_path') or paths.get(item.get('parent')) or '') \
+        if (item.get('transcript_path') or paths.get(item.get('parent'))) else None
     act = next((c for c in checks if 'actionable' in str(c.get('output'))), None)
+    main = act.get('parent') if act else None
+    transcript = own(act) if act else None
     if act and transcript:
         offset = act.get('snapshot_offset') or 0
         later = [s for s in lines_after(transcript, offset) if s.get('type') == 'PLANNER_RESPONSE']
@@ -197,8 +201,8 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
     else:
         check('stop-continue-same-main', False, 'no actionable check or no transcript', model_answer=True)
     done = [c for c in checks if any(word in str(c.get('output')) for word in ('"completed"', '"waiting"'))]
-    if done and transcript:
-        after = lines_after(transcript, done[-1].get('snapshot_offset') or 0)
+    if done and own(done[-1]):
+        after = lines_after(own(done[-1]), done[-1].get('snapshot_offset') or 0)
         woken = [s for s in after if s.get('type') == 'PLANNER_RESPONSE'
                  and not any(u.get('type') == 'USER_INPUT' for u in after[:after.index(s)])]
         check('stop-completed-not-woken', not woken, f'{len(woken)} model step(s) after the completed/waiting snapshot '
@@ -257,6 +261,21 @@ def stop(evidence: Path, project: Path, empty: Path) -> None:
               and (name != 'empty-graph' or 'no local Task' in item.get('note', '')),
               f'hook exit {item["exit"]}, answer {item["answer"]}, new paid checker launches {item["checker_starts"]}, '
               f'{item.get("note", "")}')
+    # per-session attribution: user1's Main has exactly its 2 checkers (actionable, then completed/waiting);
+    # the paused user2 Main has none, and no checker starts after user2.since
+    until = float((evidence / 'user2.since').read_text()) if (evidence / 'user2.since').is_file() else float('inf')
+    first = [e.get('conversationId') for e in events if since <= e.get('at', 0) < until]
+    second = [e.get('conversationId') for e in events if e.get('at', 0) >= until]
+    user1, user2 = (first[0] if first else None), (second[0] if second else None)
+    window = [row for row in checker_starts if row.get('at', 0) < until]
+    owned = [c for c in paid if c.get('parent') == user1]
+    check('stop-user1-checkers', user1 is not None and len(owned) == 2 and len(window) == 2,
+          f'user1 Main {user1}: {len(owned)} checker Session(s) on record, {len(window)} checker start(s) between '
+          'user1.since and user2.since (expected 2 and 2)')
+    later = [row for row in checker_starts if row.get('at', 0) >= until]
+    check('stop-user2-no-checker', user2 is not None and user2 != user1 and not [c for c in paid if c.get('parent') == user2]
+          and not later, f'user2 Main {user2}: checker Sessions on record '
+          f'{len([c for c in paid if c.get("parent") == user2])}, checker starts after user2.since {len(later)}')
     paused = replay.get('paused')
     check('stop-zero-paused', bool(paused) and paused.get('paused') is True and paused.get('checker_starts') == 0,
           f'binding user_pause {paused and paused.get("pause_record")}; paid checker launches after the pause: '

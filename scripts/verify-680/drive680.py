@@ -19,6 +19,8 @@
       names, unchanged (same snapshot boundary), as a GraphTraj member (GRAFTLING_CONNECTION set), as an
       Antigravity subagent (parentConversationId set) and to the empty project's hook (no local Task). Each
       case counts the paid checker launches the agy proxy saw meanwhile; facts to <evidence>/replay.json.
+  reset-user2 <project> <evidence dir> <stamp>
+      Move only a failed user2 attempt's Stop records, bindings and checker evidence aside (see the function).
   paused <project> <evidence dir> <since epoch>
       After the user's pause session: the Main binding's user_pause, the Stops agy recorded since <since> and
       the paid checker launches since then, into replay.json's ``paused``.
@@ -294,6 +296,81 @@ def paused(project: Path, evidence: Path, since: float) -> int:
     return 0
 
 
+def reset_user2(project: Path, evidence: Path, stamp: str) -> int:
+    """Move only a failed user2 attempt's records aside (never delete); print before/after counts as JSON.
+
+    The attempt is every Main conversation whose Stop events are at or after the old ``user2.since``. Its
+    antigravity-stop events and messages, the skips and checker starts after that time, its ``finalize_*``
+    bindings and its checkers' ACP logs move to ``.before-<stamp>-user2`` copies; each JSON-lines file is
+    rewritten without exactly those lines. ``.mcp.json`` becomes ``.mcp.json.claude-cross``.
+    """
+    import hashlib
+    import shutil
+    import yaml
+
+    ms = project / '.graphtraj' / 'runner' / 'main-sessions'
+    since = float((evidence / 'user2.since').read_text())
+    user1_since = float((evidence / 'user1.since').read_text())
+    keep_ms, keep_ev = ms.parent / f'main-sessions.before-{stamp}-user2', evidence / f'before-{stamp}-user2'
+    keep_ms.mkdir(parents=True, exist_ok=True)
+    (keep_ev / 'agy').mkdir(parents=True, exist_ok=True)
+    read = lambda path: [json.loads(line) for line in path.read_text().splitlines() if line.strip()] if path.is_file() else []
+    events = read(ms / 'antigravity-stop-events.jsonl')
+    earlier = {e.get('conversationId') for e in events if user1_since <= e.get('at', 0) < since}
+    # user1's conversation is never part of the failed attempt (since has whole-second resolution)
+    failed = {e.get('conversationId') for e in events if e.get('at', 0) >= since} - earlier
+    starts = read(evidence / 'agy' / 'starts.jsonl')
+    pids = {row['pid'] for row in starts if row.get('checker') and row.get('at', 0) >= since}
+
+    def counts() -> dict:
+        found = {}
+        for name in ('events', 'skips', 'messages'):
+            rows = read(ms / f'antigravity-stop-{name}.jsonl')
+            found[name] = sum(1 for row in rows if (row.get('conversationId') or row.get('session')) in earlier
+                              or row.get('at', 0) < since)
+        found['bindings'] = sum(1 for path in ms.glob('finalize_*/session.yml')
+                                if (yaml.safe_load(path.read_text()) or {}).get('session') in earlier)
+        found['checker_starts'] = sum(1 for row in read(evidence / 'agy' / 'starts.jsonl')
+                                      if row.get('checker') and user1_since <= row.get('at', 0) < since)
+        found['replay_sha'] = hashlib.sha256((evidence / 'replay.json').read_bytes()).hexdigest()[:16] \
+            if (evidence / 'replay.json').is_file() else None
+        return found
+
+    before, moved = counts(), {}
+
+    def split(path: Path, target: Path, gone) -> None:
+        lines = path.read_text().splitlines(keepends=True) if path.is_file() else []
+        out = [line for line in lines if line.strip() and gone(json.loads(line))]
+        if out:
+            target.write_text(''.join(out))
+            path.write_text(''.join(line for line in lines if line not in out))
+        moved[path.name] = len(out)
+
+    for name in ('events', 'messages', 'skips'):
+        split(ms / f'antigravity-stop-{name}.jsonl', keep_ms / f'antigravity-stop-{name}.jsonl',
+              lambda row: (row.get('conversationId') or row.get('session')) not in earlier
+              and ((row.get('conversationId') or row.get('session')) in failed or row.get('at', 0) >= since))
+    bound = [path.parent for path in ms.glob('finalize_*/session.yml')
+             if (yaml.safe_load(path.read_text()) or {}).get('session') in failed]
+    for directory in bound:
+        shutil.move(str(directory), str(keep_ms / directory.name))
+    moved['bindings'] = len(bound)
+    split(evidence / 'agy' / 'starts.jsonl', keep_ev / 'agy' / 'starts.jsonl', lambda row: row.get('pid') in pids)
+    for pid in pids:
+        log = evidence / 'agy' / f'acp-{pid}.jsonl'
+        if log.is_file():
+            shutil.move(str(log), str(keep_ev / 'agy' / log.name))
+    moved['acp_logs'] = len(pids)
+    shutil.move(str(evidence / 'user2.since'), str(keep_ev / 'user2.since'))
+    if (project / '.mcp.json').is_file():
+        shutil.move(str(project / '.mcp.json'), str(project / '.mcp.json.claude-cross'))
+        moved['mcp_json'] = 1
+    print(json.dumps({'failed': sorted(failed), 'user1': sorted(earlier), 'checker_pids': sorted(pids),
+                      'moved': moved, 'before': before, 'after': counts(),
+                      'backups': [str(keep_ms), str(keep_ev)]}))
+    return 0
+
+
 if __name__ == '__main__':
     command = sys.argv[1]
     if command == 'child':
@@ -302,6 +379,8 @@ if __name__ == '__main__':
         sys.exit(negative(Path(sys.argv[2]), Path(sys.argv[3])))
     if command == 'replay':
         sys.exit(replay(Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])))
+    if command == 'reset-user2':
+        sys.exit(reset_user2(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]))
     if command == 'paused':
         sys.exit(paused(Path(sys.argv[2]), Path(sys.argv[3]), float(sys.argv[4])))
     sys.exit(f'unknown command {command}')

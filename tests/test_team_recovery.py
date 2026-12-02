@@ -69,7 +69,7 @@ def test_explicit_retry_preserves_session_without_automatic_report_gates(
                                                     "os.environ['GRAPHTRAJ_PARENT_ALIAS']"))
     launch = root / 'launch.yml'
     launch.write_text(yaml.safe_dump({'tasks': [{'role': role, 'task_id': '169'}]}))
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(launch)],
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(launch)],
                          cwd=root, env=env, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     mapping_path = next((root / '.graphtraj/runner/sessions').glob('*/mapping.yml'))
@@ -109,7 +109,7 @@ def test_explicit_retry_preserves_session_without_automatic_report_gates(
     assert current['execution_id'] != original['execution_id']
     assert Path(original['trace_file']).read_bytes().startswith(trace)
     assert (worktree / 'visits.txt').read_text() == '2'
-    reports = run_process([str(installed_commands.runner), 'reports', alias], cwd=root, env=env)
+    reports = run_process([*installed_commands.delivery, 'reports', alias], cwd=root, env=env)
     delivered = yaml.safe_load(reports.stdout)
     assert len(delivered['submissions']) == 1
     submission = delivered['submissions'][0]

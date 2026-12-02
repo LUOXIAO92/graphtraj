@@ -40,7 +40,7 @@ def _prepare(
 
 def _launch(commands: InstalledCommands, root: Path, batch: Path, env: dict[str, str]):
     """Run the unchanged swarm input and expose its native response as evidence."""
-    result = run_process([str(commands.runner), '--swarm-input', str(batch)],
+    result = run_process([*commands.delivery, '--swarm-input', str(batch)],
                          cwd=root, env=env, timeout=30)
     print(result.stdout, result.stderr)
     return result
@@ -48,7 +48,7 @@ def _launch(commands: InstalledCommands, root: Path, batch: Path, env: dict[str,
 
 def _cleanup(commands: InstalledCommands, root: Path, env: dict[str, str]):
     """Request native cleanup without introducing an alias or changing state."""
-    result = run_process([str(commands.runner), 'cleanup', '--task-id', '268'],
+    result = run_process([*commands.delivery, 'cleanup', '--task-id', '268'],
                          cwd=root, env=env, timeout=30)
     print(result.stdout, result.stderr)
     return result
@@ -138,17 +138,17 @@ def test_pre_registration_git_failure_retains_native_recovery(
         assert (worktree / 'unfinished.txt').read_text() == 'Keep my changes.\n'
     else:
         env.update(FAKE_CODEX_LIFECYCLE_ACTION='complete-team-round',
-                   GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner))
+                   GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product))
         retried = _launch(installed_commands, root, batch, env)
         assert retried.returncode == 0, retried.stdout + retried.stderr
         alias = yaml.safe_load(retried.stdout)['tasks'][0]['alias']
         wait_for_file(sessions / alias / 'execution.yml')
         if recovery == 'cleanup':
-            reported = run_process([str(installed_commands.runner), 'reports', alias],
+            reported = run_process([*installed_commands.delivery, 'reports', alias],
                                    cwd=root, env=env)
             submission = yaml.safe_load(reported.stdout)['submissions'][-1]
             accepted = run_process([
-                str(installed_commands.runner), 'decide-result',
+                *installed_commands.delivery, 'decide-result',
                 '--submission-id', submission['event_id'], '--commit', submission['candidate'],
                 '--decision', 'accepted', '--reason', 'Fixture completed after native retry',
                 '--evidence-ref', submission['evidence_refs'][0],
@@ -203,16 +203,16 @@ def test_cleaned_task_reopens_with_fresh_member_and_preserved_history(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     env.update(FAKE_CODEX_LIFECYCLE_ACTION='complete-team-round',
-               GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner))
+               GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product))
     launched = _launch(installed_commands, root, batch, env)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     old_alias = yaml.safe_load(launched.stdout)['tasks'][0]['alias']
     sessions = root / '.graphtraj/runner/sessions'
     wait_for_file(sessions / old_alias / 'execution.yml')
-    reports = run_process([str(installed_commands.runner), 'reports', old_alias], cwd=root, env=env)
+    reports = run_process([*installed_commands.delivery, 'reports', old_alias], cwd=root, env=env)
     submission = yaml.safe_load(reports.stdout)['submissions'][-1]
     accepted = run_process([
-        str(installed_commands.runner), 'decide-result', '--submission-id', submission['event_id'],
+        *installed_commands.delivery, 'decide-result', '--submission-id', submission['event_id'],
         '--commit', submission['candidate'], '--decision', 'accepted', '--reason', 'Fixture delivered',
         '--evidence-ref', submission['evidence_refs'][0],
     ], cwd=root, env=env)
@@ -288,7 +288,7 @@ def test_cleaned_task_reopens_with_fresh_member_and_preserved_history(
     # The completed member keeps its seat as a standby Agent; the fresh one joins.
     assert team['members']['engineer']['session_ref'] == old_alias
     assert team['members'][member['alias']]['session_ref'] == member['alias']
-    reports = run_process([str(installed_commands.runner), 'reports', member['alias']], cwd=root, env=env)
+    reports = run_process([*installed_commands.delivery, 'reports', member['alias']], cwd=root, env=env)
     correction = yaml.safe_load(reports.stdout)['submissions'][-1]
     assert correction['round'] == 2 and correction['candidate'] != submission['candidate']
     assert team['current_round'] == 2
@@ -318,16 +318,16 @@ def test_cleaned_task_member_answers_a_follow_up_in_its_native_session(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     env.update(FAKE_CODEX_LIFECYCLE_ACTION='complete-team-round',
-               GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner))
+               GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product))
     launched = _launch(installed_commands, root, batch, env)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     alias = yaml.safe_load(launched.stdout)['tasks'][0]['alias']
     sessions = root / '.graphtraj/runner/sessions'
     wait_for_file(sessions / alias / 'execution.yml')
-    reports = run_process([str(installed_commands.runner), 'reports', alias], cwd=root, env=env)
+    reports = run_process([*installed_commands.delivery, 'reports', alias], cwd=root, env=env)
     submission = yaml.safe_load(reports.stdout)['submissions'][-1]
     accepted = run_process([
-        str(installed_commands.runner), 'decide-result', '--submission-id', submission['event_id'],
+        *installed_commands.delivery, 'decide-result', '--submission-id', submission['event_id'],
         '--commit', submission['candidate'], '--decision', 'accepted', '--reason', 'Fixture delivered',
         '--evidence-ref', submission['evidence_refs'][0],
     ], cwd=root, env=env)

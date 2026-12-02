@@ -12,7 +12,7 @@ import yaml
 from click.testing import CliRunner
 
 from graphtraj.interfaces import gateway, tools
-from graphtraj.interfaces.cli import agent_runner, graphtraj
+from graphtraj.interfaces.cli import delivery, graphtraj
 
 
 @pytest.mark.parametrize("feature", [name for name, tool in tools.TOOLS.items() if tool.cli_path])
@@ -28,14 +28,14 @@ def test_every_operation_help_uses_selected_gateway_material(
         """Fail if help attempts to run an operation or enter Runner resources."""
         pytest.fail("Help attempted execution")
 
-    monkeypatch.setattr(agent_runner, "_budget_notices", forbidden)
+    monkeypatch.setattr(delivery, "_budget_notices", forbidden)
     monkeypatch.setattr(subprocess, "Popen", forbidden)
     tool = tools.TOOLS[feature]
     monkeypatch.setitem(tools.TOOLS, feature, replace(
         tool, description=f"Shared description for {feature}", manual_ref=str(manual),
         examples=({"sample": "shared-example"},), handler=forbidden,
     ))
-    command = graphtraj.main if tool.cli_path[0] == "graphtraj" else agent_runner.main
+    assert tool.cli_path[0] == "graphtraj"
     args = list(tool.cli_path[1:])
     if feature == "swarm":
         args.append("unread-launch.yml")
@@ -43,10 +43,10 @@ def test_every_operation_help_uses_selected_gateway_material(
         manual.write_text(f"Selected material {revision} for {feature}")
         described = gateway.handle_request({"action": "describe", "feature": feature})
         selected_args = (
-            ["--swarm-input=unread-launch.yml"]
+            ["delivery", "--swarm-input=unread-launch.yml"]
             if feature == "swarm" and revision == "second" else args
         )
-        result = CliRunner().invoke(command, [*selected_args, "--help"])
+        result = CliRunner().invoke(graphtraj.main, [*selected_args, "--help"])
         assert result.exit_code == 0, result.output
         assert described.document["description"] in result.output
         assert Path(described.document["manual_ref"]).read_text(encoding="utf-8") in result.output
@@ -56,32 +56,37 @@ def test_every_operation_help_uses_selected_gateway_material(
     assert list(tmp_path.iterdir()) == [manual]
 
 
-def test_top_level_help_is_an_overview_and_directs_to_runner(
+def test_top_level_and_delivery_help_stay_overviews(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Root help lists directions without loading any manual or parameter catalog."""
+    """Root and delivery help list directions without loading any manual or parameter catalog."""
     monkeypatch.chdir(tmp_path)
 
     def forbidden(*args: Any, **kwargs: Any) -> None:
         """Root discovery must not read material or open recovery."""
         pytest.fail("Overview opened a resource")
 
-    monkeypatch.setattr(agent_runner, "_budget_notices", forbidden)
+    monkeypatch.setattr(delivery, "_budget_notices", forbidden)
     with monkeypatch.context() as root_help:
         root_help.setattr(Path, "read_text", forbidden)
-        for command in (graphtraj.main, agent_runner.main):
-            result = CliRunner().invoke(command, ["--help"])
-            assert result.exit_code == 0, result.output
-            assert "agent-runner" in result.output
-            assert "submit-result" in result.output
-            assert "input_schema" not in result.output
+        root_result = CliRunner().invoke(graphtraj.main, ["--help"])
+        assert root_result.exit_code == 0, root_result.output
+        assert "delivery" in root_result.output
+        assert "agent-runner" not in root_result.output
+        assert "input_schema" not in root_result.output
+
+        delivery_result = CliRunner().invoke(graphtraj.main, ["delivery", "--help"])
+        assert delivery_result.exit_code == 0, delivery_result.output
+        assert "submit-result" in delivery_result.output
+        assert "--swarm-input" in delivery_result.output
+        assert "input_schema" not in delivery_result.output
 
     manual = tmp_path / "manual.txt"
     manual.write_text("Selected Main material")
     monkeypatch.setitem(tools.TOOLS, "main", replace(
         tools.TOOLS["main"], manual_ref=str(manual),
     ))
-    result = CliRunner().invoke(agent_runner.main, ["main", "--help"])
+    result = CliRunner().invoke(graphtraj.main, ["delivery", "main", "--help"])
     assert result.exit_code == 0, result.output
     assert manual.read_text() in result.output
 
@@ -91,7 +96,7 @@ def test_schema_change_updates_help_describe_and_scalar_input(
 ) -> None:
     """Required/type/default/enum changes affect existing flags without redecorating."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent_runner, "_budget_notices", nullcontext)
+    monkeypatch.setattr(delivery, "_budget_notices", nullcontext)
     calls = []
 
     def handler(arguments: dict[str, Any], **context: Any) -> tools.ToolResult:
@@ -112,17 +117,17 @@ def test_schema_change_updates_help_describe_and_scalar_input(
         ))
         described = gateway.handle_request({"action": "describe", "feature": "parent_status", "schema": True})
         assert described.document["input_schema"] == schema
-        help_result = CliRunner().invoke(agent_runner.main, ["parent-status", "--help"])
+        help_result = CliRunner().invoke(graphtraj.main, ["delivery", "parent-status", "--help"])
         assert help_result.exit_code == 0, help_result.output
         assert "Controlled baseline parameter" in help_result.output
         assert str(default) in help_result.output
         assert "integer" in help_result.output
         for extra in (["--timeout-seconds", "text"], ["--timeout-seconds", "99"]):
-            rejected = CliRunner().invoke(agent_runner.main, ["parent-status", *extra])
+            rejected = CliRunner().invoke(graphtraj.main, ["delivery", "parent-status", *extra])
             assert rejected.exit_code == 2, rejected.output
         assert not calls
         for extra, expected in (([], default), (["--timeout-seconds", str(choices[0])], choices[0])):
-            accepted = CliRunner().invoke(agent_runner.main, ["parent-status", *extra])
+            accepted = CliRunner().invoke(graphtraj.main, ["delivery", "parent-status", *extra])
             assert accepted.exit_code == 0, accepted.output
             assert calls[-1]["timeout_seconds"] == expected
         calls.clear()
@@ -173,7 +178,7 @@ def test_swarm_keeps_original_file_and_validates_before_launch(
 ) -> None:
     """Valid file launches retain the original path; invalid task shapes never launch."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent_runner, "_budget_notices", nullcontext)
+    monkeypatch.setattr(delivery, "_budget_notices", nullcontext)
     calls = []
 
     def handler(arguments: dict[str, Any], **context: Any) -> tools.ToolResult:
@@ -184,18 +189,18 @@ def test_swarm_keeps_original_file_and_validates_before_launch(
     monkeypatch.setitem(tools.TOOLS, "swarm", replace(tools.TOOLS["swarm"], handler=handler))
     path = tmp_path / "swarm.yml"
     path.write_text("tasks:\n- role: 9\n")
-    assert CliRunner().invoke(agent_runner.main, ["--swarm-input", str(path)]).exit_code == 2
+    assert CliRunner().invoke(graphtraj.main, ["delivery", "--swarm-input", str(path)]).exit_code == 2
     assert not calls
     content = "# retained comment\ntasks:\n- role: engineer\n"
     path.write_text(content)
-    result = CliRunner().invoke(agent_runner.main, ["--swarm-input", str(path)])
+    result = CliRunner().invoke(graphtraj.main, ["delivery", "--swarm-input", str(path)])
     assert result.exit_code == 0, result.output
     assert calls == [({"tasks": [{"role": "engineer"}]}, content)]
 
 
 def test_report_command_uses_shared_operation(monkeypatch: pytest.MonkeyPatch) -> None:
     """The existing report operation is available in the CLI without state shortcuts."""
-    monkeypatch.setattr(agent_runner, "_budget_notices", nullcontext)
+    monkeypatch.setattr(delivery, "_budget_notices", nullcontext)
     calls = []
 
     def handler(arguments: dict[str, Any], **context: Any) -> tools.ToolResult:
@@ -204,7 +209,7 @@ def test_report_command_uses_shared_operation(monkeypatch: pytest.MonkeyPatch) -
         return tools.ToolResult({"written": True})
 
     monkeypatch.setitem(tools.TOOLS, "submit_report", replace(tools.TOOLS["submit_report"], handler=handler))
-    result = CliRunner().invoke(agent_runner.main, ["submit-report", "--name", "report.md", "--text", "evidence"])
+    result = CliRunner().invoke(graphtraj.main, ["delivery", "submit-report", "--name", "report.md", "--text", "evidence"])
     assert result.exit_code == 0, result.output
     assert calls == [{"name": "report.md", "text": "evidence"}]
 
@@ -214,7 +219,7 @@ def test_integration_preserves_unprocessed_words_and_inline_role(
 ) -> None:
     """Validation argv stays positional and inline YAML remains structured input."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent_runner, "_budget_notices", nullcontext)
+    monkeypatch.setattr(delivery, "_budget_notices", nullcontext)
     calls = []
 
     def handler(arguments: dict[str, Any]) -> tools.ToolResult:
@@ -244,7 +249,7 @@ def test_integration_preserves_unprocessed_words_and_inline_role(
 
 def test_changed_enum_replaces_existing_click_choice(monkeypatch: pytest.MonkeyPatch) -> None:
     """An existing Choice cannot freeze the registry's enum at import time."""
-    monkeypatch.setattr(agent_runner, "_budget_notices", nullcontext)
+    monkeypatch.setattr(delivery, "_budget_notices", nullcontext)
     original = tools.TOOLS["decide_result"]
     schema = deepcopy(original.input_schema)
     schema["properties"]["decision"]["enum"] = ["fixture-decision"]
@@ -256,12 +261,12 @@ def test_changed_enum_replaces_existing_click_choice(monkeypatch: pytest.MonkeyP
         return tools.ToolResult({"decision": arguments["decision"]})
 
     monkeypatch.setitem(tools.TOOLS, "decide_result", replace(original, input_schema=schema, handler=handler))
-    command = ["decide-result", "--submission-id", "submission", "--commit", "commit",
+    command = ["delivery", "decide-result", "--submission-id", "submission", "--commit", "commit",
                "--reason", "reason", "--evidence-ref", "evidence"]
     described = gateway.handle_request({"action": "describe", "feature": "decide_result", "schema": True})
     assert described.document["input_schema"]["properties"]["decision"]["enum"] == ["fixture-decision"]
     for choice, code in (("accepted", 2), ("fixture-decision", 0)):
-        result = CliRunner().invoke(agent_runner.main, [*command, "--decision", choice])
+        result = CliRunner().invoke(graphtraj.main, [*command, "--decision", choice])
         assert result.exit_code == code, result.output
     assert calls == ["fixture-decision"]
 
@@ -288,12 +293,12 @@ def test_literal_help_value_keeps_execution_resources(monkeypatch: pytest.Monkey
         assert arguments["reason"] == "--help"
         return tools.ToolResult({"decided": True})
 
-    monkeypatch.setattr(agent_runner, "_budget_notices", notices)
+    monkeypatch.setattr(delivery, "_budget_notices", notices)
     monkeypatch.setitem(tools.TOOLS, "decide_result", replace(
         tools.TOOLS["decide_result"], handler=handler,
     ))
-    result = CliRunner().invoke(agent_runner.main, [
-        "decide-result", "--submission-id", "submission", "--commit", "commit",
+    result = CliRunner().invoke(graphtraj.main, [
+        "delivery", "decide-result", "--submission-id", "submission", "--commit", "commit",
         "--decision", "rejected", "--reason", "--help", "--evidence-ref", "evidence",
     ])
     assert result.exit_code == 0, result.output
@@ -314,7 +319,7 @@ def test_native_recovery_command_reuses_shared_help_without_raw_tool(
     for revision in ('first', 'second'):
         manual.write_text(f'Recovery instructions {revision}')
         described = gateway.handle_request({'action': 'describe', 'feature': 'approved_recovery'})
-        result = CliRunner().invoke(agent_runner.main, ['recover', '--help'])
+        result = CliRunner().invoke(graphtraj.main, ['delivery', 'recover', '--help'])
         assert result.exit_code == 0, result.output
         assert described.document['description'] in result.output
         assert Path(described.document['manual_ref']).read_text(encoding='utf-8') in result.output
@@ -330,7 +335,7 @@ def test_recover_boolean_flag_keeps_its_negative_option(monkeypatch: pytest.Monk
     """--no-resume parses whatever Click derives boolean flags from the option type."""
     import click
 
-    command = agent_runner.main.commands['recover']
+    command = delivery.delivery.commands['recover']
     resume = next(parameter for parameter in command.get_params(click.Context(command))
                   if parameter.name == 'resume')
     assert isinstance(resume.type, click.types.BoolParamType) and resume.secondary_opts == ['--no-resume']
@@ -341,8 +346,8 @@ def test_recover_boolean_flag_keeps_its_negative_option(monkeypatch: pytest.Monk
         sent.append(arguments)
         return tools.ToolResult({'recovery_status': 'applied'})
 
-    monkeypatch.setattr(agent_runner, 'invoke_tool', invoke)
-    monkeypatch.setattr(agent_runner, '_budget_notices', nullcontext)
-    result = CliRunner().invoke(agent_runner.main, ['recover', 'member', '--no-resume'])
+    monkeypatch.setattr(delivery, 'invoke_tool', invoke)
+    monkeypatch.setattr(delivery, '_budget_notices', nullcontext)
+    result = CliRunner().invoke(graphtraj.main, ['delivery', 'recover', 'member', '--no-resume'])
     assert result.exit_code == 0, result.output
     assert sent == [{'alias': 'member', 'resume': False}]

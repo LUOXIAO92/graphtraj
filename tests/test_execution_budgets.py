@@ -428,7 +428,7 @@ def test_installed_runner_delivers_sampled_stop_to_leader_before_engineer_stops(
     assert terminal["outcome"] == "interrupted"
     assert terminal["budget_stopped"] is True
     restarted = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(harness / "probe-batch.yml")],
+        [*installed_commands.delivery, "--swarm-input", str(harness / "probe-batch.yml")],
         cwd=harness,
         env=probe_environment,
     )
@@ -481,11 +481,11 @@ def test_installed_runner_collects_reviews_already_running_at_sampled_stop(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
         "FAKE_CODEX_REVIEW_RELEASE_FILE": str(release),
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     process = subprocess.Popen(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         text=True,
@@ -605,11 +605,11 @@ def test_installed_runner_stops_final_leader_before_acceptance(
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_FINAL_LEADER_CLOCK": str(clock),
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         timeout=30,
@@ -721,7 +721,7 @@ def test_installed_runner_stops_final_leader_before_acceptance(
     )
     assert revised.returncode == 0, revised.stderr
     ordinary_dispatch = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         timeout=30,
@@ -734,7 +734,7 @@ def test_installed_runner_stops_final_leader_before_acceptance(
 
     continued = run_process(
         [
-            str(installed_commands.runner),
+            *installed_commands.delivery,
             "continue",
             "--task-id",
             "76",
@@ -822,7 +822,7 @@ def test_installed_runner_delivers_elapsed_notices_to_final_leader(
         encoding="utf-8",
     )
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env={
             **environment,
@@ -832,7 +832,7 @@ def test_installed_runner_delivers_elapsed_notices_to_final_leader(
             "FAKE_CODEX_CAPTURE_ROLE": "1",
             "FAKE_CODEX_FINAL_LEADER_CLOCK": str(clock),
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
             "PYTHONPATH": str(controls),
         },
         timeout=30,
@@ -987,12 +987,12 @@ def test_installed_send_notifies_its_caller_while_a_budgeted_resume_runs(
         encoding="utf-8",
     )
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env={
             **environment,
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         },
         timeout=30,
     )
@@ -1074,7 +1074,7 @@ def test_installed_send_notifies_its_caller_while_a_budgeted_resume_runs(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_RELEASE_FILE": str(release),
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
     }
     with stdout.open("w+", encoding="utf-8") as out, stderr.open(
         "w+", encoding="utf-8"
@@ -1176,7 +1176,7 @@ def test_installed_send_notifies_its_caller_while_a_budgeted_resume_runs(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     stopped_send = run_process(
@@ -1288,11 +1288,11 @@ def test_installed_send_delivers_elapsed_notices_to_the_resumed_leader(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     completed = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         timeout=30,
@@ -1401,11 +1401,11 @@ def test_installed_send_collects_reports_without_sampling_the_stop(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     completed = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         timeout=30,
@@ -1578,11 +1578,11 @@ def test_installed_send_retains_a_late_stop_without_an_awaiting_call(
         "FAKE_CODEX_CAPTURE_STDIN": "1",
         "FAKE_CODEX_CAPTURE_ROLE": "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "PYTHONPATH": str(controls),
     }
     completed = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env=run_environment,
         timeout=30,

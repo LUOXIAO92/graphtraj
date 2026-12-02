@@ -151,7 +151,7 @@ def test_a_launched_swarm_result_names_the_members_agent(
     batch = harness_root / 'batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [
         {'task_id': '76', 'task_name': 'session-alias-control', 'role': 'team-leader'}]}))
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                            cwd=harness_root, env=environment, timeout=15)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     task = yaml.safe_load(launched.stdout)['tasks'][0]

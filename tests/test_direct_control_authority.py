@@ -168,7 +168,7 @@ def _temporary_specialist(
     )
     from test_managed_sessions import CALL
     completed = run_process(
-        [str(commands.runner.with_name("python")), "-c", CALL, str(root),
+        [str(commands.product.with_name("python")), "-c", CALL, str(root),
          json.dumps(["launch", yaml.safe_load(batch.read_text())])],
         cwd=root, env=environment, timeout=30,
     )
@@ -343,7 +343,7 @@ def _ask_to_replace(
 def _replacement_command(target: str) -> list:
     """One exact replace command line, as the Runtime would have approved it."""
     return [
-        "agent-runner", "replace", target,
+        "graphtraj", "delivery", "replace", target,
         "--actor", "user", "--caused-by-event-id", "evt",
     ]
 
@@ -375,7 +375,7 @@ def test_control_entries_follow_recorded_direct_ownership(
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
         "FAKE_CODEX_REVIEW_RELEASE_FILE": str(release),
         "HOLD_FILE_INVESTIGATION_SPECIALIST": str(hold),
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "DIRECT_CONTROL_PROBE_FILE": str(PROBE_FILE),
         # Probes reach operations Task 344 removed from agent-runner through
         # the same retained library operation (conftest.runner_operation).
@@ -384,7 +384,7 @@ def test_control_entries_follow_recorded_direct_ownership(
     }
     with (tmp_path / "authority-team.log").open("w", encoding="utf-8") as output:
         launched = subprocess.Popen(
-            [str(installed_commands.runner), "--swarm-input", str(batch)],
+            [*installed_commands.delivery, "--swarm-input", str(batch)],
             cwd=root, env=launch_environment, text=True,
             stdout=output, stderr=subprocess.STDOUT,
         )
@@ -549,7 +549,7 @@ def test_control_entries_follow_recorded_direct_ownership(
     # after the stopped-subtree guard, without changing the seat.
     for actor in ("main", "user"):
         refused = run_process(
-            [str(installed_commands.runner), "replace", seat, "--actor", actor,
+            [*installed_commands.delivery, "replace", seat, "--actor", actor,
              "--caused-by-event-id", _cause(root)],
             cwd=root, env=control_environment, timeout=30,
         )

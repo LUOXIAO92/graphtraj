@@ -219,13 +219,13 @@ def main() -> None:
             # unreadable Harness Project Root.
             worktree = os.path.join(os.environ['PI_FIXTURE_ROOT'], 'worktrees', 'research')
             authorized = subprocess.run([sys.executable, '-c',
-                                        'from graphtraj.interfaces.cli.agent_runner import main; main()',
-                                        'submit-report', '--name', 'researcher-x1.md', '--text', 'Pi hosted evidence'],
+                                        'from graphtraj.interfaces.cli.graphtraj import main; main()',
+                                        'delivery', 'submit-report', '--name', 'researcher-x1.md', '--text', 'Pi hosted evidence'],
                                        cwd=worktree, env=env,
                                        capture_output=True, text=True, timeout=15)
             child = subprocess.run([sys.executable, '-c',
-                                    'from graphtraj.interfaces.cli.agent_runner import main; main()',
-                                    'reports', 'research@x2'], cwd=worktree,
+                                    'from graphtraj.interfaces.cli.graphtraj import main; main()',
+                                    'delivery', 'reports', 'research@x2'], cwd=worktree,
                                    env=env, capture_output=True, text=True, timeout=15)
             answer = json.dumps({'authorized_exit': authorized.returncode, 'authorized': authorized.stdout,
                                  'refused_exit': child.returncode, 'refused': child.stdout})

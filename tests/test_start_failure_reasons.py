@@ -60,7 +60,7 @@ def test_graphtraj_dispatch_reports_why_dsh_did_not_start(
     batch = root / 'batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'role': 'member', 'task_id': '421', 'instruction': 'unused'}]}))
 
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root, env=env)
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root, env=env)
 
     assert result.returncode == 1
     [task] = yaml.safe_load(result.stdout)['tasks']

@@ -263,7 +263,7 @@ def test_installed_send_recovers_historical_reports(
     batch = root / 'batch.yml'
     batch.write_text('tasks:\n  - role: researcher\n    task_id: "166"\n')
     env['FAKE_CODEX_APPEND_LOG'] = '1'
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                          cwd=root, env=env, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     task = yaml.safe_load(result.stdout)['tasks'][0]
@@ -368,7 +368,7 @@ def test_installed_report_collection_reaches_a_stopped_member(
     _change_status(installed_commands, root, '166', 'ready')
     batch = root / 'batch.yml'
     batch.write_text('tasks:\n  - role: researcher\n    task_id: "166"\n')
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                          cwd=root, env=env, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     task = yaml.safe_load(result.stdout)['tasks'][0]

@@ -67,7 +67,7 @@ class Interrupted:
     def recover(self, *flags: str, alias: str | None = None) -> tuple[int, dict]:
         """Call the public recovery operation with concrete scope and its causal event."""
         result = run_process([
-            str(self.commands.runner), 'recover', alias or self.alias, '--reason', 'Resolver was interrupted',
+            *self.commands.delivery, 'recover', alias or self.alias, '--reason', 'Resolver was interrupted',
             '--instruction', 'Finish this merge', '--allowed-scope', 'The retained conflict',
             '--forbidden-scope', 'Anything else',
             '--caused-by-event-ids', json.dumps([self.escalation]), *flags,
@@ -505,7 +505,7 @@ def test_additional_minutes_on_a_reopened_resolver_still_needs_the_reviewer(
                     if yaml.safe_load(path.read_text())['role'] == 'merge-resolver')
     budget = (task / 'execution-budget.yml').read_bytes()
     before = read_worldline(state, root)
-    result = run_process([str(installed_commands.runner), 'recover', resolver, '--reason', 'Needs more time',
+    result = run_process([*installed_commands.delivery, 'recover', resolver, '--reason', 'Needs more time',
                           '--instruction', 'Finish this merge', '--allowed-scope', 'The retained conflict',
                           '--forbidden-scope', 'Anything else', '--additional-minutes', '5', '--restore-active',
                           '--caused-by-event-ids', json.dumps([before[-1]['event_id']])], cwd=root)

@@ -119,7 +119,7 @@ def _cli_document(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stop: bool) -
     """Drive the real CLI entry with or without a sampled stop on its channel."""
     from click.testing import CliRunner
 
-    from graphtraj.interfaces.cli import agent_runner
+    from graphtraj.interfaces.cli import graphtraj
     from graphtraj.interfaces import tools
     from dataclasses import replace
 
@@ -143,8 +143,8 @@ def _cli_document(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stop: bool) -
     monkeypatch.setitem(tools.TOOLS, "submit_report", replace(
         tools.TOOLS["submit_report"], handler=operation,
     ))
-    result = CliRunner().invoke(agent_runner.main, [
-        "submit-report", "--name", "engineer.md", "--text", "Retained evidence",
+    result = CliRunner().invoke(graphtraj.main, [
+        "delivery", "submit-report", "--name", "engineer.md", "--text", "Retained evidence",
     ])
     assert result.exit_code == 0, result.output
     return yaml.safe_load(result.output)

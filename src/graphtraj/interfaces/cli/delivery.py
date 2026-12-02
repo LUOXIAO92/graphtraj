@@ -1,4 +1,4 @@
-"""The Agent Runner command surface."""
+"""The task delivery command surface."""
 
 import json
 import asyncio
@@ -63,14 +63,14 @@ def _budget_notices() -> Iterator[None]:
             os.close(descriptor)
 
 
-@click.group(invoke_without_command=True, cls=OperationGroup)
+@click.group("delivery", invoke_without_command=True, cls=OperationGroup)
 @click.option(
     "--swarm-input",
     metavar="YAML_FILE",
     type=click.Path(path_type=Path),
 )
 @click.pass_context
-def main(context: click.Context, swarm_input: Path | None) -> None:
+def delivery(context: click.Context, swarm_input: Path | None) -> None:
     """Launch formal GraphTraj roles and control their Sessions; no compatibility commands."""
     if context.invoked_subcommand is None:
         context.with_resource(_budget_notices())
@@ -112,7 +112,7 @@ def _fail(error: RunnerError, **identity: str) -> NoReturn:
     raise click.exceptions.Exit(1)
 
 
-@main.command('main', cls=OperationCommand, feature="main")
+@delivery.command('main', cls=OperationCommand, feature="main")
 @click.option('--instruction-file', type=click.Path(exists=True, path_type=Path))
 @click.option('--resume')
 def main_session(instruction_file: Path, resume: str | None) -> None:
@@ -170,7 +170,7 @@ def main_session(instruction_file: Path, resume: str | None) -> None:
         _fail(RunnerError('invalid-input', str(error)))
 
 
-@main.command(cls=OperationCommand, feature="parent_status")
+@delivery.command(cls=OperationCommand, feature="parent_status")
 @click.option('--timeout-seconds', default=0.0, type=float)
 @click.option('--include-hooks', is_flag=True)
 def parent_status(timeout_seconds: float, include_hooks: bool) -> None:
@@ -219,7 +219,7 @@ def _event_ids(listed: list[str] | None, legacy: tuple[str, ...]) -> list[str] |
     return list(legacy) + (listed or [])
 
 
-@main.command(cls=OperationCommand, feature="replace")
+@delivery.command(cls=OperationCommand, feature="replace")
 @click.argument("alias")
 @click.option(
     "--actor",
@@ -250,7 +250,7 @@ def replace(
         raise click.exceptions.Exit(1)
 
 
-@main.command("recover", cls=OperationCommand, feature="approved_recovery")
+@delivery.command("recover", cls=OperationCommand, feature="approved_recovery")
 @click.argument("alias")
 @click.option("--reason")
 @click.option("--instruction")
@@ -293,7 +293,7 @@ def recover(
         raise click.exceptions.Exit(1)
 
 
-@main.command("continue", cls=OperationCommand, feature="continue")
+@delivery.command("continue", cls=OperationCommand, feature="continue")
 @click.option("--task-id")
 @_caused_by_event_ids
 @click.option(
@@ -315,7 +315,7 @@ def continue_task(
     _emit_result(response)
 
 
-@main.command(cls=OperationCommand, feature="cleanup")
+@delivery.command(cls=OperationCommand, feature="cleanup")
 @click.option("--task-id")
 @click.option("--worktree-branch", help="Branch checked out in the Task Worktree when it differs "
               "from the registered branch; both branches are kept.")
@@ -340,7 +340,7 @@ def cleanup(task_id: str | None, worktree_branch: str | None) -> None:
         raise click.exceptions.Exit(1)
 
 
-@main.command('reports', cls=OperationCommand, feature="session_reports")
+@delivery.command('reports', cls=OperationCommand, feature="session_reports")
 @click.argument('alias')
 def reports(alias: str) -> None:
     """Read project Session reports and retained result submissions."""
@@ -358,7 +358,7 @@ def reports(alias: str) -> None:
         _fail(error if isinstance(error, RunnerError) else RunnerError('RESULT_INVALID', str(error)))
 
 
-@main.command('submit-result', cls=OperationCommand, feature="submit_result")
+@delivery.command('submit-result', cls=OperationCommand, feature="submit_result")
 @click.option('--commit')
 @click.option('--result-ref', 'result_refs', multiple=True)
 @click.option('--evidence-ref', 'evidence_refs', multiple=True)
@@ -381,7 +381,7 @@ def submit_result(
         _fail(error if isinstance(error, RunnerError) else RunnerError('RESULT_INVALID', str(error)))
 
 
-@main.command('decide-result', cls=OperationCommand, feature="decide_result")
+@delivery.command('decide-result', cls=OperationCommand, feature="decide_result")
 @click.option('--submission-id')
 @click.option('--commit')
 @click.option('--decision')
@@ -404,7 +404,7 @@ def decide_result(
         _fail(error if isinstance(error, RunnerError) else RunnerError('RESULT_INVALID', str(error)))
 
 
-@main.command('retain-evidence', cls=OperationCommand, feature="retain_evidence")
+@delivery.command('retain-evidence', cls=OperationCommand, feature="retain_evidence")
 @click.option('--submission-id')
 @click.option('--evidence-ref', 'evidence_refs', multiple=True)
 def retain_evidence(submission_id: str, evidence_refs: tuple[str, ...]) -> None:
@@ -417,7 +417,7 @@ def retain_evidence(submission_id: str, evidence_refs: tuple[str, ...]) -> None:
         _fail(error if isinstance(error, RunnerError) else RunnerError('RESULT_INVALID', str(error)))
 
 
-@main.command("submit-report", cls=OperationCommand, feature="submit_report")
+@delivery.command("submit-report", cls=OperationCommand, feature="submit_report")
 @click.option("--name", help="Assigned report filename (engineer.md) or its assigned .state/... path.")
 @click.option("--text")
 @click.option("--notify-parent", is_flag=True, help="Also notify the direct parent of the report.")

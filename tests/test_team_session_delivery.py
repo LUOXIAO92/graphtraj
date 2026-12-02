@@ -45,11 +45,11 @@ def _launch_leader(installed_commands: InstalledCommands, root: Path, environmen
     """Dispatch the Task's Leader through the installed public launch entry."""
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
     )
     environment.pop("PYTHONPATH", None)
     result = run_process([
-        str(installed_commands.runner.with_name("python")), "-c", CALL, str(root),
+        str(installed_commands.product.with_name("python")), "-c", CALL, str(root),
         json.dumps(["launch", {"tasks": [{
             "task_id": "114", "task_name": "small-team", "role": "team-leader",
         }]}]),
@@ -134,7 +134,7 @@ def test_a_leader_dispatches_two_same_role_members_in_one_turn(
     }
     for alias in (prefix + "engineer", prefix + "engineer_2"):
         reports = yaml.safe_load(run_process(
-            [str(installed_commands.runner), "reports", alias], cwd=root, env=environment,
+            [*installed_commands.delivery, "reports", alias], cwd=root, env=environment,
         ).stdout)
         assert len(reports["submissions"]) == 1, reports
     round_directory = directory / "teams/1/rounds/1"
@@ -206,12 +206,12 @@ def test_a_projected_role_cannot_choose_the_launch_entry(
     ready_team(root, "Deliver one complete Team Round.")
     environment.update(
         GRAPHTRAJ_ROLE="engineer",
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
     )
     environment.pop("PYTHONPATH", None)
     result = run_process([
-        str(installed_commands.runner.with_name("python")), "-c", CALL, str(root),
+        str(installed_commands.product.with_name("python")), "-c", CALL, str(root),
         json.dumps(["launch", {"tasks": [{
             "task_id": "114", "task_name": "small-team", "role": "team-leader",
         }]}]),
@@ -250,7 +250,7 @@ def test_public_team_phases_and_parent_capacity_transfer(
     engineer_release = root / "engineer-release"
     review_release = root / "review-release"
     environment.update(
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         FAKE_CODEX_ENGINEER_RELEASE_FILE=str(engineer_release),
         FAKE_CODEX_REVIEW_RELEASE_FILE=str(review_release),
     )
@@ -260,7 +260,7 @@ def test_public_team_phases_and_parent_capacity_transfer(
     observe_runtime(fake_codex, root, environment)
     (root / "release").touch()
     process = subprocess.Popen([
-        str(installed_commands.runner.with_name("python")), "-c", CALL, str(root),
+        str(installed_commands.product.with_name("python")), "-c", CALL, str(root),
         json.dumps(["launch", {"tasks": [{
             "task_id": "114", "task_name": "small-team", "role": "team-leader",
         }]}]),
@@ -389,7 +389,7 @@ def test_real_small_team(
         "The Leader must run the normal Engineer, fixed candidate, Standards/Spec Review "
         "and final decision flow. This is an isolated validation Task."
     ))
-    python = installed_commands.runner.with_name("python")
+    python = installed_commands.product.with_name("python")
     environment.update(CODEX_HOME=str(native_home))
     environment.pop("PYTHONPATH", None)
     environment["PATH"] = str(python.parent) + os.pathsep + environment["PATH"]
@@ -408,7 +408,7 @@ def test_real_small_team(
         "instruction": instruction,
     }]}
     (root / "real-team-input.json").write_text(json.dumps(document, indent=2))
-    control = {"root": str(root), "python": str(python), "runner": str(installed_commands.runner)}
+    control = {"root": str(root), "python": str(python), "runner": list(installed_commands.delivery)}
     (root / "real-team-control.json").write_text(json.dumps(control, indent=2))
     print("Real Team control: " + json.dumps(control), flush=True)
 

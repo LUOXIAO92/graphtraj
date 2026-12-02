@@ -24,7 +24,7 @@ def test_installed_commands_reject_delivery_run_inputs(
         "task_file": str(task),
     }]}))
     launch = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=root, env=setup_environment(home, fake_codex),
     )
     # Task 210: fields outside the shared swarm schema are CLI usage errors.
@@ -34,7 +34,7 @@ def test_installed_commands_reject_delivery_run_inputs(
     for command in (
         [str(installed_commands.product), "worldline", "project", "--run-root", str(root)],
         [str(installed_commands.product), "worldline", "append", "--run-id", "20260906-obsolete"],
-        [str(installed_commands.runner), "send", "old@e1", "--instruction", "resume", "--caused-by-worldline-seq", "1"],
+        [*installed_commands.delivery, "send", "old@e1", "--instruction", "resume", "--caused-by-worldline-seq", "1"],
     ):
         rejected = run_process(command, cwd=root)
         assert rejected.returncode == 2, rejected.stdout + rejected.stderr
@@ -64,10 +64,10 @@ def test_team_engineer_leaves_repository_skill_selection_to_runtime(
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
         FAKE_CODEX_CAPTURE_ROLE="1", FAKE_CODEX_APPEND_LOG="1",
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
     )
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=root, env=environment, timeout=45,
     )
     assert launched.returncode == 0, launched.stdout + launched.stderr

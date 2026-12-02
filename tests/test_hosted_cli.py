@@ -39,8 +39,8 @@ def run_cli(
 
 
 def cli(root: Path, address: str, *arguments: str, **claims: str) -> subprocess.CompletedProcess:
-    """Execute the Agent Runner entry in a distinct process, retaining real kernel locks."""
-    return run_cli('graphtraj.interfaces.cli.agent_runner', root, address, *arguments, **claims)
+    """Execute the graphtraj delivery entry in a distinct process, retaining real kernel locks."""
+    return run_cli('graphtraj.interfaces.cli.graphtraj', root, address, 'delivery', *arguments, **claims)
 
 
 def product_cli(root: Path, address: str, *arguments: str, **claims: str) -> subprocess.CompletedProcess:
@@ -383,8 +383,8 @@ def test_cli_host_returns_a_slow_write_receipt_instead_of_a_timeout(
     with hold_ownership(directory, os.getpid()), cli_connection(
         tmp_path, 'research@x1', native_operation_features(),
     ) as address:
-        result = run_cli('graphtraj.interfaces.cli.agent_runner', tmp_path, address,
-                         'submit-report', '--name', 'researcher-x1.md', '--text', 'Slow evidence',
+        result = run_cli('graphtraj.interfaces.cli.graphtraj', tmp_path, address,
+                         'delivery', 'submit-report', '--name', 'researcher-x1.md', '--text', 'Slow evidence',
                          process_timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     assert len(calls) == 1

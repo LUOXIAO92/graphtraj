@@ -19,7 +19,7 @@ from graphtraj.execution.runner_retirement import retire_session
 from graphtraj.execution.runner_status import runtime_caller
 from graphtraj.graph.delivery_worldline import read_worldline
 from graphtraj.interfaces import local_tool
-from graphtraj.interfaces.cli.agent_runner import main
+from graphtraj.interfaces.cli.graphtraj import main
 from test_task_integration import accepted_task
 from test_codex_app_server import peer
 
@@ -908,7 +908,7 @@ def test_cli_administrative_request_matches_shared_tool(target: tuple, monkeypat
     for key in ('reason', 'instruction', 'allowed_scope', 'forbidden_scope', 'additional_minutes'):
         command.extend(['--' + key.replace('_', '-'), str(request[key])])
     command.extend(['--caused-by-event-id', arguments['caused_by_event_ids'][0]])
-    cli = CliRunner().invoke(main, command)
+    cli = CliRunner().invoke(main, ['delivery', *command])
     assert cli.exit_code == 0, cli.output
     assert yaml.safe_load(cli.output) == tool
     assert 'proposal' not in tool and 'native_execution' not in tool
@@ -931,7 +931,7 @@ def test_administrative_restore_allows_separate_budget_only_continue(
     assert result['recovery_status'] == 'applied'
     assert yaml.safe_load(budget_path.read_text()) == budget
     monkeypatch.chdir(root)
-    continued = CliRunner().invoke(main, ['continue', '--task-id', '83', '--budget-only',
+    continued = CliRunner().invoke(main, ['delivery', 'continue', '--task-id', '83', '--budget-only',
                                          '--caused-by-event-id', result['recovery_event_id']])
     assert continued.exit_code == 0, continued.output
     assert yaml.safe_load(continued.output)['tasks'] == []
@@ -1063,7 +1063,7 @@ def test_recovery_rejects_public_bypasses(target: tuple, monkeypatch: pytest.Mon
     root, task, mapping, arguments = target
     monkeypatch.chdir(root)
     before = (task / 'execution-budget.yml').read_bytes()
-    removed = CliRunner().invoke(main, ['recover-apply', '--proposal', '{}'])
+    removed = CliRunner().invoke(main, ['delivery', 'recover-apply', '--proposal', '{}'])
     assert removed.exit_code != 0
     call = local_tool.bind(root)
     for request in (
@@ -1450,7 +1450,7 @@ def test_task_recovery_authority_targets_and_separate_continuation(
         call({'action': 'execute', 'feature': 'continue',
               'arguments': {**continued_request, 'budget_only': False}})
     monkeypatch.chdir(root)
-    continued = CliRunner().invoke(main, ['continue', '--task-id', '83', '--budget-only',
+    continued = CliRunner().invoke(main, ['delivery', 'continue', '--task-id', '83', '--budget-only',
                                          '--caused-by-event-id', result['recovery_event_id']])
     assert continued.exit_code == 0, continued.output
     assert yaml.safe_load(continued.output)['tasks'] == []
@@ -1473,7 +1473,7 @@ def test_task_recovery_authority_targets_and_separate_continuation(
                        ]))
     environment['HOME'] = str(root / 'operator-home')
     environment['PATH'] = str(fake_codex.executable.parent) + os.pathsep + environment['PATH']
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                            cwd=root, env=environment, timeout=30)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     new = yaml.safe_load(launched.stdout)['tasks'][0]
@@ -1505,7 +1505,7 @@ def test_task_cli_recovery_matches_shared_tool(
     for key in ('reason', 'instruction', 'allowed_scope', 'forbidden_scope', 'additional_minutes'):
         command.extend(['--' + key.replace('_', '-'), str(request[key])])
     command.extend(['--caused-by-event-id', request['caused_by_event_ids'][0]])
-    cli = CliRunner().invoke(main, command)
+    cli = CliRunner().invoke(main, ['delivery', *command])
     assert cli.exit_code == 0, cli.output
     assert yaml.safe_load(cli.output) == invoke(root, request)
     assert len(proposals) == 1
@@ -1666,7 +1666,7 @@ def test_approved_increment_lifts_budget_stop_but_keeps_session_stop(
                        ]))
     environment['HOME'] = str(root / 'operator-home')
     environment['PATH'] = str(fake_codex.executable.parent) + os.pathsep + environment['PATH']
-    refused = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    refused = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                           cwd=root, env=environment, timeout=30)
     assert refused.returncode != 0
     assert 'EXECUTION_BUDGET_STOPPED' in refused.stdout + refused.stderr
@@ -1674,7 +1674,7 @@ def test_approved_increment_lifts_budget_stop_but_keeps_session_stop(
     assert result['recovery_status'] == 'applied'
     after = yaml.safe_load(budget_path.read_text())
     assert after['stopped'] is False
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                            cwd=root, env=environment, timeout=30)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     assert yaml.safe_load(launched.stdout)['tasks'][0]['alias'] != mapping['alias']
@@ -1706,7 +1706,7 @@ def test_budget_only_continue_is_not_blocked_by_a_stopped_old_root(
     budget.update(stopped=True, stopping_checks=3, notifications=['stochastic_stop:3'])
     budget_path.write_text(yaml.safe_dump(budget))
     monkeypatch.chdir(root)
-    continued = CliRunner().invoke(main, ['continue', '--task-id', '83', '--budget-only',
+    continued = CliRunner().invoke(main, ['delivery', 'continue', '--task-id', '83', '--budget-only',
                                          '--caused-by-event-ids', json.dumps([result['recovery_event_id']])])
     assert continued.exit_code == 0, continued.output
     assert yaml.safe_load(continued.output)['tasks'] == []

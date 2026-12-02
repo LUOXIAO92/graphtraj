@@ -6,7 +6,7 @@ from pathlib import Path
 from conftest import InstalledCommands, run_process
 
 
-def test_fresh_install_exposes_graphtraj_and_separate_agent_runner_interfaces(
+def test_fresh_install_exposes_graphtraj_and_delivery_subcommands(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
 ) -> None:
@@ -17,8 +17,8 @@ def test_fresh_install_exposes_graphtraj_and_separate_agent_runner_interfaces(
         cwd=temporary_git_repository,
         env=environment,
     )
-    runner_help = run_process(
-        [str(installed_commands.runner), "--help"],
+    delivery_help = run_process(
+        [*installed_commands.delivery, "--help"],
         cwd=temporary_git_repository,
         env=environment,
     )
@@ -28,15 +28,31 @@ def test_fresh_install_exposes_graphtraj_and_separate_agent_runner_interfaces(
     assert "doctor" in product_help.stdout
     assert "worldline" in product_help.stdout
     assert "task" in product_help.stdout
+    assert "delivery" in product_help.stdout
+    assert "agent-runner" not in product_help.stdout
+    assert not installed_commands.product.with_name("agent-runner").exists()
     assert not installed_commands.product.with_name(
         "you-are-a-product-architect"
     ).exists()
-    assert runner_help.returncode == 0, runner_help.stderr
-    for command in ("replace", "continue", "cleanup"):
-        assert command in runner_help.stdout
+    assert delivery_help.returncode == 0, delivery_help.stderr
+    assert "--swarm-input" in delivery_help.stdout
+    for command in (
+        "cleanup",
+        "continue",
+        "decide-result",
+        "main",
+        "parent-status",
+        "recover",
+        "replace",
+        "reports",
+        "retain-evidence",
+        "submit-report",
+        "submit-result",
+    ):
+        assert command in delivery_help.stdout
     # Task 344 moved status/send/interrupt control to the agents interface.
     for command in ("status", "send", "interrupt"):
-        assert "\n  {0} ".format(command) not in runner_help.stdout
+        assert "\n  {0} ".format(command) not in delivery_help.stdout
 
 
 def test_installed_commands_load_the_cli_package(
@@ -48,7 +64,7 @@ def test_installed_commands_load_the_cli_package(
             str(installed_commands.product.parent / "python"),
             "-c",
             (
-                "from graphtraj.interfaces.cli.agent_runner import main as agent_runner_main\n"
+                "from graphtraj.interfaces.cli.delivery import delivery\n"
                 "from graphtraj.interfaces.cli.graphtraj import main as graphtraj_main\n"
             ),
         ],

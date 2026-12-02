@@ -67,7 +67,7 @@ def test_native_creation_registers_members_before_execution(
     env.update(
         FAKE_CODEX_LIFECYCLE_ACTION='complete-team-round',
         FAKE_CODEX_REVIEW_AXES='standards-reviewer spec-reviewer',
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         MEMBER_OBSERVATIONS=str(observation),
     )
     if failure == 'registration':
@@ -77,7 +77,7 @@ def test_native_creation_registers_members_before_execution(
     batch = root / 'batch.yml'
     batch.write_text('tasks:\n  - task_id: "148"\n    task_name: creation-order\n    role: coding-team.team-leader\n')
     result = run_process(
-        [str(installed_commands.runner), '--swarm-input', str(batch)],
+        [*installed_commands.delivery, '--swarm-input', str(batch)],
         cwd=root, env=env, timeout=45,
     )
     assert result.returncode == (1 if failure in {'engineer', 'registration'} else 0), result.stderr
@@ -132,7 +132,7 @@ def test_native_creation_registers_members_before_execution(
         alias = rows[0]['alias']
         directory = root / '.graphtraj/runner/sessions' / alias
         attempted = run_process(
-            [str(installed_commands.runner.with_name('python')), '-c',
+            [str(installed_commands.product.with_name('python')), '-c',
              "import sys, yaml; from pathlib import Path; "
              "from graphtraj.execution.runner_worker import _register_created_member; "
              "p=Path(sys.argv[1]); "
@@ -161,14 +161,14 @@ def test_member_registration_reads_only_its_own_task(
     observation = tmp_path / 'member-observations.jsonl'
     tasks = root / '.graphtraj/state/tasks'
     env.update(
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         MEMBER_OBSERVATIONS=str(observation),
         UNRELATED_TASK_DIRECTORY=str(tasks / '149-half-registered'),
     )
     batch = root / 'batch.yml'
     batch.write_text('tasks:\n  - task_id: "148"\n    task_name: creation-order\n    role: coding-team.team-leader\n')
     created = run_process(
-        [str(installed_commands.runner), '--swarm-input', str(batch)],
+        [*installed_commands.delivery, '--swarm-input', str(batch)],
         cwd=root, env=env, timeout=45,
     )
     assert created.returncode == 0, created.stderr

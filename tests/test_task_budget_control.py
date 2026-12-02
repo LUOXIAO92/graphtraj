@@ -36,7 +36,7 @@ def commands(request: pytest.FixtureRequest) -> InstalledCommands:
     """Use an explicitly supplied candidate installation or the suite wheel."""
     candidate = os.environ.get('TASK153_CANDIDATE_BIN')
     if candidate:
-        return InstalledCommands(Path(candidate) / 'graphtraj', Path(candidate) / 'agent-runner')
+        return InstalledCommands(Path(candidate) / 'graphtraj')
     from conftest import _install_commands
     directory = request.getfixturevalue('tmp_path_factory').mktemp('budget-candidate')
     return _install_commands(directory / 'venv', request.getfixturevalue('built_wheel'))
@@ -197,7 +197,7 @@ print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 't
     batch.write_text(yaml.safe_dump({'tasks': [{'role': role, 'task_id': '153'}]}))
     # No caller metadata means no notice reader; this path remains detached.
     result = subprocess.run(
-        [str(commands.runner.with_name('graphtraj-mcp'))], cwd=root, env=env,
+        [str(commands.product.with_name('graphtraj-mcp'))], cwd=root, env=env,
         input=json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
                           'params': {'name': 'tasks', 'arguments': {
                               'action': 'execute', 'feature': 'swarm',
@@ -247,7 +247,7 @@ print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 't
             (other.task_directory / 'execution-budget.yml').write_text(yaml.safe_dump(record))
             if mode == 'admission':
                 stopped = run_process(
-                    [str(commands.runner.with_name('python')), '-I', '-m',
+                    [str(commands.product.with_name('python')), '-I', '-m',
                      'graphtraj.execution.runner_worker', str(root_child / 'launch.yml')],
                     cwd=root, env={**env, 'GRAPHTRAJ_EVIDENCE': str(other.task_directory),
                                    'GRAPHTRAJ_TASK_NAME': 'research'}, timeout=10,
@@ -297,7 +297,7 @@ print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 't
         pending.record_session('researcher', 'researcher')
         sample_stop(pending, monkeypatch)
         resumed_notice = run_process(
-            [str(commands.runner.with_name('python')), '-I', '-c',
+            [str(commands.product.with_name('python')), '-I', '-c',
              'from pathlib import Path; from graphtraj.execution.execution_budget import ExecutionBudgetMonitor; '
              'import sys; ExecutionBudgetMonitor(Path(sys.argv[1]), "153", "research").deliver_parent_notices(Path(sys.argv[2]))',
              str(pending.task_directory), str(root_child)], cwd=root, env=env, timeout=15,
@@ -407,7 +407,7 @@ def test_sampled_stop_blocks_native_execution_admission(
     fake_codex.executable.write_text(fake_codex.executable.read_text().replace(str(original_peer), str(peer)))
     batch = root / 'batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'role': 'researcher', 'task_id': '153'}]}))
-    result = run_process([str(commands.runner), '--swarm-input', str(batch)], cwd=root, env=env, timeout=20)
+    result = run_process([*commands.delivery, '--swarm-input', str(batch)], cwd=root, env=env, timeout=20)
     assert result.returncode == 1, result.stdout + result.stderr
     task = yaml.safe_load(result.stdout)['tasks'][0]
     assert task['launch_status'] == 'stopped', task
@@ -454,7 +454,7 @@ def test_integration_helper_stops_and_returns_notice_to_its_caller(
         'PATH': str(fake_codex.executable.parent) + os.pathsep + os.environ['PATH'],
         'FAKE_CODEX_LOG': str(fake_codex.log_file),
         'FAKE_CODEX_LIFECYCLE_ACTION': 'resolve-integration',
-        'GRAPHTRAJ_AGENT_RUNNER': str(commands.runner),
+        'GRAPHTRAJ_AGENT_RUNNER': str(commands.product),
         'FAKE_CODEX_RELEASE_FILE': str(release),
         'CODEX_THREAD_ID': 'bound-caller' if caller == 'codex-binding' else '',
     }

@@ -196,7 +196,7 @@ def test_root_completion_after_entry_and_send_exit(
             'id': session, 'source': 'appServer',
         }}) + '\n')
         entered = subprocess.run(
-            [str(installed_commands.runner.with_name('python')), '-m',
+            [str(installed_commands.product.with_name('python')), '-m',
              'graphtraj.runtimes.codex.stop_hook'],
             input=json.dumps({'hook_event_name': 'SessionStart', 'source': source,
                               'cwd': str(root), 'session_id': session + '-session',
@@ -217,7 +217,7 @@ def test_root_completion_after_entry_and_send_exit(
     batch_file.write_text(yaml.safe_dump(batch))
     if entry == 'cli':
         process = subprocess.Popen(
-            [str(installed_commands.runner), '--swarm-input', str(batch_file)],
+            [*installed_commands.delivery, '--swarm-input', str(batch_file)],
             cwd=root, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         try:
@@ -230,7 +230,7 @@ def test_root_completion_after_entry_and_send_exit(
         document = yaml.safe_load(output)
     else:
         launched = subprocess.run(
-            [str(installed_commands.runner.with_name('graphtraj-tool'))],
+            [str(installed_commands.product.with_name('graphtraj-tool'))],
             input=json.dumps({'action': 'execute', 'feature': 'swarm', 'arguments':batch})+'\n',
             cwd=root, env=environment, capture_output=True, text=True, timeout=30,
         )
@@ -269,7 +269,7 @@ def test_root_completion_after_entry_and_send_exit(
             assert stopped.returncode == 0, stopped.stdout + stopped.stderr
             # The CLI owns a notice channel and waits for the new execution.
             (tmp_path / 'release').touch()
-            sent = run_process([str(installed_commands.runner), 'replace', alias,
+            sent = run_process([*installed_commands.delivery, 'replace', alias,
                                 '--caused-by-event-id', events[-1]['event_id']],
                                cwd=root, env=changed, timeout=30)
             assert sent.returncode == 0, sent.stdout + sent.stderr

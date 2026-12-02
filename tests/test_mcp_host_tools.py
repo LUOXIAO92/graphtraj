@@ -1602,7 +1602,7 @@ def _controlled_budget_server(
         "FAKE_CODEX_APPEND_LOG":       "1",
         "FAKE_CODEX_CAPTURE_ROLE":     "1",
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-        "GRAPHTRAJ_AGENT_RUNNER":      str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER":      str(installed_commands.product),
         "MCP_MAIN_CWD":                str(harness),
         "PATH":                        str(bin_directory) + os.pathsep + environment["PATH"],
         "PEER_PROTOCOL_LOG":           str(protocol),
@@ -1723,7 +1723,7 @@ def test_installed_runner_returns_after_launch_and_delivers_a_native_budget_stop
         encoding="utf-8",
     )
     completed = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness,
         env={**run_environment, "CODEX_THREAD_ID": "thread-main"},
         timeout=300,

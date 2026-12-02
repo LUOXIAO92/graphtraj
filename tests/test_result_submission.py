@@ -431,8 +431,8 @@ def test_cli_submits_versioned_code_using_real_process_ownership(tmp_path: Path)
     path.write_text(yaml.safe_dump(mapping))
     environment = {**os.environ, 'PYTHONPATH': str(Path(__file__).resolve().parents[1] / 'src')}
     environment.pop('CODEX_THREAD_ID', None)
-    command = [sys.executable, '-c', 'from graphtraj.interfaces.cli.agent_runner import main; main()',
-               'submit-result', '--commit', commit, '--result-ref', 'result.py',
+    command = [sys.executable, '-c', 'from graphtraj.interfaces.cli.graphtraj import main; main()',
+               'delivery', 'submit-result', '--commit', commit, '--result-ref', 'result.py',
                '--result-ref', 'result.tex', '--evidence-ref', 'result.md', '--completion', 'Done']
     with hold_ownership(directory, os.getpid()):
         result = subprocess.run(command, cwd=worktree, env=environment, capture_output=True, text=True)
@@ -442,7 +442,7 @@ def test_cli_submits_versioned_code_using_real_process_ownership(tmp_path: Path)
     assert submission['result_refs'] == ['result.py', 'result.tex']
     assert submission['alias'] == 'research@x1'
     with hold_ownership(directory, os.getpid()):
-        read = subprocess.run(command[:3] + ['reports', 'research@x1'], cwd=worktree,
+        read = subprocess.run(command[:3] + ['delivery', 'reports', 'research@x1'], cwd=worktree,
                               env=environment, capture_output=True, text=True)
     assert read.returncode == 0, read.stdout + read.stderr
     assert yaml.safe_load(read.stdout)['submissions'] == [submission]

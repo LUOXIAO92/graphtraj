@@ -26,25 +26,27 @@ You need Python 3.12+, Git, and [uv](https://docs.astral.sh/uv/getting-started/i
 Start with an existing Git repository that has at least one commit and whose
 primary worktree is on `main`.
 
-Pick a GraphTraj tag or commit (`<tag-or-commit>`) and a Graftling tag
-(`<graftling-tag>`) within the `graftling` range declared in GraphTraj's
-[`pyproject.toml`](pyproject.toml):
+Install GraphTraj and Graftling together into one uv tool environment:
 
 ```sh
-uv tool install --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git@<graftling-tag>" \
-  "git+https://github.com/LUOXIAO92/graphtraj.git@<tag-or-commit>"
+uv tool install --managed-python \
+  --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git" \
+  "git+https://github.com/LUOXIAO92/graphtraj.git"
 cd /path/to/your-project
 graphtraj setup
 graphtraj doctor
 graphtraj task graph
 ```
 
-This installs GraphTraj and Graftling together into one uv tool environment,
-giving you a single `graftling` installation. Wherever Graftling's host notes
-reference `$AGENTS_PYTHON`, use this environment's Python
+By default this installs the latest `main` branch of both repositories into a
+single uv tool environment (giving you one `graftling` installation). To pin a
+specific version, append `@<tag>` after `.git` (keeping the Graftling version
+within the `graftling` range declared in GraphTraj's
+[`pyproject.toml`](pyproject.toml)). Wherever Graftling's host notes reference
+`$AGENTS_PYTHON`, use this environment's Python
 (`"$(uv tool dir)/graphtraj/bin/python"`). To install from local checkouts of
 both repositories instead, run
-`uv tool install --with /path/to/graftling /path/to/graphtraj`.
+`uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj`.
 
 `graphtraj setup` previews its plan and asks before creating the `dev` branch.
 It creates or registers a separate integration worktree and keeps configuration
@@ -136,14 +138,15 @@ From the project root, these commands summarize current state:
 
 ```sh
 graphtraj task graph      # Open work with folded history
-agent-runner status      # Agent tree and current activity
-graphtraj worldline read # Recorded project events
-graphtraj uninstall      # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
+graphtraj runtimes        # Probe local Runtimes and project host integration
+graphtraj worldline read  # Recorded project events
+graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
 ```
 
-Pass `--view full` to list every Task, `--task-id <id>` to narrow the scope,
-or `--details <id>` for definitions and execution facts (see `--help` for all
-options). `graphtraj uninstall` supports `--project <dir>` (default: current
+To inspect the Agent tree and current activity, use the `subagents` tool (or
+the `subagents` CLI). Pass `--view full` to `graphtraj task graph` to list every
+Task, `--task-id <id>` to narrow the scope, or `--details <id>` for definitions
+and execution facts (see `--help` for all options). `graphtraj uninstall` supports `--project <dir>` (default: current
 directory, including already-deleted paths), `--orphans` (missing projects) and
 `--global` (all GraphTraj Sidecars and `~/.graphtraj/`). It previews without
 writing unless `--yes` is passed, leaves `<project>/.graphtraj/` untouched, and

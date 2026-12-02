@@ -88,7 +88,7 @@ def starts(root, count):
 
 def launch(commands, root, batch, environment):
     return subprocess.Popen(
-        [str(commands.runner), "--swarm-input", str(batch)], cwd=root, env=environment,
+        [*commands.delivery, "--swarm-input", str(batch)], cwd=root, env=environment,
         text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )
 
@@ -97,7 +97,7 @@ def test_more_than_four_teams_execute_concurrently(
     installed_commands, temporary_git_repository, fake_codex, tmp_path,
 ):
     root, _, _, environment = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
-    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.runner)
+    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.product)
     batch = ready_batch(installed_commands, root, [str(n) for n in range(101, 106)], "five")
     observe_runtime(fake_codex, root, environment)
     worker = launch(installed_commands, root, batch, environment)
@@ -118,7 +118,7 @@ def test_separate_runners_share_capacity_and_reject_whole_batches(
     installed_commands, temporary_git_repository, fake_codex, tmp_path,
 ):
     root, worktrees, _, environment = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
-    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.runner)
+    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.product)
     config_file = root / ".graphtraj" / "config.yml"
     config = yaml.safe_load(config_file.read_text())
     config["agent_runner"]["max_concurrency"] = 3
@@ -131,7 +131,7 @@ def test_separate_runners_share_capacity_and_reject_whole_batches(
     try:
         starts(root, 2)
         rejected = run_process(
-            [str(installed_commands.runner), "--swarm-input", str(denied)],
+            [*installed_commands.delivery, "--swarm-input", str(denied)],
             cwd=root, env=environment, timeout=5,
         )
         assert rejected.returncode == 1
@@ -148,7 +148,7 @@ def test_separate_runners_share_capacity_and_reject_whole_batches(
 
     # All workers exited; their existing unlocked lock files must not consume capacity.
     retry = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(denied)],
+        [*installed_commands.delivery, "--swarm-input", str(denied)],
         cwd=root, env=environment, timeout=60,
     )
     output = yaml.safe_load(retry.stdout)
@@ -174,7 +174,7 @@ def test_reviewer_batch_starts_neither_role_when_only_one_position_is_free(
     installed_commands, temporary_git_repository, fake_codex, tmp_path,
 ):
     root, _, _, environment = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
-    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.runner)
+    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.product)
     config_file = root / ".graphtraj" / "config.yml"
     config = yaml.safe_load(config_file.read_text())
     config["agent_runner"]["max_concurrency"] = 2
@@ -187,7 +187,7 @@ def test_reviewer_batch_starts_neither_role_when_only_one_position_is_free(
         starts(root, 1)
         (root / "release-302").touch()
         result = run_process(
-            [str(installed_commands.runner), "--swarm-input", str(subject)],
+            [*installed_commands.delivery, "--swarm-input", str(subject)],
             cwd=root, env=environment, timeout=30,
         )
         assert result.returncode == 1, result.stdout
@@ -204,7 +204,7 @@ def test_startup_failure_does_not_erase_a_peer_that_started(
     installed_commands, temporary_git_repository, fake_codex, tmp_path,
 ):
     root, _, _, environment = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
-    environment.update(GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner), FAIL_TASK="401")
+    environment.update(GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product), FAIL_TASK="401")
     batch = ready_batch(installed_commands, root, ["401", "402"], "startup")
     observe_runtime(fake_codex, root, environment)
     worker = launch(installed_commands, root, batch, environment)
@@ -233,7 +233,7 @@ def test_duplicate_team_role_is_rejected_before_runtime_start(
     task = yaml.safe_load(batch.read_text())["tasks"][0]
     batch.write_text(yaml.safe_dump({"tasks": [task, task]}))
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=root, env=environment,
     )
     assert result.returncode == 1
@@ -245,7 +245,7 @@ def test_one_position_completes_one_round_with_sequential_reviewers(
     installed_commands, temporary_git_repository, fake_codex, tmp_path,
 ):
     root, _, _, environment = configure_harness(installed_commands, temporary_git_repository, fake_codex, tmp_path)
-    environment.update(GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner), FAKE_CODEX_SERIAL_TEAM="1",
+    environment.update(GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product), FAKE_CODEX_SERIAL_TEAM="1",
                        FAKE_CODEX_APPEND_LOG="1", FAKE_CODEX_CAPTURE_ROLE="1", FAKE_CODEX_CAPTURE_STDIN="1")
     config_file = root / ".graphtraj" / "config.yml"
     config = yaml.safe_load(config_file.read_text())
@@ -254,7 +254,7 @@ def test_one_position_completes_one_round_with_sequential_reviewers(
     batch = ready_batch(installed_commands, root, ["78"], "serial")
     observe_runtime(fake_codex, root, environment)
     (root / "release").touch()
-    result = run_process([str(installed_commands.runner), "--swarm-input", str(batch)], cwd=root, env=environment, timeout=60)
+    result = run_process([*installed_commands.delivery, "--swarm-input", str(batch)], cwd=root, env=environment, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
     assert yaml.safe_load(result.stdout)["tasks"][0]["launch_status"] == "launched"
     wait_for_task_status(installed_commands, root, "78", "awaiting-integration")

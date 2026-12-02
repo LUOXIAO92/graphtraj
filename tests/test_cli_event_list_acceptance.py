@@ -59,7 +59,7 @@ def test_installed_cli_json_event_list_on_unallocated_task(
     if output:
         Path(output).write_text(json.dumps({
             'scope': 'Isolated installed CLI operation; not real Main/Runtime acceptance',
-            'executable': str(installed_commands.runner), 'argv': arguments,
+            'executable': str(installed_commands.product), 'argv': ['delivery', *arguments],
             'exit_code': result.returncode, 'stdout': result.stdout,
             'stderr': result.stderr, 'retained_event': retained,
             'same_budget_except_sampled_stop': after == dict(before, stopped=False),

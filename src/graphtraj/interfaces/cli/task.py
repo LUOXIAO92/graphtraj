@@ -209,7 +209,7 @@ def integrate_command(
     After escalation, COMMAND (after --) must match the retained validation.
     """
 
-    from graphtraj.interfaces.cli.agent_runner import _budget_notices, _emit_result
+    from graphtraj.interfaces.cli.delivery import _budget_notices, _emit_result
 
     with _budget_notices():
         try:

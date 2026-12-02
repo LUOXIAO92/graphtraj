@@ -225,7 +225,7 @@ The executing Session commits its file results, then uses MCP `submit_result`
 to record the exact version. CLI fallback:
 
 ```text
-agent-runner submit-result --commit <commit> --result-ref <result-path> --completion <statement> [--evidence-ref <evidence-path>] [--unresolved <remaining-work>]
+graphtraj delivery submit-result --commit <commit> --result-ref <result-path> --completion <statement> [--evidence-ref <evidence-path>] [--unresolved <remaining-work>]
 ```
 
 Use the Session's assigned report/result destinations and actual task binding.
@@ -257,7 +257,7 @@ The authorized caller assesses that version and uses MCP `decide_result`
 to record its decision. CLI fallback:
 
 ```text
-agent-runner decide-result --submission-id <submission-event> --commit <commit> --decision accepted|rejected --reason <reason> --evidence-ref <evidence-path>
+graphtraj delivery decide-result --submission-id <submission-event> --commit <commit> --decision accepted|rejected --reason <reason> --evidence-ref <evidence-path>
 ```
 
 Use the returned submission identity and real caller authority; a role name or
@@ -283,7 +283,7 @@ Use MCP `approved_recovery` with the original Session alias, exact repair
 reason, permitted work and continuation instruction. CLI fallback:
 
 ```text
-agent-runner recover <alias> --reason <reason> --instruction <continuation> --allowed-scope <allowed-work> --forbidden-scope <excluded-work> --caused-by-event-ids '["<actual-authority-event>"]' [--additional-minutes <increment>] [--restore-active] [--no-resume]
+graphtraj delivery recover <alias> --reason <reason> --instruction <continuation> --allowed-scope <allowed-work> --forbidden-scope <excluded-work> --caused-by-event-ids '["<actual-authority-event>"]' [--additional-minutes <increment>] [--restore-active] [--no-resume]
 ```
 
 `--caused-by-event-ids` takes one JSON array of strings, such as
@@ -319,7 +319,7 @@ inspect which changes were already applied and the actual continuation failure.
 Retry an applied recovery using only the original alias and its event:
 
 ```text
-agent-runner recover <alias> --retry-event-id <applied-recovery-event>
+graphtraj delivery recover <alias> --retry-event-id <applied-recovery-event>
 ```
 
 The corresponding tool arguments are `alias` and `retry_event_id`; do not add

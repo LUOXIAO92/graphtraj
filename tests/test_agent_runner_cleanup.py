@@ -74,7 +74,7 @@ def test_native_interrupt_confirms_only_pre_runtime_allocations(
     try:
         if worker_case in {'waiting', 'foreign-group'}:
             worker = subprocess.Popen(
-                [str(installed_commands.runner.with_name('python')), '-I', '-m',
+                [str(installed_commands.product.with_name('python')), '-I', '-m',
                  'graphtraj.execution.runner_worker', str(directory / 'launch.yml')],
                 stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 env=task.environment, start_new_session=worker_case == 'waiting',
@@ -105,7 +105,7 @@ def test_native_interrupt_confirms_only_pre_runtime_allocations(
             # A parent that was about to spawn at the observation cannot start
             # native work after the stop barrier has been published.
             late = subprocess.run(
-                [str(installed_commands.runner.with_name('python')), '-I', '-m',
+                [str(installed_commands.product.with_name('python')), '-I', '-m',
                  'graphtraj.execution.runner_worker', str(directory / 'launch.yml')],
                 input='A late launch must not run.', text=True, capture_output=True,
                 env=task.environment, timeout=10,
@@ -205,7 +205,7 @@ def _deliver_task(
             failed_batch = yaml.safe_load(batch.read_text())
             failed_batch['tasks'][0]['role'] = 'failed_start'
             batch.write_text(yaml.safe_dump(failed_batch))
-        launch_command = [str(commands.runner), "--swarm-input", str(batch)]
+        launch_command = [*commands.delivery, "--swarm-input", str(batch)]
         if pi_interrupt:
             ready = tmp_path / 'pi-startup-ready'
             environment['PI_FIXTURE_STARTUP_READY'] = str(ready)
@@ -251,10 +251,10 @@ def _deliver_task(
         environment.pop('PI_FIXTURE_STARTUP_FAILURE', None)
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
-        GRAPHTRAJ_AGENT_RUNNER=str(commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(commands.product),
     )
     launched = run_process(
-        [str(commands.runner), "--swarm-input", str(batch)],
+        [*commands.delivery, "--swarm-input", str(batch)],
         cwd=root,
         env=environment,
         timeout=15,
@@ -262,10 +262,10 @@ def _deliver_task(
     assert launched.returncode == 0, launched.stdout + launched.stderr
     alias = yaml.safe_load(launched.stdout)['tasks'][0]['alias']
     wait_for_file(root / '.graphtraj/runner/sessions' / alias / 'execution.yml')
-    reported = run_process([str(commands.runner), 'reports', alias], cwd=root, env=environment)
+    reported = run_process([*commands.delivery, 'reports', alias], cwd=root, env=environment)
     submission = yaml.safe_load(reported.stdout)['submissions'][-1]
     accepted = run_process([
-        str(commands.runner), 'decide-result', '--submission-id', submission['event_id'],
+        *commands.delivery, 'decide-result', '--submission-id', submission['event_id'],
         '--commit', submission['candidate'], '--decision', 'accepted', '--reason', 'Fixture task completed',
         '--evidence-ref', submission['evidence_refs'][0],
     ], cwd=root, env=environment)
@@ -334,7 +334,7 @@ def integrated_task(
 def _cleanup(task: DeliveredTask, *arguments: str):
     """Exercise cleanup through the installed CLI in this isolated fixture."""
     return run_process(
-        [str(task.commands.runner), "cleanup", "--task-id", task.task_id, *arguments],
+        [*task.commands.delivery, "cleanup", "--task-id", task.task_id, *arguments],
         cwd=task.root, env=task.environment, timeout=15,
     )
 
@@ -409,7 +409,7 @@ def test_installed_cleanup_uses_only_task_identity_and_preserves_trajectory(
 ) -> None:
     task = integrated_task
     help_result = run_process(
-        [str(task.commands.runner), "cleanup", "--help"], cwd=task.root
+        [*task.commands.delivery, "cleanup", "--help"], cwd=task.root
     )
     assert help_result.returncode == 0, help_result.stderr
     assert "--task-id" in help_result.stdout

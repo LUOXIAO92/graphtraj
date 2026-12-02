@@ -47,7 +47,7 @@ def test_a_task_created_by_graph_revision_dispatches_without_a_status_change(
     batch = root / "batch.yml"
     batch.write_text('tasks:\n  - task_id: "148"\n    task_name: revised-task\n    role: coding-team.team-leader\n')
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)], cwd=root, env=env, timeout=45,
+        [*installed_commands.delivery, "--swarm-input", str(batch)], cwd=root, env=env, timeout=45,
     )
 
     assert launched.returncode == 0, launched.stdout + launched.stderr

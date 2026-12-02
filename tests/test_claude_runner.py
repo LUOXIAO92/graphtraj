@@ -68,7 +68,7 @@ with runtime_caller(Path.cwd() / '.graphtraj/runner', None):
     result = read_session_reports(sys.argv[1], Path.cwd())
 print(yaml.safe_dump(result))
 """
-        return run_process([str(commands.runner.with_name('python')), '-c', script, args[1]],
+        return run_process([str(commands.product.with_name('python')), '-c', script, args[1]],
                            cwd=root, env=environment, timeout=65)
     return run_process(runner_command(commands, *args), cwd=root, env=environment, timeout=65)
 
@@ -367,7 +367,7 @@ def test_second_child_batch_starts_while_first_batch_is_running(
     # first-Batch Driver still alive, without changing the shared installation.
     first_commands = installed_commands
     if baseline := os.environ.get('CLAUDE_OLD_RUNNER_BIN'):
-        first_commands = InstalledCommands(Path(baseline) / 'graphtraj', Path(baseline) / 'agent-runner')
+        first_commands = InstalledCommands(Path(baseline) / 'graphtraj')
     launched = command(first_commands, root, environment, '--swarm-input', str(batch))
     assert launched.returncode == 0, launched.stdout + launched.stderr
     alias = yaml.safe_load(launched.stdout)['tasks'][0]['alias']
@@ -751,7 +751,7 @@ def test_real_claude_input_echo_order(
     # which waits on the permission request this probe must answer.
     launched = None
     try:
-        launched = subprocess.Popen([str(installed_commands.runner), '--swarm-input', str(batch)],
+        launched = subprocess.Popen([*installed_commands.delivery, '--swarm-input', str(batch)],
                                     cwd=root, env=environment, text=True,
                                     stdout=launch_log, stderr=subprocess.STDOUT)
         assert wait(lambda: any((path / 'mapping.yml').is_file() for path in sessions.glob('320-*')), 120), \
@@ -873,7 +873,7 @@ with execution_start_lock(project.runner_directory):
 """
 
 
-@pytest.mark.parametrize('entry', ['agent-runner', 'agents', 'agents-retired'])
+@pytest.mark.parametrize('entry', ['runner', 'agents', 'agents-retired'])
 def test_public_interrupt_confirms_an_exited_owner_without_terminal_record(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
@@ -917,30 +917,30 @@ def test_public_interrupt_confirms_an_exited_owner_without_terminal_record(
         # member was retired and its record lives only in its retained Trace.
         stopped = command(installed_commands, root, environment, 'interrupt', alias)
         assert stopped.returncode == 0, stopped.stdout + stopped.stderr
-        retired = run_process([str(installed_commands.runner.with_name('python')), '-c', RETIRE_STOPPED, alias],
+        retired = run_process([str(installed_commands.product.with_name('python')), '-c', RETIRE_STOPPED, alias],
                               cwd=root, env=environment, timeout=65)
         assert retired.returncode == 0, retired.stdout + retired.stderr
         assert not directory.exists()
         directory = Path(mapping['trace_file']).parent / 'runner'
-        response = run_process([str(installed_commands.runner.with_name('python')), '-c', AGENTS_INTERRUPT,
+        response = run_process([str(installed_commands.product.with_name('python')), '-c', AGENTS_INTERRUPT,
                                 alias], cwd=root, env=environment, timeout=65)
     elif entry == 'agents':
         # The stopped member itself may interrupt its own subtree, but only its
         # direct parent may confirm its end; nothing is written for it.
-        refused = run_process([str(installed_commands.runner.with_name('python')), '-c', AGENTS_INTERRUPT,
+        refused = run_process([str(installed_commands.product.with_name('python')), '-c', AGENTS_INTERRUPT,
                                alias, alias], cwd=root, env=environment, timeout=65)
         assert refused.returncode == 1, refused.stdout + refused.stderr
         assert json.loads(refused.stdout)['error']['code'] == 'authority-denied'
         record = json.loads((root / '.graphtraj/swarm/control/agents' / f"{mapping['agent']}.json").read_text())
         assert 'termination_confirmation' not in record['executions'][-1]
-        response = run_process([str(installed_commands.runner.with_name('python')), '-c', AGENTS_INTERRUPT,
+        response = run_process([str(installed_commands.product.with_name('python')), '-c', AGENTS_INTERRUPT,
                                 alias], cwd=root, env=environment, timeout=65)
     else:
         response = command(installed_commands, root, environment, 'interrupt', alias)
     assert response.returncode == 0, response.stdout + response.stderr
     member = yaml.safe_load(response.stdout)['members'][0]
     assert member['interrupt_status'] == 'stopped', response.stdout
-    if entry != 'agent-runner':
+    if entry != 'runner':
         record = json.loads((root / '.graphtraj/swarm/control/agents' / f"{mapping['agent']}.json").read_text())
         ended = record['executions'][-1]
         assert yaml.safe_load(response.stdout)['termination_confirmed'] == [ended['id']]
@@ -1008,7 +1008,7 @@ def test_stop_published_during_startup_refuses_the_first_turn(
     environment.update(CLAUDE_FIXTURE_HOOK_GATE=str(gate), CLAUDE_FIXTURE_HOOK_LOG=str(log))
     batch = root / 'probe.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'task_id': '320', 'role': 'researcher'}]}))
-    launch = subprocess.Popen([str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root,
+    launch = subprocess.Popen([*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root,
                               env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     deadline = time.monotonic() + 30
     while not Path(str(gate) + '.waiting').exists():

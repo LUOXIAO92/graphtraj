@@ -50,7 +50,7 @@ def call(*args):
     """
     runner = os.environ['GRAPHTRAJ_AGENT_RUNNER']
     command = ([str(Path(runner).with_name('python')), '-c', os.environ['RUNNER_OPERATION']]
-               if args[0] in REMOVED else [runner])
+               if args[0] in REMOVED else [runner, 'delivery'])
     result = subprocess.run([*command, *args],
                             capture_output=True, text=True,
                             cwd=os.environ['GRAPHTRAJ_HARNESS_ROOT'])
@@ -270,7 +270,7 @@ def test_send_returned_before_result_parent_consumes_and_acts(
     release = tmp_path / 'release'
     environment.pop('PYTHONPATH', None)
     environment.update({
-        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.runner),
+        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.product),
         **removed_operations(),
         'CODEX_HOME': str(tmp_path / 'native-home'),
         'LIFECYCLE_LOG': str(log), 'LIFECYCLE_BATCH': str(batch),
@@ -282,7 +282,7 @@ def test_send_returned_before_result_parent_consumes_and_acts(
         'LIFECYCLE_REFUSE': str(int(stop or (submit and not idle))),
     })
     runner = root / '.graphtraj/runner'
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(initial)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(initial)],
                            cwd=root, env=environment, timeout=60)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     parent = _mapping_for_role(runner, 'team-leader')
@@ -393,7 +393,7 @@ def test_original_driver_keeps_its_result_when_parent_starts_successor(
     initial_release = tmp_path / 'initial-release'
     environment.pop('PYTHONPATH', None)
     environment.update({
-        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.runner),
+        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.product),
         **removed_operations(),
         'CODEX_HOME': str(tmp_path / 'native-home'),
         'LIFECYCLE_LOG': str(log), 'LIFECYCLE_BATCH': str(child_batch),
@@ -409,7 +409,7 @@ def test_original_driver_keeps_its_result_when_parent_starts_successor(
     runner = root / '.graphtraj/runner'
     with (tmp_path / 'launch.out').open('w') as output, (tmp_path / 'launch.err').open('w') as errors:
         process = subprocess.Popen(
-            [str(installed_commands.runner), '--swarm-input', str(initial)],
+            [*installed_commands.delivery, '--swarm-input', str(initial)],
             cwd=root, env=environment, stdout=output, stderr=errors,
         )
         try:

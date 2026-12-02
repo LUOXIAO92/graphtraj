@@ -108,12 +108,12 @@ def test_installed_alias_control_resumes_and_interrupts_one_team_session(
         encoding="utf-8",
     )
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env={
             **environment,
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         },
         timeout=15,
     )
@@ -247,7 +247,7 @@ def test_installed_alias_control_resumes_and_interrupts_one_team_session(
     assert yaml.safe_load(denied.stdout)["error"]["code"] == "authority-denied"
     assert peer_mapping_file.read_text() == peer_before
     denied_batch = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root, env=environment,
     )
     assert denied_batch.returncode == 1
@@ -355,7 +355,7 @@ def test_new_task_uses_committed_dev_without_copying_uncommitted_work(
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=15,
@@ -423,13 +423,13 @@ Deliver the accepted Session transport behavior.
     policy_log = tmp_path / "leader-policy.jsonl"
 
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env={
             **environment,
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
             "FAKE_CODEX_POLICY_LOG": str(policy_log),
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         },
         timeout=45,
     )

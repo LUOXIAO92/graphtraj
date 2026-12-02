@@ -13,7 +13,6 @@ from graphtraj.execution.runner_models import RunnerError
 from graphtraj.execution.runner_status import runtime_caller
 from graphtraj.graph.delivery_worldline import read_worldline
 from graphtraj.interfaces import tools
-from graphtraj.interfaces.cli.agent_runner import main as runner_main
 from graphtraj.interfaces.cli.graphtraj import main
 from conftest import current_definition
 from test_result_submission import result_project
@@ -69,8 +68,8 @@ def test_accepted_result_correction_and_integration(
         if entry == 'mcp':
             returned = tools.decide_result(rejection, cwd=tmp_path).document
         else:
-            response = CliRunner().invoke(runner_main, [
-                'decide-result', '--submission-id', decision['submission_id'],
+            response = CliRunner().invoke(main, [
+                'delivery', 'decide-result', '--submission-id', decision['submission_id'],
                 '--commit', decision['commit'], '--decision', 'rejected',
                 '--reason', rejection['reason'], '--evidence-ref', decision['evidence_refs'][0],
             ])

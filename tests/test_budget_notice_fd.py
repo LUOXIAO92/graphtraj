@@ -68,7 +68,7 @@ def test_inherited_notice_descriptor_receives_the_sampled_stop(
     try:
         # The CLI caller and its Worker both hold the inherited channel.
         launched = subprocess.Popen(
-            [str(commands.runner), '--swarm-input', str(batch)], cwd=root, env=env,
+            [*commands.delivery, '--swarm-input', str(batch)], cwd=root, env=env,
             text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(write_fd,),
         )
         wait_for_file(worktree / 'running.txt', timeout=15)

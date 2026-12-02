@@ -872,7 +872,7 @@ register_tool(
     "Activate the roles this swarm input selects and return each Agent's alias, "
     "its `agent` reference, Session and `execution_id`, so later calls query, steer, "
     "stop and retire it by that alias or reference rather than by another launch "
-    "input. Equivalent to `agent-runner --swarm-input`.",
+    "input. Equivalent to `graphtraj delivery --swarm-input`.",
     _SWARM_SCHEMA,
     launch_swarm_tool,
     manual_ref="manuals/task-delivery/guide.md",
@@ -883,7 +883,7 @@ register_tool(
     "continue",
     "Restore a sampled stopped task budget and resume original roots by default; "
     "budget_only leaves old Sessions stopped for a later ordinary swarm dispatch. Equivalent to "
-    "`agent-runner continue`.",
+    "`graphtraj delivery continue`.",
     _CONTINUE_SCHEMA,
     continue_task_execution,
     manual_ref="manuals/task-delivery/guide.md",
@@ -923,7 +923,7 @@ register_tool(
     'requires the selected reviewer; refusal or review failure applies nothing. '
     'The same call applies the reviewed change and continues with explicit scope. '
     'Retry with alias and retry_event_id never adds time twice. '
-    'Equivalent to `agent-runner recover`.',
+    'Equivalent to `graphtraj delivery recover`.',
     {'type': 'object', 'properties': {
         'alias': {'type': 'string'},
         'reason': {'type': 'string'},
@@ -1112,7 +1112,7 @@ register_tool('submit_result',
               'Submit your committed task result and retain its evidence. result_refs name committed files; '
               'a Session with read-only Worktree access may instead name its own report already written by '
               'submit_report (.state/...), which is retained with the evidence. '
-              'Equivalent to agent-runner submit-result.',
+              'Equivalent to graphtraj delivery submit-result.',
               {'type': 'object', 'properties': {
                   'commit': {'type': 'string'},
                   'result_refs': {'type': 'array', 'minItems': 1, 'items': {'type': 'string'}},
@@ -1144,7 +1144,7 @@ def decide_result(arguments: Mapping[str, Any], *, cwd: Path | None = None) -> T
 
 
 register_tool('decide_result',
-              'Accept or reject a submitted result with reasons and evidence. Equivalent to agent-runner decide-result.',
+              'Accept or reject a submitted result with reasons and evidence. Equivalent to graphtraj delivery decide-result.',
               {'type': 'object', 'properties': {
                   'submission_id': {'type': 'string'}, 'commit': {'type': 'string'},
                   'decision': {'type': 'string', 'enum': ['accepted', 'rejected']},
@@ -1220,7 +1220,7 @@ def run_codex_main(
     from graphtraj.execution.runner_models import RunnerError
 
     if execute is None:
-        raise RunnerError("unsupported-operation", "Codex Main requires agent-runner main.")
+        raise RunnerError("unsupported-operation", "Codex Main requires graphtraj delivery main.")
     return ToolResult(execute(
         cwd or Path.cwd(),
         _string_argument(arguments, "instruction"),
@@ -1263,7 +1263,7 @@ register_tool(
 register_tool(
     "main",
     "Run an isolated Main turn using the user's native Runtime settings. Codex only; "
-    "agent-runner main supplies native requests on stderr and replies on stdin.",
+    "graphtraj delivery main supplies native requests on stderr and replies on stdin.",
     {"type": "object", "properties": {
         "instruction": {"type": "string"},
         "resume": {"type": ["string", "null"],
@@ -1317,21 +1317,21 @@ _CLI = {
         "request_file": ("request", "yaml"), "facts_file": ("facts", "yaml"),
     }),
     "task_integrate": (("graphtraj", "task", "integrate"), {"role": ("role", "yaml-value")}),
-    "parent_status": (("agent-runner", "parent-status"), {}),
-    "swarm": (("agent-runner", "--swarm-input"), {"swarm_input": ("", "yaml")}),
-    "approved_recovery": (("agent-runner", "recover"), _CAUSED_BY),
-    "continue": (("agent-runner", "continue"), _CAUSED_BY),
-    "session_reports": (("agent-runner", "reports"), {}),
-    "submit_report": (("agent-runner", "submit-report"), {}),
-    "submit_result": (("agent-runner", "submit-result"), {}),
-    "decide_result": (("agent-runner", "decide-result"), {}),
-    "retain_evidence": (("agent-runner", "retain-evidence"), {}),
-    "replace": (("agent-runner", "replace"), _CAUSED_BY),
+    "parent_status": (("graphtraj", "delivery", "parent-status"), {}),
+    "swarm": (("graphtraj", "delivery", "--swarm-input"), {"swarm_input": ("", "yaml")}),
+    "approved_recovery": (("graphtraj", "delivery", "recover"), _CAUSED_BY),
+    "continue": (("graphtraj", "delivery", "continue"), _CAUSED_BY),
+    "session_reports": (("graphtraj", "delivery", "reports"), {}),
+    "submit_report": (("graphtraj", "delivery", "submit-report"), {}),
+    "submit_result": (("graphtraj", "delivery", "submit-result"), {}),
+    "decide_result": (("graphtraj", "delivery", "decide-result"), {}),
+    "retain_evidence": (("graphtraj", "delivery", "retain-evidence"), {}),
+    "replace": (("graphtraj", "delivery", "replace"), _CAUSED_BY),
     "runtime_connections": (("graphtraj", "connections"), {"catalog_file": ("catalog", "yaml"),
                                                                 "changes_file": ("changes", "yaml")}),
     "role_organization": (("graphtraj", "roles", "organize"), {"change_file": ("change", "yaml")}),
-    "cleanup": (("agent-runner", "cleanup"), {}),
-    "main": (("agent-runner", "main"), {"instruction_file": ("instruction", "text")}),
+    "cleanup": (("graphtraj", "delivery", "cleanup"), {}),
+    "main": (("graphtraj", "delivery", "main"), {"instruction_file": ("instruction", "text")}),
 }
 for _name, (_path, _parameters) in _CLI.items():
     TOOLS[_name] = replace(TOOLS[_name], cli_path=_path, cli_parameters=_parameters)

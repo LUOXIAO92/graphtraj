@@ -90,7 +90,7 @@ def test_swarm_input_starts_each_selected_agent_from_the_registered_task(
     )
     assert "task_name" not in swarm.read_text(encoding="utf-8")
     completed = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(swarm)],
+        [*installed_commands.delivery, "--swarm-input", str(swarm)],
         cwd=root, env=environment, timeout=60,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
@@ -170,7 +170,7 @@ def test_swarm_input_refuses_task_identity_it_cannot_project(
         root, [{"task_id": "999", **_inline_task("probe", "Inspect the Task.")}],
     )
     refused = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(unregistered)],
+        [*installed_commands.delivery, "--swarm-input", str(unregistered)],
         cwd=root, env=environment, timeout=60,
     )
     assert refused.returncode == 1, refused.stdout
@@ -184,7 +184,7 @@ def test_swarm_input_refuses_task_identity_it_cannot_project(
         ],
     )
     refused = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(dependencies)],
+        [*installed_commands.delivery, "--swarm-input", str(dependencies)],
         cwd=root, env=environment, timeout=60,
     )
     # Task 210: a field outside the shared swarm schema is a CLI usage error.

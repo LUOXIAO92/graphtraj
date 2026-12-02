@@ -147,7 +147,7 @@ def managed_project(
     environment['CODEX_HOME'] = str(tmp_path / 'codex-home')
     environment.update(getattr(request, 'param', {}))
     environment.pop('PYTHONPATH', None)
-    python = installed_commands.runner.with_name('python')
+    python = installed_commands.product.with_name('python')
 
     def call(
         operation: str,
@@ -158,7 +158,7 @@ def managed_project(
         """Each invocation is a separate caller process that must return."""
         command = (
             [str(python), '-m', 'graftling.cli', json.dumps(arguments)] if operation == 'agents-cli' else
-            [str(installed_commands.runner), *arguments] if operation == 'cli' else
+            [*installed_commands.delivery, *arguments] if operation == 'cli' else
             [str(python), '-c', CALL, str(root), json.dumps([operation, arguments])]
         )
         completed = run_process(

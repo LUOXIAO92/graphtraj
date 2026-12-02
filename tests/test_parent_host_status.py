@@ -12,7 +12,7 @@ from click.testing import CliRunner
 
 from graphtraj.execution import parent_status
 from graphtraj.execution.runner_models import RunnerError
-from graphtraj.interfaces.cli.agent_runner import main
+from graphtraj.interfaces.cli.graphtraj import main
 from graphtraj.interfaces.local_tool import bind
 from test_current_host_events import PROXY
 
@@ -131,8 +131,8 @@ def test_hosted_cli_waits_for_full_parent_observation(hosted_parent: tuple[Path,
 
     root, address = hosted_parent
     started = time.monotonic()
-    result = run_cli('graphtraj.interfaces.cli.agent_runner', root, address,
-                     'parent-status', '--include-hooks', '--timeout-seconds', '45', process_timeout=60)
+    result = run_cli('graphtraj.interfaces.cli.graphtraj', root, address,
+                     'delivery', 'parent-status', '--include-hooks', '--timeout-seconds', '45', process_timeout=60)
     elapsed = time.monotonic() - started
     # A completed observation window with no idle event has exit status 1;
     # its structured timeout is distinct from a lost transport response.
@@ -387,7 +387,7 @@ def test_completed_stop_refreshes_pathless_usage_and_cli_projection(
 
     # A separate public read after completion sees the same latest check. The
     # peer refuses any checker thread/read or thread/turns/list request.
-    reply = CliRunner().invoke(main, ['parent-status', '--include-hooks', '--timeout-seconds', '0'])
+    reply = CliRunner().invoke(main, ['delivery', 'parent-status', '--include-hooks', '--timeout-seconds', '0'])
     assert reply.exit_code == 0, reply.output
     assert yaml.safe_load(reply.output)['completion_usage'] == facts
 
@@ -412,7 +412,7 @@ def test_parent_wait_does_not_invent_idle(host_peer: Path, mode: str, outcome: s
 def test_cli_parent_status_reads_once(host_peer: Path) -> None:
     """CLI and host tool expose the same operation without a budget side effect."""
     (host_peer / 'mode').write_text('active')
-    result = CliRunner().invoke(main, ['parent-status'])
+    result = CliRunner().invoke(main, ['delivery', 'parent-status'])
     assert result.exit_code == 0, result.output
     assert 'outcome: observed' in result.output
     assert 'activity: active' in result.output

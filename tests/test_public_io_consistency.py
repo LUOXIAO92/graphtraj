@@ -9,7 +9,7 @@ import yaml
 from click.testing import CliRunner
 
 from graphtraj.interfaces import mcp, tools
-from graphtraj.interfaces.cli.agent_runner import main
+from graphtraj.interfaces.cli.graphtraj import main
 from graphtraj.interfaces.tools import ToolResult
 
 EVENTS = ['事件-a', 'b\\u4e2d"c']
@@ -33,7 +33,7 @@ def received(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[dict]:
 
 def test_cli_and_mcp_pass_the_same_list_and_show_unicode(received: list[dict]) -> None:
     """A JSON array reaches the core like MCP's array; output keeps exact values."""
-    result = CliRunner().invoke(main, ['continue', '--task-id', '343',
+    result = CliRunner().invoke(main, ['delivery', 'continue', '--task-id', '343',
                                        '--caused-by-event-ids', json.dumps(EVENTS, ensure_ascii=False)])
     assert result.exit_code == 0, result.output
     # Non-ASCII text is direct; only the user's literal backslash-u text remains.
@@ -53,7 +53,7 @@ def test_cli_and_mcp_pass_the_same_list_and_show_unicode(received: list[dict]) -
 ])
 def test_cli_rejects_a_malformed_event_list(received: list[dict], value: str, message: str) -> None:
     """Invalid JSON and non-string items fail before the core runs."""
-    result = CliRunner().invoke(main, ['continue', '--task-id', '343', '--caused-by-event-ids', value])
+    result = CliRunner().invoke(main, ['delivery', 'continue', '--task-id', '343', '--caused-by-event-ids', value])
     assert result.exit_code == 2 and message in result.output
     assert received == []
 
@@ -61,6 +61,6 @@ def test_cli_rejects_a_malformed_event_list(received: list[dict], value: str, me
 def test_help_shows_only_the_list_form() -> None:
     """Help documents the JSON array; the repeated singular flag stays hidden."""
     for command in ('continue', 'recover', 'replace'):
-        output = CliRunner().invoke(main, [command, '--help']).output
+        output = CliRunner().invoke(main, ['delivery', command, '--help']).output
         assert '--caused-by-event-ids JSON' in output
         assert '--caused-by-event-id ' not in output and '--caused-by-event-id:' not in output

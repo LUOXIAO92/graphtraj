@@ -287,7 +287,7 @@ try {
   const firstRoles = path.join(first, '.graphtraj/roles.yml');
   const original = await fs.readFile(firstRoles);
   cli('graphtraj.interfaces.cli.graphtraj', ['--help'], first);
-  cli('graphtraj.interfaces.cli.agent_runner', ['--help'], first);
+  cli('graphtraj.interfaces.cli.graphtraj', ['delivery', '--help'], first);
   const before = operate(first, 'task_graph');
   const secondGraph = operate(second, 'task_graph');
   const firstState = await taskFiles(first);
@@ -441,7 +441,7 @@ try {
   crashed.kill();
   await bounded('Terminated GUI exit', exited);
   // Retain the connection for final cleanup: the launcher and Electron main PIDs can differ.
-  cli('graphtraj.interfaces.cli.agent_runner', ['--help'], first);
+  cli('graphtraj.interfaces.cli.graphtraj', ['delivery', '--help'], first);
   assert.deepEqual(operate(first, 'task_graph'), before);
   facts.steps.push('CLI and native graph survive GUI normal exit and process termination; removed project retained');
   assert.deepEqual(operate(second, 'task_graph'), secondGraph);

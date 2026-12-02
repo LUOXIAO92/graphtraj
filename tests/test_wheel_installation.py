@@ -83,13 +83,17 @@ def test_built_wheel_carries_only_the_commands_and_runtime_policy(
     assert "graphtraj/interfaces/local_tool.py" in names
     for directory in UNBUNDLED_RESOURCE_DIRECTORIES:
         assert not any(name.startswith(directory) for name in names), directory
-    assert {
+    entry_point_names = {
         line.split(" = ")[0]
         for line in entry_points.splitlines()
         if " = " in line
-    } == {"graphtraj", "agent-runner", "graphtraj-mcp", "graphtraj-tool", "graphtraj-session",
-          # graftling.environment: GraphTraj's own variables, declared by name.
-          "GRAPHTRAJ_CLI_CONNECTION", "GRAPHTRAJ_"}
+    }
+    assert "agent-runner" not in entry_point_names
+    assert entry_point_names == {
+        "graphtraj", "graphtraj-mcp", "graphtraj-tool", "graphtraj-session",
+        # graftling.environment: GraphTraj's own variables, declared by name.
+        "GRAPHTRAJ_CLI_CONNECTION", "GRAPHTRAJ_",
+    }
 
 
 def test_installed_commands_come_from_the_built_wheel(
@@ -104,6 +108,7 @@ def test_installed_commands_come_from_the_built_wheel(
     assert provenance["archive_info"]["hash"] == "sha256={0}".format(
         hashlib.sha256(built_wheel.read_bytes()).hexdigest()
     )
+    assert not installed_commands.product.with_name("agent-runner").exists()
 
 
 @pytest.mark.parametrize("same_root", (True, False))
@@ -126,6 +131,10 @@ def test_installed_wheel_initializes_both_layouts_and_serves_host_tools(
         [str(installed_commands.product), "--help"], cwd=harness_root
     )
     assert help_result.returncode == 0, help_result.stderr
+    delivery_help = run_process(
+        [*installed_commands.delivery, "--help"], cwd=harness_root
+    )
+    assert delivery_help.returncode == 0, delivery_help.stderr
 
     second = run_setup(installed_commands, harness_root, answers="")
     assert second.returncode == 0, second.stdout + second.stderr

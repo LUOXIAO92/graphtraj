@@ -154,7 +154,7 @@ def main() -> None:
             )
         # Task 344 removed these agent-runner routes; their retained library
         # operation runs from this same process tree.
-        command = ([*library, *argv] if argv and argv[0] in removed else [runner, *argv])
+        command = ([*library, *argv] if argv and argv[0] in removed else [runner, "delivery", *argv])
         completed = subprocess.run(
             command, cwd=harness_root, env=probe_environment,
             text=True, capture_output=True, timeout=30,

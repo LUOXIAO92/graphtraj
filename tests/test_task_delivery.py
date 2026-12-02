@@ -89,7 +89,7 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
     worktrees = root / config["paths"]["agent_worktrees"]
     environment = setup_environment(user_home, fake_codex)
     environment["CODEX_HOME"] = str(user_home / ".codex")
-    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.runner)
+    environment["GRAPHTRAJ_AGENT_RUNNER"] = str(installed_commands.product)
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     fake_codex.executable.write_text("#!" + sys.executable + "\n" + RUNTIME)
 

@@ -13,7 +13,7 @@ from click.testing import CliRunner
 from graphtraj.execution.runner_models import RunnerError
 from graphtraj.execution.runner_status import runtime_caller
 from graphtraj.interfaces import tools
-from graphtraj.interfaces.cli import agent_runner
+from graphtraj.interfaces.cli import delivery, graphtraj
 from test_direct_control_authority import _record_direct_session
 from test_codex_app_server import peer
 
@@ -44,7 +44,7 @@ def test_cli_passes_execution_arguments_to_registered_operation(
 ) -> None:
     """File decoding, repeated flags and optional values reach the shared handler."""
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent_runner, '_budget_notices', nullcontext)
+    monkeypatch.setattr(delivery, '_budget_notices', nullcontext)
     (tmp_path / 'request.yml').write_text('request_id: native\n')
     (tmp_path / 'instruction.txt').write_text('Exact instruction\n')
     received = []
@@ -59,7 +59,7 @@ def test_cli_passes_execution_arguments_to_registered_operation(
         return tools.ToolResult({'received': dict(values)})
 
     monkeypatch.setitem(tools.TOOLS, operation, replace(tools.TOOLS[operation], handler=handler))
-    result = CliRunner().invoke(agent_runner.main, command)
+    result = CliRunner().invoke(graphtraj.main, ['delivery', *command])
     assert result.exit_code == 0, result.output
     assert received == [(arguments, tmp_path)]
     assert yaml.safe_load(result.stdout) == {'received': arguments}
@@ -75,11 +75,11 @@ def test_cli_keeps_operation_failure_document_and_exit(
     document: dict[str, Any],
 ) -> None:
     """A shared failure remains a failed CLI command with its domain document."""
-    monkeypatch.setattr(agent_runner, '_budget_notices', nullcontext)
+    monkeypatch.setattr(delivery, '_budget_notices', nullcontext)
     monkeypatch.setitem(tools.TOOLS, operation, replace(
         tools.TOOLS[operation], handler=lambda *a, **k: tools.ToolResult(document, failed=True),
     ))
-    result = CliRunner().invoke(agent_runner.main, command)
+    result = CliRunner().invoke(graphtraj.main, ['delivery', *command])
     assert result.exit_code == 1
     assert yaml.safe_load(result.stdout) == document
     assert 'refused' in result.stderr
@@ -166,17 +166,17 @@ def test_main_requires_host_transport_and_cli_runs_existing_native_peer(
     config.parent.mkdir()
     config.write_text(default_configuration_content(tmp_path, tmp_path))
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(agent_runner, '_budget_notices', nullcontext)
+    monkeypatch.setattr(delivery, '_budget_notices', nullcontext)
     monkeypatch.setattr(main_session, 'runtime_executable', lambda runtime: peer)
     monkeypatch.setenv('PEER_NATIVE_ROLLOUT', str(tmp_path / 'native'))
     instruction = tmp_path / 'instruction.txt'
     instruction.write_text('first')
     command = ['main', '--instruction-file', str(instruction)]
-    first = CliRunner().invoke(agent_runner.main, command)
+    first = CliRunner().invoke(graphtraj.main, ['delivery', *command])
     assert first.exit_code == 0, first.output
     created = yaml.safe_load(first.stdout)
     instruction.write_text('second')
-    second = CliRunner().invoke(agent_runner.main, [*command, '--resume', created['record']])
+    second = CliRunner().invoke(graphtraj.main, ['delivery', *command, '--resume', created['record']])
     assert second.exit_code == 0, second.output
     resumed = yaml.safe_load(second.stdout)
     assert resumed['session'] == created['session']

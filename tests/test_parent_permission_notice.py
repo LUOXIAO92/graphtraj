@@ -51,7 +51,7 @@ def call(*arguments):
     """
     runner = os.environ['GRAPHTRAJ_AGENT_RUNNER']
     command = ([str(Path(runner).with_name('python')), '-c', os.environ['RUNNER_OPERATION']]
-               if arguments[0] in REMOVED else [runner])
+               if arguments[0] in REMOVED else [runner, 'delivery'])
     completed = subprocess.run(
         [*command, *arguments],
         cwd=os.environ['GRAPHTRAJ_HARNESS_ROOT'],
@@ -331,7 +331,7 @@ def test_parent_consumes_notices_and_replies_while_driver_waits(
     release = tmp_path / "pair-release"
     environment.pop("PYTHONPATH", None)
     environment.update({
-        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+        "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         "RUNNER_OPERATION": _RUNNER_OPERATION,
         "REMOVED_RUNNER_OPERATIONS": json.dumps(sorted(REMOVED_RUNNER_OPERATIONS)),
         "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
@@ -348,7 +348,7 @@ def test_parent_consumes_notices_and_replies_while_driver_waits(
     })
     runner_directory = root / ".graphtraj" / "runner"
     round_process = subprocess.Popen(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=root, env=environment, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
     )

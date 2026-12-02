@@ -153,7 +153,11 @@ def pytest_sessionstart(session: pytest.Session) -> None:
 @dataclass(frozen=True)
 class InstalledCommands:
     product: Path
-    runner: Path
+
+    @property
+    def delivery(self) -> tuple[str, ...]:
+        """Return the installed ``graphtraj delivery`` command prefix."""
+        return (str(self.product), "delivery")
 
 
 @dataclass(frozen=True)
@@ -226,14 +230,14 @@ REMOVED_RUNNER_OPERATIONS = frozenset({"status", "send", "interrupt", "requests"
 
 def runner_operation(commands: "InstalledCommands", *arguments: str) -> list[str]:
     """Exercise a retained Runner library operation after its CLI route was removed."""
-    return [str(commands.runner.with_name("python")), "-c", _RUNNER_OPERATION, *arguments]
+    return [str(commands.product.with_name("python")), "-c", _RUNNER_OPERATION, *arguments]
 
 
 def runner_command(commands: "InstalledCommands", *arguments: str) -> list[str]:
-    """Return the installed agent-runner argv, or the library replica of a removed operation."""
+    """Return the installed graphtraj delivery argv, or the library replica of a removed operation."""
     if arguments and arguments[0] in REMOVED_RUNNER_OPERATIONS:
         return runner_operation(commands, *arguments)
-    return [str(commands.runner), *arguments]
+    return [*commands.delivery, *arguments]
 
 
 def unsupported_dsh() -> Optional[str]:
@@ -504,12 +508,12 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "if lifecycle_action == 'follow-up-report':\n"
         "    import yaml\n"
         "    runner = os.environ['GRAPHTRAJ_AGENT_RUNNER']\n"
-        "    assigned = yaml.safe_load(subprocess.run([runner, 'reports', os.environ['GRAPHTRAJ_PARENT_ALIAS']],\n"
+        "    assigned = yaml.safe_load(subprocess.run([runner, 'delivery', 'reports', os.environ['GRAPHTRAJ_PARENT_ALIAS']],\n"
         "                                             text=True, capture_output=True, check=True).stdout)\n"
         "    name = Path(([item['path'] for item in assigned['reports']] + assigned.get('missing_reports', []))[0]).name\n"
-        "    report = subprocess.run([runner, 'submit-report', '--name', name, '--text', 'Follow-up verified.'],\n"
+        "    report = subprocess.run([runner, 'delivery', 'submit-report', '--name', name, '--text', 'Follow-up verified.'],\n"
         "                            text=True, capture_output=True)\n"
-        "    result = subprocess.run([runner, 'submit-result', '--commit', '0' * 40, '--result-ref', 'README.md',\n"
+        "    result = subprocess.run([runner, 'delivery', 'submit-result', '--commit', '0' * 40, '--result-ref', 'README.md',\n"
         "                             '--completion', 'Follow-up'], text=True, capture_output=True)\n"
         "    emit({'type': 'item.completed', 'item': {'type': 'agent_message', 'text': json.dumps({\n"
         "        'report': report.returncode, 'report_name': name, 'report_output': report.stdout + report.stderr,\n"
@@ -545,7 +549,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "            tools.submit_report({'name': report.name, 'text': 'Both document requirements inspected.'}, cwd=Path(os.environ['GRAPHTRAJ_HARNESS_ROOT']))\n"
         "            relative = Path('.state') / report.relative_to(Path(os.environ['GRAPHTRAJ_EVIDENCE']))\n"
         "            evidence_args = ['--evidence-ref', str(relative)]\n"
-        "        submitted = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'submit-result', '--commit', commit,\n"
+        "        submitted = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', 'submit-result', '--commit', commit,\n"
         "                                    '--result-ref', name, '--evidence-ref', name, '--completion', 'Document reconciled', *evidence_args],\n"
         '                                   text=True, capture_output=True)\n'
         '        if submitted.returncode:\n'
@@ -607,7 +611,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "            for part in ('A', 'B', 'B'):\n"
         "                child = Path.cwd() / '.scratch' / ('children-%s-%s.yml' % (stage, part))\n"
         "                child.write_text('tasks:\\n  - role: coding-team.engineer\\n    instruction: Deliver part %s.\\n' % part)\n"
-        "                completed = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], '--swarm-input', str(child)],\n"
+        "                completed = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', '--swarm-input', str(child)],\n"
         "                                           check=False, text=True, capture_output=True)\n"
         "                outcomes.append({'returncode': completed.returncode, 'stdout': completed.stdout})\n"
         "            (Path.cwd() / '.scratch' / 'parallel-registrations.json').write_text(json.dumps(outcomes))\n"
@@ -633,7 +637,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "                    lines += ['    skills: ' + os.environ['FAKE_CODEX_ENGINEER_SKILLS']]\n"
         "            child.write_text('\\n'.join(lines) + '\\n')\n"
         "            completed = subprocess.run(\n"
-        "                [os.environ['GRAPHTRAJ_AGENT_RUNNER'], '--swarm-input', str(child)],\n"
+        "                [os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', '--swarm-input', str(child)],\n"
         "                check=False, text=True, capture_output=True,\n"
         "            )\n"
         "            if completed.returncode != 0:\n"
@@ -645,7 +649,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "                assert len({child['alias'] for child in registered}) == len(roles)\n"
         "                assert all(child['launch_status'] == 'registered' for child in registered)\n"
         "                duplicate = subprocess.run(\n"
-        "                    [os.environ['GRAPHTRAJ_AGENT_RUNNER'], '--swarm-input', str(child)],\n"
+        "                    [os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', '--swarm-input', str(child)],\n"
         "                    check=False, text=True, capture_output=True,\n"
         "                )\n"
         "                assert duplicate.returncode != 0\n"
@@ -673,14 +677,14 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "            authors = [member['session_ref'] for member in team['members'].values()\n"
         "                       if member['role'] == 'engineer' and member['session_ref']]\n"
         "            submitted = max((yaml.safe_load(subprocess.run(\n"
-        "                [os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'reports', author],\n"
+        "                [os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', 'reports', author],\n"
         "                capture_output=True, text=True, check=True).stdout)['submissions'][-1]\n"
         "                for author in authors), key=lambda item: item['event_id'])\n"
         "            if os.environ.get('FAKE_CODEX_PARALLEL_ENGINEERS'):\n"
         "                candidate = submitted['candidate']\n"
         "            accepted = decision.startswith('Decision: ACCEPT\\n') and 'Decision: REJECT' not in decision\n"
         "            reference = str(leader_report.relative_to(Path(os.environ['GRAPHTRAJ_HARNESS_ROOT'])))\n"
-        "            judged = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'decide-result',\n"
+        "            judged = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', 'decide-result',\n"
         "                '--submission-id', submitted['event_id'], '--commit', candidate,\n"
         "                '--decision', 'accepted' if accepted else 'rejected',\n"
         "                '--reason', 'Task evidence supports this decision.', '--evidence-ref', reference],\n"
@@ -708,7 +712,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "            # An engineer has no engineer child in the role_tree.\n"
         "            nested = Path.cwd() / '.scratch' / ('nested%s.yml' % suffix)\n"
         "            nested.write_text('tasks:\\n  - role: coding-team.engineer\\n')\n"
-        "            refused = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], '--swarm-input', str(nested)],\n"
+        "            refused = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', '--swarm-input', str(nested)],\n"
         "                                     check=False, text=True, capture_output=True)\n"
         "            (Path.cwd() / '.scratch' / ('nested%s.json' % suffix)).write_text(json.dumps(\n"
         "                {'returncode': refused.returncode, 'stdout': refused.stdout}))\n"
@@ -718,7 +722,7 @@ def fake_codex(tmp_path: Path) -> FakeCodex:
         "        (round_dir / ('validation%s.md' % suffix)).write_text(\n"
         "            'Candidate commit: %s\\nTests: passed.\\n' % candidate\n"
         "        )\n"
-        "        submitted = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'submit-result',\n"
+        "        submitted = subprocess.run([os.environ['GRAPHTRAJ_AGENT_RUNNER'], 'delivery', 'submit-result',\n"
         "            '--commit', candidate, '--result-ref', delivered.name,\n"
         "            '--evidence-ref', str(round_dir / ('engineer%s.md' % suffix)), '--completion', 'Implemented'],\n"
         "            capture_output=True, text=True)\n"
@@ -890,16 +894,15 @@ def _install_commands(environment: Path, wheel: Path) -> InstalledCommands:
         path.name for path in bin_directory.iterdir()
     }.issuperset(
         {
-        "agent-runner",
-        "graphtraj",
-        "graphtraj-mcp",
+            "graphtraj",
+            "graphtraj-mcp",
+            "graphtraj-session",
+            "graphtraj-tool",
         }
     )
+    assert not (bin_directory / "agent-runner").exists()
     assert not (bin_directory / "you-are-a-product-architect").exists()
-    return InstalledCommands(
-        product=bin_directory / "graphtraj",
-        runner=bin_directory / "agent-runner",
-    )
+    return InstalledCommands(product=bin_directory / "graphtraj")
 
 
 @pytest.fixture(scope="session")

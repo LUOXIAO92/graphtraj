@@ -26,7 +26,7 @@ def installed_commands(request: pytest.FixtureRequest) -> InstalledCommands:
     if candidate is None:
         return request.getfixturevalue('installed_commands')
     directory = Path(candidate)
-    return InstalledCommands(directory / 'graphtraj', directory / 'agent-runner')
+    return InstalledCommands(directory / 'graphtraj')
 
 
 def events(root: Path) -> list[dict]:
@@ -111,7 +111,7 @@ def prepare(
         assert not traces.exists() or not list(traces.iterdir())
 
     result = subprocess.run(
-        [str(commands.runner.with_name('graphtraj-mcp'))], cwd=root, env=env,
+        [str(commands.product.with_name('graphtraj-mcp'))], cwd=root, env=env,
         input=json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
                           'params': {'name': 'tasks', 'arguments': {
                               'action': 'execute', 'feature': 'swarm', 'arguments': {
@@ -400,7 +400,7 @@ def test_sampled_stop_continues_original_researcher_with_unchanged_accounting(
             assert resumed.returncode == 0, resumed.stdout + resumed.stderr
         else:
             resumed = subprocess.run(
-                [str(installed_commands.runner.with_name('graphtraj-mcp'))], cwd=root, env=env,
+                [str(installed_commands.product.with_name('graphtraj-mcp'))], cwd=root, env=env,
                 input=json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
                                   'params': {'name': 'tasks', 'arguments': {
                                       'action': 'execute', 'feature': 'continue',
@@ -730,7 +730,7 @@ def test_budget_only_continuation_leaves_old_subtree_for_new_configured_root(
             result = yaml.safe_load(continued.stdout)
         else:
             continued = subprocess.run(
-                [str(installed_commands.runner.with_name('graphtraj-mcp'))], cwd=root, env=env,
+                [str(installed_commands.product.with_name('graphtraj-mcp'))], cwd=root, env=env,
                 input=json.dumps({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
                                   'params': {'name': 'tasks', 'arguments': {
                                       'action': 'execute', 'feature': 'continue',

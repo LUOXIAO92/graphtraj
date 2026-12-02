@@ -116,7 +116,7 @@ def test_single_role_launch_registers_and_executes_without_placeholder_members(
     env['FAKE_CODEX_APPEND_LOG'] = '1'
     batch = root / 'batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'role': role, 'task_id': '150'}]}))
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                          cwd=root, env=env, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
     task = yaml.safe_load(result.stdout)['tasks'][0]
@@ -247,7 +247,7 @@ def test_configured_parent_dispatch_and_ordinary_resume_keep_actual_authority(
         if surface == 'cli':
             batch = root / 'batch.yml'
             batch.write_text(yaml.safe_dump(request))
-            result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+            result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                                  cwd=root, env=env, timeout=30)
             assert result.returncode == 0, result.stdout + result.stderr
             document = yaml.safe_load(result.stdout)
@@ -255,7 +255,7 @@ def test_configured_parent_dispatch_and_ordinary_resume_keep_actual_authority(
             with monkeypatch.context() as patch:
                 for key, value in env.items():
                     patch.setenv(key, value)
-                patch.setattr(sys, 'executable', str(installed_commands.runner.with_name('python')))
+                patch.setattr(sys, 'executable', str(installed_commands.product.with_name('python')))
                 result = tools.launch_swarm_tool(request, cwd=root)
             assert not result.failed, result.document
             document = result.document
@@ -365,7 +365,7 @@ def test_selected_resources_fail_clearly_when_absent(
     (root / 'invalid-utf8.txt').write_bytes(b'\xff')
     try:
         result = run_process(
-            [str(installed_commands.runner), '--swarm-input', str(batch)],
+            [*installed_commands.delivery, '--swarm-input', str(batch)],
             cwd=root, env=env,
         )
     finally:
@@ -405,7 +405,7 @@ def test_unpermitted_root_does_not_start_a_session(
     _change_status(installed_commands, root, '150', 'ready')
     batch = root / 'batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'task_id': '150', **task}]}))
-    result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root, env=env)
+    result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root, env=env)
     assert result.returncode == 1
     assert yaml.safe_load(result.stdout)['error']['code'] == 'authority-denied'
     assert not list((root / '.graphtraj/runner/sessions').glob('*/mapping.yml'))
@@ -433,12 +433,12 @@ def test_public_launch_rejects_retired_skill_selection(
     if surface == 'cli':
         batch = root / 'input.yml'
         batch.write_text(yaml.safe_dump(request))
-        result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+        result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                              cwd=root, env=env)
         assert result.returncode == 2
         assert 'skills' in result.stderr and 'unexpected parameter' in result.stderr
     else:
-        with McpServerProcess(installed_commands.runner.with_name('graphtraj-mcp'), root, env) as server:
+        with McpServerProcess(installed_commands.product.with_name('graphtraj-mcp'), root, env) as server:
             result = server.call('swarm', request)['result']
         assert result['isError']
         # The single tool validates the selected schema before the handler, so

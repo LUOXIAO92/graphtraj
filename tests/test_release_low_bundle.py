@@ -206,7 +206,7 @@ def test_a_running_team_is_told_where_a_later_revision_of_its_definition_is(
         'task_id': '75', 'task_name': 'inline-specialist', 'instruction': 'Inspect.',
         'role': {'researcher': {'runtime': 'codex', 'model': 'gpt-5.6-luna'}}}]}))
     environment['FAKE_CODEX_CAPTURE_STDIN'] = '1'
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                            cwd=root, env=environment, timeout=10)
     assert launched.returncode == 0, launched.stderr
     wait_for_file(fake_codex.log_file)

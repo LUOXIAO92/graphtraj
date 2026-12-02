@@ -213,8 +213,8 @@ def test_cli_accepts_code_as_actual_parent_and_mcp_exposes_same_operation(tmp_pa
     path.write_text(yaml.safe_dump({**mapping, 'worker_pid': os.getpid(), 'runtime_pid': os.getpid()}))
     environment = {**os.environ, 'PYTHONPATH': str(Path(__file__).resolve().parents[1] / 'src')}
     environment.pop('CODEX_THREAD_ID', None)
-    command = [sys.executable, '-c', 'from graphtraj.interfaces.cli.agent_runner import main; main()',
-               'decide-result', '--submission-id', submission['event_id'], '--commit', commit,
+    command = [sys.executable, '-c', 'from graphtraj.interfaces.cli.graphtraj import main; main()',
+               'delivery', 'decide-result', '--submission-id', submission['event_id'], '--commit', commit,
                '--decision', 'accepted', '--reason', 'The answer satisfies the task.',
                '--evidence-ref', submission['evidence_refs'][0]]
     with hold_ownership(directory, os.getpid()):

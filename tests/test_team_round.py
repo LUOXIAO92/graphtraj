@@ -94,14 +94,14 @@ def test_installed_runner_applies_inline_settings_to_an_existing_preset(
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
             "FAKE_CODEX_CAPTURE_ROLE": "1",
             "FAKE_CODEX_APPEND_LOG": "1",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         }
     )
 
     # A harness safety limit, not a product deadline: the same launch elsewhere
     # in this file allows 45 s, and 10 s timed out under suite load (366).
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=45,
@@ -163,12 +163,12 @@ def test_installed_runner_accepts_non_english_engineer_self_review(
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env={
             **environment,
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         },
         timeout=45,
     )
@@ -247,7 +247,7 @@ def test_installed_runner_rejects_invalid_inline_reasoning_effort(
     )
 
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=10,
@@ -297,9 +297,9 @@ def test_installed_runner_obeys_the_explicit_leader_decision_for_a_run_free_team
     batch = root / 'decision.yml'
     batch.write_text('tasks:\n  - task_id: "75"\n    role: team-leader\n')
     launched = run_process(
-        [str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root,
+        [*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root,
         env={**environment, 'FAKE_CODEX_LIFECYCLE_ACTION': 'complete-team-round',
-             'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.runner),
+             'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.product),
              'FAKE_CODEX_POLICY_LOG': str(policy_log),
              'FAKE_CODEX_REVIEW_AXES': '', 'FAKE_CODEX_LEADER_DECISION': decision},
         timeout=45,
@@ -382,11 +382,11 @@ def test_installed_runner_accepts_the_review_axes_the_leader_selects(
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
         FAKE_CODEX_REVIEW_AXES=axes,
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=45,
@@ -448,7 +448,7 @@ def test_installed_runner_rejects_non_run_free_main_batch_fields(
         batch = harness_root / "invalid-{0}.yml".format(index)
         batch.write_text(yaml.safe_dump(document, sort_keys=False))
         result = run_process(
-            [str(installed_commands.runner), "--swarm-input", str(batch)],
+            [*installed_commands.delivery, "--swarm-input", str(batch)],
             cwd=harness_root,
             env=environment,
         )
@@ -477,7 +477,7 @@ def test_installed_leader_registers_children_inside_the_codex_sandbox(
         'task_id': '75', 'task_name': 'inline-specialist', 'role': 'team-leader',
     }]}))
     wrapper = tmp_path / 'sandbox-child-runner'
-    wrapper.write_text('#!' + str(installed_commands.runner.parent / 'python') + '\n' + '''
+    wrapper.write_text('#!' + str(installed_commands.product.parent / 'python') + '\n' + '''
 import os, subprocess, sys, tomllib
 from pathlib import Path
 import yaml
@@ -539,10 +539,10 @@ raise SystemExit(completed.returncode)
         FAKE_CODEX_POLICY_LOG=str(tmp_path / 'policy.jsonl'),
         GRAPHTRAJ_AGENT_RUNNER=str(wrapper),
         TEST_CODEX_SANDBOX=shutil.which('codex'),
-        TEST_INSTALLED_RUNNER=str(installed_commands.runner),
+        TEST_INSTALLED_RUNNER=str(installed_commands.product),
     )
     result = run_process(
-        [str(installed_commands.runner), '--swarm-input', str(batch)],
+        [*installed_commands.delivery, '--swarm-input', str(batch)],
         cwd=harness_root, env=environment, timeout=45,
     )
     assert result.returncode == 0, result.stdout + result.stderr
@@ -590,7 +590,7 @@ def test_installed_runner_runs_a_main_inline_specialist_without_creating_a_prese
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=10,
@@ -712,7 +712,7 @@ def test_installed_runner_uses_generic_instructions_for_new_inline_roles(
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=10,
@@ -785,7 +785,7 @@ def test_installed_runner_registers_a_selected_inline_specialist_as_a_child(
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
             specialist_environment: "1",
             "FAKE_CODEX_INLINE_ROLE": specialist_role,
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
             "FAKE_CODEX_CAPTURE_ROLE": "1",
             "FAKE_CODEX_APPEND_LOG": "1",
             "FAKE_CODEX_CAPTURE_STDIN": "1",
@@ -800,7 +800,7 @@ def test_installed_runner_registers_a_selected_inline_specialist_as_a_child(
         environment["FAKE_CODEX_SERIAL_TEAM"] = "1"
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=45,
@@ -934,7 +934,7 @@ def test_installed_runner_rejects_malformed_inline_roles_before_retaining_a_batc
     )
 
     result = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
     )
@@ -962,9 +962,9 @@ def test_coding_acceptance_consumes_submission_without_report_commit(
     batch = harness / 'submission-batch.yml'
     batch.write_text('tasks:\n  - task_id: "75"\n    role: team-leader\n')
     launched = run_process(
-        [str(installed_commands.runner), '--swarm-input', str(batch)], cwd=harness,
+        [*installed_commands.delivery, '--swarm-input', str(batch)], cwd=harness,
         env={**environment, 'FAKE_CODEX_LIFECYCLE_ACTION': 'complete-team-round',
-             'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.runner),
+             'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.product),
              'FAKE_CODEX_REVIEW_AXES': '', 'FAKE_CODEX_REPORT_WITHOUT_COMMIT': '1'},
         timeout=45,
     )

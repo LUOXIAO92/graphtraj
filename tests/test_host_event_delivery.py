@@ -29,7 +29,7 @@ while not Path(os.environ['HOST_TEST_ROOT'], phase + '-release').exists():
     time.sleep(.02)
 if phase == 'initial':
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-    command = [os.environ['HOST_RUNNER'], 'submit-result', '--commit', commit,
+    command = [os.environ['HOST_RUNNER'], 'delivery', 'submit-result', '--commit', commit,
                '--result-ref', 'README.md', '--completion', 'host-owned result']
     result = subprocess.run(command, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
@@ -274,7 +274,7 @@ def test_owning_host_processes_events_during_and_after_tool_call(
             operation='reply'
             details=json.loads(event['message'].split('\n')[-1])
             arguments.update(request=details,response=({'decision':'accept'} if event['event'].endswith('requestApproval') else {'answers':{'color':{'answers':['blue']}}}))
-        command=([os.environ['HOST_RUNNER'],'reports',event['alias']] if operation=='reports'
+        command=([os.environ['HOST_RUNNER'],'delivery','reports',event['alias']] if operation=='reports'
                  else [str(Path(os.environ['HOST_RUNNER']).with_name('subagents')),json.dumps({
                      'action':'execute','feature':operation,'arguments':arguments})])
         action = subprocess.run(command,
@@ -294,13 +294,13 @@ def test_owning_host_processes_events_during_and_after_tool_call(
     environment.pop('PYTHONPATH', None)
     environment.update({
         'CODEX_HOME':str(tmp_path/'native-home'), 'HOST_TEST_ROOT':str(tmp_path),
-        'HOST_RUNNER':str(installed_commands.runner), 'HOST_PROJECT':str(root),
+        'HOST_RUNNER':str(installed_commands.product), 'HOST_PROJECT':str(root),
         'HOST_ACTIONS':str(tmp_path/'parent-actions.jsonl'), 'HOST_MODE':mode,
         'MANAGED_NATIVE_ROOT':str(tmp_path/'native'),
         'PEER_PROTOCOL_LOG':str(tmp_path/'parent-protocol.jsonl'),
         'HOST_ACTIVE':str(int(active)), 'HOST_WAIT':str(int(wait)), 'HOST_FAIL':str(int(failure)),
     })
-    result = run_process([str(installed_commands.runner.with_name('python')), '-I', str(host),
+    result = run_process([str(installed_commands.product.with_name('python')), '-I', str(host),
                           str(root), str(tmp_path), str(parent_peer)],
                          cwd=root, env=environment, timeout=90)
     assert result.returncode == 0, result.stdout + result.stderr

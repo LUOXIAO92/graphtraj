@@ -73,9 +73,9 @@ def resolve_child_role(
     instructions += (
         "\nNative helpers are permitted only for temporary read-only investigation. "
         "They cannot own a Team seat or replace formal "
-        "agent-runner dispatch. They are excluded from Team state and Runner "
+        "graphtraj delivery dispatch. They are excluded from Team state and Runner "
         "concurrency and have no independent GraphTraj Session Trace guarantee. "
-        "Use agent-runner for work requiring an independent Trace.\n"
+        "Use graphtraj delivery for work requiring an independent Trace.\n"
         if settings.allow_runtime_swarm else
         "\nDo not use Runtime-native swarm or dispatch native helpers.\n"
     ) + (

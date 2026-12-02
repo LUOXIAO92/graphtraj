@@ -293,7 +293,7 @@ def test_python_and_cli_launch_the_same_structured_batch_and_errors(
     from graphtraj.execution.runner_launch import launch_batch
     from graphtraj.execution.runner_models import RunnerError
     from graphtraj.graph.task_graph import register_task
-    from graphtraj.interfaces.cli.agent_runner import main as runner_main
+    from graphtraj.interfaces.cli.graphtraj import main as graphtraj_main
 
     root, _, _, environment = configure_harness(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
@@ -323,7 +323,7 @@ def test_python_and_cli_launch_the_same_structured_batch_and_errors(
     original = "# Keep the exact CLI input\n" + yaml.safe_dump(document, sort_keys=False)
     path.write_text(original)
     assert read_batch(path, root).tasks == batch.tasks
-    result = CliRunner().invoke(runner_main, ["--swarm-input", str(path)])
+    result = CliRunner().invoke(graphtraj_main, ["delivery", "--swarm-input", str(path)])
     assert result.exit_code == 0, result.output
     rendered = yaml.safe_load(result.stdout)
     for response in (direct.document, rendered):
@@ -336,7 +336,7 @@ def test_python_and_cli_launch_the_same_structured_batch_and_errors(
     for invalid in ({"tasks": []}, {"tasks": document["tasks"] * 2}):
         with pytest.raises(RunnerError) as error:
             parse_batch(invalid)
-        result = CliRunner().invoke(runner_main, ["--swarm-input", str(_write(path, invalid))])
+        result = CliRunner().invoke(graphtraj_main, ["delivery", "--swarm-input", str(_write(path, invalid))])
         assert result.exit_code == 1
         assert yaml.safe_load(result.stdout) == {"error": error.value.as_document()}
     assert list((root / ".graphtraj/state/batches").iterdir()) == before
@@ -347,7 +347,7 @@ def test_python_and_cli_launch_the_same_structured_batch_and_errors(
     monkeypatch.setenv("GRAPHTRAJ_PARENT_REGISTRATION", str(root / "registration.yml"))
     monkeypatch.setenv("GRAPHTRAJ_TASK_ID", "74")
     direct = launch_batch(batch, root)
-    result = CliRunner().invoke(runner_main, ["--swarm-input", str(_write(path, document))])
+    result = CliRunner().invoke(graphtraj_main, ["delivery", "--swarm-input", str(_write(path, document))])
     assert result.exit_code == 0, result.output
     for response in (direct.document, yaml.safe_load(result.stdout)):
         assert response["tasks"][0]["launch_status"] == "launched"
@@ -380,7 +380,7 @@ def test_python_budgeted_launch_preserves_notices_without_writing_to_terminal(
         monkeypatch.setenv(name, value)
     monkeypatch.setenv("PYTHONPATH", str(PROJECT_ROOT / "src"))
     monkeypatch.setenv("FAKE_CODEX_LIFECYCLE_ACTION", "complete-team-round")
-    monkeypatch.setenv("GRAPHTRAJ_AGENT_RUNNER", str(installed_commands.runner))
+    monkeypatch.setenv("GRAPHTRAJ_AGENT_RUNNER", str(installed_commands.product))
     state = root / ".graphtraj/state"
     directory = register_task(state, root, {
         **_task("73", "shared-budget"), "body": _budget_body(total=1000).replace('team_leader: 1', 'team_leader: 0.5'),
@@ -416,7 +416,7 @@ def test_python_budgeted_launch_preserves_notices_without_writing_to_terminal(
     from graphtraj.execution.runner_cleanup import cleanup_task
     from graphtraj.execution.runner_control import interrupt_session
     from graphtraj.execution.runner_models import RunnerError
-    from graphtraj.interfaces.cli.agent_runner import main as runner_main
+    from graphtraj.interfaces.cli.graphtraj import main as graphtraj_main
     from graphtraj.teams.team_round import continue_stopped_task
     from graphtraj.teams.team_replacement import replace_session
 
@@ -424,12 +424,12 @@ def test_python_budgeted_launch_preserves_notices_without_writing_to_terminal(
     alias = response.document["tasks"][0]["alias"]
     runner = CliRunner()
     for operation, arguments, cli_arguments, identity in (
-        (continue_stopped_task, ("73", ("",), root), ["continue", "--task-id", "73", "--caused-by-event-id", ""], {"task_id": "73"}),
-        (replace_session, (alias, "main", ("",), root), ["replace", alias, "--actor", "main", "--caused-by-event-id", ""], {"alias": alias}),
+        (continue_stopped_task, ("73", ("",), root), ["delivery", "continue", "--task-id", "73", "--caused-by-event-id", ""], {"task_id": "73"}),
+        (replace_session, (alias, "main", ("",), root), ["delivery", "replace", alias, "--actor", "main", "--caused-by-event-id", ""], {"alias": alias}),
     ):
         with pytest.raises(RunnerError) as error:
             operation(*arguments)
-        rendered = runner.invoke(runner_main, cli_arguments)
+        rendered = runner.invoke(graphtraj_main, cli_arguments)
         assert rendered.exit_code == 1
         document = yaml.safe_load(rendered.stdout)
         # continue's own argument check runs before the handler and names the field (556).
@@ -438,6 +438,6 @@ def test_python_budgeted_launch_preserves_notices_without_writing_to_terminal(
     interrupt_session(alias, root)
     refused = cleanup_task(root, "73")
     assert not refused.succeeded
-    rendered = runner.invoke(runner_main, ["cleanup", "--task-id", "73"])
+    rendered = runner.invoke(graphtraj_main, ["delivery", "cleanup", "--task-id", "73"])
     assert rendered.exit_code == 1
     assert yaml.safe_load(rendered.stdout) == refused.document

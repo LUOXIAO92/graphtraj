@@ -116,7 +116,7 @@ def test_concurrent_members_all_register(
     (controls / 'sitecustomize.py').write_text(WIDENING)
     log = tmp_path / 'registrations.jsonl'
     env.update(
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         CLAUDE_FIXTURE_HOME=str(tmp_path),
         PYTHONPATH=str(controls),
         WORKER_SITECUSTOMIZE='1',
@@ -140,7 +140,7 @@ def test_concurrent_members_all_register(
         ))
         expected = 2
     try:
-        result = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+        result = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                              cwd=root, env=env, timeout=90)
         output = result.stdout + result.stderr
     except subprocess.TimeoutExpired:

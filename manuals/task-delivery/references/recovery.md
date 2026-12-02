@@ -109,7 +109,7 @@ If a repair was applied but continuation needs retry, use only the original
 alias and returned `recovery_event_id` as `retry_event_id`:
 
 ```text
-agent-runner recover <alias> --retry-event-id <applied-recovery-event>
+graphtraj delivery recover <alias> --retry-event-id <applied-recovery-event>
 ```
 
 This retries the retained continuation rather than applying another repair or
@@ -135,7 +135,7 @@ For a sampled stop that needs no additional administrative or time repair, the
 existing narrow continuation after actual authorization remains:
 
 ```text
-agent-runner continue --task-id <id> --caused-by-event-ids '["<authorization-or-decision-event>"]'
+graphtraj delivery continue --task-id <id> --caused-by-event-ids '["<authorization-or-decision-event>"]'
 ```
 
 The default resumes existing roots with a generic continuation message. A revised

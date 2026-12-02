@@ -27,14 +27,14 @@ def invoke_tool(feature: str, arguments: dict[str, Any], **context: Any) -> Tool
             raise click.BadParameter(str(error), param_hint="--swarm-input") from error
     # The same schema and feature-level checks as the tool, all reported at once.
     # A schema problem stays a usage error (exit 2); a feature's own problem is
-    # raised as the refusal its command already renders (exit 1): agent-runner
-    # commands render RunnerError documents, graphtraj commands ValueError text.
+    # raised as the refusal its command already renders (exit 1): delivery
+    # commands render RunnerError documents, other graphtraj commands ValueError text.
     errors = argument_errors(feature, arguments)
     if errors:
         message = "; ".join(f"{error['path']}: {error['reason']}" for error in errors)
         if schema_errors(arguments, TOOLS[feature].input_schema, "arguments"):
             raise click.UsageError(message)
-        if TOOLS[feature].cli_path[:1] == ("agent-runner",):
+        if TOOLS[feature].cli_path[:2] == ("graphtraj", "delivery"):
             from graphtraj.execution.runner_models import RunnerError
 
             raise RunnerError("invalid-input", message)
@@ -90,10 +90,10 @@ class OperationCommand(click.Command):
     def invoke(self, ctx: click.Context) -> Any:
         """Open Runner resources only after Click has handled help and parsing."""
         tool = TOOLS[self.feature]
-        if tool.cli_path[0] == "agent-runner" and self.feature not in {
+        if tool.cli_path[:2] == ("graphtraj", "delivery") and self.feature not in {
             "parent_status", "session_reports",
         }:
-            from graphtraj.interfaces.cli.agent_runner import _budget_notices
+            from graphtraj.interfaces.cli.delivery import _budget_notices
 
             ctx.with_resource(_budget_notices())
         return super().invoke(ctx)
@@ -184,7 +184,7 @@ class OperationGroup(click.Group):
     def format_help_text(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         """Show only selected swarm details; ordinary root help stays an overview."""
         super().format_help_text(ctx, formatter)
-        if self.name == "main" and "swarm_input" in {p.name for p in self.params}:
+        if self.name == "delivery" and "swarm_input" in {p.name for p in self.params}:
             if ctx.meta.get("swarm_help"):
                 OperationCommand(
                     "swarm", feature="swarm", params=self.params,
@@ -192,9 +192,3 @@ class OperationGroup(click.Group):
             else:
                 formatter.write_paragraph()
                 formatter.write_text(TOOLS["swarm"].description)
-        elif self.name == "main":
-            with formatter.section("agent-runner"):
-                formatter.write_text(", ".join(
-                    " ".join(tool.cli_path[1:]) for tool in TOOLS.values()
-                    if tool.cli_path and tool.cli_path[0] == "agent-runner"
-                ))

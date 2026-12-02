@@ -114,11 +114,22 @@ Edges carry results, so a Task without inputs would produce its result from
 nothing. Once a project has a Task, `task_register` and `task_revise` reject a
 change, before writing anything, when a Task it adds or revises lists no
 `dependencies`, or is not connected to the existing graph through
-`dependencies`, `parent_id` or `replaced_by`. This covers top-level Tasks,
-summary Tasks and the starting children inside a summary: each lists the Tasks
-whose accepted or integrated results it consumes, even when they finished long
-ago. A revision, including `dry_run`, also cannot empty a Task's
-`dependencies` or remove edges so that connected Tasks fall apart.
+`dependencies`, `parent_id` or `replaced_by`. A revision, including `dry_run`,
+also cannot empty a Task's `dependencies` or remove edges so that connected
+Tasks fall apart.
+
+When adding new work, connect the new summary Task and its starting child Tasks
+to the current completed and integrated frontier delivery or adoption Task
+rather than reaching back to older finished work. Because that frontier node
+already includes earlier merged repository and environment results:
+
+- omit direct edges to earlier completed Tasks whose merged results it already
+  contains—add an earlier Task only when directly consuming an unmerged
+  standalone artifact such as an independent report;
+- omit parallel edges to a non-file summary parent alongside its integrated
+  delivery child; and
+- omit cross-level jump edges whose required results are already carried by an
+  intermediate Task on the path.
 
 Only the start of a graph may omit `dependencies`: the first Task of an empty
 project, the first chain of children under it while no other Task exists, and

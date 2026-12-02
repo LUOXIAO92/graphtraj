@@ -43,7 +43,7 @@ def reopened(accepted_task: tuple, installed_commands: InstalledCommands, fake_c
     assert integrated.returncode == 0, integrated.stderr
     task = state / 'tasks/83-integration'
     worktree = root / yaml.safe_load((task / 'task.yml').read_text())['worktree']
-    cleaned = run_process([str(installed_commands.runner), 'cleanup', '--task-id', '83'],
+    cleaned = run_process([*installed_commands.delivery, 'cleanup', '--task-id', '83'],
                           cwd=root, env=environment, timeout=15)
     assert cleaned.returncode == 0, cleaned.stdout + cleaned.stderr
     assert not worktree.exists()
@@ -139,7 +139,7 @@ def test_swarm_after_reopening_a_cleaned_task(reopened: tuple, installed_command
     batch = root / 'reopen-batch.yml'
     batch.write_text(yaml.safe_dump({'tasks': [
         {'task_id': '83', 'task_name': 'integration', 'role': 'coding-team.team-leader'}]}))
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)],
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)],
                            cwd=root, env={**environment, 'FAKE_CODEX_LIFECYCLE_ACTION': ''})
     assert launched.returncode == 0, launched.stdout + launched.stderr
     _assert_restored(root, worktree, candidate, history)

@@ -212,12 +212,12 @@ def test_a_configured_group_reaches_a_real_launch(
             "FAKE_CODEX_LIFECYCLE_ACTION": "complete-team-round",
             "FAKE_CODEX_CAPTURE_ROLE": "1",
             "FAKE_CODEX_APPEND_LOG": "1",
-            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.runner),
+            "GRAPHTRAJ_AGENT_RUNNER": str(installed_commands.product),
         }
     )
 
     launched = run_process(
-        [str(installed_commands.runner), "--swarm-input", str(batch)],
+        [*installed_commands.delivery, "--swarm-input", str(batch)],
         cwd=harness_root,
         env=environment,
         timeout=30,

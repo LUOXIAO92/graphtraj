@@ -194,7 +194,7 @@ def test_a_real_team_tree_is_reachable_in_one_query(
     ) as (engineer, _, probe_environment):
         completed = run_process(
             # The alias-free tree the agents host builds, read by the installed package.
-            [str(installed_commands.runner.with_name("python")), "-c", _TREE],
+            [str(installed_commands.product.with_name("python")), "-c", _TREE],
             cwd=harness,
             env=probe_environment,
             timeout=60,

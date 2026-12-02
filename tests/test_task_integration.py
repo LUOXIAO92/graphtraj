@@ -47,10 +47,10 @@ def accepted_task(
         selected_axes = ""
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
         FAKE_CODEX_REVIEW_AXES=selected_axes or "",
     )
-    launched = run_process([str(installed_commands.runner), "--swarm-input", str(batch)], cwd=root, env=environment)
+    launched = run_process([*installed_commands.delivery, "--swarm-input", str(batch)], cwd=root, env=environment)
     assert launched.returncode == 0, launched.stderr
     from runner_fixtures import wait_for_task_status
 
@@ -230,9 +230,9 @@ def test_grouped_presets_apply_operator_settings_and_preserve_existing_history(
         FAKE_CODEX_LOG=str(fake_codex.log_file), FAKE_CODEX_CAPTURE_ROLE="1",
         FAKE_CODEX_APPEND_LOG="1", FAKE_CODEX_CAPTURE_CONNECTION="1",
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
-        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner),
+        GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product),
     )
-    launched = run_process([str(installed_commands.runner), "--swarm-input", str(batch)], cwd=root, env=environment)
+    launched = run_process([*installed_commands.delivery, "--swarm-input", str(batch)], cwd=root, env=environment)
     assert launched.returncode == 0, launched.stderr
     records = [json.loads(line) for line in fake_codex.log_file.read_text().splitlines()]
     assert {record["role"] for record in records} == {
@@ -344,8 +344,8 @@ def accepted_document(
     batch.write_text(yaml.safe_dump({'tasks': [{'task_id': '83', 'role': 'editor'}]}))
     environment.update(FAKE_CODEX_LIFECYCLE_ACTION='deliver-document',
                        FAKE_CODEX_RESULT_FILE='article.md',
-                       GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.runner))
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root, env=environment)
+                       GRAPHTRAJ_AGENT_RUNNER=str(installed_commands.product))
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root, env=environment)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     alias = yaml.safe_load(launched.stdout)['tasks'][0]['alias']
     wait_for_idle(installed_commands, root, environment, alias)
@@ -355,11 +355,11 @@ def accepted_document(
 
 def _accept_resolution(commands: InstalledCommands, root: Path, alias: str) -> dict:
     """Decide the member's actual public submission from the top-level parent."""
-    reports = run_process([str(commands.runner), 'reports', alias], cwd=root)
+    reports = run_process([*commands.delivery, 'reports', alias], cwd=root)
     assert reports.returncode == 0, reports.stdout + reports.stderr
     document = yaml.safe_load(reports.stdout)
     submission = document['submissions'][-1]
-    arguments = [str(commands.runner), 'decide-result', '--submission-id', submission['event_id'],
+    arguments = [*commands.delivery, 'decide-result', '--submission-id', submission['event_id'],
                  '--commit', submission['candidate'], '--decision', 'accepted', '--reason', 'Both document requirements hold']
     for ref in submission['evidence_refs']:
         arguments.extend(['--evidence-ref', ref])
@@ -450,7 +450,7 @@ def test_configured_document_conflict_requires_common_result_and_validation(
                 with pytest.raises(RunnerError, match='Integration Worktree'):
                     tools.submit_result({'commit': candidate, 'result_refs': ['article.md'],
                                        'completion': 'Original result is not a resolution'}, cwd=root)
-                submitted = yaml.safe_load(run_process([str(installed_commands.runner), 'reports', alias],
+                submitted = yaml.safe_load(run_process([*installed_commands.delivery, 'reports', alias],
                                                        cwd=root).stdout)['submissions'][-1]
                 with pytest.raises(RunnerError):
                     tools.decide_result({'submission_id': submitted['event_id'], 'commit': submitted['candidate'],
@@ -521,7 +521,7 @@ def test_role_named_merge_resolver_is_an_ordinary_swarm_member(
     _change_status(installed_commands, root, '91', 'ready')
     batch = root / 'ordinary.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'task_id': '91', 'role': 'merge-resolver'}]}))
-    launched = run_process([str(installed_commands.runner), '--swarm-input', str(batch)], cwd=root, env=environment)
+    launched = run_process([*installed_commands.delivery, '--swarm-input', str(batch)], cwd=root, env=environment)
     assert launched.returncode == 0, launched.stdout + launched.stderr
     member = yaml.safe_load(launched.stdout)['tasks'][0]
     assert member['worktree_path'] == str(worktrees / '91-ordinary')
@@ -817,7 +817,7 @@ def failed_resolver_start(
         'FAKE_CODEX_LOG': str(fake_codex.log_file),
         'FAKE_CODEX_LIFECYCLE_ACTION': 'resolve-integration',
         'FAKE_CODEX_RESOLUTION': 'resolved',
-        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.runner),
+        'GRAPHTRAJ_AGENT_RUNNER': str(installed_commands.product),
     }
     failed = run_process(command + selection + ['--', *validation], cwd=root,
                          env={**environment, 'FAKE_CODEX_EVENTS': '[]'}, timeout=20)
@@ -933,7 +933,7 @@ def test_unestablished_resolver_retry_does_not_restart_stopped_budget(
         assert after[field] == budget[field]
     assert fake_codex.log_file.read_bytes() == runtime
     cause = yaml.safe_load(retried.stdout)['event_id']
-    continue_command = [str(installed_commands.runner), 'continue', '--task-id', '83',
+    continue_command = [*installed_commands.delivery, 'continue', '--task-id', '83',
                         '--caused-by-event-id', cause]
     ordinary = run_process(continue_command, cwd=root, env=environment)
     assert ordinary.returncode == 1 and 'current active Team' in ordinary.stdout

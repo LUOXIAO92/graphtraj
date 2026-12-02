@@ -89,12 +89,12 @@ print(json.dumps({'type': 'item.completed', 'item': {'type': 'agent_message', 't
     if surface == 'cli':
         batch = root / 'batch.yml'
         batch.write_text(yaml.safe_dump(tasks))
-        command = [str(commands.runner), '--swarm-input', str(batch)]
+        command = [*commands.delivery, '--swarm-input', str(batch)]
         request = None
     else:
         # MCP binds the request's caller, never the server's environment thread.
         env.pop('CODEX_THREAD_ID')
-        command = [str(commands.runner.with_name('graphtraj-mcp'))]
+        command = [str(commands.product.with_name('graphtraj-mcp'))]
         request = json.dumps({
             'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
             'params': {'name': 'graphtraj',

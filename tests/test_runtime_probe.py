@@ -265,16 +265,13 @@ def test_probe_integrated_project_and_stale_interpreter_detection(
         encoding="utf-8",
     )
 
-    # 3. Write Codex project config.toml + hooks.json and user ~/.codex/config.toml project entry.
+    # 3. Write Codex project config.toml using the probe's own setup_guide snippet so it
+    # matches whether graphtraj-mcp sits beside sys.executable or only on PATH, plus
+    # hooks.json and user ~/.codex/config.toml project entry.
     codex_dir = project / ".codex"
     codex_dir.mkdir()
-    (codex_dir / "config.toml").write_text(
-        "[mcp_servers.graphtraj]\n"
-        f"command = {json.dumps(str(installed['graphtraj-mcp']))}\n"
-        "args = []\n"
-        f"cwd = {json.dumps(str(project.resolve()))}\n",
-        encoding="utf-8",
-    )
+    codex_snippet = probe_runtimes(project)["runtimes"]["codex"]["setup_guide"]["config_toml_snippet"]
+    (codex_dir / "config.toml").write_text(codex_snippet, encoding="utf-8")
     (codex_dir / "hooks.json").write_text(
         json.dumps({
             "hooks": {
@@ -581,4 +578,3 @@ def test_probe_handles_unreadable_credentials_core_layout_and_missing_project(
         "arguments": {"action": "execute", "feature": "project_runtimes", "arguments": {"project": "does-not-exist"}},
     })
     assert mcp_missing["isError"] is True
-

@@ -25,8 +25,8 @@ Harness Project Documents.
   known limits, separating what ran on a real host from what only tests show.
   They never record internal Task or Issue numbers, fixed-defect history or
   single acceptance logs; version changes belong in a changelog.
-- `pyproject.toml` defines the GraphTraj distribution and the `graphtraj` /
-  `agent-runner` command surfaces.
+- `pyproject.toml` defines the GraphTraj distribution, the `graphtraj` CLI
+  (including `graphtraj delivery`), and internal host/MCP entry points.
 - New delivery uses `.graphtraj` configuration, Task/Team state, retained
   Batches, Session Traces, and the Project Worldline. Historical Run state is
   never migrated, read as fallback, or modified by supported commands.

@@ -61,6 +61,64 @@ main.add_command(bind_command)
 main.add_command(refresh_mcp_command)
 
 
+@main.command("uninstall")
+@click.option(
+    "--project",
+    type=click.Path(path_type=Path),
+    help="Clean GraphTraj residue for this project directory (default: current directory; works if deleted).",
+)
+@click.option(
+    "--orphans",
+    is_flag=True,
+    help="Clean Sidecars, desktop index entries and usage caches for deleted projects.",
+)
+@click.option(
+    "--global",
+    "global_mode",
+    is_flag=True,
+    help="Remove all GraphTraj Sidecars from Antigravity config and delete ~/.graphtraj/.",
+)
+@click.option(
+    "--yes",
+    "apply",
+    is_flag=True,
+    help="Apply the cleanup. Without --yes, only print a read-only preview.",
+)
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    help="Override the user home directory (default: $HOME).",
+)
+@click.option(
+    "--gemini-config-dir",
+    type=click.Path(path_type=Path),
+    help="Override Antigravity's config directory (default: ~/.gemini/config).",
+)
+def uninstall_command(
+    project: Path | None,
+    orphans: bool,
+    global_mode: bool,
+    apply: bool,
+    home: Path | None,
+    gemini_config_dir: Path | None,
+) -> None:
+    """Preview or remove GraphTraj project integrations and user-directory residue."""
+    from graphtraj.workspace.uninstall import uninstall
+
+    try:
+        result = uninstall(
+            project=project,
+            orphans=orphans,
+            global_mode=global_mode,
+            apply=apply,
+            home=home,
+            gemini_config_dir=gemini_config_dir,
+        )
+    except (OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(yaml.safe_dump(result, sort_keys=False, allow_unicode=True), nl=False)
+
+
 @main.command("migrate-agents")
 @click.option("--preview", is_flag=True, help="List the isolated copy's sources without importing.")
 @click.option("--snapshot", type=click.Path(path_type=Path), help="Capture associated project sources in a new isolated directory.")

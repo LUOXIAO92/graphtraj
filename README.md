@@ -138,11 +138,16 @@ From the project root, these commands summarize current state:
 graphtraj task graph      # Open work with folded history
 agent-runner status      # Agent tree and current activity
 graphtraj worldline read # Recorded project events
+graphtraj uninstall      # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
 ```
 
 Pass `--view full` to list every Task, `--task-id <id>` to narrow the scope,
 or `--details <id>` for definitions and execution facts (see `--help` for all
-options).
+options). `graphtraj uninstall` supports `--project <dir>` (default: current
+directory, including already-deleted paths), `--orphans` (missing projects) and
+`--global` (all GraphTraj Sidecars and `~/.graphtraj/`). It previews without
+writing unless `--yes` is passed, leaves `<project>/.graphtraj/` untouched, and
+only lists user-maintained host files as read-only reminders.
 
 Each GraphTraj project manages one source repository. It provides no job queue,
 automatic crash recovery, or automatic promotion from `dev` to `main`.

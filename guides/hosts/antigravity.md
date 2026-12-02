@@ -87,6 +87,24 @@ the paths it removed or changed (`config.json` is edited) as a JSON list. Other 
 plugin and the host configuration stay. It takes the same
 `--gemini-config-dir`; with `--no-sidecar` it removes only the script.
 
+To remove both the workspace plugin (`.agents/plugins/graphtraj/` and empty
+parent directories) and this project's managed Sidecar, desktop project index
+entry and usage cache together—or to clean Sidecars left behind by deleted
+projects—use `graphtraj uninstall`:
+
+```bash
+graphtraj uninstall --project /path/to/project        # read-only preview
+graphtraj uninstall --project /path/to/project --yes  # apply (keeps .graphtraj/)
+graphtraj uninstall --orphans --yes                   # clean Sidecars and index entries for deleted projects
+graphtraj uninstall --global --yes                    # remove all graphtraj-* Sidecars and ~/.graphtraj/
+```
+
+Without `--yes` nothing is written. `--yes` refuses to run while a GraphTraj
+host channel or Runner worker is active for the target project (or any indexed
+project under `--global`), leaves `<project>/.graphtraj/` and Antigravity's
+other settings and non-`graphtraj-*` Sidecars untouched, and never modifies
+`~/.gemini/antigravity-cli/`.
+
 ## Start it
 
 Open the project in Antigravity yourself (for the CLI, start `agy` in the

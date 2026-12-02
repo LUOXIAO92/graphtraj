@@ -49,6 +49,25 @@ or load it for a temporary session with `claude --plugin-dir <dir>`. Adoption
 is decided by Claude Code's own project MCP approval and trust prompts;
 GraphTraj trusts nothing automatically.
 
+To remove the Claude Code integration that `configuration --write` installed
+for a project, preview and apply `graphtraj uninstall`:
+
+```bash
+graphtraj uninstall --project /path/to/project        # read-only preview
+graphtraj uninstall --project /path/to/project --yes  # apply
+```
+
+This removes `.claude/skills/graphtraj-claude-host/` (pruning empty parent
+directories), strips `GRAFTLING_CLAUDE_HOST_PYTHON`,
+`GRAFTLING_CLAUDE_HOST_CONFIG` and GraphTraj's `Stop` completion-check hook
+from `.claude/settings.local.json`, and removes GraphTraj's `mcpServers.graphtraj`
+(and legacy `mcpServers.agents` pointing at `graphtraj.runtimes.claude.host`)
+from `.mcp.json`, deleting either JSON file only when no other user keys or
+servers remain. It preserves `<project>/.graphtraj/`, refuses to run while a
+host channel or Runner worker is active for the project, and never modifies
+`~/.claude/settings.json` (which is only listed in `reminders` if it references
+`graphtraj`).
+
 ## Start it
 
 Start or resume Claude Code from the project directory. Because Claude Code

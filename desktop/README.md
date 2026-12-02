@@ -49,7 +49,19 @@ specific project on launch; otherwise the app uses your saved selection.
 Choose **Add project** and select an existing GraphTraj project root. The
 project list is stored in `~/.graphtraj/projects.json`; removing an entry takes
 it off the app's list while leaving its project files intact. Unavailable
-records remain explicitly unknown.
+records remain explicitly unknown. To clean desktop index entries and cached
+usage files from the CLI, run `graphtraj uninstall` (preview by default,
+`--yes` to apply):
+
+- `graphtraj uninstall --project <dir> --yes` removes the matching entry from
+  `~/.graphtraj/projects.json` (updating `selected`) and deletes its
+  `~/.graphtraj/usage-history/` cache files, even if `<dir>` was already
+  deleted;
+- `graphtraj uninstall --orphans --yes` removes index entries, usage caches and
+  Antigravity Sidecars for projects whose directories no longer exist;
+- `graphtraj uninstall --global --yes` deletes `~/.graphtraj/` (including
+  `projects.json`, `usage-history/` and `connections.yml`) and all GraphTraj
+  Sidecars without modifying any project directory.
 
 Select a task and expand the chat view to read its Agents side by side in
 parallel columns. Each column scrolls independently, and the horizontal bottom

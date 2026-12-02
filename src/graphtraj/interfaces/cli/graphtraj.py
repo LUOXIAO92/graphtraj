@@ -13,7 +13,7 @@ from graphtraj.interfaces.cli.projection import (
 )
 
 from graphtraj.interfaces.cli.worldline import worldline
-from graphtraj.interfaces.cli.project_setup import setup, doctor
+from graphtraj.interfaces.cli.project_setup import setup, doctor, runtimes
 from graphtraj.interfaces.cli.task import delivery_state, task
 from graphtraj.interfaces.cli.finalize import bind_command
 from graphtraj.interfaces.cli.mcp_adoption import refresh_mcp_command
@@ -52,6 +52,7 @@ def organize_command(change_file: Path | None) -> None:
 
 main.add_command(setup)
 main.add_command(doctor)
+main.add_command(runtimes)
 main.add_command(worldline)
 main.add_command(task)
 main.add_command(delivery_state)

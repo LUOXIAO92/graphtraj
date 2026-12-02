@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import click
+import yaml
 
 from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
@@ -95,3 +96,19 @@ def doctor() -> None:
         click.echo("roles: OK")
     if result.failed:
         raise click.exceptions.Exit(1)
+
+
+@click.command("runtimes", cls=OperationCommand, feature="project_runtimes")
+@click.option(
+    "--project",
+    default=None,
+    help="Project directory to probe (default: current working directory).",
+)
+def runtimes(project: str | None) -> None:
+    """Probe local Agent Runtimes and this project's integration status."""
+    arguments = {"project": project} if project is not None else {}
+    try:
+        result = invoke_tool("project_runtimes", arguments, allow_outside_cwd=True)
+    except (OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(yaml.safe_dump(result.document, sort_keys=False, allow_unicode=True), nl=False)

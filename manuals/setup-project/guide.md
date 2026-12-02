@@ -10,6 +10,34 @@ and relevant decisions. Reuse choices already established by the user. A Git
 repository can manage Markdown, LaTeX, data or software results; its presence
 does not classify the work or select professional methods.
 
+## Probe Runtimes and project integration
+
+Before initializing a new project or taking over an existing one, run
+`graphtraj runtimes [--project <dir>]` (or call the read-only `project_runtimes`
+feature on the `tasks` MCP tool, omitting `project` or passing a path inside the
+server working directory). It works in ordinary directories that have not run
+`graphtraj setup` yet, performs no file writes, network calls or model sessions,
+and checks native login markers by file existence only without reading
+credential contents.
+
+The structured YAML output covers all five supported Runtimes (`antigravity`,
+`claude`, `codex`, `dsh`, `pi`) together with the project's `.graphtraj` setup
+and `roles.yml` state:
+
+- **`machine`**: whether each Runtime executable and its prerequisites (such as
+  `srt`, `node` and `agent_sandbox` for Pi children, or platform limits on
+  Windows) are available on this machine, whether a native login marker or
+  configured connection exists (`managed_by_client` where login cannot be judged
+  statically), and `main_host` / `child_runtime` capabilities.
+- **`project_integration`**: which host plugins, hooks, MCP entries, patches or
+  Sidecars are already present for the target directory, and warnings when
+  recorded Python, `graphtraj-mcp` or Runtime executable paths are missing or do
+  not match the active GraphTraj installation.
+- **`setup_guide`**: exact commands or configuration snippets bound to the
+  active Python interpreter and the target project's absolute path, along with
+  the native workspace-trust or approval steps required the first time that host
+  opens the directory.
+
 ## Establish only missing configuration
 
 Identify the Harness Project Root, Source Repository, document location and

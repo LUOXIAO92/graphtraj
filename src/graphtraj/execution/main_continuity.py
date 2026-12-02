@@ -561,7 +561,7 @@ class MainRoots:
 # binding and pause. Every other executable feature is control.
 READ_FEATURES = frozenset({
     'subagents', 'alias_status', 'bind_main_finalize', 'desktop_activity', 'parent_status',
-    'pending_requests', 'project_doctor', 'session_read', 'session_reports',
+    'pending_requests', 'project_doctor', 'project_runtimes', 'session_read', 'session_reports',
     'task_graph', 'task_members', 'worldline_read', 'worldline_render',
 })
 

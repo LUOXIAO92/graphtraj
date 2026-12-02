@@ -1,0 +1,8 @@
+
+### I THE USER (normal Terminal, no host using .venv-runtime). Dialog: none.
+STOP: <scratch-tmp-687>/backup already exists; never overwrites a backup
+STOP: step ended before END-OF-STEP
+
+VERDICT 687 I: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): report <scratch-tmp-687>/raw/I.txt (target venv unchanged)

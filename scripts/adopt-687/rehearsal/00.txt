@@ -1,0 +1,14 @@
+
+### 00 Main, read only. Dialog: none.
+CHECK 687 00 TMPDIR /tmp is outside the Harness: PASS
+CHECK 687 00 TARGET=HEAD resolved (21e51c07dd08ba9c60af7d76821a20325aa195c4): PASS
+CHECK 687 00 Worktree <scratch-worktree> is clean: PASS
+CHECK 687 00 target venv has python, graphtraj, and graphtraj-mcp (<scratch-venv-runtime>): PASS
+CHECK 687 00 graftling version in RT is 0.14.0: PASS (found: 0.14.0)
+CHECK 687 00 no existing backup at <scratch-tmp-687>/backup: PASS
+  installed now (info): graphtraj 0.1.0 | graftling 0.14.0
+END-OF-STEP
+
+VERDICT 687 00: PASS
+
+==> next (paste as is): zsh <scratch-worktree>/scripts/adopt-687/steps.zsh W

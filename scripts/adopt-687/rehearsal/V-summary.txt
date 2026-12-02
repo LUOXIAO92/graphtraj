@@ -1,0 +1,17 @@
+Task 687 V verification summary (scrubbed)
+CLI: <venv-runtime>/bin/graphtraj | MCP: <venv-runtime>/bin/graphtraj-mcp
+FACT runtimes-empty: exit=0 runtimes=5(antigravity,claude,codex,dsh,pi) initialized=False setup_guide=bound_to_project
+FACT runtimes-configured: antigravity.integrated=True sidecar.enabled=True claude.integrated=True warnings=0
+FACT runtimes-stale: antigravity.stale=True claude.stale=True warnings_count=2
+FACT runtimes-zero-credential-reads: canary_leaked=False login_detected=codex,claude,pi mode000_stat_ok=True atime=atime_unchanged_verified
+FACT runtimes-mcp: feature=project_runtimes isError=False cli_parity=True runtimes=5 canary_leaked=False
+FACT runtimes-zero-writes: runs=6 byte_and_mtime_snapshot_identical=True
+FACT uninstall-preview: exit=0 applied=False zero_writes=True reminders=4
+FACT uninstall-live-host-refusal: preview.blocked=True yes_exit=1 zero_writes=True
+FACT uninstall-malformed-json-refusal: exit=1 file_named_in_stderr=True bytes_unchanged=True zero_writes=True
+FACT uninstall-project-existing: exit=0 applied=True dot_graphtraj_preserved=True sibling_keys_preserved=True reminders=4
+FACT uninstall-idempotent: second_yes_exit=0 delete_paths=0 config_updates=0
+FACT uninstall-project-deleted: exit=0 applied=True sidecar_index_cache_cleaned=True
+FACT uninstall-orphans: exit=0 applied=True orphan_cleaned=True live_project_preserved=True
+FACT uninstall-global: exit=0 applied=True graphtraj_home_removed=True user_sidecar_preserved=True second_yes_idempotent=True
+FACT uninstall-reminders: files=4 listed_in_reminders=True byte_identical_after_every_yes=True

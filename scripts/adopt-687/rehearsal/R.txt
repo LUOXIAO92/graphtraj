@@ -1,0 +1,9 @@
+
+### R THE USER (normal Terminal, no host using .venv-runtime). Dialog: none.
+CHECK 687 R target venv restored from <scratch-tmp-687>/backup/venv: PASS
+  restored: graphtraj 0.1.0 | graftling 0.14.0 | before: graphtraj 0.1.0 | graftling 0.14.0
+END-OF-STEP
+
+VERDICT 687 R: PASS
+
+==> next (paste as is): none: rollback complete (replaced venv kept at <scratch-tmp-687>/backup/after-install-*)

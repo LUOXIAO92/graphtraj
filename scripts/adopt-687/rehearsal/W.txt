@@ -1,0 +1,22 @@
+
+### W Main. Build GraphTraj wheel from git archive TARGET and verify in scratch venv. Dialog: none.
+CHECK 687 W TMPDIR /tmp is outside the Harness: PASS
+CHECK 687 W TARGET=HEAD resolved (21e51c07dd08ba9c60af7d76821a20325aa195c4): PASS
+CHECK 687 W Worktree <scratch-worktree> is clean: PASS
+CHECK 687 W RT ready and graftling == 0.14.0 (RT untouched): PASS
+CHECK 687 W base/build python resolved (<HOME>/miniconda3/bin/python3.13): PASS
+CHECK 687 W exported git archive 21e51c07dd08ba9c60af7d76821a20325aa195c4: PASS
+CHECK 687 W built GraphTraj wheel (graphtraj-0.1.0-py3-none-any.whl): PASS
+4602f7fc16603f81bb8c8173802a600bd349fa53b73cc8aa7fb43fd1956b88a7  graphtraj-0.1.0-py3-none-any.whl
+CHECK 687 W wrote SHA256SUMS and COMMIT in <scratch-tmp-687>/wheels: PASS
+CHECK 687 W created scratch venv under TMPDIR (<scratch-step-tmp>/venv): PASS
+CHECK 687 W seeded scratch venv with RT site-packages (including graftling, excluding graphtraj): PASS
+CHECK 687 W installed graphtraj-0.1.0-py3-none-any.whl --no-deps --no-index into scratch venv: PASS
+CHECK 687 W verified wheel metadata in scratch venv: PASS (name=graphtraj version=0.1.0 graftling=0.14.0)
+CHECK 687 W scratch venv pip check: PASS (No broken requirements found.)
+CHECK 687 W scratch venv graphtraj --help lists runtimes and uninstall: PASS
+END-OF-STEP
+
+VERDICT 687 W: PASS
+
+==> next (paste as is): zsh <scratch-worktree>/scripts/adopt-687/steps.zsh I    (run by THE USER in a normal Terminal after stopping hosts using .venv-runtime)

@@ -1,0 +1,17 @@
+
+### I THE USER (normal Terminal, no host using .venv-runtime). Dialog: none.
+CHECK 687 I pre-install checks passed (clean Worktree, wheel/COMMIT match 21e51c07dd08ba9c60af7d76821a20325aa195c4, SHA256SUMS ok, graftling 0.14.0): PASS
+CHECK 687 I backup venv copied and verified at <scratch-tmp-687>/backup/venv: PASS
+CHECK 687 I installed graphtraj-0.1.0-py3-none-any.whl with --force-reinstall --no-deps --no-index into <scratch-venv-runtime>: PASS
+CHECK 687 I pip check: PASS (No broken requirements found.)
+  doctor: roles: OK
+CHECK 687 I graphtraj doctor in <scratch-harness> exits 0: PASS
+CHECK 687 I installed graphtraj runtimes --help exits 0: PASS
+CHECK 687 I installed graphtraj uninstall --help exits 0: PASS
+CHECK 687 I graftling remains 0.14.0: PASS (found: 0.14.0)
+  installed now: graphtraj 0.1.0 | graftling 0.14.0
+END-OF-STEP
+
+VERDICT 687 I: PASS
+
+==> next (paste as is): zsh <scratch-worktree>/scripts/adopt-687/steps.zsh V    (run by Main)

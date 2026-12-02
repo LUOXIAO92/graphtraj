@@ -103,7 +103,9 @@ Without `--yes` nothing is written. `--yes` refuses to run while a GraphTraj
 host channel or Runner worker is active for the target project (or any indexed
 project under `--global`), leaves `<project>/.graphtraj/` and Antigravity's
 other settings and non-`graphtraj-*` Sidecars untouched, and never modifies
-`~/.gemini/antigravity-cli/`.
+`~/.gemini/antigravity-cli/`. Under `--global`, a malformed
+`~/.graphtraj/projects.json` is refused and must be fixed or removed by the
+user first.
 
 ## Start it
 

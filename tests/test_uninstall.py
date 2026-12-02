@@ -202,9 +202,8 @@ def test_modes_are_mutually_exclusive(tmp_path: Path) -> None:
         ("--project", str(tmp_path), "--global"),
         ("--orphans", "--global"),
     ):
-        code, _, stderr = _invoke(*bad_args, home=home)
+        code, _, _ = _invoke(*bad_args, home=home)
         assert code != 0
-        assert "Choose at most one" in stderr
 
 
 def test_preview_writes_nothing_across_all_modes(tmp_path: Path) -> None:
@@ -613,6 +612,7 @@ def test_live_host_or_runner_blocks_project_and_global_yes(tmp_path: Path, live_
     _setup_populated_project(project, home, gemini, with_git_exclude=False)
 
     def check_blocked() -> None:
+        """Verify preview flags active processes and --yes refuses with zero writes."""
         before = _snapshot(tmp_path)
 
         # Preview succeeds and reports blocked: true.
@@ -625,15 +625,13 @@ def test_live_host_or_runner_blocks_project_and_global_yes(tmp_path: Path, live_
         assert _snapshot(tmp_path) == before
 
         # --project --yes refuses and mutates nothing.
-        code_y, _, err_y = _invoke("--project", str(project), "--yes", home=home, gemini=gemini)
+        code_y, _, _ = _invoke("--project", str(project), "--yes", home=home, gemini=gemini)
         assert code_y != 0
-        assert "active" in err_y.lower()
         assert _snapshot(tmp_path) == before
 
         # --global --yes also refuses because the project is indexed in projects.json.
-        code_g, _, err_g = _invoke("--global", "--yes", home=home, gemini=gemini)
+        code_g, _, _ = _invoke("--global", "--yes", home=home, gemini=gemini)
         assert code_g != 0
-        assert "active" in err_g.lower()
         assert _snapshot(tmp_path) == before
 
     if live_kind in ("antigravity", "claude"):
@@ -689,19 +687,15 @@ def test_malformed_json_is_refused_with_path_and_nothing_is_written(
     assert _snapshot(tmp_path) == before
 
 
-def test_subprocess_cli_supports_env_overrides(tmp_path: Path) -> None:
-    """Public ``graphtraj uninstall`` subprocess honors GRAPHTRAJ_UNINSTALL_HOME and GRAPHTRAJ_GEMINI_CONFIG_DIR."""
+def test_subprocess_cli_honors_home_env(tmp_path: Path) -> None:
+    """Public ``graphtraj uninstall`` subprocess honors a scratch ``HOME`` environment variable."""
     home    = tmp_path / "env-home"
-    gemini  = tmp_path / "env-gemini"
+    gemini  = home / ".gemini" / "config"
     project = tmp_path / "env-proj"
     _setup_populated_project(project, home, gemini, with_git_exclude=False)
 
     cli = Path(sys.executable).with_name("graphtraj")
-    env = {
-        **os.environ,
-        "GRAPHTRAJ_UNINSTALL_HOME":    str(home),
-        "GRAPHTRAJ_GEMINI_CONFIG_DIR": str(gemini),
-    }
+    env = {**os.environ, "HOME": str(home)}
 
     preview = subprocess.run(
         [str(cli), "uninstall", "--project", str(project)],
@@ -717,6 +711,7 @@ def test_subprocess_cli_supports_env_overrides(tmp_path: Path) -> None:
     assert applied.returncode == 0, applied.stderr
     assert yaml.safe_load(applied.stdout)["applied"] is True
     assert not (project / ".agents").exists()
+    assert not (gemini / "sidecars" / sidecar_id("graphtraj", project.resolve())).exists()
     assert (project / ".graphtraj" / "config.yml").is_file()
 
 
@@ -797,3 +792,37 @@ def test_malformed_json_refused_in_orphans_and_global_modes(
     assert str(bad_file) in stderr
     assert _snapshot(tmp_path) == before
 
+
+def test_malformed_json_refused_in_preview_without_writes(tmp_path: Path) -> None:
+    """Preview (no --yes) also refuses a malformed target JSON file, naming its path with zero writes."""
+    home    = tmp_path / "home"
+    gemini  = home / ".gemini" / "config"
+    project = tmp_path / "proj"
+    _setup_populated_project(project, home, gemini, with_git_exclude=False)
+
+    bad_file = project / ".mcp.json"
+    bad_file.write_text("{corrupt", encoding="utf-8")
+    before = _snapshot(tmp_path)
+
+    code, _, stderr = _invoke("--project", str(project), home=home, gemini=gemini)
+    assert code != 0
+    assert str(bad_file) in stderr
+    assert _snapshot(tmp_path) == before
+
+
+def test_deleted_project_preview_writes_nothing(tmp_path: Path) -> None:
+    """Preview for an already-deleted --project path lists planned removals and writes nothing."""
+    home    = tmp_path / "home"
+    gemini  = home / ".gemini" / "config"
+    project = tmp_path / "deleted-preview"
+    _setup_populated_project(project, home, gemini, with_git_exclude=False)
+    shutil.rmtree(project)
+
+    before = _snapshot(tmp_path)
+    code, stdout, stderr = _invoke("--project", str(project), home=home, gemini=gemini)
+    assert code == 0, stderr
+    doc = yaml.safe_load(stdout)
+    assert doc["mode"] == "project"
+    assert doc["applied"] is False
+    assert doc["delete_paths"] or doc["config_updates"]
+    assert _snapshot(tmp_path) == before

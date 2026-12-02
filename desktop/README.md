@@ -61,7 +61,9 @@ usage files from the CLI, run `graphtraj uninstall` (preview by default,
   Antigravity Sidecars for projects whose directories no longer exist;
 - `graphtraj uninstall --global --yes` deletes `~/.graphtraj/` (including
   `projects.json`, `usage-history/` and `connections.yml`) and all GraphTraj
-  Sidecars without modifying any project directory.
+  Sidecars without modifying any project directory; a malformed
+  `~/.graphtraj/projects.json` is refused and must be fixed or removed by the
+  user first.
 
 Select a task and expand the chat view to read its Agents side by side in
 parallel columns. Each column scrolls independently, and the horizontal bottom

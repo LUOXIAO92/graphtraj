@@ -23,12 +23,13 @@ import re
 import shutil
 import subprocess
 import tempfile
-from typing import Any
+from typing import Any, Callable
 
 from graftling import AgentsError
 from graftling.antigravity import default_gemini_config_dir, sidecar_id
 from graftling.claude import require_free_channel
 
+from graphtraj.configuration.project_configuration import runner_directory
 from graphtraj.execution.runner_heartbeat import any_ownership_held
 from graphtraj.runtimes.antigravity.host import CONFIG as ANTIGRAVITY_CONFIG, PLUGIN as ANTIGRAVITY_PLUGIN
 from graphtraj.runtimes.claude.finalize import HOOK_MODULE as CLAUDE_STOP_HOOK_MODULE
@@ -37,7 +38,8 @@ from graphtraj.runtimes.claude.mcp import SERVER as CLAUDE_SERVER
 from graphtraj.runtimes.codex.codex_project import CodexProjectFiles
 
 
-# Legacy and current module names for the Claude Code completion-check Stop hook.
+# The product writes graphtraj.runtimes.claude.stop_hook (HOOK_MODULE);
+# graphtraj.runtimes.claude.finalize is also matched because the spec names it.
 _CLAUDE_STOP_HOOK_MARKERS = (
     CLAUDE_STOP_HOOK_MODULE,
     "graphtraj.runtimes.claude.finalize",
@@ -46,13 +48,11 @@ _CLAUDE_ENV_KEYS = (
     "GRAFTLING_CLAUDE_HOST_PYTHON",
     "GRAFTLING_CLAUDE_HOST_CONFIG",
 )
-_CLAUDE_HOST_MODULE       = "graphtraj.runtimes.claude.host"
-_CLAUDE_PLUGIN_NAME       = "graphtraj-claude-host"
-_USAGE_HISTORY_SUFFIXES   = (".json", ".jsonl", ".jsonl.interrupted")
-_SIDECAR_PREFIX           = f"{ANTIGRAVITY_PLUGIN}-"
-_GRAPHTRAJ_TEXT_PATTERN   = re.compile(r"graphtraj", re.IGNORECASE)
-_GEMINI_DIR_ENV           = "GRAPHTRAJ_GEMINI_CONFIG_DIR"
-_HOME_DIR_ENV             = "GRAPHTRAJ_UNINSTALL_HOME"
+_CLAUDE_HOST_MODULE     = "graphtraj.runtimes.claude.host"
+_CLAUDE_PLUGIN_NAME     = "graphtraj-claude-host"
+_USAGE_HISTORY_SUFFIXES = (".json", ".jsonl", ".jsonl.interrupted")
+_SIDECAR_PREFIX         = f"{ANTIGRAVITY_PLUGIN}-"
+_GRAPHTRAJ_TEXT_PATTERN = re.compile(r"graphtraj", re.IGNORECASE)
 
 
 @dataclass
@@ -95,25 +95,16 @@ def resolve_user_paths(
 ) -> tuple[Path, Path]:
     """Resolve the effective user home and Antigravity config directories.
 
-    Explicit arguments take precedence over environment overrides
-    (``GRAPHTRAJ_UNINSTALL_HOME``, ``GRAPHTRAJ_GEMINI_CONFIG_DIR``), which in
-    turn override ``Path.home()`` and ``default_gemini_config_dir()``.
+    Explicit ``home`` and ``gemini_config_dir`` overrides take precedence over
+    ``Path.home()`` and ``default_gemini_config_dir()``. When ``home`` is given
+    without ``gemini_config_dir``, Antigravity config defaults to
+    ``<home>/.gemini/config``.
     """
-    env_home   = os.environ.get(_HOME_DIR_ENV)
-    env_gemini = os.environ.get(_GEMINI_DIR_ENV)
-
-    if home is not None:
-        effective_home = Path(os.path.abspath(home))
-    elif env_home:
-        effective_home = Path(os.path.abspath(env_home))
-    else:
-        effective_home = Path.home()
+    effective_home = Path(os.path.abspath(home)) if home is not None else Path.home()
 
     if gemini_config_dir is not None:
         effective_gemini = Path(os.path.abspath(gemini_config_dir))
-    elif env_gemini:
-        effective_gemini = Path(os.path.abspath(env_gemini))
-    elif home is not None or env_home:
+    elif home is not None:
         effective_gemini = effective_home / ".gemini" / "config"
     else:
         effective_gemini = default_gemini_config_dir()
@@ -275,17 +266,14 @@ def _plan_orphans(home: Path, gemini_dir: Path) -> _UninstallPlan:
 
 def _plan_global(home: Path, gemini_dir: Path) -> _UninstallPlan:
     """Build the read-only cleanup plan for ``--global``."""
-    plan            = _UninstallPlan(mode="global")
-    graphtraj_home  = home / ".graphtraj"
+    plan           = _UninstallPlan(mode="global")
+    graphtraj_home = home / ".graphtraj"
     indexed_roots: list[Path] = []
 
     # Validate projects.json if present and gather indexed project roots for liveness checks.
     projects_file = graphtraj_home / "projects.json"
     if projects_file.exists() or projects_file.is_symlink():
-        document = _load_json_object(projects_file)
-        projects = document.get("projects", [])
-        if not isinstance(projects, list):
-            raise ValueError(f'{projects_file}: "projects" is not a JSON list, so it was left unchanged.')
+        _, projects = _load_projects_index(projects_file)
         for entry in projects:
             if isinstance(entry, dict) and isinstance(entry.get("root"), str):
                 indexed_roots.append(Path(entry["root"]))
@@ -472,21 +460,27 @@ def _queue_sidecar_removals(
             plan.prune_dirs.append(folder)
 
 
+def _load_projects_index(projects_file: Path) -> tuple[dict[str, Any], list[Any]]:
+    """Read ``projects.json`` and verify its ``projects`` field is a JSON list."""
+    document = _load_json_object(projects_file)
+    projects = document.get("projects")
+    if not isinstance(projects, list):
+        raise ValueError(f'{projects_file}: "projects" is not a JSON list; left unchanged.')
+    return document, projects
+
+
 def _plan_projects_index_removal(
     plan: _UninstallPlan,
     graphtraj_home: Path,
     *,
-    predicate: Any,
+    predicate: Callable[[object], bool],
 ) -> None:
     """Queue removal of matching ``projects.json`` entries and their usage caches."""
     projects_file = graphtraj_home / "projects.json"
     if not projects_file.exists() and not projects_file.is_symlink():
         return
 
-    document = _load_json_object(projects_file)
-    projects = document.get("projects")
-    if not isinstance(projects, list):
-        raise ValueError(f'{projects_file}: "projects" is not a JSON list; left unchanged.')
+    document, projects = _load_projects_index(projects_file)
 
     kept: list[Any]         = []
     removed_ids: list[str]  = []
@@ -694,21 +688,23 @@ def _plan_git_document_exclude(plan: _UninstallPlan, project: Path) -> None:
         or Path(current).resolve() == exclude.resolve()
     )
 
+    if not points_to_exclude:
+        return
+
     plan.delete_paths.append(exclude)
-    if points_to_exclude:
-        orig_res = subprocess.run(
-            ["git", "-C", str(project), "config", "--worktree", "--get", "graphtraj.originalExcludesFile"],
-            text=True,
-            capture_output=True,
-        )
-        has_original = orig_res.returncode == 0
-        original     = orig_res.stdout.strip() if has_original else None
-        plan.git_restore = _GitExcludeRestore(
-            project=project,
-            exclude_file=exclude,
-            original_excludes_file=original or None,
-            has_original_key=has_original,
-        )
+    orig_res = subprocess.run(
+        ["git", "-C", str(project), "config", "--worktree", "--get", "graphtraj.originalExcludesFile"],
+        text=True,
+        capture_output=True,
+    )
+    has_original = orig_res.returncode == 0
+    original     = orig_res.stdout.strip() if has_original else None
+    plan.git_restore = _GitExcludeRestore(
+        project=project,
+        exclude_file=exclude,
+        original_excludes_file=original or None,
+        has_original_key=has_original,
+    )
 
 
 def _plan_legacy_codex_guard(plan: _UninstallPlan, project: Path) -> None:
@@ -767,8 +763,16 @@ def _detect_live_processes(project: Path) -> list[dict[str, str]]:
     live: list[dict[str, str]] = []
 
     host_specs = (
-        ("antigravity-host", project / ANTIGRAVITY_CONFIG, project / ".graphtraj" / "antigravity-host" / "live" / "channel.json"),
-        ("claude-host", project / ".graphtraj" / "claude-host" / "config.json", project / ".graphtraj" / "claude-host" / "live" / "channel.json"),
+        (
+            "antigravity-host",
+            project / ANTIGRAVITY_CONFIG,
+            project / ".graphtraj" / "antigravity-host" / "live" / "channel.json",
+        ),
+        (
+            "claude-host",
+            project / ".graphtraj" / "claude-host" / "config.json",
+            project / ".graphtraj" / "claude-host" / "live" / "channel.json",
+        ),
     )
 
     for kind, config_path, default_channel in host_specs:
@@ -797,19 +801,9 @@ def _detect_live_processes(project: Path) -> list[dict[str, str]]:
                         "detail":  error.message,
                     })
 
-    # Active Runner Worker sessions (check both migrated core/runner and legacy runner layouts).
-    session_roots = (
-        project / ".graphtraj" / "core" / "runner" / "sessions",
-        project / ".graphtraj" / "runner" / "sessions",
-    )
-    seen_roots: set[Path] = set()
-    for sessions_root in session_roots:
-        if not sessions_root.is_dir() or sessions_root.is_symlink():
-            continue
-        real_sessions = sessions_root.resolve()
-        if real_sessions in seen_roots:
-            continue
-        seen_roots.add(real_sessions)
+    # Active Runner Worker sessions under the project's Runner directory.
+    sessions_root = runner_directory(project) / "sessions"
+    if sessions_root.is_dir() and not sessions_root.is_symlink():
         for entry in sorted(sessions_root.iterdir()):
             if entry.is_dir() and not entry.is_symlink() and any_ownership_held(entry):
                 live.append({
@@ -890,7 +884,11 @@ def _apply_plan(plan: _UninstallPlan) -> None:
         _remove_path(path)
 
     # 4. Prune now-empty parent directories (deepest first).
-    pruned_order = sorted({directory for directory in plan.prune_dirs}, key=lambda p: len(p.parts), reverse=True)
+    pruned_order = sorted(
+        {directory for directory in plan.prune_dirs},
+        key=lambda path: len(path.parts),
+        reverse=True,
+    )
     for directory in pruned_order:
         if directory.is_dir() and not directory.is_symlink():
             try:

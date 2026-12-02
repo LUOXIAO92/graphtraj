@@ -224,7 +224,7 @@ reminder_file.write_text(reminder_text, encoding="utf-8")
 
 shutil.rmtree(gone)
 
-env = {k: v for k, v in os.environ.items() if k not in ("GRAPHTRAJ_UNINSTALL_HOME", "GRAPHTRAJ_GEMINI_CONFIG_DIR")}
+env = dict(os.environ)
 env["HOME"] = str(home)
 
 def run(*args: str) -> dict:

@@ -2,7 +2,7 @@
 # Task 383: re-evaluate a retained run of real-host script A with no model calls.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host/scripts/realhost-383/recheck-a.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host/scripts/realhost-383/recheck-a.sh
 # Script A's step 4 runs it the same way with the run directory as argument.
 #
 # Reads $P/evidence and the DSH Session logs in $P/dsh-home, read only. DSH
@@ -18,7 +18,7 @@
 # step-3 status result (same native Session, standby, creator unchanged).
 setopt err_exit pipe_fail no_unset
 
-P=${1:-/Users/luoxiao/agents-383-realhost/a}
+P=${1:-$HOME/agents-383-realhost/a}
 CHILD_MODEL=claude-sonnet-5-5
 EVIDENCE=$P/evidence
 R=$P/recheck
@@ -32,7 +32,7 @@ fail() { print -r -- "STOP: $*" >&2; exit 1; }
 [[ -e $R ]] && fail "$R exists from an earlier recheck; move it away (for example: mv $R $R.old) and run again"
 mkdir $R
 PYTHON=$P/venv/bin/python
-[[ -x $PYTHON ]] || PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
+[[ -x $PYTHON ]] || PYTHON=$HOME/miniconda3/bin/python3.13
 NODE=$(command -v node) || fail "node is not on PATH"
 print -r -- "run: $P; writing only $R"
 print -r -- "node: $NODE $($NODE --version); python: $PYTHON (-I -B, no bytecode written)"

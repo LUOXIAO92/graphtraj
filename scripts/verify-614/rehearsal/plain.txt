@@ -8,5 +8,5 @@ execute models -> error authority-unavailable | execute status -> error authorit
 CHECK 614 plain MCP lists models and refuses it only as it refuses status (caller check, code authority-unavailable), never not-implemented: PASS
 RESULT 614 judge: PASS (plain path: unverified caller)
 RESULT 614 plain: PASS
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/614-graphtraj-subagents-models-discovery/scripts/verify-614/steps.zsh post
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/614-graphtraj-subagents-models-discovery/scripts/verify-614/steps.zsh post
 STEP-END plain rc=0

@@ -7,7 +7,7 @@
 
 ## 1. New tests fail on the base (old code imported: see the 'imports' line)
 $ cd build/g613-base (graftling 026267b, the two candidate test files copied in) && TMPDIR=${TMPDIR:-/tmp} ../venv-base/bin/python -m pytest -q -p no:cacheprovider -rf tests/test_claude_gateway_login_613.py tests/test_provider_listing_609_613.py::test_a_claude_endpoint_without_its_key_is_not_queried
-imports /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/build/g613-base/src/graftling/__init__.py
+imports <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/build/g613-base/src/graftling/__init__.py
 FAILED tests/test_claude_gateway_login_613.py::test_a_connection_endpoint_without_its_key_is_refused_alike_by_models_and_create[]
 FAILED tests/test_claude_gateway_login_613.py::test_a_connection_endpoint_without_its_key_is_refused_alike_by_models_and_create[    models: [claude-haiku-5-5]\n]
 FAILED tests/test_claude_gateway_login_613.py::test_a_host_claude_endpoint_without_its_key_is_refused_before_any_process

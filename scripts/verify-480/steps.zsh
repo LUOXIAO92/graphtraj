@@ -17,14 +17,14 @@
 # Every step: Dialog: none; signals only the processes it started; never prints the DEEPSEEK_API_KEY value.
 # Venvs are built offline (no PyPI), as verify-482 build(). Rehearsal without a model: VERIFY480_NO_MODEL=1 ... 00
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 REPO=${SD:h:h}
 BASE=${VERIFY480_BASE:-$H/tmp/480}
 OUT=${VERIFY480_OUT:-$H/.graphtraj/core/state/tasks/480-pi-member-report-path-sandbox/realhost}
 RT=${VERIFY480_RT:-$H/.venv-runtime}
-CONDA=${VERIFY480_PYTHON:-/Users/luoxiao/miniconda3/bin/python3.13}
+CONDA=${VERIFY480_PYTHON:-$HOME/miniconda3/bin/python3.13}
 COMMIT=$(git -C $REPO rev-parse HEAD)
 BASE_COMMIT=6160ed7a
 SRC=$BASE/src-${COMMIT[1,12]}
@@ -45,7 +45,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # Hosts run without this shell's GraphTraj Session variables; DEEPSEEK_API_KEY passes by name, never printed.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 # probe <limit-array-name> <venv> <project> <args...>: the probe under the installation being tested.
 probe() { local lim=$1 venv=$2 proj=$3; shift 3

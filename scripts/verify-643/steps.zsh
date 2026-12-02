@@ -83,7 +83,7 @@ HERE=${0:A:h}
 REL=scripts/verify-643/steps.zsh
 STEP=${1:-}
 ARG=${2:-}
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 GRAFT=${VERIFY643_GRAFTLING:-$HARNESS/graftling}
 # graftling dev at 2ee706eb: W0-W6 and Task 639 (Codex on Windows, M17, the Codex parent host opened).
 CANDIDATE=2ee706eb749355afc3f73f03a1b0de4cd48da1f2
@@ -96,7 +96,7 @@ KEY=$KEYDIR/v643-key
 LIVE=${VERIFY643_EVIDENCE:-$HERE/evidence/live}
 GCLOUD=${VERIFY643_GCLOUD:-$(whence -p gcloud || print -r -- gcloud)}
 GIT=$(whence -p git)
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 [[ -x $PY ]] || PY=/usr/bin/python3
 WAIT_S=${VERIFY643_WAIT_S:-1200}
 POLL_S=${VERIFY643_POLL_S:-30}

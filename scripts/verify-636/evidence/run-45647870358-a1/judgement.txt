@@ -71,5 +71,5 @@ collected in JUnit: 1020 | passed 741 | failed 3 | errors 0 | skipped 276
     origins of the unexpected failures: test assertion, no graftling frame 1
 --- unexpected passes (listed as failing, passed): 0
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/runs/20261125T154722Z-P-run-45647870358-a1/observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/runs/20261125T154722Z-P-run-45647870358-a1/observed-expected.txt
 JUDGE FAIL 1 unexpected failures

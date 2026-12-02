@@ -9,11 +9,11 @@ tools, a guard that waits, never signals, and is rerun right before `pip install
 (`done` counts files). Versions do not change (graphtraj 0.1.0, graftling 0.5.0); install claims come from
 `proddiff.py`, `markers.py` and I's import lines.
 
-- Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh`
+- Script: `S=<Harness>/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh`
   (Main runs `zsh $S <step>`; every step prints the next command with real values).
-- Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/492-production-adoption-480-487/adoption/raw-9faa0274/`
+- Raw output: `<Harness>/.graphtraj/core/state/tasks/492-production-adoption-480-487/adoption/raw-9faa0274/`
   (control-record snapshots in its `ctl/`).
-- Base: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/492/` (`backup/`, `vproject/`,
+- Base: `<Harness>/tmp/492/` (`backup/`, `vproject/`,
   `vvenv-9faa0274/`, `svenv-9faa0274/`, `checkout-9faa0274/`, `sdeps/`, `main.session`). 00 lists 478's backup
   `tmp/478/backup` and its `COMPLETE` marker and never modifies it; it is kept until 492 is accepted.
 - Only `rehearse.zsh` sets `ADOPT492_*`.
@@ -130,12 +130,12 @@ tools, a guard that waits, never signals, and is rerun right before `pip install
 | B | Main | `zsh $S B` | none | graphtraj-0.1.0 and graftling-0.5.0 wheels, `leaked: 0` | 3 min |
 | V | Main | `zsh $S V` | none | `SAME` ×3, `plugin unchanged: no plugin/hooks trust dialog`, `DSH only (not the Claude plugin): …tool.mjs / finalize.mjs`, `source diff: empty`, markers present/absent `PASS (10/10)`, ✘ not more than baseline | 5 min |
 | S | Main | `zsh $S S` (background) | none | `checkout … (clean)`, `test venv imports the checkout: OK`, `nested venv imports: OK`, `pytest temp base TMPDIR=…`; later `tail -n 25 …/S-suite.txt` shows `== DONE` and `== new failures: 0` | 3 min (+ background ≤ 30 min, overlaps) |
-| Vu | USER | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/492/vproject && claude`, then `/exit` | folder trust for the new path: **Yes, proceed** | Vc then shows `graphtraj-claude-host loaded: YES` | — |
+| Vu | USER | `cd <Harness>/tmp/492/vproject && claude`, then `/exit` | folder trust for the new path: **Yes, proceed** | Vc then shows `graphtraj-claude-host loaded: YES` | — |
 | Vc | Main | `zsh $S Vc` | none | `isolation: OK`, `answer check: OK` (VC-OK), `graphtraj-claude-host loaded: YES`, PASS tasks and agents | 3 min |
 | Mpre | Main | `zsh $S Mpre` | none | `control records snapshot Mpre.json` | 1 min |
 | — | USER | `/exit` in Main | none | Main closed | — |
 | I | USER (Terminal) | `zsh $S I` | none (press Enter once) | waits for BLOCKING processes (never signals), backup, guard again, `control records snapshot I.json`, install; `Successfully installed …`, `PASS n FAIL 0`, `markers expected present: PASS (10/10)`, the 478 and 492 import lines, `SAME-AS-VALIDATED`, `plugin bytes as before the install`, Task 490 timer line | ~5 min + waiting for other Tasks' members |
-| — | USER | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | none expected (plugin bytes unchanged); any other box: Esc and tell Main | Main resumes the same Session | — |
+| — | USER | `cd <Harness> && claude --continue` | none expected (plugin bytes unchanged); any other box: Esc and tell Main | Main resumes the same Session | — |
 | M | Main | `zsh $S M` then paste prompt a, b | none | no notice seen before the resume repeats (definition item 4) | 2 min |
 | Mps | Main | `zsh $S Mps` | none | `host uses .venv-runtime: yes`, `parent is claude --continue …: yes`, `outcome=ok` > 0, `486 Main tool host … yes`, two `CHECK 486 …: PASS` | 1 min |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` per file | 1 min |
@@ -145,7 +145,7 @@ tools, a guard that waits, never signals, and is rerun right before `pip install
 | N484 | Main | `zsh $S N484` | none | three `CHECK 484 …: PASS` | 1 min |
 | S2 | Main | `zsh $S S2` (after `== DONE`) | none | `leftover processes of the suite (never signalled): 0` | 1 min |
 | done | Main | `zsh $S done` | none | `PASS n FAIL 0`, markers present, `raw files containing an exported key value: 0`, Nw `== END` | 2 min |
-| R | USER, only on failure | `/exit` Main, then `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/492/backup/tools/steps.zsh R` | none | venv and plugin `SAME differences=0`, entry files OK | ~5 min |
+| R | USER, only on failure | `/exit` Main, then `zsh <Harness>/tmp/492/backup/tools/steps.zsh R` | none | venv and plugin `SAME differences=0`, entry files OK | ~5 min |
 
 **Main's estimated run time** = sum of Main step wait limits = 5 (00) + 3 (B) + 5 (V) + 3 (S) + 3 (Vc) + 1 (Mpre)
 + 2 (M) + 1 (Mps) + 1 (inbox) + 1 (Nw) + 1 (N) + 2 (Nr) + 1 (N484) + 1 (S2) + 2 (done) = **32 min** of foreground

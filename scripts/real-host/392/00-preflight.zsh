@@ -1,12 +1,12 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 00: the preflight. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/00-preflight.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/00-preflight.zsh
 #
 # Each host answers one line with its configured model and login. A host's line shows that it is
 # reachable; which model answered is not proven by what the model says (403). The shell, the commit,
 # install-pi-sandbox.sh and its tools, and the local-binding probe of step 21 are checked too.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 00-preflight 8 none 'every line says PASS: four hosts answer, the shell is zsh, the Pi sandbox is verified, the tools resolve, the probes are ready'
 
 ASK='In one line: name the model you are running as, and confirm you can answer. Do not use any tool or print any key.'

@@ -11,6 +11,6 @@ log: 7 lines
 lines of step 'Build desktop and check Windows native settings': 5
 no pytest summary line in that step
 no line contains 'libproc' or 'leftover test processes'
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O 45600000622    (re-reads this run; read only)
+next: zsh <Harness>/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O 45600000622    (re-reads this run; read only)
 VERDICT 622 O: INCONCLUSIVE (no pytest summary in 'Build desktop and check Windows native settings' of run 45600000622)
 [exit 4]

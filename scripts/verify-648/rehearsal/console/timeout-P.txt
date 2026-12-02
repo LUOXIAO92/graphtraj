@@ -50,14 +50,14 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since eb5ad8e5b080f2cc0c826f8d0fe7c54882d96866
 PASS: the 11 W10 tests of new-tests.txt are defined at f759fd6c1611ab4fe812de0eac1663d0551b6352 (tests/test_pi_windows_648.py, tests/test_approval_layers.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the list's W10 (648) entries are as 648 committed them: none
 PASS: none of the 11 W10 tests is listed; other Tasks' entries (1 in all) are judged as the list stands now
   (judged as it stands now: 64593bbeaaa3 sha256 prefix; Tasks 647 and 649 edit their own lines)
 PASS: agent/648-graftling-windows-pi is absent on graftling /tmp/claude-501/rh648/timeout/gremote.git
 PASS: /tmp/claude-501/rh648/timeout/graftling has no local agent/648-graftling-windows-pi (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh648/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle
+$ git -C /tmp/claude-501/rh648/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi
+  From <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle
    * [new branch]      agent/648-graftling-windows-pi -> agent/648-graftling-windows-pi
 PASS: /tmp/claude-501/rh648/timeout/graftling local agent/648-graftling-windows-pi = f759fd6c1611ab4fe812de0eac1663d0551b6352
 $ git -C /tmp/claude-501/rh648/timeout/graftling push /tmp/claude-501/rh648/timeout/gremote.git refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi   (f759fd6c1611ab4fe812de0eac1663d0551b6352)
@@ -68,6 +68,6 @@ looking for the .github/workflows/windows.yml run (event push) of f759fd6c1611ab
 appearance timeout after 4s: no .github/workflows/windows.yml run for f759fd6c1611ab4fe812de0eac1663d0551b6352
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000009	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000009
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W f759fd6c1611ab4fe812de0eac1663d0551b6352    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W f759fd6c1611ab4fe812de0eac1663d0551b6352    (re-observe; no push)
 VERDICT 648 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

@@ -12,5 +12,5 @@
      relays 1, opened a turn 0, inside a running turn 1, duplicate ids []
 Expected: before = 'inside a running turn' per relay; after = each relay 'turn >= 2 step 1 -> opened its turn', 'inside a running turn 0', 'duplicate ids []' (GI: turn 2 step 1 as well).
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/545-dsh-in-turn-notice-invisible/scripts/verify-545/records.zsh after
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/545-dsh-in-turn-notice-invisible/scripts/verify-545/records.zsh after
 exit=0

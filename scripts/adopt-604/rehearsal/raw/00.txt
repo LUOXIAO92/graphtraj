@@ -7,11 +7,11 @@ production graphtraj graftling: 0.1.0 0.9.1
 graphtraj direct_url: {"archive_info": {"hash": "sha256=8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa", "hashes": {"sha256": "8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graphtraj-0.1.0-py3-none-any.whl"}
 graftling direct_url: {"archive_info": {"hash": "sha256=1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986", "hashes": {"sha256": "1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/wheels-0.9.1/graftling-0.9.1-py3-none-any.whl"}
 CHECK 604 00 production is graphtraj 0.1.0 (593's wheels-6fe8c8d9) + graftling 0.9.1 (600's wheels-0.9.1): PASS
-CHECK 604 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp graphtraj-mcp agent-runner 
 CHECK 604 00 production bin has subagents, subagents-mcp (and no agents): PASS
 
-### this Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption and GraphTraj dev
+### this Worktree <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption and GraphTraj dev
 product guard: dev 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 | HEAD 5755b163b78f52db890e138a443656fb0fca6ef6 | git diff 1fdbbca5 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 1fdbbca5 outside scripts/adopt-604: none | uncommitted (rehearsal outputs excepted): none
 CHECK 604 00 GraphTraj dev = 1fdbbca5; this Worktree's HEAD contains it, its product (src tests plugins manuals pyproject.toml) equals it, and it is clean: PASS
 git diff --name-only 6fe8c8d9 1fdbbca5 (information; 603's changes): manuals/task-delivery/guide.md manuals/task-delivery/references/command-inputs.md manuals/task-delivery/references/recovery.md src/graphtraj/execution/budget_idle_timer.py src/graphtraj/execution/execution_budget.py src/graphtraj/execution/runner_cleanup.py src/graphtraj/interfaces/cli/agent_runner.py src/graphtraj/interfaces/tools.py tests/test_agent_runner_cleanup.py tests/test_budget_notice_idle.py tests/test_cleanup_content_integrated.py tests/test_task_recovery.py 

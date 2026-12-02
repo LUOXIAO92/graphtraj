@@ -1,11 +1,11 @@
-== rehearsal of verify-489 with stubs: fake Harness /tmp/claude-501/rehearse489/harness, stub /tmp/claude-501/rehearse489/bin/claude, helper python /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/python (Python 3.13.11)
+== rehearsal of verify-489 with stubs: fake Harness /tmp/claude-501/rehearse489/harness, stub /tmp/claude-501/rehearse489/bin/claude, helper python <Harness>/.venv-runtime/bin/python (Python 3.13.11)
 
 == step 00
 
 ### [00] preflight via /bin/zsh. Dialog: none (headless claude -p). Wait: claude <= 120 s. These steps run no pytest, so the pytest TMPDIR rule does not apply.
-ZSH_VERSION=5.9; candidate /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md commit 37f0734fe78d713deb20a4cf946cd57c6978d116 (uncommitted paths: 0)
+ZSH_VERSION=5.9; candidate <Harness>/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md commit 37f0734fe78d713deb20a4cf946cd57c6978d116 (uncommitted paths: 0)
 claude: /tmp/claude-501/rehearse489/bin/claude | version: 2.1.325 (Claude Code)
-BASE=/tmp/claude-501/rehearse489/harness/tmp/489 | OUT=/tmp/claude-501/rehearse489/out | helper /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-common/claude_isolation.py run by /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/python -I
+BASE=/tmp/claude-501/rehearse489/harness/tmp/489 | OUT=/tmp/claude-501/rehearse489/out | helper <Harness>/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-common/claude_isolation.py run by <Harness>/.venv-runtime/bin/python -I
 No GraphTraj Task is used by these steps, so there is no Task readiness to check.
 
 ### isolated project /tmp/claude-501/rehearse489/harness/tmp/489/project with the shared isolation settings
@@ -22,7 +22,7 @@ host answered: yes | Harness instruction file loaded: NO
 answer check (expect clean): OK
 PASS 00: model ['claude-opus-5-5'] | logged in: answered | no Harness instruction file loaded
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh A 2>&1 | tee /tmp/claude-501/rehearse489/out/A.txt
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh A 2>&1 | tee /tmp/claude-501/rehearse489/out/A.txt
 PASS rehearsal: step 00 exits 0 with PASS 00
 
 == step A
@@ -39,7 +39,7 @@ host answered: yes | Harness instruction file loaded: YES
 answer check (expect loaded): OK
 PASS A: without project settings the Harness instruction file is loaded: init plugins list cc-plugin-agents-md and FILES names /tmp/claude-501/rehearse489/harness/AGENTS.md
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh B 2>&1 | tee /tmp/claude-501/rehearse489/out/B.txt
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh B 2>&1 | tee /tmp/claude-501/rehearse489/out/B.txt
 PASS rehearsal: step A exits 0 with PASS A
 
 == step B
@@ -95,7 +95,7 @@ STOP: /tmp/claude-501/rehearse489/harness/tmp/489/before exists without the mark
 PASS rehearsal: unmarked directory kept, step STOPs
 
 == usage
-usage: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh <00|A|B>   order: 00 -> A -> B
+usage: zsh <Harness>/.graphtraj/core/worktrees/489-verify-project-loads-harness-agents-md/scripts/verify-489/steps.zsh <00|A|B>   order: 00 -> A -> B
 PASS rehearsal: dispatch prints usage
 
 == helper edge cases

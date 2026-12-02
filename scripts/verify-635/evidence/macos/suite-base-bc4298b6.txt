@@ -15,7 +15,7 @@
 =================================== FAILURES ===================================
 ___ test_direct_parent_confirms_an_ended_execution_whose_processes_are_gone ____
 
-root = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-572/test_direct_parent_confirms_an0/any-data-root')
+root = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-572/test_direct_parent_confirms_an0/any-data-root')
 
     def test_direct_parent_confirms_an_ended_execution_whose_processes_are_gone(root: Path) -> None:
         """Only a verified-gone owner and Runtime let the direct parent confirm the end."""

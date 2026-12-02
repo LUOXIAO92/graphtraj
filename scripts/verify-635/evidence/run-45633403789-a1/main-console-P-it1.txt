@@ -1,6 +1,6 @@
 scrubbed at start (names only): ALI_BAILIAN_API_KEY CLAUDE_CODE_MESSAGING_TOKEN HF_TOKEN GEMINI_API_KEY DEEPSEEK_BASE_URL OPENCODE_API_KEY DEEPSEEK_API_KEY OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL OPEN_ROUTER_API_KEY
 == [P] Publish and wait. OUTWARD-FACING: pushes agent/635-graftling-windows-process-tree to graftling origin (fast-forward only, never force); the push starts '.github/workflows/windows.yml'. Login: git credential helper, gh login. Dialog: none. Network: GitHub.
-PASS: bundle verifies against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling; head e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b contains graftling dev 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced (prerequisites: 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced bc4298b611afce70dd876c5fe79f764c9f966d8a; others are ancestors of the base)
+PASS: bundle verifies against <Harness>/graftling; head e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b contains graftling dev 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced (prerequisites: 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced bc4298b611afce70dd876c5fe79f764c9f966d8a; others are ancestors of the base)
 --- bundle commits on 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced:
   e0e6da9 LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | Merge graftling dev 478dfd7f (634, W2) into agent/635-graftling-windows-process-tree
   6f520df LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> | Confirm-ended tree check on every platform; kill Codex service on adopt failure (635 correction 1)
@@ -59,16 +59,16 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced
 PASS: the 17 W3 tests of new-tests.txt are defined at e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b (tests/test_process_tree_635.py, tests/test_agent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt parses: 81 expected Windows failures and 0 expected hangs (W3 (635) 6, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt parses: 81 expected Windows failures and 0 expected hangs (W3 (635) 6, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
 expected list: 7 W3 (635) entries at the base: 1 to delete, 6 kept with an 'after W3:' note (suggested W4 (636) 5, W5 (637) 1)
 PASS: the W3 (635) lines are deleted or kept with an 'after W3:' note as tabled; every other line is byte-identical and in order
 PASS: agent/635-graftling-windows-process-tree is absent on graftling origin
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling has no local agent/635-graftling-windows-process-tree (P creates it from the bundle)
-$ git -C /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/graftling-635.bundle refs/heads/agent/635-graftling-windows-process-tree:refs/heads/agent/635-graftling-windows-process-tree
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/graftling-635.bundle
+PASS: <Harness>/graftling has no local agent/635-graftling-windows-process-tree (P creates it from the bundle)
+$ git -C <Harness>/graftling fetch <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/graftling-635.bundle refs/heads/agent/635-graftling-windows-process-tree:refs/heads/agent/635-graftling-windows-process-tree
+  From <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/graftling-635.bundle
    * [new branch]      agent/635-graftling-windows-process-tree -> agent/635-graftling-windows-process-tree
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling local agent/635-graftling-windows-process-tree = e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b
-$ git -C /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling push origin refs/heads/agent/635-graftling-windows-process-tree:refs/heads/agent/635-graftling-windows-process-tree   (e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b)
+PASS: <Harness>/graftling local agent/635-graftling-windows-process-tree = e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b
+$ git -C <Harness>/graftling push origin refs/heads/agent/635-graftling-windows-process-tree:refs/heads/agent/635-graftling-windows-process-tree   (e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b)
   remote: 
   remote: Create a pull request for 'agent/635-graftling-windows-process-tree' on GitHub by visiting:        
   remote:      https://github.com/LUOXIAO92/graftling/pull/new/agent/635-graftling-windows-process-tree        
@@ -97,13 +97,13 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   step 19 | skipped   | Post Set up Node 22.18.0 x64 | other: success or skipped
   step 20 | success   | Post Check out the commit under test | other: success or skipped
   step 21 | success   | Complete job | other: success or skipped
---- job log saved: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/job.log; files ended, hangs, driver exit:
+--- job log saved: <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/job.log; files ended, hangs, driver exit:
   per-file pytest summaries: 61
   2026-11-25T14:23:53.5505756Z [36;1m"run_test_files exit code: $code"[0m
   2026-11-25T14:29:11.7000902Z run_test_files exit code: 1
-$ gh run download 45633403789 --repo LUOXIAO92/graftling -n graftling-windows-junit-e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b-1 -D /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/junit
+$ gh run download 45633403789 --repo LUOXIAO92/graftling -n graftling-windows-junit-e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b-1 -D <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/junit
 test files in e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b: 61
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25-vs2026 | image_version=20261116.315.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 61 recorded | ended 61 | hung 0 | not run 0 | in the commit: 61
@@ -176,7 +176,7 @@ collected in JUnit: 987 | passed 629 | failed 82 | errors 0 | skipped 276
     origins of the unexpected failures: test assertion, no graftling frame 1
 --- unexpected passes (listed as failing, passed): 0
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/observed-expected.txt
 --- the W3 tests (635) in this run: 17 expected to pass
   PASSED tests/test_process_tree_635.py::test_a_tree_holds_its_descendants_and_stops_with_them
   PASSED tests/test_process_tree_635.py::test_start_options_are_a_new_session_or_a_suspended_windowless_process
@@ -195,8 +195,8 @@ observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-deli
   PASSED tests/test_process_tree_635.py::test_the_windows_branch_with_a_stand_in_job_api
   PASSED tests/test_process_tree_635.py::test_the_codex_service_is_killed_when_its_tree_cannot_adopt_it
   PASSED tests/test_agent_control.py::test_direct_parent_confirms_an_ended_execution_whose_processes_are_gone
-evidence: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh W 45633403789    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh X 45633403789    (re-run its failed jobs; only if the failure is transient, not a test result)
-next: correction round: compare /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/observed-expected.txt with /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt and read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/w3-tests.txt; after a new bundle: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00 then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh P
+evidence: <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
+next: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh W 45633403789    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh X 45633403789    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: correction round: compare <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/observed-expected.txt with <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt and read <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/evidence/live/run-45633403789-a1/w3-tests.txt; after a new bundle: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00 then zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh P
 VERDICT 635 P: FAIL (run 45633403789 attempt 1 on e0e6da9e1b6ea490460f1cb856cd97d7f8a8db4b; mechanics: PASS 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: FAIL 1 unexpected failures; W3 tests: FAIL 16 of 17 W3 tests passed; https://github.com/LUOXIAO92/graftling/actions/runs/45633403789)

@@ -12,7 +12,7 @@ $me = [Security.Principal.WindowsIdentity]::GetCurrent()
 $sid = $me.User.Value
 'PRINCIPAL from the token (SID of the current identity): ' + [bool]($sid -like 'S-1-5-*')
 'PRINCIPAL USERDOMAIN equals COMPUTERNAME: ' + ($env:USERDOMAIN -eq $env:COMPUTERNAME)
-$a = New-ScheduledTaskAction -Execute '/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/python' -Argument '"C:\v643\drive643.py" task B' -WorkingDirectory '/private/tmp/claude-501/v643drv.fDGnMf'
+$a = New-ScheduledTaskAction -Execute '<Harness>/.venv-runtime/bin/python' -Argument '"C:\v643\drive643.py" task B' -WorkingDirectory '/private/tmp/claude-501/v643drv.fDGnMf'
 $p = New-ScheduledTaskPrincipal -UserId $sid -LogonType Interactive -RunLevel Highest
 $s = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 20) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
 Register-ScheduledTask -TaskName 'v643-B' -Action $a -Principal $p -Settings $s -Force | Out-Null

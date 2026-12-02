@@ -1,7 +1,7 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 473 Main checks: a Codex child ends with its own outcome after its owner's main thread has returned.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/473-codex-child-interpreter-shutdown/scripts/verify-473/steps.zsh <0|1|2|3>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/473-codex-child-interpreter-shutdown/scripts/verify-473/steps.zsh <0|1|2|3>
 # 0  preflight: claude --version, the commit under test and the expected HEAD, scratch and output directories.
 # 1  suite venv (about 1 min); reused when it already exists.
 # 2  focused acceptance: the 473, 462 and approved-recovery tests (about 4 min).
@@ -11,7 +11,7 @@
 # Never changes production .venv-runtime (only copies click, yaml and websockets out of it, read only), deletes
 # nothing, and signals no process it did not start.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/473-codex-child-interpreter-shutdown
 THIS=${0:A}
 COMMIT=$(git -C $WT rev-parse HEAD)
@@ -22,7 +22,7 @@ T=${TMPDIR:-/tmp}/verify-473
 SV=$B/suite-venv
 O=$H/.graphtraj/core/state/tasks/473-codex-child-interpreter-shutdown/realhost
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 EXPECT_CLAUDE=2.1.325
 STEP=${1:-help}
 path=(/opt/homebrew/bin $HOME/.local/bin $path)

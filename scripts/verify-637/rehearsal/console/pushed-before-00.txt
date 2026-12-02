@@ -69,11 +69,11 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 75cb93b2d6515f95e949a01eaf63a15944722e44
 PASS: the 6 W5 tests of new-tests.txt are defined at 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb (tests/test_process_listing_637.py, tests/test_codex_child_interpreter_shutdown_473.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 expected list: 1 W5 (637) entries at the base, 1 to delete; 0 'Leader-placed (inference)' entries kept as they were: []
 PASS: the W5 (637) line is deleted; no W5 (637) line remains; every other line is byte-identical and in order
 PASS: /tmp/claude-501/rh637/pushed-before/graftling local agent/637-graftling-windows-process-listing is at 25bd396874b01a648fba021fe1e0807d3cded5ba, an ancestor of the bundle head (P fast-forwards it from the bundle)
 PASS: graftling /tmp/claude-501/rh637/pushed-before/gremote.git has agent/637-graftling-windows-process-listing at 25bd396874b01a648fba021fe1e0807d3cded5ba, an ancestor of the bundle head (fast-forward)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh P    (publishes graftling 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb to LUOXIAO92/graftling agent/637-graftling-windows-process-listing, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh P    (publishes graftling 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb to LUOXIAO92/graftling agent/637-graftling-windows-process-listing, then waits for the Windows tests run)
 VERDICT 637 00: PASS (P ready: yes; remote branch ancestor; candidate graftling 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb)
 [exit 0]

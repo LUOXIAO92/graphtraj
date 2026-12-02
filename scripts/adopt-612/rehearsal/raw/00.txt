@@ -1,7 +1,7 @@
 CHECK 612 00 runs under zsh: PASS (zsh 5.9)
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 CHECK 612 00 this uv's 'uv tool install --help' lists --managed-python: PASS
-uv user config: /Users/luoxiao/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
+uv user config: <HOME>/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
 TMPDIR=/tmp/claude-501 (outside the Harness)
 CHECK 612 00 TMPDIR outside the Harness: PASS
 CHECK 612 00 /private/tmp/claude-501/r612/uvtool-612 absent: PASS
@@ -20,7 +20,7 @@ CHECK 612 00 GitHub main = e8c2e80241dff1151f2122e8957fca5598ec987b: PASS
 CHECK 612 00 GitHub v0.10.0 absent: PASS
 CHECK 612 00 GitHub dev (e8c2e80241dff1151f2122e8957fca5598ec987b) is an ancestor of ddc506b0a7f87372baf8edc2347c26eebc2a251c, so rp fast-forwards it: PASS
 
-### bundle /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/graftling-0.10.0.bundle
+### bundle <Harness>/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/graftling-0.10.0.bundle
 sha256: fec2ae72c19b6c1b9ecd27b4639f32476c292b7231cfe83cb71b4daabe9f3824
 CHECK 612 00 bundle sha256 = fec2ae72c19b6c1b9ecd27b4639f32476c292b7231cfe83cb71b4daabe9f3824: PASS
 CHECK 612 00 bundle verifies against /private/tmp/claude-501/r612/g (its prerequisite ddc506b0a7f87372baf8edc2347c26eebc2a251c is there): PASS
@@ -43,7 +43,7 @@ production graphtraj graftling: 0.1.0 0.9.1
 graphtraj direct_url: {"archive_info": {"hash": "sha256=a15555979fb751391e63183d0d4117d3b9a1061d74b83fcc7ac907204cb1571e", "hashes": {"sha256": "a15555979fb751391e63183d0d4117d3b9a1061d74b83fcc7ac907204cb1571e"}}, "url": "file:///private/tmp/claude-501/r612/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/wheels-1fdbbca5/graphtraj-0.1.0-py3-none-any.whl"}
 graftling direct_url: {"archive_info": {"hash": "sha256=1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986", "hashes": {"sha256": "1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986"}}, "url": "file:///private/tmp/claude-501/r612/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/wheels-0.9.1/graftling-0.9.1-py3-none-any.whl"}
 CHECK 612 00 production is graphtraj 0.1.0 (604's wheels-1fdbbca5) + graftling 0.9.1 (600's wheels-0.9.1): PASS
-CHECK 612 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 612 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp graphtraj-mcp agent-runner 
 CHECK 612 00 production bin has subagents, subagents-mcp (and no agents): PASS
 
@@ -51,7 +51,7 @@ CHECK 612 00 production bin has subagents, subagents-mcp (and no agents): PASS
 604's backup /private/tmp/claude-501/r612/project/tmp/604/backup (the current rollback, information; never written): not complete or absent
 CHECK 612 00 backup /private/tmp/claude-501/r612/scr/backup absent: PASS
 
-### this Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption (the GraphTraj product I installs)
+### this Worktree <Harness>/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption (the GraphTraj product I installs)
 product guard: HEAD 5e0349c2bc81c808aeda6c42c7e8351ba539be72 | git diff 78f929ee HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 78f929ee outside scripts/adopt-612: none | git diff 6c0756c3 78f929ee -- product: pyproject.toml  | uncommitted (rehearsal outputs excepted): none
 CHECK 612 00 HEAD contains TARGET 78f929ee (= 6c0756c3 + pyproject.toml's graftling range) and differs from it only under scripts/adopt-612; clean: PASS
 GraphTraj dev now (information; Main integrates TARGET after acceptance): 6c0756c34df87989621cb6d086c2453afa61cecb

@@ -32,4 +32,4 @@ Observable for this case: /tmp/claude-501/rehearse522/base/screenshot-US.png exi
 Source prediction only (NOT observed; graftling dsh/client.mjs:55-57 registers AgentsRow for tool.call.toolview keys
 mcp__graftling__agents and mcp__agents__agents only): US renders as AgentsRow: a compact row 'sender → recipient' and 'agents · status · <state>', with a 'Details' button.
 The conclusion is only what the screenshot shows.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/522-dsh-browser-agents-display/scripts/verify-522/steps.zsh UG (USER, plain Terminal)
+next: zsh <Harness>/.graphtraj/core/worktrees/522-dsh-browser-agents-display/scripts/verify-522/steps.zsh UG (USER, plain Terminal)

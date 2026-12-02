@@ -51,7 +51,7 @@ GUARANTEES=(${(f)"$(cd $WT && print -l tests/*459*.py(N) tests/*495*.py(N) tests
 path=(/opt/homebrew/bin $HOME/.local/bin $path)
 
 say() { print -r -- "== $*"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP LANG=${LANG:-en_US.UTF-8} "$@"; }
 check_tmp() {
   case ${PYTEST_TMP:A}/ in
     ${H:A}/*) print "STOP: TMPDIR $PYTEST_TMP is inside the Harness; set TMPDIR outside it"; return 1 ;;

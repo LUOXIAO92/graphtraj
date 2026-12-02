@@ -35,7 +35,7 @@ job log lines naming graftling 616671870fb2dd9679ea18fdfdbd2f094b1ae0a9: 1
 no other workflow triggered for this SHA
 --- tail of: gh run view 46100000000 --repo LUOXIAO92/graphtraj --log-failed
 windows-adoption	stand-in failed step	2026-11-25T00:00:00Z ERROR: stand-in failed log for run 46100000000
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/619-graftling-windows-import/scripts/verify-619/steps.zsh W 2d195d050934dadf86019156882919bdc45a6dce    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/619-graftling-windows-import/scripts/verify-619/steps.zsh W 2d195d050934dadf86019156882919bdc45a6dce    (re-observe; no push)
 next: /tmp/claude-501/619/reh/success/gh/gh run rerun 46100000000 --repo LUOXIAO92/graphtraj --failed    (only if a counted step failed transiently; not run by this step)
 VERDICT 619 W: PASS (all 6 counted steps success; candidate graftling 616671870fb2dd9679ea18fdfdbd2f094b1ae0a9 in the job log; run 46100000000 conclusion failure)
 [exit 0]

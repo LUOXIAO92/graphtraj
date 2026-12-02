@@ -1,5 +1,5 @@
 start 2026-11-25 00:27:57
-commit 6f4aeb8fe9f47b71d81b9771486167b123308066 | env -i HOME USER TERM TMPDIR LANG PATH=/Users/luoxiao/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
+commit 6f4aeb8fe9f47b71d81b9771486167b123308066 | env -i HOME USER TERM TMPDIR LANG PATH=<HOME>/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin
 ........................................................................ [  7%]
 ........................................................................ [ 15%]
 ........................................................................ [ 23%]

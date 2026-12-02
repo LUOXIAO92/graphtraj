@@ -26,7 +26,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   per-file pytest summaries: 1
 already present, not downloaded again: /tmp/claude-501/rh635/matched/evidence/run-51000000000-a1/junit
 test files in 7609e52089e638c963cc54c28438c99ea3964f99: 62
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 62 recorded | ended 62 | hung 0 | not run 0 | in the commit: 62
@@ -107,7 +107,7 @@ observed list written: /tmp/claude-501/rh635/matched/evidence/run-51000000000-a1
   PASSED tests/test_process_tree_635.py::test_the_codex_service_is_killed_when_its_tree_cannot_adopt_it
   PASSED tests/test_agent_control.py::test_direct_parent_confirms_an_ended_execution_whose_processes_are_gone
 evidence: /tmp/claude-501/rh635/matched/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 635 W: PASS (run 51000000000 attempt 1 on 7609e52089e638c963cc54c28438c99ea3964f99; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 992 tests: 697 passed, 44 failed as listed, 0 hangs as listed, 230 POSIX-only skips, 21 environment skips; W3 tests: 17 of 17 W3 tests passed, listed above; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

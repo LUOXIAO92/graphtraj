@@ -4,7 +4,7 @@ child n604: agent=ag-1 parent=604-x@advisor executions=1 retired=True record=/pr
 CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
 CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
 CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
-CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
+CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
 CHECK 576 a Bash tool_use running echo n604-tool is in a Session archive: PASS (/private/tmp/claude-501/r604/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
   execution ex-1: state=ended outcome=completed error=None notification=delivered
 CHECK one child execution (create; 499 sends nothing else): PASS (1)
@@ -13,7 +13,7 @@ CHECK execution ex-1 notification delivered: PASS (delivered)
 member 604-x@advisor: record=/private/tmp/claude-501/r604/project/.graphtraj/core/runner/sessions/604-x@advisor/mapping.yml session=claude:m-1 task=604 role=opus_coding_team.advisor execution=me-1
   member end: execution.yml execution_id=me-1 outcome=completed terminal_confirmed=True
 CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
-CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
   archive s-member: execution ex-1: events naming it by type {}; user/message inputs naming it with graphtraj: 0
 CHECK 477 no parent input pushed for waited execution ex-1: PASS
 MEMBER 604-x@advisor

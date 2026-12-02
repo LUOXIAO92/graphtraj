@@ -38,10 +38,10 @@ NAME = 'main-swap-probe'
 CLAUDE_MODEL = 'claude-opus-5-5'
 CODEX_MODEL = 'gpt-6-luna'
 PI = {  # production roles.yml pi_dsh_trial.team_leader (Task 444 definition and dispatch)
-    'sandbox_python': '/Users/luoxiao/agents-pi-sandbox/venv/bin/python',
-    'sandbox_path': '/Users/luoxiao/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
-                    '/Users/luoxiao/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin',
-    'agent_dir': '/Users/luoxiao/.pi/agent',
+    'sandbox_python': '<HOME>/agents-pi-sandbox/venv/bin/python',
+    'sandbox_path': '<HOME>/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
+                    '<HOME>/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin',
+    'agent_dir': '<HOME>/.pi/agent',
 }
 BODY = '''---
 difficulty: low

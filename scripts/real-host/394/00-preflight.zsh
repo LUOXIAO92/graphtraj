@@ -1,12 +1,12 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 394 real-host step 00: the preflight. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/00-preflight.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/00-preflight.zsh
 #
-# Freezes the code under test once (the branch head, written to /Users/luoxiao/agents-394/COMMIT), then:
+# Freezes the code under test once (the branch head, written to $HOME/agents-394/COMMIT), then:
 # each host answers one line with its configured model and login, the shell is zsh, pnpm and dsh are
 # present, and the Pi sandbox is complete. 392's step 00 without its key-name and bind probes.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
 step_begin 00-preflight 5 none 'every line says PASS: COMMIT frozen and holding src/graftling, shell zsh, four hosts answer, pnpm and dsh found, Pi sandbox verified'
 
 say "the code under test"

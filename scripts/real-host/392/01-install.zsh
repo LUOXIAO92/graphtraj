@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 01-install. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/01-install.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/01-install.zsh
 # Walks README's wheel install as written into the agents-only venv every later step uses, and checks the Pi sandbox.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 # Downloads setuptools for the wheel's build and PyYAML and websockets, from PyPI, into this venv only.
 step_begin 01-install 6 none 'one wheel, only agent-swarm, PyYAML, websockets and pip in the venv, a plain shell gets authority-denied, and the Pi sandbox installer says VERIFIED twice'
 if [[ -n ${AGENTS_392_DRY_BIN:-} ]]; then note 'dry run: downloads nothing, not run'; step_end; fi

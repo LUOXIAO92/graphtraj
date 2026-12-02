@@ -1,6 +1,6 @@
 == [X] rehearsal without the host: build BEFORE and scale it; dispatches nothing. Dialog: none.
 pytest temp: TMPDIR=/tmp/claude-501 (outside the Harness)
-== before: scratch venv from c917f5fc + graftling from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/graftling + prof531 (writes /tmp/claude-501/r531/t/prof-before)
+== before: scratch venv from c917f5fc + graftling from <Harness>/.venv-runtime/lib/python3.13/site-packages/graftling + prof531 (writes /tmp/claude-501/r531/t/prof-before)
 graphtraj: /private/tmp/claude-501/r531/t/src-before/src/graphtraj/__init__.py | under /tmp/claude-501/r531/t/src-before: True
 graftling: /private/tmp/claude-501/r531/t/venv-before/lib/python3.13/site-packages/graftling/__init__.py 0.6.2
 profiler hook prof501: not used (531 uses prof531)

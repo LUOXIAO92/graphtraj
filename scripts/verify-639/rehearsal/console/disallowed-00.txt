@@ -61,10 +61,10 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 521c0d0164ae17abf0cf3f882420957063f5fea6 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the expected list is unchanged (1 fail entries: ['tests/test_unified_data_root_577.py::test_claude_launcher_logs_into_the_variable'])
 PASS: /tmp/claude-501/rh639/disallowed/graftling has no local agent/639-graftling-windows-codex (P creates it from the bundle)
 PASS: agent/639-graftling-windows-codex is absent on graftling /tmp/claude-501/rh639/disallowed/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
 VERDICT 639 00: PASS (P ready: no; remote branch absent; candidate graftling 521c0d0164ae17abf0cf3f882420957063f5fea6)
 [exit 0]

@@ -30,14 +30,14 @@
 # ~/.claude or ~/.codex. Signals no process. No key value is read or printed.
 # Rehearsal without a model: VERIFY477_NO_MODEL=1 bash scripts/verify-477 00 (stops before Claude Code).
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=<Harness>
 WT=$H/.graphtraj/core/worktrees/477-gateway-child-last-message
 THIS="$WT/scripts/verify-477"
 COMMIT=${VERIFY477_COMMIT:-$(git -C "$WT" rev-parse HEAD)}
 BASE=${VERIFY477_BASE:-$H/tmp/477/verify}
 OUT=${VERIFY477_OUT:-$H/tmp/477/out}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=<HOME>/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 EXPECTED_CLAUDE=2.1.325
 SRC=$BASE/src
@@ -54,7 +54,7 @@ say() { printf '\n### %s\n' "$*"; }
 next() { printf '\n==> next (Main pastes): %s\n' "$*"; }
 claude_bin() { if [ -n "${VERIFY477_CLAUDE:-}" ]; then echo "$VERIFY477_CLAUDE"; else command -v claude || echo "$HOME/.local/bin/claude"; fi; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME="$HOME" USER="${USER:-luoxiao}" PATH="$PATH" TERM="${TERM:-xterm}" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-en_US.UTF-8}" "$@"; }
+clean() { env -i HOME="$HOME" USER="${USER:-<user>}" PATH="$PATH" TERM="${TERM:-xterm}" TMPDIR="${TMPDIR:-/tmp}" LANG="${LANG:-en_US.UTF-8}" "$@"; }
 probe() { (cd "$P" && clean PROBE_OUT="$OUT" "$VV/bin/python" -I "$PROBE" "$@"); }
 # 04/05: the no-wait dispatch is probe Task 2 with its own Main stream.
 probe2() { (cd "$P" && clean PROBE_OUT="$OUT" PROBE_TASK=2 PROBE_STREAM=04-main-stream.jsonl "$VV/bin/python" -I "$PROBE" "$@"); }
@@ -533,7 +533,7 @@ step_03() {
   made=$(mktemp -d /tmp/verify477-suite.XXXXXX) || { echo "STOP: mktemp -d under /tmp failed; nothing started"; return 1; }
   suite_tmp=$(outside_harness "$made") || { echo "$suite_tmp"; return 1; }
   echo "suite TMPDIR: $suite_tmp"
-  echo "suite pytest basetemp root: $suite_tmp/pytest-of-${USER:-luoxiao} (pytest's default under TMPDIR; no shared"
+  echo "suite pytest basetemp root: $suite_tmp/pytest-of-${USER:-<user>} (pytest's default under TMPDIR; no shared"
   echo "  --basetemp: run_test_shards.py hands its extra arguments to all 6 shards, and each shard would clear one shared basetemp)"
   rm -rf "$SV"; "$CONDA" -m venv --system-site-packages "$SV" || return 1
   "$SV/bin/python" -m pip install -q --disable-pip-version-check --no-cache-dir --no-index --no-deps --no-build-isolation \
@@ -554,7 +554,7 @@ step__03run() {
   local effective
   effective=$(cd /tmp && clean "$SV/bin/python" -I -c 'import tempfile; print(tempfile.gettempdir())')
   effective=$(outside_harness "$effective") || { echo "== $effective"; return 1; }
-  echo "== TMPDIR $suite_tmp | pytest temp root $effective/pytest-of-${USER:-luoxiao}"
+  echo "== TMPDIR $suite_tmp | pytest temp root $effective/pytest-of-${USER:-<user>}"
   clean "$SV/bin/python" -I -c 'import os, signal, subprocess, sys
 child = subprocess.Popen(sys.argv[1:], start_new_session=True)
 try: sys.exit(child.wait(timeout=1500))

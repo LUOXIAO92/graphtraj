@@ -15,8 +15,8 @@
 =================================== FAILURES ===================================
 ________ test_child_ends_completed_after_the_owner_main_thread_returns _________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_child_ends_completed_afte0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_child_ends_completed_aft...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_child_ends_completed_afte0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_child_ends_completed_aft...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_child_ends_completed_after_the_owner_main_thread_returns(tmp_path: Path, native_settings: dict) -> None:
         """The turn completes during interpreter shutdown; the end processing runs in full."""
@@ -58,8 +58,8 @@ owner exit: 0 stderr:
 end record: {"state": "ended", "outcome": "completed", "error": null}
 _____________ test_owner_killed_then_reconciliation_stops_the_tool _____________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_owner_killed_then_reconci0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_owner_killed_then_reconci0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_owner_killed_then_reconciliation_stops_the_tool(tmp_path: Path, native_settings: dict) -> None:
         """SIGKILL the owner and its service; one reconciling read stops the recorded tool."""
@@ -119,8 +119,8 @@ tests/test_codex_tool_reclaim_462.py:197: AssertionError
 escaped_processes: {"found": [{"command": "/bin/sh -c /bin/sleep 462; :", "pid": 20290}, {"command": "/bin/sleep 462", "pid": 20292}], "remaining": [], "stopped": [{"command": "/bin/sh -c /bin/sleep 462; :", "pid": 20290}, {"command": "/bin/sleep 462", "pid": 20292}]}
 __________ test_reclaim_runs_when_the_interpreter_refuses_new_threads __________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_reclaim_runs_when_the_int0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_reclaim_runs_when_the_int0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076d96a0>
 
     def test_reclaim_runs_when_the_interpreter_refuses_new_threads(
@@ -175,8 +175,8 @@ tests/test_codex_tool_reclaim_462.py:267: AssertionError
 escaped_processes: {"found": [{"pid": 20318, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 20320, "command": "/bin/sleep 462"}], "stopped": [{"pid": 20318, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 20320, "command": "/bin/sleep 462"}], "remaining": []}
 __________________ test_a_slow_reclaim_does_not_delay_the_end __________________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_a_slow_reclaim_does_not_d0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_a_slow_reclaim_does_not_d0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076da120>
 
     def test_a_slow_reclaim_does_not_delay_the_end(
@@ -220,7 +220,7 @@ E            +  where False = is_alive(Identity(pid=20339, ppid=20337, pgid=2033
 tests/test_codex_tool_reclaim_462.py:311: AssertionError
 ________________ test_graftling_imports_under_windows_emulation ________________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_graftling_imports_under_w0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_graftling_imports_under_w0')
 
     def test_graftling_imports_under_windows_emulation(tmp_path: Path) -> None:
         """``import graftling`` and its Session archive succeed without ``fcntl``."""
@@ -235,7 +235,7 @@ tests/test_windows_emulation_619.py:94:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 script = 'import graftling, graftling.sessions, graftling.sessions.archive, graftling.locks\nprint(json.dumps({"os": graftling....e, "fcntl": "fcntl" in vars(graftling.locks),\n                  "read_session": callable(graftling.read_session)}))\n'
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_graftling_imports_under_w0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_graftling_imports_under_w0')
 
     def emulated(script: str, tmp_path: Path) -> dict:
         """Run ``script`` under the emulation; return the JSON it prints last."""
@@ -269,7 +269,7 @@ E        +  where 1 = CompletedProcess(args=['/tmp/claude-501/619/venv-base/bin/
 tests/test_windows_emulation_619.py:88: AssertionError
 _________ test_archive_lock_goes_through_windows_lock_under_emulation __________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_archive_lock_goes_through0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_archive_lock_goes_through0')
 
     def test_archive_lock_goes_through_windows_lock_under_emulation(tmp_path: Path) -> None:
         """Creating an archive takes and releases its lock through ``msvcrt``.
@@ -295,7 +295,7 @@ tests/test_windows_emulation_619.py:108:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 script = 'from pathlib import Path\nfrom graftling.sessions.archive import JsonlSessionStore\nfrom graftling.sessions.protocol ... " + str(caught)\nprint(json.dumps({"calls": EMULATED, "lock": path.with_suffix(".lock").exists(), "error": error}))\n'
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_archive_lock_goes_through0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_archive_lock_goes_through0')
 
     def emulated(script: str, tmp_path: Path) -> dict:
         """Run ``script`` under the emulation; return the JSON it prints last."""
@@ -329,7 +329,7 @@ E        +  where 1 = CompletedProcess(args=['/tmp/claude-501/619/venv-base/bin/
 tests/test_windows_emulation_619.py:88: AssertionError
 _________ test_process_listing_refuses_clearly_under_windows_emulation _________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_process_listing_refuses_c0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_process_listing_refuses_c0')
 
     def test_process_listing_refuses_clearly_under_windows_emulation(tmp_path: Path) -> None:
         """Listing marked processes names Windows instead of loading libproc.dylib."""
@@ -349,7 +349,7 @@ tests/test_windows_emulation_619.py:128:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 script = 'from graftling.member_processes import ancestor_pids, find_marked_processes, stop_marked_processes\ntry:\n    find_ma... "stop": stop_marked_processes("m-619"),\n                  "ancestors": sorted(ancestor_pids()) == [os.getpid()]}))\n'
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_process_listing_refuses_c0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_process_listing_refuses_c0')
 
     def emulated(script: str, tmp_path: Path) -> dict:
         """Run ``script`` under the emulation; return the JSON it prints last."""
@@ -383,7 +383,7 @@ E        +  where 1 = CompletedProcess(args=['/tmp/claude-501/619/venv-base/bin/
 tests/test_windows_emulation_619.py:88: AssertionError
 ________ test_codex_parent_host_refuses_clearly_under_windows_emulation ________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_codex_parent_host_refuses0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_codex_parent_host_refuses0')
 
     def test_codex_parent_host_refuses_clearly_under_windows_emulation(tmp_path: Path) -> None:
         """The Codex parent host names Windows instead of failing on ``import fcntl``."""
@@ -403,7 +403,7 @@ tests/test_windows_emulation_619.py:146:
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
 script = 'from graftling import AgentsError\nfrom graftling.codex.host import CodexHost\ntry:\n    CodexHost.__new__(CodexHost)...    raised = [type(error).__name__, getattr(error, "code", None), str(error)]\nprint(json.dumps({"raised": raised}))\n'
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-456/test_codex_parent_host_refuses0')
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-456/test_codex_parent_host_refuses0')
 
     def emulated(script: str, tmp_path: Path) -> dict:
         """Run ``script`` under the emulation; return the JSON it prints last."""

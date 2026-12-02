@@ -1,7 +1,7 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 403 real-host check: the one entry to run, in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403/run.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403/run.zsh
 #
 # Preflight first (a short one-line answer from each host, with its configured model and login;
 # the commit under test against HEAD), then claude.zsh, codex.zsh and pi.zsh in this directory.
@@ -12,14 +12,14 @@
 # that step's own process, is reported only as set or unset, and is looked for before that copy.
 setopt err_exit pipe_fail no_unset
 
-HERE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay
+HERE=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay
 # The code under test; later commits may change only this script's directory.
 # Whoever integrates further code commits sets COMMIT to the new code commit.
 COMMIT=54d377490277d6f714df27ea9005398aaf37a106
 path=(/opt/homebrew/bin $HOME/.local/bin $path)
 # Outside $TMPDIR and /tmp, so a child's sandbox treats it as outside (385).
-export AGENTS_403_RUN=/Users/luoxiao/agents-403-realhost/run-$(date +%Y%m%dT%H%M%S)
+export AGENTS_403_RUN=$HOME/agents-403-realhost/run-$(date +%Y%m%dT%H%M%S)
 STEPS=(claude codex pi)
 
 say() { print -r -- ""; print -r -- "== $*"; }

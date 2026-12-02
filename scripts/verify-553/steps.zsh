@@ -61,7 +61,7 @@ say() { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 drv() { $PY -I $SD/drv553.py "$@"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 sha() { shasum -a 256 $1 2>/dev/null | cut -c1-64; }
 load_key() {  # verify-549 load_key: the value is never printed or written

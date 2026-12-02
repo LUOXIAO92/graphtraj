@@ -16,7 +16,7 @@ after part 1: before/attempts/run-1 before/attempts/run-2 before/attempts/run-3 
 
 ### versions (dialog: none)
 zsh 5.9 | git version 2.50.1 (Apple Git-155) | claude: /private/tmp/claude-501/t546/rehearsal-r2a/bin/claude | 0.0.0 (stub 546) | model claude-sonnet-5-5
-BEFORE: GraphTraj f754d3a9 + graftling 6794ce0 | AFTER: GraphTraj 2ac2ec0c6154b38a19621c374e3131423455cbc0 + graftling 2ee1345d43540d603efd938f898e28b3eddee013 (git dir /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling-git)
+BEFORE: GraphTraj f754d3a9 + graftling 6794ce0 | AFTER: GraphTraj 2ac2ec0c6154b38a19621c374e3131423455cbc0 + graftling 2ee1345d43540d603efd938f898e28b3eddee013 (git dir <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling-git)
 projects: /private/tmp/claude-501/t546/rehearsal-r2a/base/{before,after}/project | venvs and suites: /private/tmp/claude-501/t546/rehearsal-r2a/t
 
 ### builds (dialog: none)
@@ -39,7 +39,7 @@ plugin gate before: PASS | init model: claude-sonnet-5-5 | mcp_servers: [('graph
 plugin gate after: PASS | init model: claude-sonnet-5-5 | mcp_servers: [('graphtraj', 'connected')] | mcp tools: ['mcp__graphtraj__agents'] | plugins: ['cc-plugin-builtin-stub', 'graphtraj-claude-host'] | plugin_warnings: []
 AFTER attempts for graftling 2ee1345d4354: /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354 (0 valid so far); B: /private/tmp/claude-501/t546/rehearsal-r2a/base/before/attempts (5 valid)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (both gates pass: same trusted project dirs, Tu not needed; B is complete; repeat A until 5 valid, then: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh S after)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (both gates pass: same trusted project dirs, Tu not needed; B is complete; repeat A until 5 valid, then: zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh S after)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -57,7 +57,7 @@ child agent: agent-stub546
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354/run-1
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 1 of 5; as many runs as B took)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 1 of 5; as many runs as B took)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -75,7 +75,7 @@ child agent: agent-stub546
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354/run-2
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 2 of 5; as many runs as B took)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 2 of 5; as many runs as B took)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -93,7 +93,7 @@ child agent: agent-stub546
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354/run-3
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 3 of 5; as many runs as B took)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 3 of 5; as many runs as B took)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -111,7 +111,7 @@ child agent: agent-stub546
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354/run-4
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 4 of 5; as many runs as B took)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A   (run 4 of 5; as many runs as B took)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -129,7 +129,7 @@ child agent: agent-stub546
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/attempts-2ee1345d4354/run-5
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh S after
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh S after
 (exit 0)
 
 =============== $ zsh steps.zsh S after ===============
@@ -142,7 +142,7 @@ valid attempt saved as /private/tmp/claude-501/t546/rehearsal-r2a/base/after/att
   run-5: VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 A summary: valid 5, REPRODUCED 0 (none), NOT-HIT 5, other 0, summary failures 0
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh G   (when Main's full-suite queue allows; one full suite at a time)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh G   (when Main's full-suite queue allows; one full suite at a time)
 (exit 0)
 
 =============== $ zsh steps.zsh C ===============

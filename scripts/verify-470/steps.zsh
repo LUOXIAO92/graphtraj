@@ -2,19 +2,19 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 470 real-host check: the Pi fixture records only launches, so test_srt_gone_before_launch_is_refused
 # passes with and without a credential-named variable in the test environment.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/470-pi-srt-test-credential-env/scripts/verify-470/steps.zsh <1|2|3>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/470-pi-srt-test-credential-env/scripts/verify-470/steps.zsh <1|2|3>
 # 1  Main. suite venv from this Worktree (editable; click/yaml/websockets copied read-only from production).
 # 2  Main. the single test twice: without, and with DEEPSEEK_API_KEY=placeholder-not-a-key (a placeholder, no key).
 # 3  Main. full suite in the background (self-stopping after 25 min in its own process group).
 # Never changes production .venv-runtime. No key value is read or printed. No standalone sleep.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/470-pi-srt-test-credential-env
 B=$H/tmp/470
 SV=$B/suite-venv
 O=$H/.graphtraj/core/state/tasks/470-pi-srt-test-credential-env/realhost
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 THIS=${0:A}
 STEP=${1:-help}
 T=tests/test_pi_runtime.py::test_srt_gone_before_launch_is_refused

@@ -51,12 +51,12 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the expected list is unchanged (1 fail entries: ['tests/test_unified_data_root_577.py::test_claude_launcher_logs_into_the_variable'])
 PASS: agent/639-graftling-windows-codex is absent on graftling /tmp/claude-501/rh639/setup-fail/gremote.git
 PASS: /tmp/claude-501/rh639/setup-fail/graftling has no local agent/639-graftling-windows-codex (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh639/setup-fail/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle
+$ git -C /tmp/claude-501/rh639/setup-fail/graftling fetch <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex
+  From <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle
    * [new branch]      agent/639-graftling-windows-codex -> agent/639-graftling-windows-codex
 PASS: /tmp/claude-501/rh639/setup-fail/graftling local agent/639-graftling-windows-codex = 2ee706eb749355afc3f73f03a1b0de4cd48da1f2
 $ git -C /tmp/claude-501/rh639/setup-fail/graftling push /tmp/claude-501/rh639/setup-fail/gremote.git refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex   (2ee706eb749355afc3f73f03a1b0de4cd48da1f2)
@@ -87,7 +87,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   per-file pytest summaries: 1
 $ gh run download 51000000000 --repo LUOXIAO92/graftling -n graftling-windows-junit-2ee706eb749355afc3f73f03a1b0de4cd48da1f2-1 -D /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/junit
 test files in 2ee706eb749355afc3f73f03a1b0de4cd48da1f2: 66
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: missing
 merged JUnit files: 0
@@ -120,8 +120,8 @@ observed list written: /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000
   ABSENT tests/test_codex_independent_control.py::test_lost_parent_acknowledgement_does_not_repeat_child_body
   ABSENT tests/test_codex_independent_control.py::test_host_cli_reports_native_turn_failure
 evidence: /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
-next: correction round: compare /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/observed-expected.txt with /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt and read /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/w7-tests.txt; after a new bundle: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00 then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh P
+next: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: correction round: compare /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/observed-expected.txt with <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt and read /tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/w7-tests.txt; after a new bundle: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00 then zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh P
 VERDICT 639 P: FAIL (run 51000000000 attempt 1 on 2ee706eb749355afc3f73f03a1b0de4cd48da1f2; mechanics: FAIL step 'Install graftling and pinned test tools' is failure; step 'Show runner, Python and pytest versions' is skipped; step 'Run the graftling test suite' is skipped (did not run the suite to its end); run_test_files exit code missing: the driver did not finish (0 or 1 expected); no per-file records (files.json): [Errno 2] No such file or directory: '/tmp/claude-501/rh639/setup-fail/evidence/run-51000000000-a1/junit/files.json'; results: FAIL JUnit holds no test; 1 listed failures skipped or absent; W7 tests: FAIL 0 of 12 W7 tests passed; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 1]

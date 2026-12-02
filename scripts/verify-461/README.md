@@ -2,12 +2,12 @@
 
 Main runs every step except 00u. Each Main command returns within 10 minutes or starts its work in the
 background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/461-pi-child-tool-process-reclaim/realhost/r2/`
+`<Harness>/.graphtraj/core/state/tasks/461-pi-child-tool-process-reclaim/realhost/r2/`
 (`…/r2` below). Round 1's `realhost/` files are left untouched.
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/461-pi-child-tool-process-reclaim/scripts/verify-461/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/461-pi-child-tool-process-reclaim/scripts/verify-461/steps.zsh`.
 
-The base is the Harness tmp directory `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/461`
+The base is the Harness tmp directory `<Harness>/tmp/461`
 (AGENTS.md rule), never the home directory. Nothing under `~/.claude`, `~/.codex`, `~/.pi`, any dotfile or the
 production `.venv-runtime` is changed. No key value is printed; step 03 and the probe run with no key variable.
 

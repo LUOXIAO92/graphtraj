@@ -61,13 +61,13 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 75cb93b2d6515f95e949a01eaf63a15944722e44
 PASS: the 6 W5 tests of new-tests.txt are defined at 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb (tests/test_process_listing_637.py, tests/test_codex_child_interpreter_shutdown_473.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 expected list: 1 W5 (637) entries at the base, 1 to delete; 0 'Leader-placed (inference)' entries kept as they were: []
 PASS: the W5 (637) line is deleted; no W5 (637) line remains; every other line is byte-identical and in order
 PASS: agent/637-graftling-windows-process-listing is absent on graftling /tmp/claude-501/rh637/listed-passes/gremote.git
 PASS: /tmp/claude-501/rh637/listed-passes/graftling has no local agent/637-graftling-windows-process-listing (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh637/listed-passes/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/graftling-637.bundle refs/heads/agent/637-graftling-windows-process-listing:refs/heads/agent/637-graftling-windows-process-listing
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/graftling-637.bundle
+$ git -C /tmp/claude-501/rh637/listed-passes/graftling fetch <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/graftling-637.bundle refs/heads/agent/637-graftling-windows-process-listing:refs/heads/agent/637-graftling-windows-process-listing
+  From <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/graftling-637.bundle
    * [new branch]      agent/637-graftling-windows-process-listing -> agent/637-graftling-windows-process-listing
 PASS: /tmp/claude-501/rh637/listed-passes/graftling local agent/637-graftling-windows-process-listing = 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 $ git -C /tmp/claude-501/rh637/listed-passes/graftling push /tmp/claude-501/rh637/listed-passes/gremote.git refs/heads/agent/637-graftling-windows-process-listing:refs/heads/agent/637-graftling-windows-process-listing   (9bbf644321d1746b5f268a94dcff4b1e7a2a92fb)
@@ -98,7 +98,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   per-file pytest summaries: 1
 $ gh run download 51000000000 --repo LUOXIAO92/graftling -n graftling-windows-junit-9bbf644321d1746b5f268a94dcff4b1e7a2a92fb-1 -D /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1/junit
 test files in 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb: 65
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 65 recorded | ended 65 | hung 0 | not run 0 | in the commit: 65
@@ -172,8 +172,8 @@ observed list written: /tmp/claude-501/rh637/listed-passes/evidence/run-51000000
   PASSED tests/test_process_listing_637.py::test_the_windows_listing_with_a_stand_in_job_api
   PASSED tests/test_codex_child_interpreter_shutdown_473.py::test_child_ends_completed_after_the_owner_main_thread_returns
 evidence: /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
-next: correction round: compare /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1/observed-expected.txt with /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt and read /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1/w5-tests.txt; after a new bundle: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh 00 then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh P
+next: zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: correction round: compare /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1/observed-expected.txt with <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt and read /tmp/claude-501/rh637/listed-passes/evidence/run-51000000000-a1/w5-tests.txt; after a new bundle: zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh 00 then zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh P
 VERDICT 637 P: FAIL (run 51000000000 attempt 1 on 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb; mechanics: PASS 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: FAIL 1 skips without the POSIX-only prefix; 1 unexpected failures; 1 unexpected passes; W5 tests: PASS 6 of 6 W5 tests passed; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 1]

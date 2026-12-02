@@ -36,7 +36,7 @@ sed -n '/wrote /,/CHECK probe/p' $F/P.out
 # Fake rollouts after P's stamp, in Codex's record shapes (session_meta, response_item function_call/_output, message).
 R=$F/codex-home/sessions/2026/11/21
 rollout() {  # $1 file $2 cwd $3 = sc|body
-  /Users/luoxiao/miniconda3/bin/python3.13 -I -c 'import json, sys
+  $HOME/miniconda3/bin/python3.13 -I -c 'import json, sys
 out = json.dumps({"ok": True, "marker": "PROBE-SC-544"}) if sys.argv[3] == "sc" else "## Probe note PROBE-BODY-544\nstatus: sent"
 rows = [{"type": "session_meta", "payload": {"id": "s-544", "cwd": sys.argv[2]}},
         {"type": "response_item", "payload": {"type": "function_call", "name": "mcp__probe__send_note", "call_id": "c1", "arguments": "{\"to\":\"member-x\",\"message\":\"l1\\nl2\"}"}},
@@ -54,7 +54,7 @@ S Pr > $F/Pr-body.out 2>&1; check "Pr: content body in the model input -> FAIL" 
 
 # ---- Phase B: a scratch clone of the Worktree HEAD (plus, before the product commit, its uncommitted 544 files
 # committed in the clone only), the real graftling dev, production's deps (read only), a stand-in user catalog.
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery; WTR=${SD:h:h}
+REALH=$HOME/workspace/you-are-a-product-architect-delivery; WTR=${SD:h:h}
 git clone -q --no-hardlinks $WTR $F/wt && git -C $F/wt checkout -q $(git -C $WTR rev-parse HEAD) || { print "REHEARSAL FAIL clone"; exit 1; }
 for f in src/graphtraj/interfaces/mcp.py src/graphtraj/runtimes/codex/display_hook.py tests/test_codex_agent_display.py tests/test_codex_agents_card_544.py scripts/verify-544; do
   rm -rf $F/wt/$f; cp -Rp $WTR/$f $F/wt/$f; done
@@ -136,7 +136,7 @@ S Vr > $F/Vr-hook.out 2>&1; check "Vr (code mode): YAML content + 535 hook copy 
 grep CHECK $F/Vr-body.out $F/Vr-reply.out $F/Vr-hook.out
 # Parser self-test on the REAL probe rollout (read only; sizes only, no verdict).
 PROBE=$REALH/.graphtraj/core/state/tasks/544-codex-sent-message-collapsible-card/realhost/main-raw/probe-rollout.jsonl
-/Users/luoxiao/miniconda3/bin/python3.13 -I $F/wt/scripts/verify-544/vr544.py --selftest $PROBE > $F/Vs.out 2>&1
+$HOME/miniconda3/bin/python3.13 -I $F/wt/scripts/verify-544/vr544.py --selftest $PROBE > $F/Vs.out 2>&1
 check "Vr parser self-test on the real probe rollout: one McpToolCall probe.send_note via exec, sizes a/b/c" sh -c "grep -q 'line 24 probe.send_note (exec exec line 22)' $F/Vs.out && grep -q '(c) custom_tool_call_output the model got 316 B (line 25)' $F/Vs.out"
 cat $F/Vs.out
 # G's entry with real tests (test_codex_agent_display uses repository fixtures: result_project), then Gt (real focused list) and GR.

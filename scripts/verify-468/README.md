@@ -4,12 +4,12 @@ Main runs every step. 00u is the user's, only if 01 or 02 reports a folder-trust
 returns within 10 minutes or starts its work in the background. Every step prints `claude --version`. No step
 signals a process it did not start, no step runs `rm` inside `zsh -c`, and no step leaves a process running except
 03's suite, which stops itself after 25 minutes. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/468/verify/out/` (`…/out` below).
+`<Harness>/tmp/468/verify/out/` (`…/out` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/468-runner-worker-busy-cpu/scripts/verify-468/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/468-runner-worker-busy-cpu/scripts/verify-468/steps.zsh`.
 Paste only `S NN` (the plain command each step prints); zsh-only syntax stays inside the script.
 
-Base: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/468/verify/` (`src-before`, `venv-before`,
+Base: `<Harness>/tmp/468/verify/` (`src-before`, `venv-before`,
 `project-before`, the same three for `after`, `suite-venv`, `out`). Nothing is created in the user's home.
 BEFORE is `cfd7f688` (dev base of 468); AFTER is the Worktree HEAD when 00 runs (or `VERIFY468_COMMIT`).
 

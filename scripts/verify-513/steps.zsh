@@ -27,7 +27,7 @@ CONDA=$HOME/miniconda3/bin/python3.13
 RT=$H/.venv-runtime/lib/python3.13/site-packages
 V=$T/venv
 CHECK=${0:A:h}/check513.py
-# The Claude project Ct and C use. Main may set it outside the Harness (394 used /Users/luoxiao/agents-394):
+# The Claude project Ct and C use. Main may set it outside the Harness (394 used $HOME/agents-394):
 # a project under the Harness also sees the Harness's own .mcp.json servers and instruction files.
 CLAUDE_PROJECT=${CLAUDE_PROJECT:-$T/claude-project}
 STEP=${1:-}

@@ -111,7 +111,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 57153234f90829e6629765e5b985f20c1491353c
 PASS: the 40 tests of dsh-new-tests.txt are defined at d9bdb51b39c9950840cf20bc65ec654022f2a2d8
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh 00
 VERDICT 649 P: STOP
 [exit 1]
 --- after P: remote 5b7bd91d6ed5d23b541ac89fb5f0066d2057567a

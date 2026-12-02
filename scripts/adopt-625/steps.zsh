@@ -31,7 +31,7 @@ emulate -L zsh
 setopt pipe_fail no_unset no_bg_nice
 TASKDIR=625-graftling-0-10-2-release-and-production-adoption
 TASK_ID=625
-H=${ADOPT625_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
+H=${ADOPT625_H:-$HOME/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
 WT=${ADOPT625_WT:-$H/.graphtraj/core/worktrees/$TASKDIR}                           # this Task Worktree
 THIS=${0:A}
 SD=${0:A:h}
@@ -44,7 +44,7 @@ DECISION=20261125T154402.789038+0900                # the user's release, push a
 LOGIN_NOTE="the Claude login the user approved (603/604/612/616/617), named in Task 625's definition (acceptance)"
 path=($HOME/.local/bin /opt/homebrew/bin $path)     # claude and node, as 593/600/604/612/616/617 (the USER's usual installs)
 [[ -n ${ADOPT625_STUB:-} ]] && path=($ADOPT625_STUB $path)   # rehearsal only: stub claude/ps first
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
 CROOT=${CONDA:h:h}
 # ---- graftling release ----
 G=${ADOPT625_G:-$H/graftling}                       # main is checked out here
@@ -110,7 +110,7 @@ MAIN=$(cat $SCR/main.session 2>/dev/null)
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT625_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT625_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

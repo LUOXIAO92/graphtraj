@@ -254,7 +254,7 @@ Version: 0.5.2
 REHEARSAL PASS: R exit 0; venv and plugin SAME; entry files restored and OK
 REHEARSAL PASS: R: archive code compared before the restore (graftling/sessions 0.5.2 vs 0.6.0: 0 differing files); no 'same code' claim
 REHEARSAL PASS: I/R texts carry no stale 0.5.0 version
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 ERROR: Pipe to stdout was broken
 Exception ignored on flushing sys.stdout:
 BrokenPipeError: [Errno 32] Broken pipe

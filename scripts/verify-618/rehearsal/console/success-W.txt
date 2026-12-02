@@ -16,6 +16,6 @@ RUN .github/workflows/desktop-repair-package.yml | id 46000000002 | completed | 
 RUN .github/workflows/desktop-win-adoption.yml | id 46000000003 | completed | success | https://github.com/LUOXIAO92/graphtraj/actions/runs/46000000003
     job: windows-adoption | completed | success | https://github.com/LUOXIAO92/graphtraj/actions/runs/46000000003/job/47000000030
 no other workflow triggered for this SHA
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref/scripts/verify-618/steps.zsh W 8eff9315a8b505dd26be7a261c80e152b7de0542    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref/scripts/verify-618/steps.zsh W 8eff9315a8b505dd26be7a261c80e152b7de0542    (re-observe; no push)
 VERDICT 618 W: PASS (4/4 success)
 [exit 0]

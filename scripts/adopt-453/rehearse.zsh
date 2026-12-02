@@ -11,8 +11,8 @@ F=${TMPDIR:-/tmp}/adopt453-rehearsal
 FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$F/home/graphtraj-adoption-453
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 OLD=2be27dd664ce2388c969156c8238f63774567246   # production now: 448's wheels
 export ADOPT453_H=$FH ADOPT453_BASE=$FB ADOPT453_RT=$FRT ADOPT453_PNPM_SHIM=$F/no-shim ADOPT453_STUB=$F/stub ADOPT453_WT=$WT ADOPT453_PROJECTS=$F/projects ADOPT453_WAIT=1
 export PATH=$F/stub:$PATH

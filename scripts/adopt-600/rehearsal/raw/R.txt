@@ -14,4 +14,4 @@ CHECK 600 R hook copy restored: PASS
 /private/tmp/claude-501/r600/project/.graphtraj/claude-host/config.json: OK
 CHECK 600 R entry files restored: PASS
 CHECK 600 R graftling is 0.9.0 again: PASS (0.9.0)
-CHECK 600 R pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 600 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)

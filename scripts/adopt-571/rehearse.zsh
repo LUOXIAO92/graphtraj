@@ -25,8 +25,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/571
 OB=$FH/tmp/560   # 560's backup base: listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+CONDA=$HOME/miniconda3/bin/python3.13
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 REALS=$REALH/.venv-runtime/lib/python3.13/site-packages
 REALG=$REALH/graftling
 REALSTATE=$REALH/.graphtraj/core/state
@@ -86,7 +86,7 @@ case "$1" in
   --version) print "2.1.325 (stub Claude Code)" ;;
   plugin) print "✔ Validation passed (stub)" ;;
   -p) in=$(cat); tag=$(print -r -- "$in" | sed -n 's/.*Line 1: \([A-Z-]*\) followed.*/\1/p')
-      /Users/luoxiao/miniconda3/bin/python3.13 -I -c '
+      $HOME/miniconda3/bin/python3.13 -I -c '
 import json, os
 try: servers = sorted((json.load(open(".mcp.json")).get("mcpServers") or {}))
 except Exception: servers = []
@@ -113,7 +113,7 @@ if [[ $1 == plugin && $2 == --profile && $4 == add ]]; then
   P=$3 U=$5 D=$DSH_HOME/profiles/$3
   mkdir -p $D/node_modules/pkg || exit 1
   git --git-dir=$U archive HEAD | tar -x -C $D/node_modules/pkg || exit 1
-  name=$(/Users/luoxiao/miniconda3/bin/python3.13 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["name"] if "dsh" in d and "bundle" in d["dsh"] else "")' $D/node_modules/pkg/package.json 2>/dev/null)
+  name=$($HOME/miniconda3/bin/python3.13 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["name"] if "dsh" in d and "bundle" in d["dsh"] else "")' $D/node_modules/pkg/package.json 2>/dev/null)
   if [[ -n $name ]]; then mv $D/node_modules/pkg $D/node_modules/$name; bundles="\"@deepseek-ai/dsh-base\", \"$name\""
     print "dependencies:\n+ $name (stub)"
   else rm -rf $D/node_modules/pkg; bundles='"@deepseek-ai/dsh-base"'; print "WARN declares no dsh.bundle — installed as a plain dependency (stub)"; name=placeholder; fi

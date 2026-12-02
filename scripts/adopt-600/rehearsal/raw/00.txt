@@ -1,7 +1,7 @@
 CHECK 600 00 runs under zsh: PASS (zsh 5.9)
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 CHECK 600 00 this uv's 'uv tool install --help' lists --managed-python: PASS (--managed-python       Require use of uv-managed Python versions [env: UV_MANAGED_PYTHON=])
-uv user config: /Users/luoxiao/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
+uv user config: <HOME>/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
 TMPDIR: /tmp/claude-501
 CHECK 600 00 /private/tmp/claude-501/r600/uvtool-600 absent: PASS
 
@@ -19,7 +19,7 @@ CHECK 600 00 GitHub main = 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9: PASS
 CHECK 600 00 GitHub v0.9.1 absent: PASS
 CHECK 600 00 GitHub dev (7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9) is an ancestor of 2b4a33aef93dc45b953bd412e4d5dd61347c38ea, so rp fast-forwards it: PASS
 
-### bundle /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle
+### bundle <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle
 sha256: b5c6d530ef5f3f5324438a4f3ba6d47d0ef8bee271e4b7f53f34f2f2fe66ee12
 CHECK 600 00 bundle sha256 = b5c6d530ef5f3f5324438a4f3ba6d47d0ef8bee271e4b7f53f34f2f2fe66ee12: PASS
 CHECK 600 00 bundle verifies against /private/tmp/claude-501/r600/g (its prerequisite 2b4a33aef93dc45b953bd412e4d5dd61347c38ea is there): PASS
@@ -44,7 +44,7 @@ production graphtraj graftling: 0.1.0 0.9.0
 graphtraj direct_url: {"archive_info": {"hash": "sha256=8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa", "hashes": {"sha256": "8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa"}}, "url": "file:///private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graphtraj-0.1.0-py3-none-any.whl"}
 graftling direct_url: {"archive_info": {"hash": "sha256=62bb119d9732bac5c1aeada9233d2830caaeec6bc13ae52f79d481e8f8137e6f", "hashes": {"sha256": "62bb119d9732bac5c1aeada9233d2830caaeec6bc13ae52f79d481e8f8137e6f"}}, "url": "file:///private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graftling-0.9.0-py3-none-any.whl"}
 CHECK 600 00 production is graphtraj 0.1.0 + graftling 0.9.0, both from 593's wheels-6fe8c8d9: PASS
-CHECK 600 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 600 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp 
 CHECK 600 00 production bin has subagents, subagents-mcp (and no agents): PASS
 593 wheels: graftling-0.9.0-py3-none-any.whl

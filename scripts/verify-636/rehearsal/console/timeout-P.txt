@@ -35,12 +35,12 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml and README.md
 PASS: .github/workflows/windows.yml differs from 7609e52089e638c963cc54c28438c99ea3964f99 only in on.push.branches, which adds agent/636-graftling-windows-named-pipe
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W4 (636) entries left in the list: 0
 PASS: agent/636-graftling-windows-named-pipe is absent on graftling /tmp/claude-501/rh636/timeout/gremote.git
 PASS: /tmp/claude-501/rh636/timeout/graftling has no local agent/636-graftling-windows-named-pipe (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh636/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/graftling-636.bundle refs/heads/agent/636-graftling-windows-named-pipe:refs/heads/agent/636-graftling-windows-named-pipe
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/graftling-636.bundle
+$ git -C /tmp/claude-501/rh636/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/graftling-636.bundle refs/heads/agent/636-graftling-windows-named-pipe:refs/heads/agent/636-graftling-windows-named-pipe
+  From <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/graftling-636.bundle
    * [new branch]      agent/636-graftling-windows-named-pipe -> agent/636-graftling-windows-named-pipe
 PASS: /tmp/claude-501/rh636/timeout/graftling local agent/636-graftling-windows-named-pipe = 75cb93b2d6515f95e949a01eaf63a15944722e44
 $ git -C /tmp/claude-501/rh636/timeout/graftling push /tmp/claude-501/rh636/timeout/gremote.git refs/heads/agent/636-graftling-windows-named-pipe:refs/heads/agent/636-graftling-windows-named-pipe   (75cb93b2d6515f95e949a01eaf63a15944722e44)
@@ -51,6 +51,6 @@ looking for the .github/workflows/windows.yml run (event push) of 75cb93b2d6515f
 appearance timeout after 4s: no .github/workflows/windows.yml run for 75cb93b2d6515f95e949a01eaf63a15944722e44
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000645	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000645
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh W 75cb93b2d6515f95e949a01eaf63a15944722e44    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh W 75cb93b2d6515f95e949a01eaf63a15944722e44    (re-observe; no push)
 VERDICT 636 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

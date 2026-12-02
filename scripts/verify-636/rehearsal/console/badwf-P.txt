@@ -40,7 +40,7 @@ FAIL: .github/workflows/windows.yml differs from 7609e52089e638c963cc54c28438c99
   -    timeout-minutes: 90
   +    timeout-minutes: 120
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh 00
 VERDICT 636 P: STOP
 [exit 1]
 --- remote branch after P: absent

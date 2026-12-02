@@ -2,8 +2,8 @@
 split (install end): 1794977418 = 2026-11-18T04:50:18Z; counterexample split: 1794973815 = 2026-11-18T03:50:15Z
 
 -- leader session 3a425d6a: 2 record file(s)
-   /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/claude-projects/3a425d6a-5cf4-421c-bdfa-cd0ebdf2dbbc.jsonl
-   /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/project-records/.graphtraj/swarm/sessions/fa2808a248508b3b90d10288e879ee17eba1d998b0227ed1773aa22ab8280f00/session.jsonl
+   <Harness>/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/claude-projects/3a425d6a-5cf4-421c-bdfa-cd0ebdf2dbbc.jsonl
+   <Harness>/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/project-records/.graphtraj/swarm/sessions/fa2808a248508b3b90d10288e879ee17eba1d998b0227ed1773aa22ab8280f00/session.jsonl
 expected: PASS (needed new-name calls ok after the install; no old-name call after it)
 [leader after-install] scanned 2 file(s); split: after 2026-11-18T04:50:18Z (1794977418)
 [leader after-install] calls at or before the split (not judged): {'mcp__agents__agents': 1, 'mcp__agents__tasks': 1}
@@ -28,8 +28,8 @@ CHECK 515 [leader counterexample] no mcp__agents__* call after the split: FAIL (
 result: FAIL (rc 1; expected FAIL)
 
 -- engineer session 3a425d6a: 2 record file(s)
-   /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/claude-projects/3a425d6a-5cf4-421c-bdfa-cd0ebdf2dbbc.jsonl
-   /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/project-records/.graphtraj/swarm/sessions/fa2808a248508b3b90d10288e879ee17eba1d998b0227ed1773aa22ab8280f00/session.jsonl
+   <Harness>/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/claude-projects/3a425d6a-5cf4-421c-bdfa-cd0ebdf2dbbc.jsonl
+   <Harness>/.graphtraj/core/state/tasks/514-graphtraj-mcp-server-name/realhost/Rs2-20261118T135018/project-records/.graphtraj/swarm/sessions/fa2808a248508b3b90d10288e879ee17eba1d998b0227ed1773aa22ab8280f00/session.jsonl
 expected: PASS (needed new-name calls ok after the install; no old-name call after it)
 [engineer after-install] scanned 2 file(s); split: after 2026-11-18T04:50:18Z (1794977418)
 [engineer after-install] calls at or before the split (not judged): {'mcp__agents__agents': 1, 'mcp__agents__tasks': 1}

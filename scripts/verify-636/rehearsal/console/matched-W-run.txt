@@ -25,7 +25,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   2026-11-25T00:10:00Z run_test_files exit code: 1
 $ gh run download 51000000636 --repo LUOXIAO92/graftling -n graftling-windows-junit-75cb93b2d6515f95e949a01eaf63a15944722e44-1 -D /tmp/claude-501/rh636/matched/runs/20261125T155001Z-W-run-51000000636-a1/junit
 test files in 75cb93b2d6515f95e949a01eaf63a15944722e44: 64
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 64 recorded | ended 64 | hung 0 | not run 0 | in the commit: 64
@@ -88,7 +88,7 @@ collected in JUnit: 1020 | passed 767 | failed 2 | errors 0 | skipped 251
 --- listed failures that were skipped or not collected: 0
 observed list written: /tmp/claude-501/rh636/matched/runs/20261125T155001Z-W-run-51000000636-a1/observed-expected.txt
 evidence (new directory, gitignored): /tmp/claude-501/rh636/matched/runs/20261125T155001Z-W-run-51000000636-a1
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh W 51000000636    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh X 51000000636    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh W 51000000636    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh X 51000000636    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 636 W: PASS (run 51000000636 attempt 1 on 75cb93b2d6515f95e949a01eaf63a15944722e44; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1020 tests: 767 passed, 2 failed as listed, 0 hangs as listed, 230 POSIX-only skips, 21 environment skips; https://github.com/LUOXIAO92/graftling/actions/runs/51000000636)
 [exit 0]

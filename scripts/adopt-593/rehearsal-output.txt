@@ -1,10 +1,10 @@
 
 ======== empty base: /private/tmp/claude-501/adopt593-rehearsal removed; zsh -n of every zsh file
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/rehearse.zsh:294: nice(5) failed: operation not permitted
+<Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/rehearse.zsh:294: nice(5) failed: operation not permitted
 REHEARSAL PASS: zsh -n rehearse.zsh
 REHEARSAL PASS: zsh -n steps.zsh
 REHEARSAL PASS: base /private/tmp/claude-501/adopt593-rehearsal/project/tmp/593 absent before 00
-Worktree HEAD 340583ab11cb7eaa4c24014e3061caed80303c80 | candidate 6fe8c8d97b5eedaf3fae898cd3f3f86a66a7acf7 | graftling repository read only: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (dev 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9, main 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9)
+Worktree HEAD 340583ab11cb7eaa4c24014e3061caed80303c80 | candidate 6fe8c8d97b5eedaf3fae898cd3f3f86a66a7acf7 | graftling repository read only: <Harness>/graftling (dev 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9, main 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9)
 
 ======== setup: scratch graftling (dev = 49f97004 in a linked worktree, main = v0.8.0, origin = scratch bare), scratch GraphTraj (dev = 3eb21101)
 scratch graftling: dev 49f97004a86cc245ad32515b9dd056d7092b08f7 main 542a81df0c941f5b1a425d9807681b2a38daa87c v0.9.0 absent | origin /private/tmp/claude-501/adopt593-rehearsal/remote.git | worktrees: 2
@@ -103,11 +103,11 @@ REHEARSAL PASS: rel dev moved: dev is a merge (parents 63e7d607 + 7b5f4e6b) by 8
 REHEARSAL PASS: rel dev moved, dev checked out nowhere: merge-tree + commit-tree merge by 89069722+LUOXIAO92@users.noreply.github.com (parents 528c6672 + 7b5f4e6b), four CHECK PASS
 
 ======== rel with a conflicting dev (CHANGELOG edited by 570): worktree path and no-worktree path STOP with nothing changed
-[rel] Main. graftling 0.9.0 发布：从 /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/graftling-0.9.0.bundle 按 SHA 取 agent/593-graftling-0.9.0（7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，父提交 49f97004a86cc245ad32515b9dd056d7092b08f7），dev 到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9（dev 仍为 49f97004 时快进；否则以 LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> 合并，冲突即中止并 STOP），main 快进到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，建注释 tag v0.9.0（tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>）。不推送。对话框: 无。< 10 秒。只改 /private/tmp/claude-501/adopt593-rehearsal/gconf-worktree 的 dev、main、agent/593-graftling-0.9.0 与 tag。
+[rel] Main. graftling 0.9.0 发布：从 <Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/graftling-0.9.0.bundle 按 SHA 取 agent/593-graftling-0.9.0（7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，父提交 49f97004a86cc245ad32515b9dd056d7092b08f7），dev 到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9（dev 仍为 49f97004 时快进；否则以 LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> 合并，冲突即中止并 STOP），main 快进到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，建注释 tag v0.9.0（tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>）。不推送。对话框: 无。< 10 秒。只改 /private/tmp/claude-501/adopt593-rehearsal/gconf-worktree 的 dev、main、agent/593-graftling-0.9.0 与 tag。
 ### dev moved since dispatch (49f97004a86cc245ad32515b9dd056d7092b08f7 -> 94a55a01c81a6f76aafec4fdd63ae5430e2961e9: 1 commits, e.g. 570): merge 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9 into dev as LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>; STOP on a conflict
 conflicted files: CHANGELOG.md 
 REHEARSAL PASS: rel conflict (worktree): STOP; dev still 94a55a01, main still v0.8.0, no v0.9.0
-[rel] Main. graftling 0.9.0 发布：从 /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/graftling-0.9.0.bundle 按 SHA 取 agent/593-graftling-0.9.0（7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，父提交 49f97004a86cc245ad32515b9dd056d7092b08f7），dev 到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9（dev 仍为 49f97004 时快进；否则以 LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> 合并，冲突即中止并 STOP），main 快进到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，建注释 tag v0.9.0（tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>）。不推送。对话框: 无。< 10 秒。只改 /private/tmp/claude-501/adopt593-rehearsal/gconf-plain 的 dev、main、agent/593-graftling-0.9.0 与 tag。
+[rel] Main. graftling 0.9.0 发布：从 <Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/graftling-0.9.0.bundle 按 SHA 取 agent/593-graftling-0.9.0（7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，父提交 49f97004a86cc245ad32515b9dd056d7092b08f7），dev 到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9（dev 仍为 49f97004 时快进；否则以 LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> 合并，冲突即中止并 STOP），main 快进到 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9，建注释 tag v0.9.0（tagger LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>）。不推送。对话框: 无。< 10 秒。只改 /private/tmp/claude-501/adopt593-rehearsal/gconf-plain 的 dev、main、agent/593-graftling-0.9.0 与 tag。
 ### dev moved since dispatch (49f97004a86cc245ad32515b9dd056d7092b08f7 -> 3bff43e045fb9cf1a0ae35b0ced94b47445a8673: 1 commits, e.g. 570): merge 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9 into dev as LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>; STOP on a conflict
 merge-tree: exit 1 | 96a80272f8dce31766c349d5741b03436d9fc37b | 100644 f970354b5f8c31048d51b53ab35ca6ca3084510d 1	CHANGELOG.md | 100644 9c8d81ec8c250771f8469b933ffa788aa2ad4b47 2	CHANGELOG.md | 100644 1851b6e37bcde581359afc0d0a368c2046eb8a43 3	CHANGELOG.md |  | Auto-merging CHANGELOG.md | CONFLICT (content): Merge conflict in CHANGELOG.md
 REHEARSAL PASS: rel conflict (plain): STOP; dev still 3bff43e0, main still v0.8.0, no v0.9.0
@@ -241,7 +241,7 @@ pytest temp root: /private/tmp/claude-501/adopt-593-G-20261124T103054 (TMPDIR=/t
 launch environment: HOME USER PATH TERM TMPDIR LANG only (clean(); no provider credential variable reaches the suite)
 candidate: 340583ab11cb7eaa4c24014e3061caed80303c80 | graftling wheel from git archive 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9 (v0.9.0, /private/tmp/claude-501/adopt593-rehearsal/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graftling-0.9.0-py3-none-any.whl)
 python: /private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/bin/python
-test interpreter dependencies: click 8.5.0 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/click/__init__.py) | PyYAML 6.0.3 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/yaml/__init__.py) | websockets 16.1.1 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/websockets/__init__.py) | pytest 9.1.1 (/Users/luoxiao/miniconda3/lib/python3.13/site-packages/pytest/__init__.py)
+test interpreter dependencies: click 8.5.0 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/click/__init__.py) | PyYAML 6.0.3 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/yaml/__init__.py) | websockets 16.1.1 (/private/tmp/claude-501/adopt593-rehearsal/project/tmp/593/gvenv-6fe8c8d9/lib/python3.13/site-packages/websockets/__init__.py) | pytest 9.1.1 (<HOME>/miniconda3/lib/python3.13/site-packages/pytest/__init__.py)
 REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_graphtraj_uses_only_published_agents_names or test_every_public_name_is_listed_in_the_contract or test_child_tool_descriptions_match_the_members_entry or test_native_claude_lifecycle_without_a_task or test_extension_still_hands_an_explicit_agents_session_to_graftling or test_the_mcp_server_lists_subagents_and_tasks_only or test_the_claude_hook_copy_names_subagents_and_tasks or test_installed_proxy_uses_websocket_for_public_refresh
 WAITING: Main's suite queue is serial and another suite is running now; G is queued and starts by itself when it ends (checked every 2 s; nothing to do meanwhile; progress: tail -f /private/tmp/claude-501/adopt593-rehearsal/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/G-6fe8c8d9-20261124T103054/wait.txt):
   running: 4242 1 /usr/bin/python3 scripts/run_test_shards.py --shards 6 (another Task's suite, simulated)
@@ -313,8 +313,8 @@ REHEARSAL PASS: GR negative: an unknown FAILED id (with spaces in its parameter)
 named: tests/test_execution_budgets.py::test_installed_runner_delivers_elapsed_notices_to_final_leader: not seen (not in 516: a failure is NEW and goes to suite-base)
 SR verdict: FAIL (NEW lines above)
 NEW node ids (1, one per line): /private/tmp/claude-501/adopt593-rehearsal/gneg/a/new-ids.txt
-next (paste): zsh '/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh' suite-base 'tests/test_x.py::test_y[fallback-unexplained-Runtime reason: a b]'
-or (paste):   zsh '/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh' suite-base --from '/private/tmp/claude-501/adopt593-rehearsal/gneg/a'/new-ids.txt
+next (paste): zsh '<Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh' suite-base 'tests/test_x.py::test_y[fallback-unexplained-Runtime reason: a b]'
+or (paste):   zsh '<Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh' suite-base --from '/private/tmp/claude-501/adopt593-rehearsal/gneg/a'/new-ids.txt
 REHEARSAL PASS: SR: FAIL with the NEW id; prints suite-base with the id as ONE quoted argument, and the --from form
 REHEARSAL PASS: GR negative: an ABNORMAL shard (exit 2) -> NEW, FAIL
   ABNORMAL shard TIMED OUT (NEW): ABNORMAL /x/shards/shard-3.log: timed out after 1500 s
@@ -620,10 +620,10 @@ REHEARSAL PASS: C5 negative: an existing /private/tmp/claude-501/adopt593-rehear
 REHEARSAL PASS: C5u: the USER trusts /private/tmp/claude-501/adopt593-rehearsal/uvt/project once ('Yes, proceed'), then Main runs C5r
 
 ======== C5 interpreter check (correction 1): sys.prefix = the uv tool environment, graftling 0.9.0; base interpreter class; NOTE only for conda
-uv tool python: /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/tools/graftling/bin/python | sys.prefix: /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/tools/graftling | base interpreter: /Users/luoxiao/miniconda3/bin/python3.13 | graftling 0.9.0
+uv tool python: /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/tools/graftling/bin/python | sys.prefix: /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/tools/graftling | base interpreter: <HOME>/miniconda3/bin/python3.13 | graftling 0.9.0
 CHECK 593 C5 one install from GitHub v0.9.0 in the uv tool environment /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/tools/graftling (sys.prefix), graftling 0.9.0: PASS
-REPORT 593 C5 base interpreter: /Users/luoxiao/miniconda3/bin/python3.13 (conda)
-NOTE 593 C5: the uv tool environment is based on conda's Python (/Users/luoxiao/miniconda3/bin/python3.13); no install into conda was made; Main decides whether this meets requirement 5
+REPORT 593 C5 base interpreter: <HOME>/miniconda3/bin/python3.13 (conda)
+NOTE 593 C5: the uv tool environment is based on conda's Python (<HOME>/miniconda3/bin/python3.13); no install into conda was made; Main decides whether this meets requirement 5
 REHEARSAL PASS: C5 class conda (real venv on Miniconda's Python): CHECK PASS, REPORT (conda), the NOTE printed, exit 0 (not a FAIL)
 uv tool python: /private/tmp/claude-501/adopt593-rehearsal/uvc-uv/tools/graftling/bin/python | sys.prefix: /private/tmp/claude-501/adopt593-rehearsal/uvc-uv/tools/graftling | base interpreter: /private/tmp/claude-501/adopt593-rehearsal/uvc-uv/python/cpython-3.13-macos-aarch64/bin/python3.13 | graftling 0.9.0
 CHECK 593 C5 one install from GitHub v0.9.0 in the uv tool environment /private/tmp/claude-501/adopt593-rehearsal/uvc-uv/tools/graftling (sys.prefix), graftling 0.9.0: PASS
@@ -643,14 +643,14 @@ graftling reads it: ['x593c'] ['x593'] ['x593-review']
 graftling host project: /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/project | data root (claude-host.json root): /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/project/.agents-control | config: /private/tm
 wrote /private/tmp/claude-501/adopt593-rehearsal/uvc-conda/project/.agents-control/config.yml: top-level keys ['save_normalized_sessions', 'connections', 'presets', 'reviewers']; connections ['x593c']; presets ['x593']; 
 graftling reads it: ['x593c'] ['x593'] ['x593-review']
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh done
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption/scripts/adopt-593/steps.zsh done
 REHEARSAL PASS: X: data root from claude-host.json root = <uvt>/project/.agents-control; existing config copied; merged config read by graftling 0.9.0 itself
 REHEARSAL PASS: X: merged config keeps the project's own fields, turns archiving on and points the reviewer at x593.py with X's log
 REHEARSAL PASS: X: claude -p ran in <uvt>/project with --allowedTools mcp__graftling__subagents only; judge read that data root (stub claude: no child, so the judge does not PASS)
 REHEARSAL PASS: X: production config, .venv-runtime and /private/tmp/vproject-593's stand-in untouched; next is done
 
 ======== C5r inner shell (correction 4): the step's own env -i ... /bin/zsh -f -c with a conda activation; the prompt file arrives unchanged
-conda active: CONDA_PREFIX=/private/tmp/claude-501/adopt593-rehearsal/fakeconda | python on PATH: /Users/luoxiao/miniconda3/bin/python | python3: /Users/luoxiao/miniconda3/bin/python3
+conda active: CONDA_PREFIX=/private/tmp/claude-501/adopt593-rehearsal/fakeconda | python on PATH: <HOME>/miniconda3/bin/python | python3: <HOME>/miniconda3/bin/python3
 claude -p rc=0 (142 = 600 s timeout)
 REHEARSAL PASS: C5r (correction 4): conda activated in the inner zsh, the prompt file opened by the redirection (no '(base) ' path), claude -p ran (rc=0)
 REHEARSAL PASS: C5r (correction 4): the stub claude received exactly the step's prompt file (path arrived unchanged in C5PFILE)

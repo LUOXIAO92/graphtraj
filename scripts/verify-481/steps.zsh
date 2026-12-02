@@ -12,7 +12,7 @@ BASE=${VERIFY481_BASE:-$H/tmp/481}
 P=$BASE/project
 OUT=${VERIFY481_OUT:-$H/.graphtraj/core/state/tasks/481-dsh-user-started-main-docs/realhost}
 RT=$H/.venv-runtime
-CONDA=${VERIFY481_PYTHON:-/Users/luoxiao/miniconda3/bin/python3.13}
+CONDA=${VERIFY481_PYTHON:-$HOME/miniconda3/bin/python3.13}
 V=$BASE/venv; PY=$V/bin/python
 PATCH=$BASE/dsh-main.patch.yml
 PROBE=$WT/scripts/verify-444/probe.py
@@ -26,7 +26,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): zsh $THIS $1 2>&1 | tee $OUT/$1.txt"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # No GraphTraj/Graftling Session variables of Main leak in; GRAFTLING_DSH_CONFIG is never set (the plugin refuses it).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 probe() { (cd $P && clean $PY -I $PROBE "$@") | redact; return ${pipestatus[1]}; }
 pause() { $CONDA -I -c 'import sys, time; time.sleep(float(sys.argv[1]))' $1; }

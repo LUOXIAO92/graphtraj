@@ -30,12 +30,12 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml
 PASS: .github/workflows/windows.yml differs from bc4298b611afce70dd876c5fe79f764c9f966d8a only in on.push.branches, which adds agent/634-graftling-windows-durable-writes
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W2 (634) entries left in the list: 0
 PASS: agent/634-graftling-windows-durable-writes is absent on graftling /tmp/claude-501/rh634/matched/gremote.git
 PASS: /tmp/claude-501/rh634/matched/graftling has no local agent/634-graftling-windows-durable-writes (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh634/matched/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle
+$ git -C /tmp/claude-501/rh634/matched/graftling fetch <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes
+  From <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle
    * [new branch]      agent/634-graftling-windows-durable-writes -> agent/634-graftling-windows-durable-writes
 PASS: /tmp/claude-501/rh634/matched/graftling local agent/634-graftling-windows-durable-writes = 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced
 $ git -C /tmp/claude-501/rh634/matched/graftling push /tmp/claude-501/rh634/matched/gremote.git refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes   (478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced)
@@ -67,7 +67,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   2026-11-25T00:10:00Z run_test_files exit code: 1
 $ gh run download 51000000634 --repo LUOXIAO92/graftling -n graftling-windows-junit-478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced-1 -D /tmp/claude-501/rh634/matched/runs/20261125T135205Z-P-run-51000000634-a1/junit
 test files in 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced: 60
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 60 recorded | ended 60 | hung 0 | not run 0 | in the commit: 60
@@ -128,8 +128,8 @@ collected in JUnit: 970 | passed 638 | failed 82 | errors 0 | skipped 250
 --- listed failures that were skipped or not collected: 0
 observed list written: /tmp/claude-501/rh634/matched/runs/20261125T135205Z-P-run-51000000634-a1/observed-expected.txt
 evidence (new directory, gitignored): /tmp/claude-501/rh634/matched/runs/20261125T135205Z-P-run-51000000634-a1
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W 51000000634    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh X 51000000634    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W 51000000634    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh X 51000000634    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 634 P: PASS (run 51000000634 attempt 1 on 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 970 tests: 638 passed, 82 failed as listed, 0 hangs as listed, 229 POSIX-only skips, 21 environment skips; https://github.com/LUOXIAO92/graftling/actions/runs/51000000634)
 [exit 0]
 --- after P: clone 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced, remote 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced

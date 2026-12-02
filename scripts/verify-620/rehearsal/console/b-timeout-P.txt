@@ -10,7 +10,7 @@ $ git push <scratch>/timeout/remote.git refs/heads/agent/620-linux-adoption-code
 PASS: <scratch>/timeout/remote.git agent/620-linux-adoption-codex-fixture = 631f1fb6f514e6884cebfdb782ebe55b15e54f12
 observing .github/workflows/desktop-linux-adoption.yml for 631f1fb6f514e6884cebfdb782ebe55b15e54f12 on LUOXIAO92/graphtraj (appearance bound 4s, completion bound 30s, poll 1s)
 appearance timeout after 4s: no .github/workflows/desktop-linux-adoption.yml run for 631f1fb6f514e6884cebfdb782ebe55b15e54f12
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
 next: gh api 'repos/LUOXIAO92/graphtraj/actions/runs?head_sha=631f1fb6f514e6884cebfdb782ebe55b15e54f12&per_page=100' --jq '.workflow_runs[] | [.path, .status, .conclusion, .html_url] | @tsv'
 VERDICT 620 P: FAIL (.github/workflows/desktop-linux-adoption.yml never appeared within 4s)
 [exit 1]

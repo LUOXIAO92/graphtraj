@@ -1,7 +1,7 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 474 Main checks: interrupt returns once the member's terminal record is readable (or marks it pending).
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/474-interrupt-before-execution-record/scripts/verify-474/steps.zsh <0|1|2|3>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/474-interrupt-before-execution-record/scripts/verify-474/steps.zsh <0|1|2|3>
 # 0  preflight: claude --version, the commit under test, scratch and output directories.
 # 1  suite venv (about 1 min); reused when it already exists.
 # 2  focused acceptance: tests/test_team_replacement.py (about 1 min).
@@ -12,7 +12,7 @@
 # Never changes production .venv-runtime (only copies click, yaml and websockets out of it, read only), deletes
 # nothing, and signals no process it did not start.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/474-interrupt-before-execution-record
 THIS=${0:A}
 COMMIT=$(git -C $WT rev-parse HEAD)
@@ -20,7 +20,7 @@ B=$H/tmp/474
 SV=$B/suite-venv
 O=$H/.graphtraj/core/state/tasks/474-interrupt-before-execution-record/realhost
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 EXPECT_CLAUDE=2.1.325
 STEP=${1:-help}
 PT=${TMPDIR:-/tmp}

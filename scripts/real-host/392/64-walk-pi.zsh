@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 64-walk-pi. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/64-walk-pi.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/64-walk-pi.zsh
 # install/pi.md: pi install of the installed package into a scratch Pi home, -l, over an earlier install, and a real Session.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 # PI_CODING_AGENT_DIR points at this run: ~/.pi is neither read nor changed. The key reaches Pi by name.
 step_begin 64-walk-pi 8 none 'pi install succeeds, again over itself, and with -l; a Session with no -e has the agents tool and a Claude child answers with one notice'
 prepare_checks

@@ -5,7 +5,7 @@ export npm_config_cache=$R/npm-cache electron_config_cache=$R/electron-cache PIP
 set -x
 cd $G || exit 1
 git rev-parse HEAD; git status --porcelain --untracked-files=no
-/Users/luoxiao/miniconda3/bin/python3.13 -m venv $R/venv-mac || exit 1
+$HOME/miniconda3/bin/python3.13 -m venv $R/venv-mac || exit 1
 source $R/venv-mac/bin/activate
 python --version
 # step "Install the native GraphTraj tool" (working-directory: .)

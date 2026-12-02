@@ -61,7 +61,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 75cb93b2d6515f95e949a01eaf63a15944722e44
 PASS: the 6 W5 tests of new-tests.txt are defined at 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb (tests/test_process_listing_637.py, tests/test_codex_child_interpreter_shutdown_473.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 expected list: 1 W5 (637) entries at the base, 1 to delete; 0 'Leader-placed (inference)' entries kept as they were: []
 PASS: the W5 (637) line is deleted; no W5 (637) line remains; every other line is byte-identical and in order
 STOP: graftling /tmp/claude-501/rh637/pushed-diverged/gremote.git has agent/637-graftling-windows-process-listing at 1e86f68c44f8a9d377332c86bcab71ba7a1c7bd3, not an ancestor of the bundle head; never force. Inspect: git -C /tmp/claude-501/rh637/pushed-diverged/graftling fetch /tmp/claude-501/rh637/pushed-diverged/gremote.git agent/637-graftling-windows-process-listing && git -C /tmp/claude-501/rh637/pushed-diverged/graftling log --oneline -5 FETCH_HEAD

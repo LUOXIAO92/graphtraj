@@ -7,12 +7,12 @@
 # Never signals a process. Native dialog: none. Only a rehearsal sets ADOPT499_*.
 set -u
 SD=${0:A:h}
-H=${ADOPT499_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT499_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT499_BASE:-$H/tmp/499}
 TARGET=871aaaa9ea7f63998990cb6600ca098d320e18c8
 C8=${TARGET[1,8]}
 TASK=499-production-adoption-496-498
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption
 R=$W/raw-$C8
 SV=$BASE/svenv-$C8

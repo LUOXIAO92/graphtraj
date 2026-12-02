@@ -1,7 +1,7 @@
 rehearsal scratch: <scratch> (stub claude; VERIFY519_BASE/OUT/STUB/PROJECTS/WAIT=2)
 
 ######## rehearsal: zsh steps.zsh 
-usage: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh P|Tu|A|B|C   (Main; Tu is USER)   S: rehearsal simulation
+usage: zsh <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh P|Tu|A|B|C   (Main; Tu is USER)   S: rehearsal simulation
 ######## rc=2
 
 ######## rehearsal: zsh steps.zsh B
@@ -77,8 +77,8 @@ expected: A present + 1 hit; A->B all same; A->C archive inode CHANGED, shift eq
 output: <scratch>/out/P-20261118T222002
 [P] preflight. Dialog: none (no tool use; before Tu the folder is untrusted and the plugin is skipped). About 2 min.
 claude: <scratch>/stub/claude -> /private<scratch>/stub/claude | version: 0.0.0 (rehearsal stub)
-zsh 5.9 | worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency 81dde17e dirty files: 1
-production install (read only): graftling 0.6.0 graphtraj 0.1.0 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime
+zsh 5.9 | worktree <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency 81dde17e dirty files: 1
+production install (read only): graftling 0.6.0 graphtraj 0.1.0 from <Harness>/.venv-runtime
 expected: graftling 0.6.0 (the code read for 519; its archive/collection files are identical to <Harness>/graftling main)
 Create dev from d0e527e5f41dffde8bc81048a440fc2616489df6? [y/N]: Created Integration Worktree on dev.
 GraphTraj project setup complete.
@@ -118,13 +118,13 @@ init mcp_servers: [('graphtraj', 'connected')] | mcp tools: ['mcp__graphtraj__ag
 plugin gate: PASS
 expected: 'roles OK', 'probe Task 1 ready', servers ['graphtraj'], 'isolation: OK', answer check OK with model claude-opus-5-5 and logged in.
 P rc=0
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh Tu    (USER, plain Terminal)
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh Tu    (USER, plain Terminal)
 ######## rc=0
 
 ######## rehearsal: zsh steps.zsh Tu
 [Tu] USER in a plain Terminal (Main cannot answer dialogs). Dialog: one: Claude Code's 'Do you trust the files in this folder?' naming <scratch>/base/project -> choose 'Yes, proceed'. Then type /exit (send no message). Should an MCP server approval for 'graphtraj' appear, approve it for this project. Any other dialog: press Esc and tell Main its title.
   cd <scratch>/base/project && claude
-then Main: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh A
+then Main: zsh <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh A
 ######## rc=0
 
 ######## rehearsal: zsh steps.zsh A
@@ -167,7 +167,7 @@ Predictions (code, see the report): graftling collects the turn while it runs an
   H1 (latency, the 515 inference) would show: A and B archive M1 ABSENT and session_read 0 hits; C present.
   H3 (Claude rewrites its transcript on --resume) would show: C transcript inode changed or first bytes CHANGED or SHRANK.
 Observable for A: 'archive: ... marker STANDBY519-222005-R1: PRESENT' with an event line (not only the metadata line), 'search STANDBY519-222005-R1 content text: hits >= 1', and SESSION-READ-A above with a hit. ABSENT / 0 hits supports H1.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh B      (waits 2 s; member agent-stub session s)
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh B      (waits 2 s; member agent-stub session s)
 ######## rc=0
 
 ######## rehearsal: zsh steps.zsh B
@@ -197,7 +197,7 @@ verdicts (observation):
   H3 Claude transcript rewritten between them: NO (append only); marker shift 0
 expected (H2 and H1 alike, nothing writes while standby): archive and transcript inode same, size same, first bytes same, line 1 +0; marker lines unchanged; no process naming the session.
 Observable for H1 only: B archive marker ABSENT and 0 session_read hits, like A.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh C      (resumes member agent-stub, session s)
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/519-standby-session-archive-latency/scripts/verify-519/steps.zsh C      (resumes member agent-stub, session s)
 ######## rc=0
 
 ######## rehearsal: zsh steps.zsh C

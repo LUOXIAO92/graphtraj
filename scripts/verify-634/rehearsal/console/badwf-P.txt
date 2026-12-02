@@ -35,7 +35,7 @@ FAIL: .github/workflows/windows.yml differs from bc4298b611afce70dd876c5fe79f764
   -    timeout-minutes: 90
   +    timeout-minutes: 120
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh 00
 VERDICT 634 P: STOP
 [exit 1]
 --- remote branch after P: absent

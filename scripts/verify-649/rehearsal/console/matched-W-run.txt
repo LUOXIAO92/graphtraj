@@ -41,7 +41,7 @@ DSH JOB dsh-windows-tests | completed | success | https://github.com/LUOXIAO92/g
   per-file pytest summaries: 1
 already present, not downloaded again: /tmp/claude-501/t649/rehearsal4/matched/evidence/run-51000000000-a1/junit
 test files in 0e5c92a602005ba0c0e53b887ff612dfd28180fd: 69
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 69 recorded | ended 69 | hung 0 | not run 0 | in the commit: 69
@@ -122,7 +122,7 @@ already present, not downloaded again: /tmp/claude-501/t649/rehearsal4/matched/e
   npm | > node-pty@1.2.0-beta.15 install
   npm | > node scripts/prebuild.js || node-gyp rebuild
   npm | added 670 packages in 18m
---- DSH job: per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt
+--- DSH job: per-file records and results against <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt
 runner: environment.json missing or unreadable
 run_test_files exit code: 0
 --- test files: 13 recorded | ended 13 | hung 0 | not run 0 | in the commit: 13
@@ -199,7 +199,7 @@ observed list written: /tmp/claude-501/t649/rehearsal4/matched/evidence/run-5100
   PASSED tests/test_pi_dsh_owner_tools_no_ask_551.py::test_dsh_apply_tools_keeps_an_mcp_deny_for_the_binding
   PASSED tests/test_pi_dsh_owner_tools_no_ask_551.py::test_dsh_tool_rows_never_touch_the_owner_mcp_row
 evidence: /tmp/claude-501/t649/rehearsal4/matched/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 649 W: PASS (run 51000000000 attempt 1 on 0e5c92a602005ba0c0e53b887ff612dfd28180fd; windows-tests mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1058 tests: 818 passed, 0 failed as listed, 0 hangs as listed, 219 POSIX-only skips, 21 environment skips; DSH job: 9 steps succeeded (DSH installed; every DSH test file passed or skipped); every test file ended or was stopped and recorded as hung; DSH results: 235 tests: 204 passed, 0 failed as listed, 0 hangs as listed, 22 POSIX-only skips, 9 environment skips; DSH tests: 40 of 40 DSH tests passed, listed above; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

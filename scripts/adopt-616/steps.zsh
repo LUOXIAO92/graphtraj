@@ -24,7 +24,7 @@ emulate -L zsh
 setopt pipe_fail no_unset no_bg_nice
 TASKDIR=616-graphtraj-614-production-adoption
 TASK_ID=616
-H=${ADOPT616_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
+H=${ADOPT616_H:-$HOME/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
 WT=${ADOPT616_WT:-$H/.graphtraj/core/worktrees/$TASKDIR}                           # this Task Worktree
 THIS=${0:A}
 SD=${0:A:h}
@@ -34,7 +34,7 @@ DECISION=20261125T112834.635492+0900                # the user's adoption decisi
 LOGIN_NOTE="the Claude login the user approved (603/604/612), named in Task 616's definition (acceptance)"
 path=($HOME/.local/bin /opt/homebrew/bin $path)     # claude and node, as 593/600/604/612 (the USER's usual installs)
 [[ -n ${ADOPT616_STUB:-} ]] && path=($ADOPT616_STUB $path)   # rehearsal only: stub claude/ps first
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
 # ---- versions ----
 TARGET=4ef36426ab6fa5a4769a23557aecf2aa2e2b3759     # GraphTraj dev with 614; production graphtraj after I
 OLD=78f929eed956714ba2d6e83fb2ace953f8a56bcb        # production graphtraj now (612's wheel); TARGET's ancestor
@@ -84,7 +84,7 @@ MAIN=$(cat $SCR/main.session 2>/dev/null)
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT616_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT616_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

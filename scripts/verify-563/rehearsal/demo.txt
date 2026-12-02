@@ -2,7 +2,7 @@
 pytest temp: TMPDIR=/tmp/claude-501 (outside the Harness)
 reusing /tmp/claude-501/v563/venv-g-gl-1aa6f007 (graftling 1aa6f007; this Worktree editable)
 == links in production Task state that read a task.md: 0
-== copying from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state (read only) to /tmp/claude-501/v563/demo/h/.graphtraj/core/state: Worldline, task index, and every Task's task.yml, task.md, definitions/
+== copying from <Harness>/.graphtraj/core/state (read only) to /tmp/claude-501/v563/demo/h/.graphtraj/core/state: Worldline, task index, and every Task's task.yml, task.md, definitions/
 copy: 470 Task directories, 470 task.md, 892 definitions/*.md
 hashed 470 Tasks into /tmp/claude-501/v563/demo/before.json
 == preview (public entry; writes nothing)
@@ -53,4 +53,4 @@ PASS: Task Graph loads every Task (470 Tasks)
 RESULT: PASS
 kept: /tmp/claude-501/v563/demo/{before,after}.json, preview.yml, migrate.yml, again.yml
 Success: 'migrate rc=0', 'PASS: second run renames nothing', every check PASS and 'RESULT: PASS'.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/563-versioned-task-definition-files/scripts/verify-563/steps.zsh G  (background ~25 min; then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/563-versioned-task-definition-files/scripts/verify-563/steps.zsh GR)
+next: zsh <Harness>/.graphtraj/core/worktrees/563-versioned-task-definition-files/scripts/verify-563/steps.zsh G  (background ~25 min; then zsh <Harness>/.graphtraj/core/worktrees/563-versioned-task-definition-files/scripts/verify-563/steps.zsh GR)

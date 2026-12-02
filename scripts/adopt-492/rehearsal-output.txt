@@ -151,7 +151,7 @@ SAME    .claude/settings.local.json
 SAME    .graphtraj/claude-host/config.json
 成功: SAME ×3 与 'plugin unchanged: no plugin/hooks trust dialog is expected'；'source diff: empty'（DSH 的 tool.mjs/finalize.mjs 另列为 'DSH only'）；'markers expected present: PASS (10/10)' 与 'markers expected absent: PASS (10/10)'；
   候选 ✘ 不多于 baseline；无 STOP；入口文件 SAME 或只列出可解释的变化；read_session failures=0。
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh S    （然后 USER: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh Vu；之后 Main: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh Vc）
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh S    （然后 USER: zsh <Harness>/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh Vu；之后 Main: zsh <Harness>/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/steps.zsh Vc）
 REHEARSAL PASS: V: plugin files SAME x3, no trust dialog predicted
 REHEARSAL PASS: V: plugin source diff a3fe1b92..9faa0274 empty (DSH tool.mjs/finalize.mjs listed apart)
 REHEARSAL PASS: V: markers present in the candidate, absent in production (10/10)
@@ -193,13 +193,13 @@ REHEARSAL PASS: S labels: NEW test_one [unattributed], ATTRIBUTED 477 race [480 
 
 ======== S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals
 REHEARSAL PASS: S2 exit 0
-run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-2473 under /tmp/claude-501/pytest-of-luoxiao
+run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-2473 under /tmp/claude-501/pytest-of-<user>
 leftover processes of the suite (never signalled): 2
   8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h
 REHEARSAL PASS: S2 counted 2 (run marker, suite venv under tmp/492; not an older basetemp)
 
 ======== I waits while a Task 466 member Worker and Main's host run, then passes with only the idle timer left
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/rehearse.zsh:208: nice(5) failed: operation not permitted
+<Harness>/.graphtraj/core/worktrees/492-production-adoption-480-487/scripts/adopt-492/rehearse.zsh:208: nice(5) failed: operation not permitted
 REHEARSAL PASS: I exit 0
 REHEARSAL PASS: I waited and named the active Tasks (466、470 / 466, 470), no kill, Ctrl-C safe, Chinese and English
 REHEARSAL PASS: I listed the Worker as BLOCKING with its Task

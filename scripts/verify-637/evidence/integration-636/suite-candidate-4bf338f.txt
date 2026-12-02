@@ -15,19 +15,19 @@ sssss................................................................... [ 35%]
 .................                                                        [100%]
 =============================== warnings summary ===============================
 tests/test_channel_windows_emulated_636.py::test_a_request_during_close_is_refused_and_a_running_one_finishes
-  /Users/luoxiao/miniconda3/lib/python3.13/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-59 (run)
+  <HOME>/miniconda3/lib/python3.13/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-59 (run)
   
   Traceback (most recent call last):
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 128, in answer
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 128, in answer
       _answer_request(handle, connected, refuse_closed if closing.is_set() else operate, authenticate, stop)
       ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 253, in _answer_request
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 253, in _answer_request
       _win32.write_message(handle, reply.encode('utf-8'), _bound(), stop.is_set)
       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 914, in write_message
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 914, in write_message
       count, _ = _transfer(_api()[0].WriteFile, handle, ctypes.create_string_buffer(data, len(data)), len(data),
                            ~~~~^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 227, in _api
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 227, in _api
       kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
                  ^^^^^^^^^^^^^
   AttributeError: module 'ctypes' has no attribute 'WinDLL'
@@ -35,22 +35,22 @@ tests/test_channel_windows_emulated_636.py::test_a_request_during_close_is_refus
   During handling of the above exception, another exception occurred:
   
   Traceback (most recent call last):
-    File "/Users/luoxiao/miniconda3/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
+    File "<HOME>/miniconda3/lib/python3.13/threading.py", line 1044, in _bootstrap_inner
       self.run()
       ~~~~~~~~^^
-    File "/Users/luoxiao/miniconda3/lib/python3.13/threading.py", line 995, in run
+    File "<HOME>/miniconda3/lib/python3.13/threading.py", line 995, in run
       self._target(*self._args, **self._kwargs)
       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 130, in answer
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_channel_windows.py", line 130, in answer
       _win32.close(handle)
       ~~~~~~~~~~~~^^^^^^^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 674, in close
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 674, in close
       _close(handle)
       ~~~~~~^^^^^^^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 313, in _close
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 313, in _close
       _api()[0].CloseHandle(handle)
       ~~~~^^
-    File "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 227, in _api
+    File "<Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/.scratch/graftling-637/src/graftling/_win32.py", line 227, in _api
       kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
                  ^^^^^^^^^^^^^
   AttributeError: module 'ctypes' has no attribute 'WinDLL'

@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 88-graphtraj-venv. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/88-graphtraj-venv.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/88-graphtraj-venv.zsh
 # A dedicated venv holding wheels of GraphTraj and agents from this commit, for steps 89 to 91. Not .venv-runtime, Conda or the system.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 88-graphtraj-venv 5 none 'graphtraj, agent-runner and graphtraj-session exist beside the venv Python, built from this commit'
 if [[ -n ${AGENTS_392_DRY_BIN:-} ]]; then note 'dry run: downloads nothing, not run'; step_end; fi
 GT=$AG/venv-graphtraj

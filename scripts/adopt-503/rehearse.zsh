@@ -13,8 +13,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/503
 OB=$FH/tmp/499   # 499's backup base (under the Harness): listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 ISO=$SD/../verify-common/claude_isolation.py
 OLD=871aaaa9ea7f63998990cb6600ca098d320e18c8   # production now: 499's wheels
 NEW=6115c72491a238cc672d88ec539cda800e4c3651
@@ -45,7 +45,7 @@ case "$1" in
       # echo mode (a file next to the stub): answer with the prompt itself, as the Task 489 failure did.
       if [[ -e ${0:A:h}/echo-mode ]]; then
         print -r -- '{"type":"system","subtype":"init","plugins":[]}'
-        /Users/luoxiao/miniconda3/bin/python3.13 -I -c 'import json, sys; print(json.dumps({"type": "result", "is_error": False, "result": sys.argv[1], "modelUsage": {}}))' "$in"
+        $HOME/miniconda3/bin/python3.13 -I -c 'import json, sys; print(json.dumps({"type": "result", "is_error": False, "result": sys.argv[1], "modelUsage": {}}))' "$in"
         exit 0
       fi
       print -r -- '{"type":"system","subtype":"init","plugins":[]}'
@@ -243,7 +243,7 @@ check "Vc with the stub claude does not pass (no real plugin load) and asks for 
 touch $RW/Vc.ok; print "NOT REHEARSED: Vc's real claude -p (real Claude Code); marker made by hand."
 
 head1 "S quiet host (Correction 1): running suite from argv tokens only; pytest-of-* leftovers listed, not busy"
-PT=/private/var/folders/xx/T/pytest-of-luoxiao
+PT=/private/var/folders/xx/T/pytest-of-user
 LEFT1="51001 1 2-22:01:10 $PT/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer $PT/pytest-968/installed-environment0/project/.graphtraj/core/runner/sessions/1-a@b 0011aabb 4242"
 LEFT2="51006 1 2-22:03:00 $PT/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker $PT/pytest-1794/test_x0/project/.graphtraj/core/runner/sessions/1-a@b/resume.yml"
 BUSY1="7272 1 01:00 /x/venv/bin/python -m pytest -q tests/test_x.py"
@@ -324,7 +324,7 @@ rm -rf $RW/S-shards
 
 head1 "S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals"
 print 3 > $W/S-basetemp-before-6115c724
-PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-luoxiao}
+PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-user}
 print -l "test run id: abcdef0123456789 (shard n carries PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-<n>)" "== DONE 12:00:00" > $RW/S-suite.txt
 print -l -- $HOSTLINE $TIMERLINE "8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h" \
   "8282 1 1:00 $FB/svenv-6115c724/bin/python fake_runtime.py" "8383 1 1:00 sleep 99 PWD=$PR/pytest-1/old" > $F/ps.txt

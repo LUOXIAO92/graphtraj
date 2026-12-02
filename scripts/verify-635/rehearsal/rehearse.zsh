@@ -8,8 +8,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/635-graftling-windows-process-tree
 # graftling dev with W2 (634) and W6 (638) integrated; the candidate merges it (635 correction 2).
 BASE=d5fb80c7cf5d85a19971c434e7f247568ad22bef

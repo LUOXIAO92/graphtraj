@@ -5,8 +5,8 @@
 =================================== FAILURES ===================================
 _______ test_cross_repository_sub_issues_link_once_and_mark_the_summary ________
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_sub_issu0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_sub_issu0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_sub_issu0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_sub_issu0/remote.json')
 
     def test_cross_repository_sub_issues_link_once_and_mark_the_summary(
         project: Path, remote: Path,
@@ -27,8 +27,8 @@ E         Use -v to get more diff
 /private/tmp/claude-501/old547/tests/test_github_backup.py:515: AssertionError
 _________ test_cross_repository_child_is_moved_in_both_directions_once _________
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_child_is0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_child_is0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_child_is0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_child_is0/remote.json')
 
     def test_cross_repository_child_is_moved_in_both_directions_once(
         project: Path, remote: Path,
@@ -55,8 +55,8 @@ E         Use -v to get more diff
 /private/tmp/claude-501/old547/tests/test_github_backup.py:558: AssertionError
 ________ test_cross_repository_parent_is_detached_on_its_own_repository ________
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_parent_i0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_cross_repository_parent_i0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_parent_i0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_cross_repository_parent_i0/remote.json')
 
     def test_cross_repository_parent_is_detached_on_its_own_repository(
         project: Path, remote: Path,
@@ -75,8 +75,8 @@ E         Use -v to get more diff
 /private/tmp/claude-501/old547/tests/test_github_backup.py:591: AssertionError
 __ test_same_number_in_another_repository_is_not_mistaken_for_a_mapped_parent __
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_same_number_in_another_re0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_same_number_in_another_re0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_same_number_in_another_re0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_same_number_in_another_re0/remote.json')
 
     def test_same_number_in_another_repository_is_not_mistaken_for_a_mapped_parent(
         project: Path, remote: Path,
@@ -101,8 +101,8 @@ E         Use -v to get more diff
 /private/tmp/claude-501/old547/tests/test_github_backup.py:621: AssertionError
 _ test_task_without_parent_under_an_external_issue_of_another_repository_is_only_reported _
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_task_without_parent_under0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_task_without_parent_under0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_task_without_parent_under0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_task_without_parent_under0/remote.json')
 
     def test_task_without_parent_under_an_external_issue_of_another_repository_is_only_reported(
         project: Path, remote: Path,
@@ -130,8 +130,8 @@ E         Use -v to get more diff
 /private/tmp/claude-501/old547/tests/test_github_backup.py:647: AssertionError
 _ test_parent_on_another_host_stays_pending_and_an_ambiguous_parent_writes_nothing _
 
-project = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_parent_on_another_host_st0/target-project')
-remote = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-170/test_parent_on_another_host_st0/remote.json')
+project = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_parent_on_another_host_st0/target-project')
+remote = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-170/test_parent_on_another_host_st0/remote.json')
 
     def test_parent_on_another_host_stays_pending_and_an_ambiguous_parent_writes_nothing(
         project: Path, remote: Path,

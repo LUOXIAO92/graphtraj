@@ -3,7 +3,7 @@
 # Task 466 real-host check: a real Claude member reads another Task member's Session through the agents tool
 # (feature session_read): a default read, one page back with a negative slice and one keyword search, each within
 # Claude Code's tool output limit, with no credential value.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/466-session-read-in-agents/scripts/verify-466/steps.zsh <00|00u|01|01c|02|02c|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/466-session-read-in-agents/scripts/verify-466/steps.zsh <00|00u|01|01c|02|02c|03>
 # 00  Main. preflight: claude --version, scratch venv from COMMIT, the fix line, isolated project (own git, own
 #     .graphtraj, Claude settings without the Harness instruction files), probe Tasks, one-line host answer.
 # 00u USER, only if 01 or 02 reports a folder-trust or login refusal.
@@ -16,7 +16,7 @@
 # dotfiles, ~/.claude, ~/.codex or the Claude install. No key value is read or printed. No step signals a process
 # it did not start.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/466-session-read-in-agents
 SD=${0:A:h}
 THIS=${0:A}
@@ -24,7 +24,7 @@ COMMIT=${VERIFY466_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY466_BASE:-$H/tmp/466}
 OUT=${VERIFY466_OUT:-$H/.graphtraj/core/state/tasks/466-session-read-in-agents/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 EXPECT_CLAUDE=2.1.325
 SRC=$BASE/src
@@ -37,7 +37,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next ($1 pastes): $2"; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 claude_version() {
   local C=${$(command -v claude):-none} V=$(claude --version 2>&1 | head -1)
   print -r -- "claude --version: $V ($C) | expected $EXPECT_CLAUDE: $([[ $V == $EXPECT_CLAUDE* ]] && print yes || print NO)"

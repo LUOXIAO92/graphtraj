@@ -63,7 +63,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 75cb93b2d6515f95e949a01eaf63a15944722e44
 PASS: the 6 W5 tests of new-tests.txt are defined at 25b0ca9138a560dee6f126b38d9bcb4e7989392b (tests/test_process_listing_637.py, tests/test_codex_child_interpreter_shutdown_473.py)
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/637-graftling-windows-process-listing/scripts/verify-637/steps.zsh 00
 VERDICT 637 P: STOP
 [exit 1]
 --- after P: remote absent

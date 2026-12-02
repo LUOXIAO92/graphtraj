@@ -2,10 +2,10 @@
 
 Main runs every step except 00u. Each Main command returns within 10 minutes or starts
 its work in the background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/451-owner-exited-child-parent-notice/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/451-owner-exited-child-parent-notice/realhost/`
 (`…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/451-owner-exited-child-parent-notice/scripts/verify-451/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/451-owner-exited-child-parent-notice/scripts/verify-451/steps.zsh`.
 
 The base is `~/graphtraj-verify-451`, a new path. `~/graphtraj-verify-449` is not touched.
 

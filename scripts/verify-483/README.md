@@ -1,8 +1,8 @@
 # 483: 373 and 401 with Codex as Main (recheck of 444's unobserved items)
 
-`S` = `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/483-codex-main-373-401-recheck/scripts/verify-483/steps.zsh`.
-Evidence `OUT`: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/483-codex-main-373-401-recheck/realhost/`.
-Fresh isolated project `$P` = `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/483/project` (own git repo; never
+`S` = `zsh <Harness>/.graphtraj/core/worktrees/483-codex-main-373-401-recheck/scripts/verify-483/steps.zsh`.
+Evidence `OUT`: `<Harness>/.graphtraj/core/state/tasks/483-codex-main-373-401-recheck/realhost/`.
+Fresh isolated project `$P` = `<Harness>/tmp/483/project` (own git repo; never
 `tmp/444`, whose probe Task was budget-stopped). Production `.venv-runtime` first on PATH; Codex model `gpt-6-luna`.
 Trimmed from `scripts/verify-444` (Codex-Main checks only). The probe Task 1 is new: budget total 120 min,
 planned_sessions asker 3 / advisor 3.

@@ -8,8 +8,8 @@ emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
 WT=$(git -C $HERE rev-parse --show-toplevel)
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/636-graftling-windows-named-pipe
 BASE=7609e52089e638c963cc54c28438c99ea3964f99
 # Phase A, already on the remote (Main's P, run 45639337602): the fast-forward start.

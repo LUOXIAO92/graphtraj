@@ -58,12 +58,12 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since eb5ad8e5b080f2cc0c826f8d0fe7c54882d96866
 PASS: the 11 W10 tests of new-tests.txt are defined at f759fd6c1611ab4fe812de0eac1663d0551b6352 (tests/test_pi_windows_648.py, tests/test_approval_layers.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the list's W10 (648) entries are as 648 committed them: none
 PASS: none of the 11 W10 tests is listed; other Tasks' entries (1 in all) are judged as the list stands now
   (judged as it stands now: 64593bbeaaa3 sha256 prefix; Tasks 647 and 649 edit their own lines)
 PASS: /tmp/claude-501/rh648/matched/graftling local agent/648-graftling-windows-pi = bundle head
 PASS: graftling /tmp/claude-501/rh648/matched/gremote.git already has agent/648-graftling-windows-pi at the bundle head
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
 VERDICT 648 00: PASS (P ready: yes; remote branch equal; candidate graftling f759fd6c1611ab4fe812de0eac1663d0551b6352)
 [exit 0]

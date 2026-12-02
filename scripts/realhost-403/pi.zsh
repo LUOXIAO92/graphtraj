@@ -3,7 +3,7 @@
 # Task 403 real-host check, Pi step: one permission-request notice on a Pi host.
 #
 # Started by run.zsh in this directory, in a plain macOS Terminal outside any sandbox. Alone:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403/pi.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay/scripts/realhost-403/pi.zsh
 # `pi.zsh preflight` only answers run.zsh's one-line question.
 #
 # Steps:
@@ -27,13 +27,13 @@
 # file and the public agents results in it, never agents' internal records.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/403-host-notice-holding-and-relay
+PY=$HOME/miniconda3/bin/python3.13
 PI_MODEL=deepseek/deepseek-flash
 CHILD_MODEL=claude-sonnet-5-5
 path=(/opt/homebrew/bin $HOME/.local/bin $path)
 # Outside $TMPDIR and /tmp, so a child's sandbox treats it as outside (385).
-RUN=${AGENTS_403_RUN:-/Users/luoxiao/agents-403-realhost/pi-$(date +%Y%m%dT%H%M%S)}
+RUN=${AGENTS_403_RUN:-$HOME/agents-403-realhost/pi-$(date +%Y%m%dT%H%M%S)}
 P=$RUN/pi
 WORK=$P/project
 EVIDENCE=$P/evidence
@@ -110,7 +110,7 @@ $PY -m venv --system-site-packages $VENV
 $VENV/bin/pip install -q --no-index --no-deps --no-build-isolation -e $WT/src/agent_swarm 2>&1 | grep -v 'WARNING: The directory' || true
 if ! $VENV/bin/python -c 'import websockets' 2>/dev/null; then
   # One fixed source, read only: the Harness's persistent runtime venv (websockets 16.1.1 when written).
-  SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+  SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
   DIST=($SRC/websockets-*.dist-info(N/))
   [[ -d $SRC/websockets && ${#DIST} -eq 1 ]] \
     || fail "websockets is missing; install it into the venv yourself: $VENV/bin/pip install websockets==16.1.1"

@@ -27,10 +27,10 @@ import yaml
 TASK_ID = '1'
 NAME = 'pi-report-probe'
 PI = {  # production roles.yml pi_dsh_trial.team_leader pi values (as verify-444 E1/E2)
-    'sandbox_python': '/Users/luoxiao/agents-pi-sandbox/venv/bin/python',
-    'sandbox_path': '/Users/luoxiao/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
-                    '/Users/luoxiao/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin',
-    'agent_dir': '/Users/luoxiao/.pi/agent',
+    'sandbox_python': '<HOME>/agents-pi-sandbox/venv/bin/python',
+    'sandbox_path': '<HOME>/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
+                    '<HOME>/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin',
+    'agent_dir': '<HOME>/.pi/agent',
 }
 REPORT = '.state/teams/1/rounds/1/pi-member.md'
 EXTRA = '.state/teams/1/rounds/1/pi-member-extra.md'

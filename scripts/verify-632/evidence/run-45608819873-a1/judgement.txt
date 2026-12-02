@@ -68,5 +68,5 @@ collected in JUnit: 947 | passed 476 | failed 196 | errors 0 | skipped 275
     origins of the unexpected failures: 
 --- unexpected passes (listed as failing, passed): 0
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/evidence/run-45608819873-a1/observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/evidence/run-45608819873-a1/observed-expected.txt
 JUDGE PASS 947 tests: 476 passed, 196 failed as listed, 0 hangs as listed, 234 POSIX-only skips, 41 environment skips

@@ -8,7 +8,7 @@
 # Every step: no native dialog (headless hosts; requests are answered by the probe Main through the tasks tool),
 # returns within 10 minutes or starts its host in the background, signals only processes it started.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 BASE=${VERIFY444_BASE:-$H/tmp/444}
@@ -25,7 +25,7 @@ path=($RT/bin /opt/homebrew/bin $HOME/.local/bin $path)
 # Use the host's pnpm when Node can spawn it (the user installed pnpm, 2026-11-15); the shim is only the fallback.
 PNPM_USED=host
 if ! PATH=${(j.:.)path} node -e 'process.exit(require("child_process").spawnSync("pnpm",["--version"]).error ? 1 : 0)' 2>/dev/null; then
-  PNPM_SHIM=/Users/luoxiao/agents-394/pnpm-shim
+  PNPM_SHIM=$HOME/agents-394/pnpm-shim
   if [[ ! -x $PNPM_SHIM/pnpm && -f /opt/homebrew/lib/node_modules/pnpm/bin/pnpm.mjs ]]; then
     PNPM_SHIM=$BASE/pnpm-shim
     [[ -x $PNPM_SHIM/pnpm ]] || { mkdir -p $PNPM_SHIM && printf '#!/bin/sh\nexec /opt/homebrew/bin/node /opt/homebrew/lib/node_modules/pnpm/bin/pnpm.mjs "$@"\n' > $PNPM_SHIM/pnpm && chmod +x $PNPM_SHIM/pnpm; }
@@ -39,7 +39,7 @@ claude_bin() { [[ -n ${VERIFY444_CLAUDE:-} ]] && { print -r -- $VERIFY444_CLAUDE
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # Hosts run without this shell's GraphTraj Session variables (Main's own would leak in). DEEPSEEK_API_KEY is
 # passed through by name only for Pi and DSH, which need it; its value is never printed.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 probe() { (cd $P && clean $PY -I $SD/probe.py "$@") | redact; return ${pipestatus[1]}; }
 # Wait (<= 9 min) for a background host started by this script; never a standalone sleep.

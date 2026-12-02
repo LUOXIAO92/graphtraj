@@ -1,12 +1,12 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 96-child-env. Run in a plain macOS Terminal, outside any sandbox, after step 43:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/96-child-env.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/96-child-env.zsh
 # 433's items 1 to 6 and 439's item 1: which credential NAMES real shells and children see. Names only, ever:
 # every command pipes `env` and `ps -E` through `cut -d= -f1` before printing. Only fake markers are set.
 # The user's dotfiles and Runtime configuration are not changed: the dotfile markers come from a scratch
 # ZDOTDIR, so HOME and every login stay as they are.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 96-child-env 10 none 'no child on any Runtime sees a credential name but its own key; the Codex host keeps FAKE439_TOKEN and its child does not; what each shell reloads from dotfiles is named'
 prepare_checks
 

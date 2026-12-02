@@ -16,7 +16,7 @@
 # did not start. pytest temp: ${TMPDIR:-/tmp}, refused if inside the Harness. Outputs: $OUT/<step>.txt via tee.
 set -u
 setopt no_bg_nice   # F's background suite keeps normal priority (and a sandbox refuses nice)
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -39,7 +39,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 # No GraphTraj/Graftling Session variables of Main leak in.
 # VERIFY521_HOME (rehearsal only) is a scratch HOME whose catalog names the same connection; the real steps use HOME.
-clean() { env -i HOME=${VERIFY521_HOME:-$HOME} USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$TMPB \
+clean() { env -i HOME=${VERIFY521_HOME:-$HOME} USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$TMPB \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 x521() { local command=$1; shift; (cd $P && clean $PY -I $SD/x521.py $command $P "$@"); }
 base_python() { print -r -- "$($RT/bin/python -I -c 'import sys; print(sys.base_prefix)')/bin/python3"; }

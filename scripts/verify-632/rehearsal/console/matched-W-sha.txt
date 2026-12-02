@@ -89,7 +89,7 @@ collected in JUnit: 947 | passed 694 | failed 2 | errors 0 | skipped 251
 --- listed failures that were skipped or not collected: 0
 observed list written: /tmp/claude-501/rh632/matched/evidence/run-51000000000-a1/observed-expected.txt
 evidence: /tmp/claude-501/rh632/matched/evidence/run-51000000000-a1
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 632 W: PASS (run 51000000000 attempt 1 on defad1db083e911900cbea1cb0ef165e6a66d322; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 947 tests: 694 passed, 2 failed as listed, 0 hangs as listed, 230 POSIX-only skips, 21 environment skips; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

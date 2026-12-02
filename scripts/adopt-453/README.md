@@ -7,8 +7,8 @@ a backup with rollback (R), and no member running at install time. The versions 
 not change (graphtraj 0.1.0, graftling 0.5.0 in both pyproject files), so versions
 prove nothing. Every install claim comes from `proddiff.py`.
 
-Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/453-production-adoption-449-450/scripts/adopt-453/steps.zsh`
-Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/453-production-adoption-449-450/adoption/raw/`
+Script: `S=<Harness>/.graphtraj/core/worktrees/453-production-adoption-449-450/scripts/adopt-453/steps.zsh`
+Raw output: `<Harness>/.graphtraj/core/state/tasks/453-production-adoption-449-450/adoption/raw/`
 Base: `~/graphtraj-adoption-453` (backup at `backup/`). The 393, 417 and 448 bases are never touched.
 
 ## Changes from adopt-448
@@ -95,7 +95,7 @@ real values. The Main Session id is detected in 00 and saved to
 | Vu | **USER**, only if Vc says `loaded: NO` | `cd ~/graphtraj-adoption-453/vproject && claude`, then 'Yes, proceed', then `/exit` | folder trust | Main reruns Vc |
 | — | **USER** | `/exit` in Claude Main | none | |
 | I | **USER** | `zsh $S I` (Enter to confirm) | none | waits while BLOCKING processes run, never kills; then `-rw-------` ×3, `Successfully installed`, `PASS n FAIL 0`, `450 member_processes`, `SAME-AS-VALIDATED`, `449 installed host_context.mjs names body.execution`; install-window BLOCKING list (information). On failure it prints R |
-| — | **USER** | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | at most one plugin/hooks trust (host_context.mjs changed): trust | |
+| — | **USER** | `cd <Harness> && claude --continue` | at most one plugin/hooks trust (host_context.mjs changed): trust | |
 | M | Main | `zsh $S M`, then paste its prompts | none | criterion 4: no notice seen before the install appears again (451/452 ends during the exit may arrive once) |
 | Mps | Main | `zsh $S Mps` | none | host uses `.venv-runtime`; `parent is claude --continue or --resume <id>: yes`; `outcome=ok` |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` |

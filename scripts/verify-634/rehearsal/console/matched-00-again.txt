@@ -38,10 +38,10 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml
 PASS: .github/workflows/windows.yml differs from bc4298b611afce70dd876c5fe79f764c9f966d8a only in on.push.branches, which adds agent/634-graftling-windows-durable-writes
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W2 (634) entries left in the list: 0
 PASS: /tmp/claude-501/rh634/matched/graftling local agent/634-graftling-windows-durable-writes = bundle head
 PASS: graftling /tmp/claude-501/rh634/matched/gremote.git already has agent/634-graftling-windows-durable-writes at the bundle head
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
 VERDICT 634 00: PASS (P ready: yes; remote branch equal; candidate graftling 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced)
 [exit 0]

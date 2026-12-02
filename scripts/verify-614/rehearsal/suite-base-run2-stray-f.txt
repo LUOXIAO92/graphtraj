@@ -6,7 +6,7 @@ REHEARSAL: ps cannot list processes here; other-run check skipped (VERIFY614_NO_
 reusing /tmp/claude-501/614/T/sbvenv-78f4c207
 base: pytest in /tmp/claude-501/614/T/graphtraj-base | temp /private/tmp/claude-501/verify-614-sb-base-20261125T025609
 base: pytest exit=1, 1 failed in 0.16s (/tmp/claude-501/614/T/suite-base-20261125T025609/base.txt)
-candidate: pytest in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/614-graphtraj-subagents-models-discovery | temp /private/tmp/claude-501/verify-614-sb-candidate-20261125T025610
+candidate: pytest in <Harness>/.graphtraj/core/worktrees/614-graphtraj-subagents-models-discovery | temp /private/tmp/claude-501/verify-614-sb-candidate-20261125T025610
 f=tests/test_agents_discovery_intents.py
 candidate: pytest exit=1, 1 failed, 1 passed in 0.23s (/tmp/claude-501/614/T/suite-base-20261125T025609/candidate.txt)
 base not run, candidate passed: tests/test_role_models_614.py::test_models_groups_the_roles_create_can_select_by_provider   [base not run | candidate passed]

@@ -17,7 +17,7 @@
 # Every pytest uses TMPDIR=${TMPDIR:-/tmp} (refused if inside the Harness). No step signals a process it did not start.
 set -u
 setopt no_bg_nice   # the background load runs at normal priority
-H=${VERIFY498_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY498_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 SD=${0:A:h}
 THIS=${VERIFY498_THIS:-${0:A}}
 SRC=${SD:h:h}
@@ -40,7 +40,7 @@ mkdir -p $OUT $BASE
 TMPB=${TMPDIR:-/tmp}
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8} "$@"; }
 base_python() { print -r -- "$($RT/bin/python -I -c 'import sys; print(sys.base_prefix)')/bin/python3"; }
 ncpus() { sysctl -n hw.ncpu 2>/dev/null || print 8; }
 load() { print -r -- "$(date +%T) loadavg $(sysctl -n vm.loadavg 2>/dev/null || uptime)"; }

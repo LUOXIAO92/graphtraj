@@ -3,7 +3,7 @@
 REHEARSAL PASS: zsh -n rehearse.zsh
 REHEARSAL PASS: zsh -n steps.zsh
 REHEARSAL PASS: base /private/tmp/claude-501/adopt560-rehearsal/project/tmp/560 absent before 00
-Worktree HEAD b60b282969e35d5be07f2f962c14b46defdd1d0c | candidate 8949caff74156d14625f45d7d6b762a04cef87eb | graftling repository read only: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (dev ef7c37db15f4e6318fd5b6bf5bd79321b876eac5, main ef7c37db15f4e6318fd5b6bf5bd79321b876eac5)
+Worktree HEAD b60b282969e35d5be07f2f962c14b46defdd1d0c | candidate 8949caff74156d14625f45d7d6b762a04cef87eb | graftling repository read only: <Harness>/graftling (dev ef7c37db15f4e6318fd5b6bf5bd79321b876eac5, main ef7c37db15f4e6318fd5b6bf5bd79321b876eac5)
 
 ======== setup: scratch graftling clone (dev = 9f962bcff91c37fc2aef177b4ab1457f3de5680b, main = v0.6.2), scratch GraphTraj clone (dev = 3b9c2af7, without the candidate)
 scratch graftling: dev 9f962bcff91c37fc2aef177b4ab1457f3de5680b main 4a002129f8b97f32980afd59e5a1a64c428fe684 v0.6.3 absent
@@ -146,7 +146,7 @@ G record: /private/tmp/claude-501/adopt560-rehearsal/project/.graphtraj/core/sta
 pytest temp root: /private/tmp/claude-501/adopt-560-G-20261122T211612 (TMPDIR, outside the Harness)
 candidate: b60b282969e35d5be07f2f962c14b46defdd1d0c | graftling wheel from git archive ef7c37db15f4e6318fd5b6bf5bd79321b876eac5 (v0.6.3, /private/tmp/claude-501/adopt560-rehearsal/project/.graphtraj/core/state/tasks/560-graftling-0-6-3-release-and-production-adoption/adoption/wheels-8949caff/graftling-0.6.3-py3-none-any.whl)
 python: /private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/bin/python
-test interpreter dependencies: click 8.5.0 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/click/__init__.py) | PyYAML 6.0.3 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/yaml/__init__.py) | websockets 16.1.1 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/websockets/__init__.py) | pytest 9.1.1 (/Users/luoxiao/miniconda3/lib/python3.13/site-packages/pytest/__init__.py)
+test interpreter dependencies: click 8.5.0 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/click/__init__.py) | PyYAML 6.0.3 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/yaml/__init__.py) | websockets 16.1.1 (/private/tmp/claude-501/adopt560-rehearsal/project/tmp/560/gvenv-8949caff/lib/python3.13/site-packages/websockets/__init__.py) | pytest 9.1.1 (<HOME>/miniconda3/lib/python3.13/site-packages/pytest/__init__.py)
 REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners or test_graphtraj_uses_only_published_agents_names or test_every_public_name_is_listed_in_the_contract
 REHEARSAL PASS: G started: pytest temp under TMPDIR, dependencies recorded (click 8.5.0)
 3 passed, 3700 deselected
@@ -469,7 +469,7 @@ REHEARSAL PASS: R: the old code reads the restored state (task graph loads)
 REHEARSAL PASS: 532's backup under tmp/532 unchanged
 REHEARSAL PASS: real <Harness>/graftling untouched by the rehearsal (every branch and tag as at the start)
 
-======== information (not a rehearsal check): GR's verdict on the committed record /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/560-graftling-0-6-3-release-and-production-adoption/scripts/adopt-560/G-record
+======== information (not a rehearsal check): GR's verdict on the committed record <Harness>/.graphtraj/core/worktrees/560-graftling-0-6-3-release-and-production-adoption/scripts/adopt-560/G-record
 candidate: 8949caff74156d14625f45d7d6b762a04cef87eb | git diff 8949caff 8949caff -- src tests plugins pyproject.toml: empty | same product: yes
 graftling commit of the wheel: ef7c37db15f4e6318fd5b6bf5bd79321b876eac5 | = v0.6.3 (ef7c37db15f4e6318fd5b6bf5bd79321b876eac5): yes
 totals: 8 failed, 3637 passed, 58 skipped | exit: 1

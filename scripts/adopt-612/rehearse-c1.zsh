@@ -22,7 +22,7 @@ WT=$(git -C $SD rev-parse --show-toplevel)
 REALH=${WT:h:h:h:h}
 REALS=$REALH/.venv-runtime/lib/python3.13/site-packages
 REALSTATE=$REALH/.graphtraj/core/state
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 OUTD=$SD/rehearsal
 SB=${${TMPDIR:-/tmp}:A}/r612c1
 FH=$SB/project; FRT=$FH/.venv-runtime; FST=$FH/.graphtraj/core/state/tasks

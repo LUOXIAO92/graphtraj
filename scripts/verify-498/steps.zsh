@@ -15,7 +15,7 @@
 #    tmp/498/R1 (~3 min); R1 is the loaded repetition of the 459/495/496/498 files (<= 14 min); S/SR/CHECK the full
 #    suite vs dev as in 496. Expected dialog: none in each.
 set -u
-H=${VERIFY498_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY498_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}

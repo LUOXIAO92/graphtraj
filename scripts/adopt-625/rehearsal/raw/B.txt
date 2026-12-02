@@ -1,5 +1,5 @@
 product guard: HEAD 2c863655d346b404c31115db2d9a0c3143afd678 | git diff 4ef36426 HEAD -- src desktop/src pyproject.toml manuals skills plugins: empty | changes since GraphTraj dev 4b71012c outside scripts/adopt-625/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 4ef36426: "graftling>=0.10.0,<0.11",
-CHECK 625 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 625 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 
 ### graftling: git archive v0.10.2 (57bca73657d3135a4504904fcc3f1898c2419766) -> /private/tmp/claude-501/r625/scr/gsrc
   src/graftling/__init__.py: __version__ = "0.10.2"

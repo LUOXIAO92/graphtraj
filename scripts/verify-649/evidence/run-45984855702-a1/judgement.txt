@@ -67,5 +67,5 @@ collected in JUnit: 1033 | passed 769 | failed 1 | errors 0 | skipped 263
     origins of the unexpected failures: 
 --- unexpected passes (listed as failing, passed): 0
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/evidence/live/run-45984855702-a1/observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/evidence/live/run-45984855702-a1/observed-expected.txt
 JUDGE PASS 1033 tests: 769 passed, 1 failed as listed, 0 hangs as listed, 222 POSIX-only skips, 41 environment skips

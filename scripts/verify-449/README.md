@@ -2,8 +2,8 @@
 
 Main runs every step except 00u. Each Main command returns within 10 minutes or starts
 its work in the background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/449-agent-identity-in-status-notice-swarm/realhost/`.
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/449-agent-identity-in-status-notice-swarm/scripts/verify-449/steps.zsh`.
+`<Harness>/.graphtraj/core/state/tasks/449-agent-identity-in-status-notice-swarm/realhost/`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/449-agent-identity-in-status-notice-swarm/scripts/verify-449/steps.zsh`.
 
 | Step | Who | Command | Success |
 |---|---|---|---|

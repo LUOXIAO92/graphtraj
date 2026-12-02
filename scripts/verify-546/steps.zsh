@@ -51,7 +51,7 @@ say() { print -r -- "
 ### $*"; }
 next() { print -r -- "
 ==> next (paste as is): $*"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 copy_deps() {
   local D=$($1/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')

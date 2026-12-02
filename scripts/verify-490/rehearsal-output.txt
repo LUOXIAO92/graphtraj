@@ -5,8 +5,8 @@
 ## 00 (second run; the first run did git init, graphtraj setup and registered Tasks 1/2 ready, roles OK)
 
 ### [00] preflight via /bin/zsh. Dialog: none. Waits: claude <= 120 s.
-ZSH_VERSION=5.9; candidate be9774752ca40ebfa0508b449f91498f678cd30c (uncommitted paths in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/490-budget-idle-timer-reaps-worker: 0); BASE=/tmp/claude-501/b490
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+ZSH_VERSION=5.9; candidate be9774752ca40ebfa0508b449f91498f678cd30c (uncommitted paths in <Harness>/.graphtraj/core/worktrees/490-budget-idle-timer-reaps-worker: 0); BASE=/tmp/claude-501/b490
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 
 ### candidate venv /tmp/claude-501/b490/venv: commit archived to /tmp/claude-501/b490/candidate and installed editable from there
 venv already holds be9774752ca40ebfa0508b449f91498f678cd30c: install skipped (rerun)
@@ -27,7 +27,7 @@ claude answer: OK | CLAUDE-OK claude-opus-5-5 (stub) (logged in)
 ### timers of this project before A (expected 0)
 budget timers of /tmp/claude-501/b490/project: 0
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/490-budget-idle-timer-reaps-worker/scripts/verify-490/steps.zsh A 2>&1 | tee /tmp/claude-501/o490/A.txt
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/490-budget-idle-timer-reaps-worker/scripts/verify-490/steps.zsh A 2>&1 | tee /tmp/claude-501/o490/A.txt
 
 ## A (stub host: launch refused, step stops)
 
@@ -47,7 +47,7 @@ Claude Code 2.1.299 or later is required.
 ## SUITE with VERIFY490_FAILURES (fake failure id that passes on dev -> NEW; dev clone 1524730b built then reused)
 
 ### [SUITE] full suite of candidate be9774752ca40ebfa0508b449f91498f678cd30c from a fresh clone, 6 shards (scripts/run_test_shards.py), failing files once on dev 1524730b (verify-487 devcheck); then timers left by the suite. Dialog: none. Limits: suite 1500 s, dev recheck 600 s.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 REHEARSAL: suite not run; failures from /tmp/claude-501/fake-failures.txt
 == shards exit 1 at 18:42:26; output /tmp/claude-501/o490/SUITE-suite.txt, shard logs /tmp/claude-501/o490/SUITE-shards/
 == failures (1):
@@ -365,7 +365,7 @@ STOP B: no Engineer Session of Task 8 appeared within 6 s. The Leader's last tur
 ## real run: two fast ids present on both sides; the candidate clone was missing (built), the dev clone and venv reused
 
 ### [CLASSIFY] SUITE's failing node ids ($TMPDIR/o490c/SUITE-shards/failures.txt), one pytest per side: candidate ($TMPDIR/b490/suite) first, then dev 1524730b ($TMPDIR/b490/dev); clones and venvs reused, only missing ones built. Dialog: none. Limits: 1500 s per side.
-pytest temp base: /private$TMPDIR | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private$TMPDIR | outside the Harness <Harness>: YES
 ids (2):
   tests/test_budget_notice_idle.py::test_timer_exits_after_cleanup_removes_the_session
   tests/test_budget_notice_idle.py::test_timer_delivers_nothing_while_the_task_is_stopped
@@ -392,7 +392,7 @@ CLASSIFY: NEW 0
 ## verdicts on fabricated pytest -rA outputs (script sourced, ensure_clone and run_ids replaced; driver $TMPDIR/r6-verdict.zsh). An id that a side did not run (absent, e.g. an alarm or an id missing on dev, which aborts that pytest) is UNCLASSIFIED, not NEW.
 
 ### [CLASSIFY] SUITE's failing node ids ($TMPDIR/o490v/SUITE-shards/failures.txt), one pytest per side: candidate ($TMPDIR/b490/suite) first, then dev 1524730b ($TMPDIR/b490/dev); clones and venvs reused, only missing ones built. Dialog: none. Limits: 1500 s per side.
-pytest temp base: /private$TMPDIR | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private$TMPDIR | outside the Harness <Harness>: YES
 ids (4):
   t.py::new_one
   t.py::both[x]

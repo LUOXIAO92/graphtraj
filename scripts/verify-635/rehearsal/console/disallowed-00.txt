@@ -72,11 +72,11 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since d5fb80c7cf5d85a19971c434e7f247568ad22bef
 PASS: the 17 W3 tests of new-tests.txt are defined at 6ddd02c81e4eacb433a958e96f801b81f2445c43 (tests/test_process_tree_635.py, tests/test_agent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt parses: 44 expected Windows failures and 0 expected hangs (W4 (636) 42, W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-632/windows-expected.txt parses: 44 expected Windows failures and 0 expected hangs (W4 (636) 42, W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
 expected list: 7 W3 (635) entries at the base: 1 to delete, 6 moved to Main's owners (W4 (636) 5, W5 (637) 1)
 PASS: the W3 (635) lines are deleted or moved to Main's owners as tabled; no W3 (635) line remains; every other line is byte-identical and in order
 PASS: /tmp/claude-501/rh635/disallowed/graftling has no local agent/635-graftling-windows-process-tree (P creates it from the bundle)
 PASS: agent/635-graftling-windows-process-tree is absent on graftling /tmp/claude-501/rh635/disallowed/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
 VERDICT 635 00: PASS (P ready: no; remote branch absent; candidate graftling 6ddd02c81e4eacb433a958e96f801b81f2445c43)
 [exit 0]

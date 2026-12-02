@@ -64,6 +64,6 @@ FAIL: the expected list adds or changes a line: 'fail\ttests/test_claude_windows
 NOTE: judged against /tmp/claude-501/rh647/changed-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh647/changed-list/graftling has no local agent/647-graftling-windows-claude (P creates it from the bundle)
 PASS: agent/647-graftling-windows-claude is absent on graftling /tmp/claude-501/rh647/changed-list/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/steps.zsh 00
 VERDICT 647 00: PASS (P ready: no; remote branch absent; candidate graftling bbcea6d9d12b2ddf4d6e8259ccc75ee96d47269b)
 [exit 0]

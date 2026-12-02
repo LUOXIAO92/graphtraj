@@ -4,12 +4,12 @@ Main runs every step. 00u is the user's, only if a member step reports a folder-
 command returns within 10 minutes or starts its work in the background. Every step prints `claude --version`. No
 step signals a process it did not start, no step runs `rm` inside `zsh -c`, and no step leaves a process running
 except 03's suite, which stops itself after 25 minutes. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/466-session-read-in-agents/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/466-session-read-in-agents/realhost/`
 (= the Task's `.state/realhost/`, `…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/466-session-read-in-agents/scripts/verify-466/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/466-session-read-in-agents/scripts/verify-466/steps.zsh`.
 
-Base: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/466/` (`src`, `venv`, `project`,
+Base: `<Harness>/tmp/466/` (`src`, `venv`, `project`,
 `suite-venv`). Nothing is created in the user's home.
 
 | Step | Who | Command | Success | Native dialog |

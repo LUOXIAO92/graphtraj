@@ -9,7 +9,7 @@
 ## F (VERIFY521_COLLECT=1) from an empty BASE: clone + editable install, then the background run
 
 ### [F] full suite of bf92a9810333cbb96e9445b5b459160942606884 in the background, single process (no xdist). Dialog: none. Returns at once; the suite takes about 75 min.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 pytest temp: TMPDIR=/private/tmp/claude-501, --basetemp /private/tmp/claude-501/verify-521-F (outside the Harness)
 
 ### test checkout /tmp/claude-501/521-rehG.ySY4Xl/base/checkout-product and venv /tmp/claude-501/521-rehG.ySY4Xl/base/venv-product (about 1 min when new)
@@ -21,7 +21,7 @@ detached with: trap HUP (nohup refused here) and &!
 started 2026-11-18 23:32:17 JST pid 95884
 files: /tmp/claude-501/521-rehG.ySY4Xl/base/out-F/F-pytest.txt, F-junit.xml, F.pid, F.start, F.exit (written when pytest ends)
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
 rc=0
 ## R after the end
 
@@ -44,7 +44,7 @@ checkout still clean: 0 changed/untracked paths
 ## B on a synthetic F-failed.txt (2 real ids: the git-dependent wheel test, a test new in 521)
 
 ### [B] the F failures rerun on the baseline 81dde17ec099e8bb7d70f25eb2f320f61cc41ffb, single process. Dialog: none. Install about 1 min; then only those tests.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 pytest temp: TMPDIR=/private/tmp/claude-501, --basetemp /private/tmp/claude-501/verify-521-B (outside the Harness)
 
 ### baseline checkout /tmp/claude-501/521-rehG.ySY4Xl/base/checkout-baseline and venv /tmp/claude-501/521-rehG.ySY4Xl/base/venv-baseline: 81dde17ec099e8bb7d70f25eb2f320f61cc41ffb cloned and installed editable from there
@@ -67,7 +67,7 @@ rc=1
 ## F rerun (collect-only) over the existing F results; checkout and venv reused
 
 ### [F] full suite of bf92a9810333cbb96e9445b5b459160942606884 in the background, single process (no xdist). Dialog: none. Returns at once; the suite takes about 75 min.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 pytest temp: TMPDIR=/private/tmp/claude-501, --basetemp /private/tmp/claude-501/verify-521-F (outside the Harness)
 earlier F results moved to /tmp/claude-501/521-rehG.ySY4Xl/base/out-F/F-earlier-20261118T233250
 
@@ -81,7 +81,7 @@ detached with: trap HUP (nohup refused here) and &!
 started 2026-11-18 23:32:50 JST pid 96645
 files: /tmp/claude-501/521-rehG.ySY4Xl/base/out-F/F-pytest.txt, F-junit.xml, F.pid, F.start, F.exit (written when pytest ends)
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
 rc=0
 finished: exit code 0 (started 2026-11-18 23:32:50 JST; 0 min since)
 summary: 3646 tests collected in 0.62s

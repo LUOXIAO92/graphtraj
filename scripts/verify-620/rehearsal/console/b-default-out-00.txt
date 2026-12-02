@@ -13,5 +13,5 @@ PASS: HEAD scenario reads the peer's rollout (codex-home beside the scenario, FA
 PASS: .github/workflows/desktop-linux-adoption.yml push branches list agent/620-linux-adoption-codex-fixture
 PASS: no other desktop workflow lists agent/620-linux-adoption-codex-fixture
 PASS: agent/620-linux-adoption-codex-fixture is absent on <scratch>/default/remote.git (P creates it)
-STOP: cannot create or write /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/620
+STOP: cannot create or write <Harness>/tmp/620
 [exit 1]

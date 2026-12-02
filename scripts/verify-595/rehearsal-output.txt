@@ -4,24 +4,24 @@
 ## zsh steps.zsh pre; install; realhost (DRY)
 == [pre] Main. Read-only preflight plus one claude -p call. Dialog: none. LOGIN: the user's Claude login (claude -p). ~30 s.
 PASS: /tmp/claude-501/595/rh/root does not exist
-zsh 5.9 runs /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh
+zsh 5.9 runs <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh
 candidate HEAD fd107703b4131b3f42f06631a275b7d453bf0c1a (595: retry notice in the Worker stderr log; verify-595 check reports spawn-to-commit windo)
 PASS: base GraphTraj 10a4d3a0c477595b6917d56a10697cc45d7b657c resolvable (Merge commit 'dff1f4eb02a6d2d6b2868eff0ac8a4e8ad344f94' into dev)
-PASS: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c resolvable in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (v0.8.0)
+PASS: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c resolvable in <Harness>/graftling (v0.8.0)
 PASS: HEAD declares "graftling>=0.8.0,<0.9"
 PASS: no uncommitted change in src, tests, scripts
-PASS: TMPDIR=/tmp/claude-501 is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery
-PASS: click present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: yaml present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: websockets present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: /Users/luoxiao/miniconda3/bin/python3.13: Python 3.13.11
+PASS: TMPDIR=/tmp/claude-501 is outside the Harness <Harness>
+PASS: click present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: yaml present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: websockets present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: <HOME>/miniconda3/bin/python3.13: Python 3.13.11
 NOTE: ps cannot list processes here; check skipped (VERIFY595_NO_PS=1, rehearsal)
 PASS: no other pytest running
 user catalog Claude login connections: claude/anthropic/haiku-5_5 (claude-haiku-5-5), claude/anthropic/opus-5_5 (claude-opus-5-5)
 PASS: members will use Claude connection claude/anthropic/haiku-5_5
 REHEARSAL: claude checks skipped (VERIFY595_NO_CLAUDE=1)
 writes: one empty temp directory and its answer.txt under /tmp/claude-501 only. dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh install
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh install
 STEP-END pre rc=0
 == [install] Main. venv /tmp/claude-501/595/rh/t/venv-root-fd107703: wheels of GraphTraj fd107703b4131b3f42f06631a275b7d453bf0c1a and graftling 542a81df0c941f5b1a425d9807681b2a38daa87c, offline. Dialog: none. No login. ~1 min.
 temp root: /private/tmp/claude-501/verify-595-install-20261124T001151 (TMPDIR=/tmp/claude-501, outside the Harness)
@@ -31,7 +31,7 @@ PASS: installed runner_worker.py holds the 595 registration retry
 PASS: /tmp/claude-501/595/rh/t/venv-root-fd107703/bin/graphtraj
 PASS: /tmp/claude-501/595/rh/t/venv-root-fd107703/bin/agent-runner
 writes: /tmp/claude-501/595/rh/t/venv-root-fd107703, /tmp/claude-501/595/rh/t/venv-root-fd107703-src and /private/tmp/claude-501/verify-595-install-20261124T001151 only. dialog: none.
-next: ask the user to agree to the Claude login, then (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh realhost
+next: ask the user to agree to the Claude login, then (paste): zsh <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh realhost
 STEP-END install rc=0
 == [realhost] Main. ONE swarm call starting 3 real Claude Engineers of one Task in /tmp/claude-501/595/rh/root. Dialog: expected none. LOGIN: the user's Claude login. ~1-3 min.
 user catalog Claude login connections: claude/anthropic/haiku-5_5 (claude-haiku-5-5), claude/anthropic/opus-5_5 (claude-opus-5-5)
@@ -40,7 +40,7 @@ Proposed dev base: 6d6628a9cfea946e2caf82e26bcbbf19c074a56a
 Create dev from 6d6628a9cfea946e2caf82e26bcbbf19c074a56a? [y/N]: Created Integration Worktree on dev.
 GraphTraj project setup complete.
 runner directory: /private/tmp/claude-501/595/rh/root/.graphtraj/runner | inside the project: True
-/tmp/claude-501/595/rh/root is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: no Harness AGENTS.md/CLAUDE.md lies above it
+/tmp/claude-501/595/rh/root is outside the Harness <Harness>: no Harness AGENTS.md/CLAUDE.md lies above it
 roles file: /private/tmp/claude-501/595/rh/root/.graphtraj/roles.yml (probe_team.engineer: connection claude/anthropic/haiku-5_5)
 roles OK
 task 1 member-registration-probe: status ready (ready before the dispatch)
@@ -92,7 +92,7 @@ registration retries after a sibling commit (Worker stderr): none (no member rea
 verdict: PASS
 realhost: PASS (copy: /tmp/claude-501/595/rh/out/realhost-check.txt)
 writes: /tmp/claude-501/595/rh/out/realhost-check.txt only (ROOT is left as it is for inspection). dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh suite
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh suite
 STEP-END check rc=0
 
 ## VERIFY595_PYTEST_ARGS="-k 'test_concurrent_members_all_register and new'" zsh steps.zsh suite
@@ -100,14 +100,14 @@ STEP-END check rc=0
 load average: unavailable
 NOTE: ps cannot list processes here; check skipped (VERIFY595_NO_PS=1, rehearsal)
 temp root: /private/tmp/claude-501/verify-595-suite-20261124T001200 (TMPDIR=/tmp/claude-501, outside the Harness)
-/tmp/claude-501/595/rh/t/venv-suite-542a81df: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry (editable)
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/595/rh/t/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+/tmp/claude-501/595/rh/t/venv-suite-542a81df: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry (editable)
+graphtraj <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/595/rh/t/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 pytest temp root: /private/tmp/claude-501/verify-595-suite-20261124T001200 (TMPDIR, outside the Harness) | candidate GraphTraj fd107703b4131b3f42f06631a275b7d453bf0c1a | graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'test_concurrent_members_all_register and new'
 started in the background at 00:12:04; output: /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/suite.txt (ends with 'exit=N')
 writes: /tmp/claude-501/595/rh/t (venv, sources, /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204) and /private/tmp/claude-501/verify-595-suite-20261124T001200 only. dialog: none.
 progress (paste): tail -3 /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/suite.txt; ls -la /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/shards
-next (paste, after /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/suite.txt ends with exit=): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh SR
+next (paste, after /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/suite.txt ends with exit=): zsh <Harness>/.graphtraj/core/worktrees/595-member-registration-stale-snapshot-retry/scripts/verify-595/steps.zsh SR
 STEP-END suite rc=0
 --- suite.txt tail
 ABNORMAL /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/shards/shard-4.log: exit 5
@@ -118,7 +118,7 @@ exit=1
 
 ## zsh steps.zsh SR
 == [SR] read only: newest suite; FAILED/ERROR node ids classed against 516's current definition. Dialog: none.
-516 current definition (task.yml current_definition): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
 pytest temp root: /private/tmp/claude-501/verify-595-suite-20261124T001200 (TMPDIR, outside the Harness) | candidate GraphTraj fd107703b4131b3f42f06631a275b7d453bf0c1a | graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'test_concurrent_members_all_register and new'
 ABNORMAL /tmp/claude-501/595/rh/t/suite-fd107703-20261124T001204/shards/shard-2.log: exit 5

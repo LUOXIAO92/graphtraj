@@ -13,7 +13,7 @@ rc=4
 ## F (VERIFY521_TESTS='tests/test_wheel_installation.py tests/test_result_submission.py'; not collect-only)
 
 ### [F] full suite of bf92a9810333cbb96e9445b5b459160942606884 in the background, single process (no xdist). Dialog: none. Returns at once; the suite takes about 75 min.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 pytest temp: TMPDIR=/private/tmp/claude-501; --basetemp is new for every run (below)
 
 ### test checkout /tmp/claude-501/521-rehT.2ax0ki/base/checkout-product and venv /tmp/claude-501/521-rehT.2ax0ki/base/venv-product (about 1 min when new)
@@ -27,13 +27,13 @@ detached with: trap HUP (nohup refused here) and &!
 started 2026-11-19 00:37:53 JST pid 67573
 files: /tmp/claude-501/521-rehT.2ax0ki/base/out-F/F-pytest.txt, F-junit.xml, F.pid, F.start, F.exit (written when pytest ends)
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
 rc=0
 ## R at once
 running: pid 67573 (not visible to ps here; judged by a log change within 10 min), started 2026-11-19 00:37:53 JST, elapsed 0 min 1 s
 last log line: 
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
 
 ## R after the end
 
@@ -54,7 +54,7 @@ rc=0
 ## F rerun (VERIFY521_TESTS=tests/test_result_submission.py)
 
 ### [F] full suite of bf92a9810333cbb96e9445b5b459160942606884 in the background, single process (no xdist). Dialog: none. Returns at once; the suite takes about 75 min.
-pytest temp base: /private/tmp/claude-501 | outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: YES
+pytest temp base: /private/tmp/claude-501 | outside the Harness <Harness>: YES
 pytest temp: TMPDIR=/private/tmp/claude-501; --basetemp is new for every run (below)
 earlier F results moved to /tmp/claude-501/521-rehT.2ax0ki/base/out-F/F-earlier-20261119T003832
 
@@ -70,7 +70,7 @@ detached with: trap HUP (nohup refused here) and &!
 started 2026-11-19 00:38:33 JST pid 68362
 files: /tmp/claude-501/521-rehT.2ax0ki/base/out-F/F-pytest.txt, F-junit.xml, F.pid, F.start, F.exit (written when pytest ends)
 
-==> next (Main pastes): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
+==> next (Main pastes): zsh <Harness>/.graphtraj/core/worktrees/521-read-only-result-references/scripts/verify-521/steps.zsh R
 rc=0
 ## R after the end
 

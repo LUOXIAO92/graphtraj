@@ -1,7 +1,7 @@
 # 484: 401 for an interactive Codex Main on Codex's shared background server
 
-`S` = `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/484-codex-main-root-agent-end-delivery/scripts/verify-484/steps.zsh`.
-Evidence `OUT`: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/484-codex-main-root-agent-end-delivery/realhost/`.
+`S` = `zsh <Harness>/.graphtraj/core/worktrees/484-codex-main-root-agent-end-delivery/scripts/verify-484/steps.zsh`.
+Evidence `OUT`: `<Harness>/.graphtraj/core/state/tasks/484-codex-main-root-agent-end-delivery/realhost/`.
 Fresh isolated project `$P` = `tmp/484/project` (own git repo, so Codex and Claude read no Harness AGENTS.md/CLAUDE.md).
 The candidate (the Worktree's committed HEAD, printed by 00) is installed into `tmp/484/venv`; its dependencies are
 symlinked read-only from production `.venv-runtime` (graphtraj/graftling excluded), which is never changed (F checks

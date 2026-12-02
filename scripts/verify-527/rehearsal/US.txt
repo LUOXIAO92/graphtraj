@@ -34,4 +34,4 @@ Observable: /tmp/claude-501/rehearse527/base/screenshot-US.png exists and shows,
 'ツール呼び出し · mcp__graftling__agents · execute' with IN (the JSON arguments) and OUT, and no 'agents · status · …' row and no
 'Details' button (as mcp__graphtraj__agents in 522's screenshot-UG.png, unlike 522's screenshot-US.png).
 The conclusion is only what the screenshot shows.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/527-dsh-agents-native-tool-card/scripts/verify-527/steps.zsh C (Main's Bash)
+next: zsh <Harness>/.graphtraj/core/worktrees/527-dsh-agents-native-tool-card/scripts/verify-527/steps.zsh C (Main's Bash)

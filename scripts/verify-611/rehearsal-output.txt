@@ -7,16 +7,16 @@
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD OPENROUTER_API_KEY; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
 credential-class names a python3 started here sees: DEEPSEEK_API_KEY OPENCODE_API_KEY
 == [pre] Main. Preflight; creates /tmp/claude-501/611/rh/root; two one-line DSH prompts. Dialog: none. Keys: OPENCODE_API_KEY, DEEPSEEK_API_KEY. ~1-2 min.
-zsh 5.9 runs /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh
+zsh 5.9 runs <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh
 candidate HEAD 1e9fab579b52625cf8008d9b5b0921827effcba0 (611: graphtraj connections --provider for discovery; test uses the CLI entry)
 PASS: base GraphTraj 06353b380677843f656796798a7023f91457ad70 resolvable
-PASS: graftling 026267b5804d660caf1ea4f76610e9a73257c169 resolvable in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (models: a connection discovery refuses (608 DSH route) is invalid-conf)
-FAIL: uncommitted changes in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation: ?? scripts/verify-611/
-PASS: TMPDIR=/tmp/claude-501 is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery
-PASS: click present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: yaml present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: websockets present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: /Users/luoxiao/miniconda3/bin/python3.13: Python 3.13.11
+PASS: graftling 026267b5804d660caf1ea4f76610e9a73257c169 resolvable in <Harness>/graftling (models: a connection discovery refuses (608 DSH route) is invalid-conf)
+FAIL: uncommitted changes in <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation: ?? scripts/verify-611/
+PASS: TMPDIR=/tmp/claude-501 is outside the Harness <Harness>
+PASS: click present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: yaml present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: websockets present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: <HOME>/miniconda3/bin/python3.13: Python 3.13.11
 node: /opt/homebrew/bin/node v26.5.0
 dsh: /opt/homebrew/bin/dsh 0.2.2-rc.5
 OPENCODE_API_KEY: set (18 characters; not printed). DEEPSEEK_API_KEY: set (18 characters; not printed).
@@ -24,7 +24,7 @@ allowlisted environment of a child step's runner (names only): DEEPSEEK_API_KEY 
 your locations before (names, sizes, mtimes): 3 lines in /tmp/claude-501/611/rh/root/user-before.txt
 REHEARSAL: DSH prompts skipped (VERIFY611_NO_PROMPT=1)
 writes: /tmp/claude-501/611/rh/root and copies in /tmp/claude-501/611/rh/out only. dialog: none.
-STOP: FAIL lines above; report them (then: rm -rf '/tmp/claude-501/611/rh/root' && zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh pre)
+STOP: FAIL lines above; report them (then: rm -rf '/tmp/claude-501/611/rh/root' && zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh pre)
 STEP-END pre rc=1
 \n===== install =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
@@ -38,7 +38,7 @@ PASS: /tmp/claude-501/611/rh/root/venv/bin/graphtraj
 PASS: /tmp/claude-501/611/rh/root/venv/bin/agent-runner
 PASS: /tmp/claude-501/611/rh/root/venv/bin/graphtraj-session
 writes: /tmp/claude-501/611/rh/root/venv and /tmp/claude-501/611/rh/root/venv-src only. dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh setup
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh setup
 STEP-END install rc=0
 \n===== setup =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
@@ -68,7 +68,7 @@ PASS: Task 2 (deepseek-probe) registered and ready: ready
 PASS: task register and update exited 0
 PASS: public role preview lists: probe_team.deepseek probe_team.opencode
 writes: /tmp/claude-501/611/rh/root only (project, isolated HOME and DSH home). dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh list
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh list
 STEP-END setup rc=0
 \n===== list =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
@@ -126,7 +126,7 @@ agent-runner --swarm-input exit=1 (output: /tmp/claude-501/611/rh/root/launch-ta
     message: 'DSH exited before authentication (pid=16974, exit=1).
 STOP: the swarm call failed (output above)
 NOT ACCEPTED (FAIL/STOP lines above); report them. The next step still runs.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh child-deepseek
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh child-deepseek
 STEP-END child-opencode rc=1
 \n===== child-deepseek =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
@@ -148,7 +148,7 @@ agent-runner --swarm-input exit=1 (output: /tmp/claude-501/611/rh/root/launch-ta
     message: 'DSH exited before authentication (pid=20954, exit=1).
 STOP: the swarm call failed (output above)
 NOT ACCEPTED (FAIL/STOP lines above); report them.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh post
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh post
 STEP-END child-deepseek rc=1
 \n===== suite =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
@@ -158,20 +158,20 @@ keys: DEEPSEEK_API_KEY and OPENCODE_API_KEY dropped for this step; python3 now s
 load average: unavailable
 NOTE: ps cannot list processes here; check skipped (rehearsal)
 temp root: /private/tmp/claude-501/verify-611-suite-20261124T221859 (TMPDIR=/tmp/claude-501, outside the Harness)
-/tmp/claude-501/611/rh/T/venv-suite-026267b5: graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation (editable)
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/611/rh/T/venv-suite-026267b5/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+/tmp/claude-501/611/rh/T/venv-suite-026267b5: graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation (editable)
+graphtraj <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/611/rh/T/venv-suite-026267b5/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 pytest temp root: /private/tmp/claude-501/verify-611-suite-20261124T221859 (TMPDIR, outside the Harness) | candidate GraphTraj ce8ee59efa88efb392423f944c865205731d6c11 | graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel)
 REHEARSAL: extra pytest args after -- -rA: 'tests/test_provider_selection.py' 'tests/test_runtime_connections.py' '-k' 'dsh or provider or catalog'
 started in the background at 22:19:06; output: /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/suite.txt (ends with 'exit=N')
 writes: /tmp/claude-501/611/rh/T (venv, sources, /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906) and /private/tmp/claude-501/verify-611-suite-20261124T221859 only. dialog: none.
 progress (paste): tail -3 /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/suite.txt; ls -la /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/shards
-next (paste, after /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/suite.txt ends with exit=): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh SR
+next (paste, after /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/suite.txt ends with exit=): zsh <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/scripts/verify-611/steps.zsh SR
 STEP-END suite rc=0
 \n===== SR =====
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD; kept if set: OPENCODE_API_KEY DEEPSEEK_API_KEY
 credential-class names a python3 started here sees: none
 == [SR] read only: newest suite; FAILED/ERROR node ids classed against 516's current definition. Dialog: none.
-516 current definition (task.yml current_definition): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
 pytest temp root: /private/tmp/claude-501/verify-611-suite-20261124T221859 (TMPDIR, outside the Harness) | candidate GraphTraj ce8ee59efa88efb392423f944c865205731d6c11 | graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel)
 REHEARSAL: extra pytest args after -- -rA: 'tests/test_provider_selection.py' 'tests/test_runtime_connections.py' '-k' 'dsh or provider or catalog'
 shard 4: 41 files -> /tmp/claude-501/611/rh/T/suite-ce8ee59e-20261124T221906/shards/shard-4.log
@@ -200,12 +200,12 @@ keys: DEEPSEEK_API_KEY and OPENCODE_API_KEY dropped for this step; python3 now s
   id: tests/test_agents_model_discovery.py::test_graphtraj_discovery_keeps_its_document[dsh]
 NOTE: ps cannot list processes here; check skipped (rehearsal)
 /tmp/claude-501/611/rh/T/venv-base-06353b38: graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel) + graphtraj /tmp/claude-501/611/rh/T/graphtraj-base (editable)
-reusing /tmp/claude-501/611/rh/T/venv-suite-026267b5 (graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation (editable))
+reusing /tmp/claude-501/611/rh/T/venv-suite-026267b5 (graftling 026267b5804d660caf1ea4f76610e9a73257c169 (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation (editable))
 temp root: /private/tmp/claude-501/verify-611-base-20261124T222139 (TMPDIR=/tmp/claude-501, outside the Harness)
 == base: pytest in /tmp/claude-501/611/rh/T/graphtraj-base; graphtraj /private/tmp/claude-501/611/rh/T/graphtraj-base/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/611/rh/T/venv-base-06353b38/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 base: pytest exit=1, 1 failed, 1 passed in 0.26s (output: /tmp/claude-501/611/rh/T/suite-base-20261124T222139/base.txt)
 temp root: /private/tmp/claude-501/verify-611-candidate-20261124T222141 (TMPDIR=/tmp/claude-501, outside the Harness)
-== candidate: pytest in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation; graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/611/rh/T/venv-suite-026267b5/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+== candidate: pytest in <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation; graphtraj <Harness>/.graphtraj/core/worktrees/611-graphtraj-provider-selection-adaptation/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/611/rh/T/venv-suite-026267b5/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 candidate: pytest exit=1, 1 failed, 1 passed in 0.29s (output: /tmp/claude-501/611/rh/T/suite-base-20261124T222139/candidate.txt)
 == classification (each id: base, then candidate)
 fails on both (pre-existing): tests/test_agents_discovery_intents.py::test_intent_queries_find_create[start an agent]   [base failed | candidate failed]

@@ -37,7 +37,7 @@ graphtraj direct_url: {"archive_info": {"hash": "sha256=8246c97f45646929a65403de
 CHECK 600 I graphtraj direct_url is still 593's 6fe8c8d9 wheel: PASS
 CHECK 600 I graphtraj unchanged (installed vs backup): PASS
 CHECK 600 I graphtraj package unchanged vs the backup: PASS
-CHECK 600 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 600 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 600 I production bin subagents, subagents-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r600/project/.venv-runtime vs /private/tmp/claude-501/r600/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r600/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])

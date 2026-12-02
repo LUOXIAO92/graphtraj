@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.11, pytest-9.1.1, pluggy-1.5.0 -- /tmp/claude-501/534-venvs/venv-g-gl-4a002129/bin/python
-rootdir: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/534-backup-detaches-sub-issue-on-reparent
+rootdir: <Harness>/.graphtraj/core/worktrees/534-backup-detaches-sub-issue-on-reparent
 configfile: pyproject.toml
 plugins: anyio-4.10.0
 collecting ... collected 13 items

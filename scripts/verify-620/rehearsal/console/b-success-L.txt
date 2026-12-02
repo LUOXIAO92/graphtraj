@@ -13,5 +13,5 @@ saved: <scratch>/success/out/run-45546698887.log (3702 bytes, 56 lines)
 55:installed-desktop	Exercise the installed desktop under Xvfb	2026-11-25T05:01:01Z turn/completed failed: scenario failed
 56-installed-desktop	Exercise the installed desktop under Xvfb	2026-11-25T05:01:31Z TimeoutError: timed out (tests/linux_adoption_input.py:88)
 --- match count: 3
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh P    (OUTWARD-FACING: pushes agent/620-linux-adoption-codex-fixture and waits for the run)
+next: zsh <Harness>/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh P    (OUTWARD-FACING: pushes agent/620-linux-adoption-codex-fixture and waits for the run)
 [exit 0]

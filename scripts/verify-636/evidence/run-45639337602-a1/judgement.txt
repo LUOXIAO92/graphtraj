@@ -74,5 +74,5 @@ collected in JUnit: 998 | passed 719 | failed 4 | errors 0 | skipped 275
   PASS tests/test_pi_dsh_notice_holding.py::test_a_real_host_refused_notice_stays_held | listed origin tests/test_pi_dsh_notice_holding.py:483 W3 (635)
   PASS tests/test_pi_dsh_notice_holding.py::test_a_real_host_unacknowledged_notice_ends_as_held_at_shutdown_and_is_replayed | listed origin tests/test_pi_dsh_notice_holding.py:483 W3 (635)
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/runs/20261125T150022Z-P-run-45639337602-a1/observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/runs/20261125T150022Z-P-run-45639337602-a1/observed-expected.txt
 JUDGE FAIL 1 unexpected failures; 5 unexpected passes

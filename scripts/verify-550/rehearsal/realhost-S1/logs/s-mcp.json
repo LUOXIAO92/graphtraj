@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "graphtraj": {
-      "command": "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp",
+      "command": "<Harness>/.venv-runtime/bin/graphtraj-mcp",
       "args": []
     }
   }

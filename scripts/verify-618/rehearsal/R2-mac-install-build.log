@@ -2,7 +2,7 @@
 +/tmp/claude-501/618/scripts/r2.sh:7> git rev-parse HEAD
 e96adbb20c0f9cf9e90cd293274b15d027face8f
 +/tmp/claude-501/618/scripts/r2.sh:7> git status --porcelain '--untracked-files=no'
-+/tmp/claude-501/618/scripts/r2.sh:8> /Users/luoxiao/miniconda3/bin/python3.13 -m venv /tmp/claude-501/618/venv-mac
++/tmp/claude-501/618/scripts/r2.sh:8> <HOME>/miniconda3/bin/python3.13 -m venv /tmp/claude-501/618/venv-mac
 +/tmp/claude-501/618/scripts/r2.sh:9> source /tmp/claude-501/618/venv-mac/bin/activate
 +/tmp/claude-501/618/scripts/r2.sh:10> python --version
 Python 3.13.11

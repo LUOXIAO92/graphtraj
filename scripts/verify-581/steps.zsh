@@ -119,13 +119,13 @@ T=${VERIFY581_T:-$H/tmp/581}                        # suite venvs, sources and o
 GTREPO=$H/graphtraj                                 # the GraphTraj repository (read only): holds GTBASE
 GTBASE=24674e308d9747f05bdaacded00ffabf83183857     # GraphTraj dev, this Task's base
 HEAD=$(git -C $WT rev-parse HEAD)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 PYTEST_TMP=${TMPDIR:-/tmp}
 D516=$H/.graphtraj/core/state/tasks/516-low-priority-flaky-tests
 KNOWN581=(tests/test_pi_attachment_private_paths.py::test_extension_in_a_worktree_never_spawns_the_collector'[plugin-child]'
           tests/test_pi_attachment_private_paths.py::test_extension_in_a_worktree_never_spawns_the_collector'[runner]')
 # uv's tool bin is on PATH, as `uv tool install` asks; nothing else of ROOT is.
-path=(${VERIFY581_BIN:+$VERIFY581_BIN} $UVB /opt/homebrew/bin ${path:#$ROOT/*} /Users/luoxiao/miniconda3/bin)
+path=(${VERIFY581_BIN:+$VERIFY581_BIN} $UVB /opt/homebrew/bin ${path:#$ROOT/*} $HOME/miniconda3/bin)
 typeset -U path
 
 say() { print -r -- "== $*"; }

@@ -15,7 +15,7 @@ It is `scripts/adopt-497/` copied and adapted (adopt-497 is unchanged). Every 49
 Versions do not change at 871aaaa9 (graphtraj 0.1.0, graftling 0.5.0; checked in `pyproject.toml` and
 `graftling.__version__`).
 
-- Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/499-production-adoption-496-498/scripts/adopt-499/steps.zsh`.
+- Script: `S=<Harness>/.graphtraj/core/worktrees/499-production-adoption-496-498/scripts/adopt-499/steps.zsh`.
   Main runs `zsh $S <step>`. Every step prints the next command with real values.
 - Raw output: `.graphtraj/core/state/tasks/499-production-adoption-496-498/adoption/raw-871aaaa9/`.
 - Base: `tmp/499/` (`backup/`, `vproject/`, `vvenv-871aaaa9/`, `svenv-871aaaa9/`, `checkout-871aaaa9/`, `sdeps/`,

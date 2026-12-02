@@ -11,12 +11,12 @@
 # Only rehearse.zsh sets ADOPT393_*; the defaults are the real paths.
 set -u
 SD=${0:A:h}
-H=${ADOPT393_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT393_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT393_BASE:-$HOME/graphtraj-adoption-393}
 RT=${ADOPT393_RT:-$H/.venv-runtime}
 PISBX=${ADOPT393_PI_SANDBOX:-$HOME/agents-pi-sandbox}
-PNPM_SHIM=${ADOPT393_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release
+PNPM_SHIM=${ADOPT393_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release
 TARGET=d11f3226422cb7a4de5e59d347f8d211d59350be
 TASK=393-graphtraj-adoption-after-agents-release
 TASK_ID=393
@@ -24,7 +24,7 @@ LEADER=393-graphtraj_adoption_after_agents_release-handover0-team_leader@team_le
 ENGINEER=393-graphtraj_adoption_after_agents_release-handover0-engineer@engineer
 OLD_LEADER=417-production_adoption_agents_024-handover0-team_leader@team_leader
 MAIN=1845493c-4a13-43d4-b4ea-c5864f8b22cb
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 CODEX_MODEL=gpt-6-luna          # user instruction 20261105T192335: never gpt-6-astra
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption

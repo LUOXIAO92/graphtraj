@@ -8,10 +8,10 @@ backup `tmp/478/backup` with rollback R, a guard that waits, never kills, and is
 no exported key value in raw output (`done` counts files). Versions do not change (graphtraj 0.1.0,
 graftling 0.5.0); install claims come from `proddiff.py`, `markers.py` and I's import lines.
 
-- Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/478-production-adoption-466-477/scripts/adopt-478/steps.zsh`
+- Script: `S=<Harness>/.graphtraj/core/worktrees/478-production-adoption-466-477/scripts/adopt-478/steps.zsh`
   (Main runs `zsh $S <step>`; every step prints the next command with real values).
-- Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/478-production-adoption-466-477/adoption/raw-a3fe1b92/`
-- Base: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/478/` (`backup/`, `vproject/`,
+- Raw output: `<Harness>/.graphtraj/core/state/tasks/478-production-adoption-466-477/adoption/raw-a3fe1b92/`
+- Base: `<Harness>/tmp/478/` (`backup/`, `vproject/`,
   `vvenv-a3fe1b92/`, `svenv-a3fe1b92/`, `sprobe-a3fe1b92/`, `scratch/`, `main.session`). 00 lists 475's backup
   `tmp/475/backup` (and its `COMPLETE` marker) and never modifies it; it is kept until 478 is accepted.
 - Only `rehearse.zsh` sets `ADOPT478_*`.
@@ -136,11 +136,11 @@ graftling 0.5.0); install claims come from `proddiff.py`, `markers.py` and I's i
 | B | Main | `zsh $S B` | none | graphtraj-0.1.0 and graftling-0.5.0 wheels, `leaked: 0` | 3 min |
 | V | Main | `zsh $S V` | none | `SAME` ×3, `plugin unchanged: no plugin/hooks trust dialog`, `Pi only (not the Claude plugin): …extension.mjs`, `source diff: empty`, markers present/absent `PASS (16/16)`, ✘ not more than baseline | 5 min |
 | S | Main | `zsh $S S` (background) | none | `pytest temporary root: … (outside the Harness …)`; later `tail -n 25 …/S-suite.txt` shows `== DONE` and `== new failures: 0` | 2 min (+ background ≤ 30 min, overlaps) |
-| Vu | USER | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/478/vproject && claude`, then `/exit` | folder trust for the new path: **Yes, proceed** | Vc then shows `graphtraj-claude-host loaded: YES` | — |
+| Vu | USER | `cd <Harness>/tmp/478/vproject && claude`, then `/exit` | folder trust for the new path: **Yes, proceed** | Vc then shows `graphtraj-claude-host loaded: YES` | — |
 | Vc | Main | `zsh $S Vc` | none | `isolation: OK`, `graphtraj-claude-host loaded: YES`, PASS tasks and agents | 3 min |
 | — | USER | `/exit` in Main | none | Main closed | — |
 | I | USER (Terminal) | `zsh $S I` | none (press Enter once) | waits for BLOCKING processes (never kills), backup, guard again, install; `Successfully installed …`, `PASS n FAIL 0`, `markers expected present: PASS (16/16)`, the 466/468/477 import lines, `SAME-AS-VALIDATED`, `plugin bytes as before the install` | ~5 min + waiting for other Tasks' members |
-| — | USER | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | none expected (plugin bytes unchanged); any other box: Esc and tell Main | Main resumes the same Session | — |
+| — | USER | `cd <Harness> && claude --continue` | none expected (plugin bytes unchanged); any other box: Esc and tell Main | Main resumes the same Session | — |
 | M | Main | `zsh $S M` then paste prompt a, b | none | no notice seen before the resume repeats (definition item 4) | 2 min |
 | Mps | Main | `zsh $S Mps` | none | `host uses .venv-runtime: yes`, `parent is claude --continue …: yes`, `outcome=ok` > 0 | 1 min |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` per file | 1 min |
@@ -149,7 +149,7 @@ graftling 0.5.0); install claims come from `proddiff.py`, `markers.py` and I's i
 | Nr | Main | `zsh $S Nr` | none | every CHECK PASS (459, 465, member Bash, 455, 452, 466 ×4, 477 ×3+, 468) | 2 min |
 | S2 | Main | `zsh $S S2` (after `== DONE`) | none | `leftover processes of the suite (never signalled): 0` | 1 min |
 | done | Main | `zsh $S done` | none | `PASS n FAIL 0`, markers present, `raw files containing an exported key value: 0`, Nw `== END` | 2 min |
-| R | USER, only on failure | `/exit` Main, then `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/478/backup/tools/steps.zsh R` | none | venv and plugin `SAME differences=0`, entry files OK | ~5 min |
+| R | USER, only on failure | `/exit` Main, then `zsh <Harness>/tmp/478/backup/tools/steps.zsh R` | none | venv and plugin `SAME differences=0`, entry files OK | ~5 min |
 
 **Main's estimated run time** = sum of Main step wait limits = 5 + 3 + 5 + 2 + 3 + 2 + 1 + 1 + 1 + 1 + 2 + 1 + 2
 = **29 min** of foreground steps, plus the N member's ≤ 15 min wait = **44 min**; S's suite (≤ 30 min) runs in the

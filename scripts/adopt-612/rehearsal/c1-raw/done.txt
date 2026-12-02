@@ -5,14 +5,14 @@ CHECK 612 00 TMPDIR outside the Harness: PASS
 CHECK 612 00 /private/tmp/uvtool-612 absent: PASS
 CHECK 612 00 graftling dev = ddc506b0a7f87372baf8edc2347c26eebc2a251c: PASS
 CHECK 612 00 graftling main = e8c2e80241dff1151f2122e8957fca5598ec987b (v0.9.1): PASS
-CHECK 612 00 dev is checked out in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/graftling-dev and main in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling: PASS
+CHECK 612 00 dev is checked out in <Harness>/.graphtraj/core/worktrees/graftling-dev and main in <Harness>/graftling: PASS
 CHECK 612 00 both worktrees clean (git status --porcelain empty): PASS
 CHECK 612 00 v0.10.0 absent locally: PASS
 CHECK 612 00 GitHub main = e8c2e80241dff1151f2122e8957fca5598ec987b: PASS
 CHECK 612 00 GitHub v0.10.0 absent: PASS
 CHECK 612 00 GitHub dev (ddc506b0a7f87372baf8edc2347c26eebc2a251c) is an ancestor of ddc506b0a7f87372baf8edc2347c26eebc2a251c, so rp fast-forwards it: PASS
 CHECK 612 00 bundle sha256 = fec2ae72c19b6c1b9ecd27b4639f32476c292b7231cfe83cb71b4daabe9f3824: PASS
-CHECK 612 00 bundle verifies against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (its prerequisite ddc506b0a7f87372baf8edc2347c26eebc2a251c is there): PASS
+CHECK 612 00 bundle verifies against <Harness>/graftling (its prerequisite ddc506b0a7f87372baf8edc2347c26eebc2a251c is there): PASS
 CHECK 612 00 bundle head = 6f4aeb8fe9f47b71d81b9771486167b123308066 (agent/612-graftling-0.10.0): PASS
 CHECK 612 00 6f4aeb8fe9f47b71d81b9771486167b123308066 is one commit on ddc506b0a7f87372baf8edc2347c26eebc2a251c: PASS
 CHECK 612 00 release commit author and committer are 89069722+LUOXIAO92@users.noreply.github.com: PASS
@@ -21,7 +21,7 @@ CHECK 612 00 README's first install line at 6f4aeb8fe9f47b71d81b9771486167b12330
 CHECK 612 00 production is graphtraj 0.1.0 (604's wheels-1fdbbca5) + graftling 0.9.1 (600's wheels-0.9.1): PASS
 CHECK 612 00 production pip check: PASS (No broken requirements found.)
 CHECK 612 00 production bin has subagents, subagents-mcp (and no agents): PASS
-CHECK 612 00 backup /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/612/backup absent: PASS
+CHECK 612 00 backup <Harness>/tmp/612/backup absent: PASS
 CHECK 612 00 HEAD contains TARGET 78f929ee (= 6c0756c3 + pyproject.toml's graftling range) and differs from it only under scripts/adopt-612; clean: PASS
 CHECK 612 00 probe Task 612 ready (current_definition 20261124T224345.148541+0900.md exists): PASS
 CHECK 612 00 claude -p answers READY-612 (model and login above): PASS
@@ -31,7 +31,7 @@ CHECK 612 rel graftling main == dev == v0.10.0^{} == 6f4aeb8fe9f47b71d81b9771486
 CHECK 612 rel v0.10.0 is an annotated tag with the noreply tagger: PASS
 CHECK 612 rel v0.10.0 message names 613, 609, 608 and incompatible: PASS
 CHECK 612 rel version at v0.10.0 is 0.10.0: PASS (__version__ = "0.10.0")
-CHECK 612 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 612 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 CHECK 612 B archive version strings (__init__.py and the 3 json) all 0.10.0: PASS
 CHECK 612 B CHANGELOG heading '## 0.10.0 (incompatible)' and no '## Unreleased': PASS
 CHECK 612 B graftling wheel reports 0.10.0 (METADATA, __init__.py, the 3 json): PASS
@@ -69,7 +69,7 @@ CHECK 612 GR pytest temp outside the Harness and clean launch environment record
 CHECK 612 GR test interpreter graftling = 0.10.0: PASS
 CHECK 612 GR G record (v0.10.0 wheel) has no new failure: PASS
 CHECK 612 V product guard: PASS
-CHECK 612 V scratch venv pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 612 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r612c1/scr/vvenv vs /private/tmp/claude-501/r612c1/scr/vvenv)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.0', '/private/tmp/claude-501/r612c1/scr/vvenv/lib/python3.13/site-packages/graftling-0.10.0.dist-info')])
 CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.10.0.dist-info']; other graftling entries: none)
@@ -105,7 +105,7 @@ CHECK 612 I installed graftling files equal the wheel: PASS
 CHECK 612 I installed graphtraj equals the 78f929ee wheel: PASS
 CHECK 612 I installed graphtraj files equal the wheel: PASS
 CHECK 612 I share/graphtraj/manuals equals git archive 78f929ee's manuals (7 product files): PASS
-CHECK 612 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 612 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 612 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r612c1/project/.venv-runtime vs /private/tmp/claude-501/r612c1/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.0', '/private/tmp/claude-501/r612c1/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.10.0.dist-info')])
@@ -131,13 +131,13 @@ CHECK 612 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks aft
 CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
 CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
 CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
-CHECK 576 child without tools ran Bash and replied DONE-612 (member quotes the last_message): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/rehearsal/raw/N-reply.txt)
+CHECK 576 child without tools ran Bash and replied DONE-612 (member quotes the last_message): PASS (<Harness>/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/rehearsal/raw/N-reply.txt)
 CHECK 576 a Bash tool_use running echo n612-tool is in a Session archive: PASS (/private/tmp/claude-501/r612/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
 CHECK one child execution (create; 499 sends nothing else): PASS (1)
 CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
 CHECK execution ex-1 notification delivered: PASS (delivered)
 CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
-CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/rehearsal/raw/N-main-notice.txt)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<Harness>/.graphtraj/core/worktrees/612-graftling-provider-release-and-production-adoption/scripts/adopt-612/rehearsal/raw/N-main-notice.txt)
 CHECK 477 no parent input pushed for waited execution ex-1: PASS
 CHECK 612 Nr 593's record checks ran (their CHECK lines above): PASS
 CHECK 612 Nr Main got exactly one completed notice of the member: PASS (1)

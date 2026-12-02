@@ -3,7 +3,7 @@
 # archiving on, writes a Session for the child it creates.
 #
 # Run in a plain Terminal (not inside an Agent sandbox):
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/384-standalone-session-normalization/scripts/real_host_384_codex_archive.zsh [model]
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/384-standalone-session-normalization/scripts/real_host_384_codex_archive.zsh [model]
 #
 # [model] is the Codex model; without it the script reads only the
 # `model = "..."` line of ~/.codex/config.toml. Everything else is isolated in
@@ -23,9 +23,9 @@
 # appears on stderr, press Ctrl-C and send the whole output back; do not answer it.
 set -euo pipefail
 
-WORKTREE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/384-standalone-session-normalization
-CONDA_PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
-RUNTIME_SITE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+WORKTREE=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/384-standalone-session-normalization
+CONDA_PYTHON=$HOME/miniconda3/bin/python3.13
+RUNTIME_SITE=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
 COMMIT=$(git -C "$WORKTREE" rev-parse HEAD)
 CODEX=$(command -v codex)
 MODEL=${1:-$(sed -n 's/^model *= *"\(.*\)"$/\1/p' "$HOME/.codex/config.toml" 2>/dev/null | head -1)}

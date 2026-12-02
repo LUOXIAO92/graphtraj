@@ -15,7 +15,7 @@ ss...................................................................... [ 76%]
 .sssssssssssssssssss..............ssssss.............ssssssssss.ssss.sss [ 90%]
 s....................................................................... [ 97%]
 ....ss...sssssssssss...sssss...                                          [100%]
-- generated xml file: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/evidence/macos/simulated-windows-skips-bbcea6d9-junit.xml -
+- generated xml file: <Harness>/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/evidence/macos/simulated-windows-skips-bbcea6d9-junit.xml -
 =========================== short test summary info ============================
 SKIPPED [11] tests/posix_only.py:37: POSIX-only: the stand-in executable is a '#!/bin/sh' script
 SKIPPED [1] tests/test_approval_integration.py:43: POSIX-only: the stand-in executable is a '#!' script run directly; Windows needs a .exe or .cmd stand-in

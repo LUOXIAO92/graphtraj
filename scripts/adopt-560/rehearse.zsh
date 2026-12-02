@@ -20,8 +20,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/560
 OB=$FH/tmp/532   # 532's backup base: listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+CONDA=$HOME/miniconda3/bin/python3.13
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 REALS=$REALH/.venv-runtime/lib/python3.13/site-packages
 REALG=$REALH/graftling
 REALSTATE=$REALH/.graphtraj/core/state
@@ -67,7 +67,7 @@ case "$1" in
   --version) print "2.1.325 (stub Claude Code)" ;;
   plugin) print "✔ Validation passed (stub)" ;;
   -p) in=$(cat); tag=$(print -r -- "$in" | sed -n 's/.*Line 1: \([A-Z-]*\) followed.*/\1/p')
-      /Users/luoxiao/miniconda3/bin/python3.13 -I -c '
+      $HOME/miniconda3/bin/python3.13 -I -c '
 import json, os
 try: servers = sorted((json.load(open(".mcp.json")).get("mcpServers") or {}))
 except Exception: servers = []

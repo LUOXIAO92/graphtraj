@@ -1,19 +1,19 @@
 
 ### before: USER directories and conda (read only)
-snap local /Users/luoxiao/.local: 2136 entries
-snap uvtools /Users/luoxiao/.local/share/uv/tools: 2 entries
-snap pi /Users/luoxiao/.pi: 31 entries
-snap dsh /Users/luoxiao/.dsh: 6625 entries
-snap codex /Users/luoxiao/.codex: 9877 entries (codex: logs_*.sqlite* and models_cache.json left out)
-snap conda /Users/luoxiao/miniconda3: 1670 entries
-uv: /Users/luoxiao/.local/bin/uv -> /Users/luoxiao/.local/bin/uv | uv 0.9.18 (0cee76417 2025-12-16) | environment: UV_TOOL_DIR=/private/tmp/uvtool-612/tools UV_TOOL_BIN_DIR=/private/tmp/uvtool-612/bin UV_CACHE_DIR=/private/tmp/uvtool-612/cache UV_PYTHON_INSTALL_DIR=/private/tmp/uvtool-612/python
-command: uv tool install --managed-python git+https://github.com/LUOXIAO92/graftling.git   (uv = /Users/luoxiao/.local/bin/uv; no tag: the default branch main)
+snap local <HOME>/.local: 2136 entries
+snap uvtools <HOME>/.local/share/uv/tools: 2 entries
+snap pi <HOME>/.pi: 31 entries
+snap dsh <HOME>/.dsh: 6625 entries
+snap codex <HOME>/.codex: 9877 entries (codex: logs_*.sqlite* and models_cache.json left out)
+snap conda <HOME>/miniconda3: 1670 entries
+uv: <HOME>/.local/bin/uv -> <HOME>/.local/bin/uv | uv 0.9.18 (0cee76417 2025-12-16) | environment: UV_TOOL_DIR=/private/tmp/uvtool-612/tools UV_TOOL_BIN_DIR=/private/tmp/uvtool-612/bin UV_CACHE_DIR=/private/tmp/uvtool-612/cache UV_PYTHON_INSTALL_DIR=/private/tmp/uvtool-612/python
+command: uv tool install --managed-python git+https://github.com/LUOXIAO92/graftling.git   (uv = <HOME>/.local/bin/uv; no tag: the default branch main)
  + graftling==0.10.0 (from git+https://github.com/LUOXIAO92/graftling.git@6f4aeb8fe9f47b71d81b9771486167b123308066)
  + pyyaml==6.0.4
  + websockets==16.1.1
 Installed 2 executables: subagents, subagents-mcp
 warning: `/private/tmp/uvtool-612/bin` is not on your PATH. To use installed tools, add the directory to your PATH.
-uv tool install rc=0 (full output: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/612-graftling-provider-release-and-production-adoption/realhost/main-raw/C5-uv.txt)
+uv tool install rc=0 (full output: <Harness>/.graphtraj/core/state/tasks/612-graftling-provider-release-and-production-adoption/realhost/main-raw/C5-uv.txt)
 CHECK 612 C5 uv tool install rc 0: PASS
 uv tool dir: /private/tmp/uvtool-612/tools
 CHECK 612 C5 uv tool dir is /private/tmp/uvtool-612/tools: PASS

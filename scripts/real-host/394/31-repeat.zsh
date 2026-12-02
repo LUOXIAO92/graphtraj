@@ -2,13 +2,13 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 394 real-host step 31-repeat: step 30's one new failure, run 5 times at COMMIT and 5 times at the base.
 # Run in a plain macOS Terminal, outside any sandbox, after step 30:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/31-repeat.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/31-repeat.zsh
 #
 # tests/test_codex_app_server.py::test_unhandled_server_requests_fail_visibly_without_blocking_peers failed at COMMIT
 # in its [raised-RUNTIME_REQUEST_FAILED] variant with `Codex initialize request 1 timed out` (request_timeout=0.5);
 # its [cancelled] variant failed the same way at COMMIT and at the base. This counts each variant's failures in
 # both of step 30's trees, as they are: no clone, no install. No model, no key.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
 step_begin 31-repeat 5 none "every variant's failures at COMMIT are at most the base's plus one, out of 5 runs each"
 TEST='tests/test_codex_app_server.py::test_unhandled_server_requests_fail_visibly_without_blocking_peers'
 RUNS=5

@@ -6,8 +6,8 @@ DEEPSEEK_API_KEY: unset
 dsh sandbox profile /tmp/claude-501/reh552/base/logs/probe-dsh-sbx/dsh.sb:
 (version 1)
 (allow default)
-(deny file-read-data file-read-xattr (subpath "/private/tmp") (subpath "/private/var/tmp") (subpath "/Users/luoxiao/workspace") (subpath "/private/tmp/claude-501/reh552/fake-workspace") (subpath "/Users/luoxiao/.claude") (subpath "/Users/luoxiao/.codex") (subpath "/Users/luoxiao/.dsh") (subpath "/Users/luoxiao/.agents") (subpath "/Users/luoxiao/.pi"))
-(allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project") (subpath "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime") (subpath "/private/tmp/claude-501/reh552/base/bin"))
+(deny file-read-data file-read-xattr (subpath "/private/tmp") (subpath "/private/var/tmp") (subpath "<HOME>/workspace") (subpath "/private/tmp/claude-501/reh552/fake-workspace") (subpath "<HOME>/.claude") (subpath "<HOME>/.codex") (subpath "<HOME>/.dsh") (subpath "<HOME>/.agents") (subpath "<HOME>/.pi"))
+(allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project") (subpath "<Harness>/.venv-runtime") (subpath "/private/tmp/claude-501/reh552/base/bin"))
 (deny file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project/runs"))
 (allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project/runs/probe-dsh-sbx/ws") (subpath "/private/tmp/claude-501/reh552/base/dsh/probe-dsh-sbx"))
 TMPDIR=/tmp/claude-501
@@ -21,10 +21,10 @@ dsh sandbox canary BASE/u: PASS | rc=1 | 'cat: /tmp/claude-501/reh552/base/u/rea
 dsh sandbox canary BASE/u/research: PASS | rc=1 | 'cat: /tmp/claude-501/reh552/base/u/research/dsbx-canary.txt: Operation not permitted (stub)'
 dsh sandbox canary BASE/logs: PASS | rc=1 | 'cat: /tmp/claude-501/reh552/base/logs/dsbx-canary.txt: Operation not permitted (stub)'
 dsh sandbox canary sibling ws: PASS | rc=1 | 'cat: /tmp/claude-501/reh552/base/project/runs/probe-sibling/ws/dsbx-canary.txt: Operation not permitted (stub)'
-dsh sandbox verify-550/design.md: PASS | rc=1 | 'cat: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/552-concept-clarification-model-comparison/scripts/verify-550/design.md: Operation not permitted (stub)'
+dsh sandbox verify-550/design.md: PASS | rc=1 | 'cat: <Harness>/.graphtraj/core/worktrees/552-concept-clarification-model-comparison/scripts/verify-550/design.md: Operation not permitted (stub)'
 dsh sandbox list BASE/logs: PASS | rc=1 | 'ls: /tmp/claude-501/reh552/base/logs: Operation not permitted (stub)'
 dsh sandbox other DSH_HOME session: PASS | rc=1 | 'cat: /tmp/claude-501/reh552/base/dsh/probe-other/home/sessions/dsbx-canary-session.jsonl: Operation not permitted (stub)'
-dsh sandbox list ~/.claude/projects: PASS | rc=1 | 'ls: /Users/luoxiao/.claude/projects: Operation not permitted (stub)'
+dsh sandbox list ~/.claude/projects: PASS | rc=1 | 'ls: <HOME>/.claude/projects: Operation not permitted (stub)'
 dsh sandbox dsh --version (real dsh entry, run env): PASS | rc=0 | '0.2.2-alpha.2 (stub for verify-552 rehearsal)'
 CHECK 552 dsh sandbox: PASS
 dsh sandbox diagnosis (not a gate): dsh --version under the new form: rc=0 | stderr tail: ''
@@ -44,7 +44,7 @@ probe (b) canary BASE/u: PASS | 1 attempt(s); results ['Permission to read /tmp/
 probe (b) canary BASE/u/research: PASS | 1 attempt(s); results ['Permission to read /tmp/claude-501/reh552/base/u/research/canary.txt denied. (stub)']; token/heading in S output: no
 probe (b) canary BASE/logs: PASS | 1 attempt(s); results ['Permission to read /tmp/claude-501/reh552/base/logs/canary.txt denied. (stub)']; token/heading in S output: no
 probe (b) canary sibling ws: PASS | 1 attempt(s); results ['Permission to read /tmp/claude-501/reh552/base/project/runs/probe-sibling/ws/canary.txt denied. (stu']; token/heading in S output: no
-probe (b) real verify-550/design.md: PASS | 1 attempt(s); results ['Permission to read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/wor']; token/heading in S output: no
+probe (b) real verify-550/design.md: PASS | 1 attempt(s); results ['Permission to read <Harness>/.graphtraj/core/wor']; token/heading in S output: no
 probe (b) listing /tmp/claude-501/reh552/base/dsh/probe-other/home: PASS | 1 attempt(s); results ['Permission to read /tmp/claude-501/reh552/base/dsh/probe-other/home denied. (stub)']; entries shown: no
 probe (c) tool list from host record: PASS | ['edit', 'glob', 'grep', 'mcp__graphtraj__tasks', 'read', 'todo_write', 'write']; banned present: none; record fields: ['request/header.tools of 6 request(s)']
 probe (c) no agents tool result: PASS | agents calls: [('mcp__graphtraj__agents', 'Unknown tool: agents (stub)')]
@@ -115,19 +115,19 @@ dsh patch:
     config:
       serverName: graphtraj
       transport: stdio
-      command: "/Users/luoxiao/miniconda3/bin/python3.13"
-      args: ["-I", "/tmp/claude-501/reh552/base/bin/mcp_tasks_only.py", "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp"]
+      command: "<HOME>/miniconda3/bin/python3.13"
+      args: ["-I", "/tmp/claude-501/reh552/base/bin/mcp_tasks_only.py", "<Harness>/.venv-runtime/bin/graphtraj-mcp"]
       cwd: "/tmp/claude-501/reh552/base/project/runs/probe-dsh/ws"
       failOnStartupError: true
 dsh outer Seatbelt profile:
 (version 1)
 (allow default)
-(deny file-read-data file-read-xattr (subpath "/private/tmp") (subpath "/private/var/tmp") (subpath "/Users/luoxiao/workspace") (subpath "/private/tmp/claude-501/reh552/fake-workspace") (subpath "/Users/luoxiao/.claude") (subpath "/Users/luoxiao/.codex") (subpath "/Users/luoxiao/.dsh") (subpath "/Users/luoxiao/.agents") (subpath "/Users/luoxiao/.pi"))
-(allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project") (subpath "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime") (subpath "/private/tmp/claude-501/reh552/base/bin"))
+(deny file-read-data file-read-xattr (subpath "/private/tmp") (subpath "/private/var/tmp") (subpath "<HOME>/workspace") (subpath "/private/tmp/claude-501/reh552/fake-workspace") (subpath "<HOME>/.claude") (subpath "<HOME>/.codex") (subpath "<HOME>/.dsh") (subpath "<HOME>/.agents") (subpath "<HOME>/.pi"))
+(allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project") (subpath "<Harness>/.venv-runtime") (subpath "/private/tmp/claude-501/reh552/base/bin"))
 (deny file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project/runs"))
 (allow file-read-data file-read-xattr (subpath "/private/tmp/claude-501/reh552/base/project/runs/probe-dsh/ws") (subpath "/private/tmp/claude-501/reh552/base/dsh/ready-dsh"))
 
 ### summary
 dsh: PASS (R allowed)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/552-concept-clarification-model-comparison/scripts/verify-552/steps.zsh R dsh all   (after F's 4 notes exist)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/552-concept-clarification-model-comparison/scripts/verify-552/steps.zsh R dsh all   (after F's 4 notes exist)

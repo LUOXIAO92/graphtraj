@@ -3,7 +3,7 @@
 
 ### versions (dialog: none)
 zsh 5.9 | git version 2.50.1 (Apple Git-155) | claude: /private/tmp/claude-501/t546/rehearsal-3/bin/claude | 0.0.0 (stub 546) | model claude-sonnet-5-5
-BEFORE: GraphTraj f754d3a9 + graftling 6794ce0 | AFTER: GraphTraj 10ff24bf17ba951b2d886186cd2d8ff3cb8e01b7 + graftling 7b349f088c2afbefa569ac0ee0a7f1841f9cc997 (git dir /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling-git)
+BEFORE: GraphTraj f754d3a9 + graftling 6794ce0 | AFTER: GraphTraj 10ff24bf17ba951b2d886186cd2d8ff3cb8e01b7 + graftling 7b349f088c2afbefa569ac0ee0a7f1841f9cc997 (git dir <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling-git)
 projects: /private/tmp/claude-501/t546/rehearsal-3/base/{before,after}/project | venvs and suites: /private/tmp/claude-501/t546/rehearsal-3/t
 
 ### builds (dialog: none)
@@ -21,7 +21,7 @@ CHECK 546 READY-546-CLAUDE: PASS | init model: claude-sonnet-5-5 | auth source (
 CHECK 546 AGENTS before: PASS | init model: claude-sonnet-5-5 | mcp servers: {'graphtraj': 'stub'} | mcp__graphtraj__agents in init tools: True | call: {'action': 'execute', 'feature': 'status', 'arguments': {}} | error: False | result: 'action: status / result: / agents: []  # stub, invented' | exit 0
 CHECK 546 AGENTS after: PASS | init model: claude-sonnet-5-5 | mcp servers: {'graphtraj': 'stub'} | mcp__graphtraj__agents in init tools: True | call: {'action': 'execute', 'feature': 'status', 'arguments': {}} | error: False | result: 'action: status / result: / agents: []  # stub, invented' | exit 0
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh B
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh B
 (exit 0)
 
 =============== $ zsh steps.zsh B ===============
@@ -32,7 +32,7 @@ Main init model: claude-sonnet-5-5 | auth source: stub | agents tool in init too
 child agent: None
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh B   (again; the window is short. After 5 runs without REPRODUCED, report to the Leader)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh B   (again; the window is short. After 5 runs without REPRODUCED, report to the Leader)
 (exit 0)
 
 =============== $ zsh steps.zsh A ===============
@@ -43,28 +43,28 @@ Main init model: claude-sonnet-5-5 | auth source: stub | agents tool in init too
 child agent: None
 VERDICT 546: NOT-HIT (no send landed in the closing window; run again)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh G
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh G
 (exit 0)
 
 =============== $ zsh steps.zsh G ===============
 
 ### G: GraphTraj full suite (6 shards, --timeout 1500, -rA) then graftling full suite, background (dialog: none; ~30 min; run nothing else meanwhile)
 pytest temp: TMPDIR=/tmp/claude-501 (outside the Harness)
-uncommitted in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed src/tests: none
+uncommitted in <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed src/tests: none
 pytest temp root (new; outside the Harness, no Harness marker above): /private/tmp/claude-501/verify-546-G-20261121T215455
-GraphTraj suite imports: graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/src/graphtraj/__init__.py | graftling /private/tmp/claude-501/t546/rehearsal-3/t/venv-g-7b349f088c2a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
+GraphTraj suite imports: graphtraj <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/src/graphtraj/__init__.py | graftling /private/tmp/claude-501/t546/rehearsal-3/t/venv-g-7b349f088c2a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
 graftling suite imports: graftling /private/tmp/claude-501/t546/rehearsal-3/t/src-gl-7b349f088c2a/src/graftling/__init__.py
 REHEARSAL: GraphTraj tests limited to tests/test_agents_configuration_recorded.py, graftling to tests/test_agent_control.py tests/test_claude_send_closing_546.py tests/test_dsh_standalone_child.py (plain pytest, same venvs, temp root and exit lines)
 started in the background at 21:55:07: /private/tmp/claude-501/t546/rehearsal-3/t/G-10ff24bf-20261121T215507/gt.txt then /private/tmp/claude-501/t546/rehearsal-3/t/G-10ff24bf-20261121T215507/gl.txt (each ends with a line 'exit=N')
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh GR   (repeat until both show exit=)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh GR   (repeat until both show exit=)
 (exit 0)
 
 =============== $ zsh steps.zsh GR ===============
 
 ### GR: read only; newest G (dialog: none)
 pytest temp root: /private/tmp/claude-501/verify-546-G-20261121T215455
-GraphTraj 10ff24bf17ba951b2d886186cd2d8ff3cb8e01b7 (tree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed) | graftling 7b349f088c2afbefa569ac0ee0a7f1841f9cc997 (tree /private/tmp/claude-501/t546/rehearsal-3/t/src-gl-7b349f088c2a)
+GraphTraj 10ff24bf17ba951b2d886186cd2d8ff3cb8e01b7 (tree <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed) | graftling 7b349f088c2afbefa569ac0ee0a7f1841f9cc997 (tree /private/tmp/claude-501/t546/rehearsal-3/t/src-gl-7b349f088c2a)
 REHEARSAL: GraphTraj tests limited to tests/test_agents_configuration_recorded.py, graftling to tests/test_agent_control.py tests/test_claude_send_closing_546.py tests/test_dsh_standalone_child.py (plain pytest, same venvs, temp root and exit lines)
 ---- gt (/private/tmp/claude-501/t546/rehearsal-3/t/G-10ff24bf-20261121T215507/gt.txt)
 exit=0
@@ -75,7 +75,7 @@ exit=0
 ---- classification (GraphTraj gt.txt + shards, graftling gl.txt)
 (no FAILED/ERROR lines)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh C   (pass: exit=0, or only 'known' lines; any NEW line blocks)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh C   (pass: exit=0, or only 'known' lines; any NEW line blocks)
 (exit 0)
 
 =============== $ zsh steps.zsh C ===============

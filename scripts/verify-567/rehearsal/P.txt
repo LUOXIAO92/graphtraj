@@ -1,7 +1,7 @@
 == [P] Main. Preview on a copy with unreadable directories; then with u+x. Dialog: none. ~1 min.
 pytest temp: TMPDIR=$TMPDIR (outside the Harness)
 reusing $TMPDIR/v567/venv-g-gl-ef7c37db (graftling ef7c37db; this Worktree editable)
-== copying from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state (read only) to $TMPDIR/v567/p/h/.graphtraj/core/state: Worldline, task index, every Task's task.yml, task.md, definitions/
+== copying from <Harness>/.graphtraj/core/state (read only) to $TMPDIR/v567/p/h/.graphtraj/core/state: Worldline, task index, every Task's task.yml, task.md, definitions/
 copy: 474 initial definitions put back at task.md (145 current_definition reset); 474 rename mappings read
 copy: 475 Task directories, 474 task.md, 418 realhost entries: 7 + 2
 before.json: 1912 files and links recorded
@@ -41,4 +41,4 @@ PASS: preview proceeds after u+x
 kept: $TMPDIR/v567/p/{refused-preview.out,refused-migrate.out,before.json,after.json,preview.yml}
 RESULT 567 P: PASS
 Success: every line PASS and 'RESULT 567 P: PASS'.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/567-definition-migration-unreadable-directory-error/scripts/verify-567/steps.zsh F
+next: zsh <Harness>/.graphtraj/core/worktrees/567-definition-migration-unreadable-directory-error/scripts/verify-567/steps.zsh F

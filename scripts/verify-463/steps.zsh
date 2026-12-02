@@ -3,7 +3,7 @@
 # Task 463 real-host check: a DSH child, created through GraphTraj's agents control by a probe owner, runs one Bash
 # tool whose /usr/bin/perl setsid's a /bin/sleep 4632 (out of every group DSH knows); the owner alone is SIGKILLed;
 # the residue is printed; one reconciling read must stop it through the recorded descendants, and nothing else.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/463-dsh-child-tool-process-reclaim/scripts/verify-463/steps.zsh <00|01|02|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/463-dsh-child-tool-process-reclaim/scripts/verify-463/steps.zsh <00|01|02|03>
 # 00  Main. preflight: scratch venv from COMMIT, the fix-present line, isolated project with one preset holding the
 #     only dsh/ connection of this project's roles file (installed roles_file), the connections file path, what
 #     create will launch (installed AdapterDriver.prepare), the key variable's name and the DSH version.
@@ -16,7 +16,7 @@
 # Rehearsal without a model: VERIFY463_NO_MODEL=1 (00 uses a stand-in role and stops before DSH; 02 runs on a stub);
 # VERIFY463_DEPS names a site-packages directory added to the rehearsal venv instead of production's deps.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/463-dsh-child-tool-process-reclaim
 SD=${0:A:h}
 THIS=${0:A}
@@ -24,7 +24,7 @@ COMMIT=${VERIFY463_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY463_BASE:-$HOME/graphtraj-verify-463}
 OUT=${VERIFY463_OUT:-$H/.graphtraj/core/state/tasks/463-dsh-child-tool-process-reclaim/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 SRC=$BASE/src
 VV=$BASE/venv
 SV=$BASE/suite-venv
@@ -40,7 +40,7 @@ next() { print -r -- ""; print -r -- "==> 下一步 / next (Main pastes): $*"; }
 clean() {
   local K=$(cat $P/.graphtraj/probe-463/keyvar 2>/dev/null) pass=()
   [[ -n $K && -n ${(P)K:-} ]] && pass=("$K=${(P)K}")
-  env -i HOME=${VERIFY463_HOME:-$HOME} USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+  env -i HOME=${VERIFY463_HOME:-$HOME} USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
       LANG=${LANG:-en_US.UTF-8} $pass "$@"
 }
 # click 8.5.0, yaml and websockets from production, copied (never changed there) into a venv's site-packages.
@@ -180,7 +180,7 @@ step_03() {
 step__03run() {
   print "== start $(date +%T) commit $(git -C $WT rev-parse HEAD)"
   # Its own process group, stopped as a whole at the 25-minute limit.
-  env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+  env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
       LANG=${LANG:-en_US.UTF-8} $SV/bin/python -I -c 'import os, signal, subprocess, sys
 child = subprocess.Popen(sys.argv[1:], start_new_session=True)
 try:

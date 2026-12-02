@@ -1,12 +1,12 @@
 
 ======== rehearsal: usage (expect rc=2)
-usage: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh 00|T|U|R|G|GR   (order: 00 -> T (USER trust) -> U (USER turn) -> R; G -> GR)
+usage: zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh 00|T|U|R|G|GR   (order: 00 -> T (USER trust) -> U (USER turn) -> R; G -> GR)
 ==== usage: PASS (rc=2)
 
 ======== rehearsal: 00 preflight (stub codex; real build and setup) (expect rc=0)
 
 ### versions (dialog: none)
-zsh 5.9 (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh) | Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task at 6fc036b1f97addc913eb8285f279bd263876745f | codex: /private/tmp/claude-501/541/rehearsal-c1-220449/stub/codex -> /private/tmp/claude-501/541/rehearsal-c1-220449/stub/codex | codex-cli 0.169.0 (stub)
+zsh 5.9 (<Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh) | Worktree <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task at 6fc036b1f97addc913eb8285f279bd263876745f | codex: /private/tmp/claude-501/541/rehearsal-c1-220449/stub/codex -> /private/tmp/claude-501/541/rehearsal-c1-220449/stub/codex | codex-cli 0.169.0 (stub)
 pytest temp: TMPDIR=/private/tmp/claude-501 (outside the Harness)
 
 ### candidate venv /private/tmp/claude-501/541/rehearsal-c1-220449/base/venv-cand: Worktree HEAD + graftling 6794ce02b6210ec88837437affb8d7b525612804 (scratch; .venv-runtime only read)
@@ -25,7 +25,7 @@ isolation and empty task graph: OK
 codex login: Logged in using ChatGPT (stub)
 codex exec rc=0 (142 = 300 s limit) | header model: gpt-6-luna | answer: CODEX-541-OK gpt-6-luna
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh T    (USER: folder trust only; skip T if Codex already trusts /private/tmp/claude-501/541/rehearsal-c1-220449/vproject)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh T    (USER: folder trust only; skip T if Codex already trusts /private/tmp/claude-501/541/rehearsal-c1-220449/vproject)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/00.txt; rc=0)
 ==== 00 preflight (stub codex; real build and setup): PASS (rc=0)
 
@@ -37,7 +37,7 @@ codex exec rc=0 (142 = 300 s limit) | header model: gpt-6-luna | answer: CODEX-5
    Any other dialog: Esc, and tell Main its title. Codex records the choice itself; this script writes nothing there.
 3) Type no prompt; enter /exit.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh U    (after the USER finished T)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh U    (after the USER finished T)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/T.txt; rc=0)
 ==== T prints the USER folder-trust instructions: PASS (rc=0)
 
@@ -98,7 +98,7 @@ isolation and empty task graph: OK
    project has no local Task and no checker ran; NO 'Reviewer Usage' line; NO red 'Hook stopped' or error.
    Save it as /private/tmp/claude-501/541/rehearsal-c1-220449/w/after-541.png, then enter /exit.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh R    (after the USER's screenshot and /exit)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh R    (after the USER's screenshot and /exit)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/U.txt; rc=0)
 ==== U Main part: project hooks from the candidate, then the USER instructions: PASS (rc=0)
 hooks.json written by U:
@@ -161,7 +161,7 @@ CHECK Main rollout has a user turn: PASS (/private/tmp/claude-501/541/rehearsal-
 (info) other rollouts of the project since the stamp: none
 CHECK 541 session records: PASS
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh G    (if not yet run; then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh G    (if not yet run; then zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/R.txt; rc=0)
 ==== R on synthetic records: bound Main, no checker: PASS (rc=0)
 
@@ -178,7 +178,7 @@ CHECK Main rollout has a user turn: PASS (/private/tmp/claude-501/541/rehearsal-
 (info) other rollouts of the project since the stamp: none
 CHECK 541 session records: PASS
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh G    (if not yet run; then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh G    (if not yet run; then zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/R.txt; rc=0)
 ==== R on a Codex 0.171.0 rollout (item_completed UserMessage, no user_message): PASS: PASS (rc=0)
 
@@ -219,11 +219,11 @@ pytest temp: TMPDIR=/private/tmp/claude-501 (outside the Harness)
 step_G:3: operation not permitted: ps
 pytest temp root (TMPDIR of the run, outside the Harness): /private/tmp/claude-501/verify-541-G-20261121T220517
 candidate: 6fc036b1f97addc913eb8285f279bd263876745f | graftling 6794ce02b6210ec88837437affb8d7b525612804
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/541/rehearsal-c1-220449/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 REHEARSAL: tests limited to tests/test_main_finalize.py::test_project_without_tasks_ends_without_a_checker tests/test_external_session_entry.py::test_dsh_check_without_tasks_needs_no_checker tests/test_main_finalize.py::test_main_end_decision (plain pytest, foreground; same venv, temp root, exit line)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR    (when /private/tmp/claude-501/541/rehearsal-c1-220449/w/G-6fc036b1-20261121T220517/suite.txt ends with exit=)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/scripts/verify-541/steps.zsh GR    (when /private/tmp/claude-501/541/rehearsal-c1-220449/w/G-6fc036b1-20261121T220517/suite.txt ends with exit=)
 (output kept in /private/tmp/claude-501/541/rehearsal-c1-220449/w/G.txt; rc=0)
 ==== G rehearsal: real tests through G's entry: PASS (rc=0)
 G suite output:
@@ -236,7 +236,7 @@ exit=0
 ### G /private/tmp/claude-501/541/rehearsal-c1-220449/w/G-6fc036b1-20261121T220517 (read only; dialog: none)
 pytest temp root (TMPDIR of the run, outside the Harness): /private/tmp/claude-501/verify-541-G-20261121T220517
 candidate: 6fc036b1f97addc913eb8285f279bd263876745f | graftling 6794ce02b6210ec88837437affb8d7b525612804
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/541-finish-check-reviewer-without-task/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/541/rehearsal-c1-220449/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 REHEARSAL: tests limited to tests/test_main_finalize.py::test_project_without_tasks_ends_without_a_checker tests/test_external_session_entry.py::test_dsh_check_without_tasks_needs_no_checker tests/test_main_finalize.py::test_main_end_decision (plain pytest, foreground; same venv, temp root, exit line)
 ........                                                                 [100%]

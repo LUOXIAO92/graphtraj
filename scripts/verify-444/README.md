@@ -1,8 +1,8 @@
 # 444: unattended Main-swap checks (Codex, Pi, DSH as Main; Pi member)
 
-`S` = `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/444-unattended-main-swap-checks/scripts/verify-444/steps.zsh`.
-Evidence: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/444-unattended-main-swap-checks/realhost/` (`…/realhost`).
-Isolated project: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/444/project` (`$P`), production `.venv-runtime` first on PATH.
+`S` = `zsh <Harness>/.graphtraj/core/worktrees/444-unattended-main-swap-checks/scripts/verify-444/steps.zsh`.
+Evidence: `<Harness>/.graphtraj/core/state/tasks/444-unattended-main-swap-checks/realhost/` (`…/realhost`).
+Isolated project: `<Harness>/tmp/444/project` (`$P`), production `.venv-runtime` first on PATH.
 
 The production Claude Main is never yielded, exited or reconfigured. Each probe Main runs only in `$P`, so its
 continuity claims and notice queues are `$P/.graphtraj/runner/main-sessions/`, not the Harness's. Step F proves the

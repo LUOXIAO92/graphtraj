@@ -3,7 +3,7 @@
 REHEARSAL PASS 00: version gate, isolation OK, answer check OK
 answer check (expect clean): OK
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh B
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh B
 REHEARSAL PASS B: wheels + venv; candidate mod has ui.place and UserMessage; notice_text
 ### candidates: GraphTraj a52d85897924e209cd1ad77f60f057441aa92471 (Worktree HEAD) | graftling f67d147a222d7db214ecad14d24809debad999a4
 CHECK 533 GraphTraj product diff is exactly the two 533 files: PASS
@@ -21,7 +21,7 @@ REHEARSAL PASS Vr on the notice from GraphTraj's real claim path and the written
 REHEARSAL PASS Vr on the old JSON notice: FAIL (the check can fail)
 REHEARSAL PASS G: TMPDIR outside the Harness printed; both limited runs exit=0
 TMPDIR of the runs (outside the Harness): /private/tmp/claude-501 | graphtraj temp /private/tmp/claude-501/verify-533-gt-20261120T232310 | graftling temp /private/tmp/claude-501/verify-533-gl-20261120T232310
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/reh533/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 graftling suite imports /private/tmp/claude-501/reh533/base/gl-src/src/graftling/__init__.py
 ==> /private/tmp/claude-501/reh533/w/G-20261120T232310/graphtraj.txt <==
@@ -36,7 +36,7 @@ exit=0
 [00] Main. 预检。对话框: 无。约 1 分钟。
 
 ### shell (expect zsh)
-ZSH_VERSION=5.9 | running: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh
+ZSH_VERSION=5.9 | running: <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh
 
 ### Claude Code version (533 needs >= 2.1.314 for $.ui.place)
 claude: /private/tmp/claude-501/reh533/stub/claude -> /private/tmp/claude-501/reh533/stub/claude | version: 2.1.325 (stub Claude Code)
@@ -71,7 +71,7 @@ echo of the prompt: no | distinctive Harness AGENTS.md line in the answer: no
 host answered: yes | Harness instruction file loaded: NO
 answer check (expect clean): OK
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh B
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh B
 ===== B.out
 [B] Main. 从确切提交构建两个 wheel 和 scratch venv（/private/tmp/claude-501/reh533/base）。对话框: 无。约 1 分钟。
 
@@ -83,14 +83,14 @@ c6f713b31ccf3d08bdcc0b371691e558b0e9f3c396286c0fb123949be0a3e8d6  graftling-0.6.
 703a2a3f558291745efd5375bd58ff2a3c6be9f902ca519be397279c4ddbd17f  graphtraj-0.1.0-py3-none-any.whl
 
 ### scratch venv /private/tmp/claude-501/reh533/base/venv: both wheels + production's click, yaml, websockets
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 scratch venv pip check rc=0
 graftling 0.6.2 /private/tmp/claude-501/reh533/base/venv/lib/python3.13/site-packages/graftling/__init__.py | notice_text: True
 graphtraj /private/tmp/claude-501/reh533/base/venv/lib/python3.13/site-packages/graphtraj/__init__.py
 candidate mod has ui.place / UserMessage render: True True
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh V    （也可以先 zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh G）
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh V    （也可以先 zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh G）
 ===== V.out
 [V] Main 准备隔离项目，然后 USER 在真实 claude 里操作一次。对话框: Main 无；USER 预期无（文件夹已在第一次尝试时信任）。
 
@@ -167,7 +167,7 @@ Then stop.
 4) 截两张图: (i) 'agents → n533' 那一行（发出的消息，Markdown 渲染）; (ii) 来自 n533 的完成通知（粗体发送方 · completed、Markdown 内容、灰色 Facts 行）。
 5) 看到 DONE-533 后输入 /exit。把截图交给 Main。
 
-==> 下一步 / next（直接粘贴）: Main: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh Vr
+==> 下一步 / next（直接粘贴）: Main: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh Vr
 ===== V-bad.out
 [V] Main 准备隔离项目，然后 USER 在真实 claude 里操作一次。对话框: Main 无；USER 预期无（文件夹已在第一次尝试时信任）。
 
@@ -269,16 +269,16 @@ TMPDIR of the runs (outside the Harness): /private/tmp/claude-501 | graphtraj te
 ### venv for GraphTraj: conda --system-site-packages + the candidate graftling wheel + this Worktree editable
 
 ### venv for graftling: its archive f67d147a222d7db214ecad14d24809debad999a4 editable (graftling's tests require their own checkout)
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/reh533/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 graftling suite imports /private/tmp/claude-501/reh533/base/gl-src/src/graftling/__init__.py
 REHEARSAL: graphtraj tests limited to tests/test_claude_host_context.py tests/test_notice_delivery_372.py tests/test_claude_main_notice_text_533.py; graftling to tests/test_notice_text.py tests/test_claude_main_display.py
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh GR    （两个输出都有 'exit=' 之后）
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh GR    （两个输出都有 'exit=' 之后）
 ===== GR.out
 [GR] Main. 只读。对话框: 无。
 TMPDIR of the runs (outside the Harness): /private/tmp/claude-501 | graphtraj temp /private/tmp/claude-501/verify-533-gt-20261120T232310 | graftling temp /private/tmp/claude-501/verify-533-gl-20261120T232310
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/reh533/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 graftling suite imports /private/tmp/claude-501/reh533/base/gl-src/src/graftling/__init__.py
 REHEARSAL: graphtraj tests limited to tests/test_claude_host_context.py tests/test_notice_delivery_372.py tests/test_claude_main_notice_text_533.py; graftling to tests/test_notice_text.py tests/test_claude_main_display.py
@@ -368,7 +368,7 @@ Then stop.
 4) 截两张图: (i) 'agents → n533' 那一行（发出的消息，Markdown 渲染）; (ii) 来自 n533 的完成通知（粗体发送方 · completed、Markdown 内容、灰色 Facts 行）。
 5) 看到 DONE-533 后输入 /exit。把截图交给 Main。
 
-==> 下一步 / next（直接粘贴）: Main: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh Vr
+==> 下一步 / next（直接粘贴）: Main: zsh <Harness>/.graphtraj/core/worktrees/533-claude-main-agents-message-display/scripts/verify-533/steps.zsh Vr
 ===== negative: scratch copy of roles533.py with 'low' against the same stand-in catalog
 CHECK 533 child role resolves: FAIL (ProjectRolesError: GraphTraj Roles is invalid.
 - The selected reasoning effort is not supported by this model.)

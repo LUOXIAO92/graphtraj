@@ -35,7 +35,7 @@
     config:
       serverName: graphtraj
       transport: stdio
-      command: "/Users/luoxiao/miniconda3/bin/python3.13"
+      command: "<HOME>/miniconda3/bin/python3.13"
       args: ["-I", "/tmp/claude-501/try553/base/bin/mcp_tasks_only.py", "/tmp/claude-501/try553/t/venv/bin/graphtraj-mcp"]
       cwd: "/tmp/claude-501/try553/base/project/runs/dsh-boot/ws"
       failOnStartupError: true

@@ -30,7 +30,7 @@ emulate -L zsh
 setopt pipe_fail no_unset no_bg_nice
 TASKDIR=604-graphtraj-603-production-adoption
 TASK_ID=604
-H=${ADOPT604_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
+H=${ADOPT604_H:-$HOME/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
 WT=${ADOPT604_WT:-$H/.graphtraj/core/worktrees/$TASKDIR}                           # this Task Worktree
 THIS=${0:A}
 SD=${0:A:h}
@@ -40,7 +40,7 @@ DECISION=20261124T182515.237335+0900                # the user's adoption decisi
 LOGIN_DECISION=20261124T182814.218485+0900          # the USER pre-approved their Claude login for 604's 00 probe and N
 path=($HOME/.local/bin /opt/homebrew/bin $path)     # claude and node, as 593/600 (the USER's usual installs)
 [[ -n ${ADOPT604_STUB:-} ]] && path=($ADOPT604_STUB $path)   # rehearsal only: stub claude/ps first
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
 TARGET=1fdbbca5a95e68c098cb8e19c3d1159e40e96930     # the adoption commit = GraphTraj dev after 603's integration
 OLD=6fe8c8d97b5eedaf3fae898cd3f3f86a66a7acf7        # production graphtraj now (593's wheel)
 GLCOMMIT=e8c2e80241dff1151f2122e8957fca5598ec987b   # graftling 0.9.1 (600), stays installed
@@ -82,7 +82,7 @@ DEVWANT=${ADOPT604_DEV:-$TARGET}                    # dev before and after 601's
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT604_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT604_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

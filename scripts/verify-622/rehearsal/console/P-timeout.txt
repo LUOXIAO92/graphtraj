@@ -17,7 +17,7 @@ waiting for the desktop-win-adoption.yml run of ca4a151778a50f8fdd1280ec40eb7d07
 no desktop-win-adoption.yml run for ca4a151778a50f8fdd1280ec40eb7d0745c6399f after 4s
 OTHER workflows triggered for this sha:
   45600000998	queued	-	https://github.com/LUOXIAO92/graphtraj/actions/runs/45600000998	.github/workflows/other.yml
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O ca4a151778a50f8fdd1280ec40eb7d0745c6399f    (observes that commit's run once it appears; read only, no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O ca4a151778a50f8fdd1280ec40eb7d0745c6399f    (observes that commit's run once it appears; read only, no push)
 VERDICT 622 P: PENDING (pushed; the desktop-win-adoption.yml run of ca4a151778a50f8fdd1280ec40eb7d0745c6399f did not appear within 4s)
 [exit 3]
 remote agent/622-process-reclaim-windows-noise: ca4a151778a50f8fdd1280ec40eb7d0745c6399f

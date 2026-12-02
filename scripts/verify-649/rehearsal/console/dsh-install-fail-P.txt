@@ -109,13 +109,13 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 57153234f90829e6629765e5b985f20c1491353c
 PASS: the 40 tests of dsh-new-tests.txt are defined at 0e5c92a602005ba0c0e53b887ff612dfd28180fd
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
 PASS: the 18 DSH-related lines of the expected list are unchanged (windows-tests has no DSH)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
 PASS: graftling /tmp/claude-501/t649/rehearsal4/dsh-install-fail/gremote.git has agent/649-graftling-windows-dsh at 5b7bd91d6ed5d23b541ac89fb5f0066d2057567a, an ancestor of the bundle head (fast-forward)
 PASS: /tmp/claude-501/t649/rehearsal4/dsh-install-fail/graftling has no local agent/649-graftling-windows-dsh (P creates it from the bundle)
-$ git -C /tmp/claude-501/t649/rehearsal4/dsh-install-fail/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle
+$ git -C /tmp/claude-501/t649/rehearsal4/dsh-install-fail/graftling fetch <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh
+  From <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle
    * [new branch]      agent/649-graftling-windows-dsh -> agent/649-graftling-windows-dsh
 PASS: /tmp/claude-501/t649/rehearsal4/dsh-install-fail/graftling local agent/649-graftling-windows-dsh = 0e5c92a602005ba0c0e53b887ff612dfd28180fd
 $ git -C /tmp/claude-501/t649/rehearsal4/dsh-install-fail/graftling push /tmp/claude-501/t649/rehearsal4/dsh-install-fail/gremote.git refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh   (0e5c92a602005ba0c0e53b887ff612dfd28180fd)
@@ -163,7 +163,7 @@ DSH JOB dsh-windows-tests | completed | failure | https://github.com/LUOXIAO92/g
   per-file pytest summaries: 1
 $ gh run download 51000000000 --repo LUOXIAO92/graftling -n graftling-windows-junit-0e5c92a602005ba0c0e53b887ff612dfd28180fd-1 -D /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/junit
 test files in 0e5c92a602005ba0c0e53b887ff612dfd28180fd: 69
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 69 recorded | ended 69 | hung 0 | not run 0 | in the commit: 69
@@ -244,7 +244,7 @@ $ gh run download 51000000000 --repo LUOXIAO92/graftling -n graftling-dsh-window
   npm | > node scripts/prebuild.js || node-gyp rebuild
   npm | npm error code EINTEGRITY
   npm | npm error rehearsal: install failed
---- DSH job: per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt
+--- DSH job: per-file records and results against <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt
 runner: environment.json missing or unreadable
 run_test_files exit code: missing
 merged JUnit files: 0
@@ -304,8 +304,8 @@ observed list written: /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence
   ABSENT tests/test_pi_dsh_owner_tools_no_ask_551.py::test_dsh_apply_tools_keeps_an_mcp_deny_for_the_binding
   ABSENT tests/test_pi_dsh_owner_tools_no_ask_551.py::test_dsh_tool_rows_never_touch_the_owner_mcp_row
 evidence: /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
-next: correction round: compare /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/dsh-observed-expected.txt with /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt and read /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/dsh-new-tests.txt
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: correction round: compare /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/dsh-observed-expected.txt with <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt and read /tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/dsh-new-tests.txt
 VERDICT 649 P: FAIL (run 51000000000 attempt 1 on 0e5c92a602005ba0c0e53b887ff612dfd28180fd; windows-tests mechanics: PASS 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: PASS 1058 tests: 818 passed, 0 failed as listed, 0 hangs as listed, 219 POSIX-only skips, 21 environment skips; DSH job: FAIL step 'Install DSH with npm' is failure; step "Run graftling's DSH test files against the installed DSH" is skipped; run_test_files exit code missing: the driver did not finish (0 or 1 expected); no per-file records (files.json): [Errno 2] No such file or directory: '/tmp/claude-501/t649/rehearsal4/dsh-install-fail/evidence/run-51000000000-a1/dsh/files.json'; DSH results: FAIL JUnit holds no test; DSH tests: FAIL 0 of 40 DSH tests passed; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 1]

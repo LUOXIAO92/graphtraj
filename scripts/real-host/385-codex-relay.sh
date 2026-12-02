@@ -3,7 +3,7 @@
 # direct parent, which reads it with `requests` and answers once with `reply`.
 #
 # Run in your own macOS Terminal (outside any Agent sandbox):
-#   bash /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/385-approval-layers-native-and-fallback/scripts/real-host/385-codex-relay.sh
+#   bash $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/385-approval-layers-native-and-fallback/scripts/real-host/385-codex-relay.sh
 #
 # Isolation: a new directory under $TMPDIR holds a dedicated venv (editable
 # install of this Worktree, no PyPI), the child's workspace, the agents data
@@ -23,12 +23,12 @@
 #                       but the real-host criterion is then not shown.
 set -euo pipefail
 
-WORKTREE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/385-approval-layers-native-and-fallback
-PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
+WORKTREE=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/385-approval-layers-native-and-fallback
+PYTHON=$HOME/miniconda3/bin/python3.13
 BRANCH=agent/385-approval-layers-native-and-fallback
 # websockets is not in the base Python; reuse an existing local copy (no download).
 # The persistent copy comes first; /tmp copies vanish on restart.
-WEBSOCKETS_SOURCES=(/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
+WEBSOCKETS_SOURCES=($HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
                     /tmp/claude-501/v384a/lib/python3.13/site-packages/websockets
                     /tmp/claude-501/401-base-venv/lib/python3.13/site-packages/websockets
                     /tmp/claude-501/venv397/lib/python3.13/site-packages/websockets)

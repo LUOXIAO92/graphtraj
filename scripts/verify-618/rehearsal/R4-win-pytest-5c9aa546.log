@@ -2,7 +2,7 @@ clone HEAD: 5c9aa546e7948caed954222ea825c2e9385d5ea7
 click==8.1.8
 colorama==0.4.6
 graftling @ file:///private/tmp/claude-501/618/graphtraj/graftling
--e git+file:///Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref@5c9aa546e7948caed954222ea825c2e9385d5ea7#egg=graphtraj
+-e git+file://<Harness>/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref@5c9aa546e7948caed954222ea825c2e9385d5ea7#egg=graphtraj
 iniconfig==2.1.0
 packaging==25.0
 pluggy==1.6.0

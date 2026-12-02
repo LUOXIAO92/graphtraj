@@ -3,7 +3,7 @@ $ VERIFY539_BASE=$TMPDIR/rh539/base VERIFY539_NODE=/private/tmp/dsh-ui-537/node 
 # Engineer sandbox: dsh plugin add and ~/Library/Caches (Playwright headless shell) are not reachable here, hence ASSUME_PLUGIN and the browser STOP; Main ran both in 537.
 == [0] preflight (Main's Bash). Dialog: none. Two venvs (no network), project-before (setup by 9ae7a149) and project-after (setup by 18c67324), isolated DSH home with web539 + graftling-dsh, playwright-core, headless browser, one one-line model answer (at most 120 s).
 zsh 5.9; git version 2.50.1 (Apple Git-155); conda Python 3.13.11; dsh 0.2.2-alpha.2 (/opt/homebrew/bin/dsh); node v26.5.0
-BEFORE GraphTraj 9ae7a1491f49816687a4f7f481f7fabc57981f85; AFTER (candidate) 18c673246fc46053618eee469f3f16fa285580ff (branch agent/539-dsh-changes-card-lists-graphtraj-inbox); graftling 4a002129f8 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+BEFORE GraphTraj 9ae7a1491f49816687a4f7f481f7fabc57981f85; AFTER (candidate) 18c673246fc46053618eee469f3f16fa285580ff (branch agent/539-dsh-changes-card-lists-graphtraj-inbox); graftling 4a002129f8 from <Harness>/graftling
 isolated layout: BASE=/tmp/claude-501/rh539/base, DSH_HOME=/tmp/claude-501/rh539/base/dsh-home (never ~/.dsh), web profile web539
 venv /tmp/claude-501/rh539/base/venv-before: GraphTraj 9ae7a1491f + graftling 4a002129f8
 venv /tmp/claude-501/rh539/base/venv-after: GraphTraj 18c673246f + graftling 4a002129f8

@@ -2,7 +2,7 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 455 checks: the full suite of this Worktree's HEAD, and one real-host child created with configuration
 # 'advisor' whose create/status/retire results, record and native Session show the preset's model and effort.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/455-agents-child-preset-not-recorded/scripts/verify-455/steps.zsh <S|00|00u|01|02>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/455-agents-child-preset-not-recorded/scripts/verify-455/steps.zsh <S|00|00u|01|02>
 # S   Main. full suite at HEAD, 6 shards, --timeout 1500, in the background; refuses while another run_test_shards runs.
 # 00  Main. preflight: scratch venv from COMMIT, isolated project, one-line model/login answer, plugin, roles, Task ready.
 # 00u USER, once, only when 00 prints 'graphtraj-claude-host loaded: NO': folder trust.
@@ -12,7 +12,7 @@
 # Never touches production .venv-runtime (only copies click, yaml and websockets out of it, read only),
 # the user's dotfiles, ~/.claude or ~/.codex (the child's Session file is only read). No key value is read or printed.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/455-agents-child-preset-not-recorded
 SD=${0:A:h}
 THIS=${0:A}
@@ -20,7 +20,7 @@ COMMIT=${VERIFY455_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY455_BASE:-$HOME/graphtraj-verify-455}
 OUT=${VERIFY455_OUT:-$H/.graphtraj/core/state/tasks/455-agents-child-preset-not-recorded/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 SRC=$BASE/src
 VV=$BASE/venv
@@ -34,7 +34,7 @@ next() { print -r -- ""; print -r -- "==> 下一步 / next (Main pastes): $*"; }
 # VERIFY455_CLAUDE names a stub host for a rehearsal without a model.
 claude_bin() { [[ -n ${VERIFY455_CLAUDE:-} ]] && { print -r -- $VERIFY455_CLAUDE; return; }; command -v claude || print -r -- $HOME/.local/bin/claude; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 # click 8.5.0, yaml and websockets from production, copied (never changed there) into a venv's site-packages.
 copy_deps() {
   local S=($RT/lib/python*/site-packages(N)) D=($1/lib/python*/site-packages(N))

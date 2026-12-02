@@ -15,6 +15,6 @@ PASS: .github/workflows/desktop-repair-package.yml pins v0.10.1, root layout, 61
 PASS: .github/workflows/desktop-win-adoption.yml pins v0.10.1, root layout, 618 trigger
 PASS: agent/618-desktop-workflows-graftling-ref is absent on /tmp/claude-501/618/steps/success/remote.git (P creates it)
 candidate: 8eff9315a8b505dd26be7a261c80e152b7de0542
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref/scripts/verify-618/steps.zsh P    (pushes agent/618-desktop-workflows-graftling-ref to /tmp/claude-501/618/steps/success/remote.git and waits for the four runs)
+next: zsh <Harness>/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref/scripts/verify-618/steps.zsh P    (pushes agent/618-desktop-workflows-graftling-ref to /tmp/claude-501/618/steps/success/remote.git and waits for the four runs)
 VERDICT 618 00: PASS (candidate 8eff9315a8b505dd26be7a261c80e152b7de0542)
 [exit 0]

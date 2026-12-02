@@ -74,8 +74,8 @@ PASS: .github/run_test_files.py imports only the standard library (no yaml/psuti
 PASS: /tmp/claude-501/rh632/windows-expected-rehearsal.txt parses: 2 expected Windows failures and 0 expected hangs (W4 2), 19 allowed environment skips
 PASS: graftling /tmp/claude-501/rh632/timeout/gremote.git has agent/632-graftling-windows-ci at 0034097e031168c9b5076f6eea743997626c0572, an ancestor of the bundle head (fast-forward)
 PASS: /tmp/claude-501/rh632/timeout/graftling has no local agent/632-graftling-windows-ci (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh632/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle
+$ git -C /tmp/claude-501/rh632/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci
+  From <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle
    * [new branch]      agent/632-graftling-windows-ci -> agent/632-graftling-windows-ci
 PASS: /tmp/claude-501/rh632/timeout/graftling local agent/632-graftling-windows-ci = defad1db083e911900cbea1cb0ef165e6a66d322
 $ git -C /tmp/claude-501/rh632/timeout/graftling push /tmp/claude-501/rh632/timeout/gremote.git refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci   (defad1db083e911900cbea1cb0ef165e6a66d322)
@@ -86,6 +86,6 @@ looking for the .github/workflows/windows.yml run (event push) of defad1db083e91
 appearance timeout after 4s: no .github/workflows/windows.yml run for defad1db083e911900cbea1cb0ef165e6a66d322
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000009	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000009
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W defad1db083e911900cbea1cb0ef165e6a66d322    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W defad1db083e911900cbea1cb0ef165e6a66d322    (re-observe; no push)
 VERDICT 632 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

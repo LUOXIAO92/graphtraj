@@ -21,7 +21,7 @@
 # (refused if inside the Harness).
 set -u
 setopt no_bg_nice   # the background load runs at normal priority
-H=${VERIFY495_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY495_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -44,7 +44,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 TMPB=${TMPDIR:-/tmp}
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8} "$@"; }
 base_python() { print -r -- "$($RT/bin/python -I -c 'import sys; print(sys.base_prefix)')/bin/python3"; }
 load() { print -r -- "$(date +%T) loadavg $(sysctl -n vm.loadavg 2>/dev/null || uptime)"; }
 
@@ -158,7 +158,7 @@ step_SUITE() {
   else
   build $CAND $BASE/suite || return 1
   local src=$BASE/suite/src VT=$BASE/suite/venv
-  local cmd=(env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8}
+  local cmd=(env -i HOME=$HOME USER=${USER:-user} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB LANG=${LANG:-en_US.UTF-8}
              $VT/bin/python -I -c 'import os, signal, subprocess, sys
 child = subprocess.Popen(sys.argv[2:], start_new_session=True)
 try:

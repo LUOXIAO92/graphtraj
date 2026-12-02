@@ -2,7 +2,7 @@
 # Task 386 real-host check: the review plugin on real Claude Code and Codex.
 #
 # Run in your own macOS Terminal (outside any Agent sandbox):
-#   bash /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/386-review-plugin-core-claude-codex/scripts/real-host/386-review.sh
+#   bash $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/386-review-plugin-core-claude-codex/scripts/real-host/386-review.sh
 # With no argument it runs everything. With the one optional argument `codex` it runs
 # only the preflight, the model listing, step 3 and step 5 on Codex, about 5 to 10
 # minutes; use that when only Codex evidence is missing.
@@ -44,10 +44,10 @@
 # does not count); 2 when it stopped early.
 set -uo pipefail
 
-WORKTREE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/386-review-plugin-core-claude-codex
-PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
+WORKTREE=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/386-review-plugin-core-claude-codex
+PYTHON=$HOME/miniconda3/bin/python3.13
 BRANCH=agent/386-review-plugin-core-claude-codex
-WEBSOCKETS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
+WEBSOCKETS=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
 # Reviewer for steps 2 and 3 (as in Task 383's reports and tests). The model is checked
 # against the endpoint's own list before step 2, and replaced if it is not listed.
 DEEPSEEK_BASE_URL=https://api.deepseek.com

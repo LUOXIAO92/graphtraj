@@ -29,20 +29,20 @@ E             triggerUncaughtException(
 E             ^
 E         
 E         Error: cannot get property "sessionQuery" without inject
-E             at Proxy.deliver (file:///Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/src/graftling/dsh/communication.mjs:27:42)
+E             at Proxy.deliver (file://<Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/src/graftling/dsh/communication.mjs:27:42)
 E             at Object.apply (file:///opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)
-E             at Proxy.receive (file:///Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/src/graftling/dsh/communication.mjs:18:29)
+E             at Proxy.receive (file://<Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/src/graftling/dsh/communication.mjs:18:29)
 E             at Object.apply (file:///opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)
 E             at Proxy.invokePrepared (file:///opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-api-gateway/lib/index.js:952:25)
 E             at Object.apply (file:///opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/cordis/lib/index.js:122:36)
 E             at Proxy.invoke (file:///opt/homebrew/lib/node_modules/@deepseek-ai/dsh/node_modules/@deepseek-ai/dsh-api-gateway/lib/index.js:947:15)
 E             at async Promise.all (index 0)
-E             at async file:///Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/tests/fixtures/dsh_communication.mjs:41:1
+E             at async file://<Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/tests/fixtures/dsh_communication.mjs:41:1
 E         
 E         Node.js v26.5.0
 E         
 E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['/opt/homebrew/bin/node', '/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graph...d-after-create-runtime-input-closed/.scratch/graftling/tests/fixtures/dsh_communication.mjs:41:1\n\nNode.js v26.5.0\n').returncode
+E        +  where 1 = CompletedProcess(args=['/opt/homebrew/bin/node', '<Harness>/.graph...d-after-create-runtime-input-closed/.scratch/graftling/tests/fixtures/dsh_communication.mjs:41:1\n\nNode.js v26.5.0\n').returncode
 
 tests/test_dsh_live.py:76: AssertionError
 =========================== short test summary info ============================

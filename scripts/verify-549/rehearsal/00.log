@@ -30,14 +30,14 @@ Pi extension: /tmp/claude-501/rh549/base/500e1f17-6794ce02/venv/lib/python3.13/s
 DEEPSEEK_API_KEY: unset
 STOP: DEEPSEEK_API_KEY is unset
 WARNING: proceeding, even though we could not create PATH aliases: Operation not permitted (os error 1)
-Error loading config.toml: Failed to read config file /Users/luoxiao/.codex/config.toml: Operation not permitted (os error 1)
+Error loading config.toml: Failed to read config file <HOME>/.codex/config.toml: Operation not permitted (os error 1)
 codex rc=1
-Warning: Invalid settings file /Users/luoxiao/.pi/agent/settings.json: EPERM: operation not permitted, mkdir '/Users/luoxiao/.pi/agent/settings.json.lock'
-Credential store read failed for deepseek: EPERM: operation not permitted, mkdir '/Users/luoxiao/.pi/agent/auth.json.lock'
+Warning: Invalid settings file <HOME>/.pi/agent/settings.json: EPERM: operation not permitted, mkdir '<HOME>/.pi/agent/settings.json.lock'
+Credential store read failed for deepseek: EPERM: operation not permitted, mkdir '<HOME>/.pi/agent/auth.json.lock'
 pi rc=1
 
 Node.js v26.5.0
 dsh rc=1
 READY when: the venv line, S rows with 'once' for every field, and three READY-549 lines (codex gpt-6-luna logged in; pi and dsh deepseek-flash).
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/549-mcp-describe-printed-twice/scripts/verify-549/steps.zsh X
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/549-mcp-describe-printed-twice/scripts/verify-549/steps.zsh X

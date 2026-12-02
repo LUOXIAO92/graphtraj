@@ -24,5 +24,5 @@
  "--settings",
  "/private/tmp/claude-501/reh550-190754/base/logs/S1/s-settings.json",
  "--add-dir",
- "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification"
+ "<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification"
 ]

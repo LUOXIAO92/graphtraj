@@ -9,7 +9,7 @@ REHEARSAL PASS T: one dialog (folder trust), /exit, next = P
 REHEARSAL PASS P: config.toml has ONLY the probe server, real probe544.py self-test PASS, USER command, the 543 prompt, screenshot paths, next = Pr
 wrote /private/tmp/claude-501/reh544a-1795264673/vproject/.codex/config.toml:
     [mcp_servers.probe]
-    command = "/Users/luoxiao/miniconda3/bin/python3.13"
+    command = "<HOME>/miniconda3/bin/python3.13"
     args = ["-I", "/private/tmp/claude-501/reh544a-1795264673/base/probe544.py"]
     default_tools_approval_mode = "approve"
 

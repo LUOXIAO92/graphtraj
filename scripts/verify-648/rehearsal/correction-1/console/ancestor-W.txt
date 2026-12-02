@@ -26,7 +26,7 @@ JOB windows-tests | completed | failure | https://github.com/LUOXIAO92/graftling
   per-file pytest summaries: 1
 already present, not downloaded again: /tmp/claude-501/rh648c1/ancestor/evidence/run-51000000000-a1/junit
 test files in 57153234f90829e6629765e5b985f20c1491353c: 68
---- per-file records and results against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt
+--- per-file records and results against <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-632/windows-expected.txt
 runner: os=Microsoft Windows NT 10.0.26100.0 | image=win25 | image_version=20261123.1 | arch=AMD64 | python=Python 3.13.7 | pytest=pytest 8.3.5 | node=v22.18.0 | codepage=1252
 run_test_files exit code: 1
 --- test files: 68 recorded | ended 68 | hung 0 | not run 0 | in the commit: 68
@@ -101,7 +101,7 @@ observed list written: /tmp/claude-501/rh648c1/ancestor/evidence/run-51000000000
   PASSED tests/test_approval_layers.py::test_a_decline_is_forwarded_to_the_runtime[pi]
   PASSED tests/test_approval_layers.py::test_no_text_rule_refuses_an_approval_that_looks_like_credential_egress[pi]
 evidence: /tmp/claude-501/rh648c1/ancestor/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 648 W: PASS (run 51000000000 attempt 1 on 57153234f90829e6629765e5b985f20c1491353c; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1047 tests: 807 passed, 0 failed as listed, 0 hangs as listed, 219 POSIX-only skips, 21 environment skips; W10 tests: 11 of 11 W10 tests passed, listed above; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

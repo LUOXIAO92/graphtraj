@@ -32,4 +32,4 @@ Expected BEFORE (code analysis and a scratch reproduction, not yet the real entr
 this turn, a card '…を編集しました' listing .graphtraj/swarm/config.yml and .graphtraj/swarm/live/config.lock. If GraphTraj
 initialised its data root already when the page/server started (before the turn), no card: step C tells which.
 The conclusion is only what the screenshot and step C show.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh US
+next: zsh <Harness>/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh US

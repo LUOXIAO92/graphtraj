@@ -18,11 +18,11 @@
 # Only rehearse.zsh sets ADOPT492_*; the defaults are the real paths.
 set -u
 SD=${0:A:h}
-H=${ADOPT492_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT492_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT492_BASE:-$H/tmp/492}
 RT=${ADOPT492_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT492_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT492_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487}
+PNPM_SHIM=${ADOPT492_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT492_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/492-production-adoption-480-487}
 TARGET=9faa0274e7eb0102cbc17109869f4b6562d6e680   # dev = a3fe1b92 + 480, 481, 484, 485, 486, 487 (+ verify scripts, AGENTS.md)
 C8=${TARGET[1,8]}   # per-commit names
 OLD=a3fe1b92251d0510b962d8adddb49f690e1d1f07   # production now: 478's wheels (installed 2026-11-16 10:23)
@@ -34,7 +34,7 @@ TIMER490=${ADOPT492_TIMER490:-39497}   # Task 490's stale budget_idle_timer: rep
 CC_EXPECT=2.1.325
 # 492's pytest temporary root: TMPDIR=${TMPDIR:-/tmp} as verify-486/487 SUITE (S stops if it lies under the Harness).
 PYTMP=${ADOPT492_PYTMP:-${TMPDIR:-/tmp}}
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption
 R=$W/raw-$C8
@@ -149,7 +149,7 @@ wheel_of() { local f=($N/$1-*.whl(N)); print -r -- ${f[1]:-}; }
 summary() { print -- "\n----- 复制给 Main 的摘要（$1）-----"; shift; print -l -- "$@"; print -- "-----"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).
@@ -418,7 +418,7 @@ label_of() {
 }
 # The suite's pytest temporary root (TMPDIR=$PYTMP, outside the Harness, 482) and its newest pytest-<n> before the run.
 pytest_root() { TMPDIR=$PYTMP clean $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())'; }
-basetemp_max() { local d=($(pytest_root)/pytest-of-${USER:-luoxiao}/pytest-<->(N/)); print ${${(n)${d##*/pytest-}}[-1]:-0}; }
+basetemp_max() { local d=($(pytest_root)/pytest-of-${USER:-user}/pytest-<->(N/)); print ${${(n)${d##*/pytest-}}[-1]:-0}; }
 step_S() {
   say "quiet host: load and other test runs"
   print "loadavg: $(sysctl -n vm.loadavg 2>/dev/null)"
@@ -455,7 +455,7 @@ print("test venv imports the checkout:", "OK" if ok else "NO", graphtraj.__file_
   print "pytest temp base TMPDIR=\${TMPDIR:-/tmp} = ${PYTMP:A}"
   local pr=$(pytest_root); [[ ${pr:A} == ${H:A}/* || ${PYTMP:A} == ${H:A}/* ]] && { print "STOP: pytest temporary root $pr is under the Harness $H (482)"; return 1; }
   [[ -n ${ADOPT492_S_NORUN:-} ]] && { print "ADOPT492_S_NORUN set: checkout and test venv ready, suite not started (rehearsal)."; return 0; }
-  print "pytest temporary root: $(pytest_root)/pytest-of-${USER:-luoxiao} (outside the Harness; newest before the run: pytest-$(basetemp_max))"
+  print "pytest temporary root: $(pytest_root)/pytest-of-${USER:-user} (outside the Harness; newest before the run: pytest-$(basetemp_max))"
   basetemp_max > $W/S-basetemp-before-$C8
   rm -rf $R/S-shards; : > $R/S-suite.txt
   (cd $WT && nohup zsh $THIS _Srun >> $R/S-suite.txt 2>&1 &)
@@ -493,7 +493,7 @@ step__Srun() {
 # Listed and counted only; never signalled.
 step_S2() {
   grep -q '^== DONE' $R/S-suite.txt 2>/dev/null || { print "S has not printed '== DONE' yet: tail -n 25 $R/S-suite.txt"; return 1; }
-  local before=$(<$W/S-basetemp-before-$C8) root="$(pytest_root)/pytest-of-${USER:-luoxiao}" run n pats=() listing line hits=()
+  local before=$(<$W/S-basetemp-before-$C8) root="$(pytest_root)/pytest-of-${USER:-user}" run n pats=() listing line hits=()
   run=$(sed -n 's/^test run id: \([0-9a-f]*\).*/\1/p' $R/S-suite.txt | head -1)
   pats=("$SV/" "$SV " "PYTEST_GRAPHTRAJ_RUN=${run:-none}-")
   for n in {$(( before + 1 ))..$(basetemp_max)}; do (( n > before )) && pats+=("$root/pytest-$n/"); done

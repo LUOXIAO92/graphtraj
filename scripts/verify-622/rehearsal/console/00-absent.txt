@@ -19,6 +19,6 @@ $ triggercheck.py agent/622-process-reclaim-windows-noise <HEAD's .github/workfl
   PASS only desktop-win-adoption.yml runs for a push of agent/622-process-reclaim-windows-noise
 candidate: ca4a151778a50f8fdd1280ec40eb7d0745c6399f
 PASS: agent/622-process-reclaim-windows-noise is absent on /tmp/claude-501/622/rh2/psuccess/remote.git (P creates it)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh P    (OUTWARD-FACING: pushes agent/622-process-reclaim-windows-noise to /tmp/claude-501/622/rh2/psuccess/remote.git, then waits for the desktop-win-adoption.yml run)
+next: zsh <Harness>/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh P    (OUTWARD-FACING: pushes agent/622-process-reclaim-windows-noise to /tmp/claude-501/622/rh2/psuccess/remote.git, then waits for the desktop-win-adoption.yml run)
 VERDICT 622 00: PASS (candidate ca4a151778a50f8fdd1280ec40eb7d0745c6399f)
 [exit 0]

@@ -64,7 +64,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since d5fb80c7cf5d85a19971c434e7f247568ad22bef
 PASS: the 17 W3 tests of new-tests.txt are defined at 6ddd02c81e4eacb433a958e96f801b81f2445c43 (tests/test_process_tree_635.py, tests/test_agent_control.py)
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
 VERDICT 635 P: STOP
 [exit 1]
 --- after P: remote absent

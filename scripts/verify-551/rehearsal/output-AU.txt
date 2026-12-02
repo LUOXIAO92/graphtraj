@@ -1,7 +1,7 @@
 
 =============== $ zsh steps.zsh A0 ===============
 
-### [A0] candidate installation (dialog: none): GraphTraj bdc583490443473d194a2ee9e6abdf53789f17c3 + graftling 6b1111fd038b9b1170c23080be80899ee6e88023 (branch agent/551-task-free-children-reach-tasks-methods of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
+### [A0] candidate installation (dialog: none): GraphTraj bdc583490443473d194a2ee9e6abdf53789f17c3 + graftling 6b1111fd038b9b1170c23080be80899ee6e88023 (branch agent/551-task-free-children-reach-tasks-methods of <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
 graftling 6b1111fd038b9b1170c23080be80899ee6e88023 descends from dev 6794ce02b6210ec88837437affb8d7b525612804
 graftling commits since dev: 6b1111f Pi: an explicit available set keeps the owner's agents and declared tools (551);4841934 Codex drops a disallowed owner tool instead of refusing the create (551);a888238 Pi and DSH children call the owner's declared tools without an ask, unless disallowed (551);c2848a3 An owner's declared tools run without an approval ask, unless disallowed (551);f195b69 A consumer names its children's MCP server on every Runtime (551);68f89c8 Pi and DSH children: tools and disallowed_tools in their native terms (551);05e52af Refuse Codex tool filters for servers the captured settings lack (551);d995850 Pi and DSH children reach the host's extra tools beside agents (551);7e145ee Children keep the host's tools unless create or a preset chooses them (551);1db68a2 Test: graftling never imports, runs, declares or requires GraphTraj (551);8380121 Serve host tools beside agents to independent children (551);
 GraphTraj commits since dev f754d3a9: 19
@@ -74,7 +74,7 @@ When Claude has printed END-CHILD, type /exit.
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c2", "content": [{"type": "text", "text": "{\"agent\": \"agent-stub-pi\", \"state\": \"ended\", \"last_message\": \"TOOLS-551: read, grep, mcp__graphtraj__agents, mcp__graphtraj__tasks (STUB)\\nMCP-551: graphtraj: agents, tasks\\nTASKS-551: ok\\nDESCRIBE-551: skipped\\nREAD-551: skipped\\nWEB-551: absent\"}"}]}]}}
 {"type": "result", "result": "BEGIN-CHILD\nTOOLS-551: read, grep, mcp__graphtraj__agents, mcp__graphtraj__tasks (STUB)\nMCP-551: graphtraj: agents, tasks\nTASKS-551: ok\nDESCRIBE-551: skipped\nREAD-551: skipped\nWEB-551: absent\nEND-CHILD"}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC pi
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC pi
 (exit 0)
 
 =============== $ zsh steps.zsh AC pi ===============
@@ -117,7 +117,7 @@ the step told the user to answer: deny | parent REQUEST/REPLY lines:
 beyond-host evidence: YES (the request reached the user and the answer was relayed)
 tools-list child keeps the owner entries: TASKS-551 ok: YES | mcp__graphtraj__tasks in its record: YES | launch: --tools read,grep,mcp__graphtraj__agents,mcp__graphtraj__tasks
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU pi allow   (the other answer), then AC pi; or G
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU pi allow   (the other answer), then AC pi; or G
 (exit 0)
 
 =============== $ zsh steps.zsh AU claude deny ===============
@@ -143,7 +143,7 @@ When Claude has printed END-CHILD, type /exit.
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c2", "content": [{"type": "text", "text": "{\"agent\": \"agent-stub-claude\", \"state\": \"ended\", \"last_message\": \"TOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\\nMCP-551: graphtraj: agents\\nTASKS-551: absent\\nDESCRIBE-551: skipped\\nREAD-551: skipped\\nWEB-551: absent\"}"}]}]}}
 {"type": "result", "result": "BEGIN-CHILD\nTOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\nMCP-551: graphtraj: agents\nTASKS-551: absent\nDESCRIBE-551: skipped\nREAD-551: skipped\nWEB-551: absent\nEND-CHILD"}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
 (exit 0)
 
 =============== $ zsh steps.zsh AC claude ===============
@@ -184,7 +184,7 @@ host versions: claude 2.1.326 (Claude Code) STUB-551 | codex codex STUB-551 | pi
 the step told the user to answer: deny | parent REQUEST/REPLY lines:
 beyond-host evidence: YES (the request reached the user and the answer was relayed)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude allow   (the other answer), then AC claude; or G
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude allow   (the other answer), then AC claude; or G
 (exit 0)
 
 =============== (rehearsal: the stub Pi child's --tools drops the owner's MCP entries: the FAIL path) ===============
@@ -214,7 +214,7 @@ When Claude has printed END-CHILD, type /exit.
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c2", "content": [{"type": "text", "text": "{\"agent\": \"agent-stub-pi\", \"state\": \"ended\", \"last_message\": \"TOOLS-551: read, grep (STUB)\\nMCP-551: NONE\\nTASKS-551: absent\\nDESCRIBE-551: skipped\\nREAD-551: skipped\\nWEB-551: absent\"}"}]}]}}
 {"type": "result", "result": "BEGIN-CHILD\nTOOLS-551: read, grep (STUB)\nMCP-551: NONE\nTASKS-551: absent\nDESCRIBE-551: skipped\nREAD-551: skipped\nWEB-551: absent\nEND-CHILD"}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC pi
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC pi
 (exit 0)
 
 =============== $ zsh steps.zsh AC pi ===============

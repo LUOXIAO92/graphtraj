@@ -8,7 +8,7 @@
 # Writes only the project's OWN .claude/settings.local.json under Harness tmp/489 (user authorization
 # Worldline 20261116T180057.272969+0900); never ~/.claude, global plugin settings or the Harness AGENTS.md.
 set -u
-H=${VERIFY489_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY489_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -25,7 +25,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): zsh $THIS $1 2>&1 | tee $OUT/$1.txt"; }
 # No CLAUDE_*/GRAPHTRAJ_* or other Session variables of Main leak in.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 limit() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
 iso() { clean $PYH -I $ISO "$@"; }

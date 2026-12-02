@@ -7,7 +7,7 @@ set -u
 SD=${0:A:h}
 F=${1:?usage: zsh rehearse.zsh <empty directory>}; F=${F:A}
 [[ -e $F && -n "$(ls -A $F 2>/dev/null)" ]] && { print "STOP: $F is not empty"; exit 1; }
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 FH=$F/H; mkdir -p $FH/tmp $FH/.graphtraj $F/stub $F/w
 export VERIFY536_H=$FH VERIFY536_BASE=$F/base VERIFY536_W=$F/w VERIFY536_VPROJECT=$FH/tmp/vproject-536 \
   VERIFY536_RT=$REALH/.venv-runtime VERIFY536_WT=${SD:h:h} DEEPSEEK_API_KEY=rehearsal-key

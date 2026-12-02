@@ -33,7 +33,7 @@ the names conda's activation sets (CONDA_*, PS1/PROMPT, PATH). PROMPT in C5r was
 
 Rehearsal (`rehearsal-output.txt`): the step's own inner shell is run with a stand-in conda. The real
 `conda shell.zsh hook` cannot run in the Engineer's sandbox: `PermissionError: [Errno 1] Operation not permitted:
-'/Users/luoxiao/miniconda3/.condarc'`, from conda/common/configuration.py:1429, because the sandbox reads only
+'<HOME>/miniconda3/.condarc'`, from conda/common/configuration.py:1429, because the sandbox reads only
 miniconda3/bin and lib. The stand-in's `activate` sets PS1="(base) $PS1", CONDA_PREFIX and PATH.
 - The prompt file reaches the stub claude unchanged.
 - The old name PROMPT reproduces `no such file or directory: (base) <path>`.

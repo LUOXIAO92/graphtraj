@@ -8,7 +8,7 @@ kept: isolated real-host project, proddiff file by file, markers both ways, back
 rollback R from the backup's own tool copy, the guard that waits (never signals) and runs again right before pip,
 Claude Code version recorded at 00, no exported key value in raw output, timers listed and never signalled.
 
-Run: `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/515-production-adoption-mcp-server-names/scripts/adopt-515/steps.zsh <step>`.
+Run: `zsh <Harness>/.graphtraj/core/worktrees/515-production-adoption-mcp-server-names/scripts/adopt-515/steps.zsh <step>`.
 Raw output: `.graphtraj/core/state/tasks/515-production-adoption-mcp-server-names/adoption/raw-4ad22e90/`.
 Base: `<Harness>/tmp/515/`. Isolated project: `/private/tmp/vproject-515` (user 2026-11-18; under the Harness it would
 merge the Harness `.mcp.json`). Each step prints who runs it, its dialog, how to judge it and the next command.

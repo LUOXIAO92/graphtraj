@@ -10,7 +10,7 @@ setopt pipe_fail no_unset
 SD=${0:A:h}
 X=${1:-${TMPDIR:-/tmp}/rehearse-519}
 rm -rf $X; mkdir -p $X/stub $X/projects/-private-tmp-standby-519-project
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 cat > $X/stub/claude <<EOF
 #!/bin/zsh
 # rehearsal stub

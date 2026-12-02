@@ -1,4 +1,4 @@
-#!/Users/luoxiao/miniconda3/bin/python3.13 -I
+#!<HOME>/miniconda3/bin/python3.13 -I
 """REHEARSAL ONLY: stands in for the owner's `claude` in step 00 (version and one-line answer); never acceptance."""
 import json
 import sys

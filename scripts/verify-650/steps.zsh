@@ -95,7 +95,7 @@ HERE=${0:A:h}
 REL=scripts/verify-650/steps.zsh
 STEP=${1:-}
 ARG=${2:-}
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 GRAFT=${VERIFY650_GRAFTLING:-$HARNESS/graftling}
 # graftling dev at 0e5c92a6: W0-W7, 645, and 647 (Claude), 648 (Pi), 649 (DSH) for Windows. Not changed by this Task.
 CANDIDATE=0e5c92a602005ba0c0e53b887ff612dfd28180fd
@@ -111,7 +111,7 @@ KEY=$KEYDIR/v650-key
 LIVE=${VERIFY650_EVIDENCE:-$HERE/evidence/live}
 GCLOUD=${VERIFY650_GCLOUD:-$(whence -p gcloud || print -r -- gcloud)}
 GIT=$(whence -p git)
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 [[ -x $PY ]] || PY=/usr/bin/python3
 WAIT_S=${VERIFY650_WAIT_S:-1200}
 POLL_S=${VERIFY650_POLL_S:-30}

@@ -7,9 +7,9 @@ isolated real-Claude rehearsal (Vc), file-by-file equality (`proddiff.py`), back
 that waits, never kills, and is rerun right before `pip install`. Versions do not change (graphtraj 0.1.0,
 graftling 0.5.0); install claims come from `proddiff.py` and `markers.py`.
 
-- Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/475-production-adoption-465-469/scripts/adopt-475/steps.zsh`
-- Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/475-production-adoption-465-469/adoption/raw-4ca57419/`
-- Base (AGENTS.md rule, user 2026-11-14): `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/475/`
+- Script: `S=<Harness>/.graphtraj/core/worktrees/475-production-adoption-465-469/scripts/adopt-475/steps.zsh`
+- Raw output: `<Harness>/.graphtraj/core/state/tasks/475-production-adoption-465-469/adoption/raw-4ca57419/`
+- Base (AGENTS.md rule, user 2026-11-14): `<Harness>/tmp/475/`
   (`backup/`, `vproject/`, `vvenv-4ca57419/`, `svenv-4ca57419/`, `sprobe-4ca57419/`, `scratch/`, `main.session`).
   `~/graphtraj-adoption-*` is never used. 00 lists `~/graphtraj-adoption-464/backup` (and its `COMPLETE` marker)
   and never modifies it; it is kept until 475 is accepted.
@@ -114,7 +114,7 @@ graftling 0.5.0); install claims come from `proddiff.py` and `markers.py`.
 | S2 | Main, after `== DONE` | `zsh $S S2` | none | `leftover processes of the suite (never signalled): 0` |
 | — | **USER** | `/exit` in Claude Main | none | |
 | I | **USER** (Main exited) | `zsh $S I` (Enter) | none | waits while BLOCKING processes run (names active Tasks; never kills); `-rw-------` ×3; `Successfully installed`; `PASS n FAIL 0`; `markers expected present: PASS (15/15)`; 464 import lines plus the 465 and 469 lines; `SAME-AS-VALIDATED`; `plugin bytes as before the install: no trust dialog expected` |
-| — | **USER** | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | none expected; any: decline, tell Main | |
+| — | **USER** | `cd <Harness> && claude --continue` | none expected; any: decline, tell Main | |
 | M | Main | `zsh $S M`, paste its prompts | none | criterion 4: notices display normally and do not repeat |
 | Mps | Main | `zsh $S Mps` | none | host uses `.venv-runtime`; parent `claude --continue`/`--resume <id>`; `outcome=ok` |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` |

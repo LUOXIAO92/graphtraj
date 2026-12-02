@@ -57,8 +57,8 @@ PASS: none of the 11 W10 tests is listed; other Tasks' entries (1 in all) are ju
 NOTE: judged against /tmp/claude-501/rh648/other-task-list.txt (rehearsal)
 PASS: agent/648-graftling-windows-pi is absent on graftling /tmp/claude-501/rh648/other-task/gremote.git
 PASS: /tmp/claude-501/rh648/other-task/graftling has no local agent/648-graftling-windows-pi (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh648/other-task/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle
+$ git -C /tmp/claude-501/rh648/other-task/graftling fetch <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi
+  From <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/graftling-648.bundle
    * [new branch]      agent/648-graftling-windows-pi -> agent/648-graftling-windows-pi
 PASS: /tmp/claude-501/rh648/other-task/graftling local agent/648-graftling-windows-pi = f759fd6c1611ab4fe812de0eac1663d0551b6352
 $ git -C /tmp/claude-501/rh648/other-task/graftling push /tmp/claude-501/rh648/other-task/gremote.git refs/heads/agent/648-graftling-windows-pi:refs/heads/agent/648-graftling-windows-pi   (f759fd6c1611ab4fe812de0eac1663d0551b6352)
@@ -161,7 +161,7 @@ observed list written: /tmp/claude-501/rh648/other-task/evidence/run-51000000000
   PASSED tests/test_approval_layers.py::test_a_decline_is_forwarded_to_the_runtime[pi]
   PASSED tests/test_approval_layers.py::test_no_text_rule_refuses_an_approval_that_looks_like_credential_egress[pi]
 evidence: /tmp/claude-501/rh648/other-task/evidence/run-51000000000-a1 (git-ignored unless a rehearsal root was given; copy it into tracked files in a new commit)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 648 P: PASS (run 51000000000 attempt 1 on f759fd6c1611ab4fe812de0eac1663d0551b6352; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; results: 1041 tests: 802 passed, 1 failed as listed, 0 hangs as listed, 217 POSIX-only skips, 21 environment skips; W10 tests: 11 of 11 W10 tests passed, listed above; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

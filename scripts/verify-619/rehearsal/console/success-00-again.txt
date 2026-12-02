@@ -23,6 +23,6 @@ PASS: step named: Exercise actual installed window and native dialogs
 PASS: bundle verifies against /tmp/claude-501/619/reh/success/graftling; head 616671870fb2dd9679ea18fdfdbd2f094b1ae0a9 (on 82e9d12b7c4a76e4074d405fbd135f3c38f1103a) = workflow graftling SHA
 PASS: /tmp/claude-501/619/reh/success/graftling local agent/619-graftling-windows-import = bundle head
 PASS: graftling /tmp/claude-501/619/reh/success/gremote.git already has agent/619-graftling-windows-import at the bundle head
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/619-graftling-windows-import/scripts/verify-619/steps.zsh W 2d195d050934dadf86019156882919bdc45a6dce
+next: zsh <Harness>/.graphtraj/core/worktrees/619-graftling-windows-import/scripts/verify-619/steps.zsh W 2d195d050934dadf86019156882919bdc45a6dce
 STOP: GraphTraj /tmp/claude-501/619/reh/success/remote.git already has agent/619-graftling-windows-import at HEAD 2d195d050934dadf86019156882919bdc45a6dce; nothing to push. Observe instead with the next command.
 [exit 1]

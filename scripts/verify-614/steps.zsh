@@ -66,7 +66,7 @@ GTBASE=78f4c207c9261e5f66420ac7c8b135406d3d54f5    # GraphTraj dev, this Task's 
 HEAD=$(git -C $WT rev-parse HEAD)
 RTSP=$H/.venv-runtime/lib/python3.13/site-packages  # read only: deps are copied from here
 DEPS=(${=${VERIFY614_DEPS:-$RTSP}})
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 ROOT=${VERIFY614_ROOT:-/private/tmp/graphtraj-614}  # isolated project, HOME and venv (outside the Harness)
 T=${VERIFY614_T:-$H/tmp/614}                        # suite venvs, sources and records
 OUT=${VERIFY614_OUT:-$H/.graphtraj/core/state/tasks/$TASKDIR/realhost}

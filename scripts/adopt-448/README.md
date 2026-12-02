@@ -12,8 +12,8 @@ The version numbers do not change: graphtraj stays 0.1.0 and graftling stays
 which compares the installed files with the new wheels file by file. Versions
 prove nothing here.
 
-Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/448-production-adoption-418-445-446/scripts/adopt-448/steps.zsh`
-Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/448-production-adoption-418-445-446/adoption/raw/`
+Script: `S=<Harness>/.graphtraj/core/worktrees/448-production-adoption-418-445-446/scripts/adopt-448/steps.zsh`
+Raw output: `<Harness>/.graphtraj/core/state/tasks/448-production-adoption-418-445-446/adoption/raw/`
 Base: `~/graphtraj-adoption-448` (backup at `backup/`). The 393 and 417 backups are never touched.
 
 ## Steps
@@ -31,7 +31,7 @@ is detected in 00 and saved to `~/graphtraj-adoption-448/main.session`.
 | Vu | **USER**, only if Vc says `loaded: NO` | `cd ~/graphtraj-adoption-448/vproject && claude`, choose 'Yes, proceed', `/exit` | folder trust | Main reruns Vc |
 | — | **USER** | `/exit` in Claude Main | none | |
 | I | **USER** | `zsh $S I` (Enter to confirm) | none | `Successfully installed`; `PASS n FAIL 0`; `445 timer` under `.venv-runtime`; `SAME-AS-VALIDATED`; entries unchanged or as V predicted. On failure it prints the rollback command |
-| — | **USER** | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --resume <id>` (printed by I with the real id) | at most one plugin/hooks trust (host_context.mjs bytes changed): trust | |
+| — | **USER** | `cd <Harness> && claude --resume <id>` (printed by I with the real id) | at most one plugin/hooks trust (host_context.mjs bytes changed): trust | |
 | M | Main | `zsh $S M`, then paste its prompts | none | criterion 4: no notice seen before the install appears again; `/agents-context`, discover and status work |
 | Mps | Main | `zsh $S Mps` | none | host uses `.venv-runtime`; parent is `claude --resume <id>`; `outcome=ok` in host.log |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` |

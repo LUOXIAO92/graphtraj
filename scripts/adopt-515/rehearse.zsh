@@ -13,9 +13,9 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/515
 OB=$FH/tmp/503   # 503's backup base: listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
-REALG=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
+REALG=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 OLD=6115c72491a238cc672d88ec539cda800e4c3651
 NEW=4ad22e9065cf38bc3c976eed184d29b1a299413a
 export ADOPT515_H=$FH ADOPT515_BASE=$FB ADOPT515_RT=$FRT ADOPT515_PNPM_SHIM=$F/no-shim ADOPT515_STUB=$F/stub ADOPT515_WT=$WT ADOPT515_PROJECTS=$F/projects/-fake ADOPT515_WAIT=1 ADOPT515_OLDBASE=$OB ADOPT515_G=$REALG ADOPT515_VPROJECT=$FB/vproject
@@ -43,7 +43,7 @@ case "$1" in
   --version) print "2.1.325 (stub Claude Code)" ;;
   plugin) print "✔ Validation passed (stub)" ;;
   -p) in=$(cat); tag=$(print -r -- "$in" | sed -n 's/.*Line 1: \([A-Z-]*\) followed.*/\1/p')
-      /Users/luoxiao/miniconda3/bin/python3.13 -I -c '
+      $HOME/miniconda3/bin/python3.13 -I -c '
 import json, os
 try: servers = sorted((json.load(open(".mcp.json")).get("mcpServers") or {}))
 except Exception: servers = []

@@ -48,7 +48,7 @@ path=(/opt/homebrew/bin $HOME/.local/bin $path)
 say() { print -r -- "== $*"; }
 BOUND=(/usr/bin/perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"')
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
   LANG=${LANG:-en_US.UTF-8} DSH_HOME=$DH ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 load_key() {
   if [[ -z ${DEEPSEEK_API_KEY:-} ]]; then
@@ -183,7 +183,7 @@ run_case() {  # $1 label before|after|repair
   print "Dialog: none (headless browser; DSH's in-page directory dialog; in-page tool approvals clicked by the driver)."
   ignore_state $cwd
   trap 'stop_started' EXIT INT TERM
-  (cd $cwd && exec env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
+  (cd $cwd && exec env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
      LANG=en_US.UTF-8 DSH_HOME=$DH DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY SSH_CONNECTION="127.0.0.1 1 127.0.0.1 1" \
      dsh --profile $WEB --patch $patch --port 0 --no-open) > $R/server.log 2>&1 &
   spid=$!; STARTED+=$spid

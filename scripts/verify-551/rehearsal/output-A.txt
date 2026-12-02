@@ -1,7 +1,7 @@
 
 =============== $ zsh steps.zsh A0 ===============
 
-### [A0] candidate installation (dialog: none): GraphTraj 9200c2c1b030423657b40efad7339c81f5023b68 + graftling f195b69e6a24a704e45bb74bbaa717f635b37cf9 (branch agent/551-task-free-children-reach-tasks-methods of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
+### [A0] candidate installation (dialog: none): GraphTraj 9200c2c1b030423657b40efad7339c81f5023b68 + graftling f195b69e6a24a704e45bb74bbaa717f635b37cf9 (branch agent/551-task-free-children-reach-tasks-methods of <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
 graftling f195b69e6a24a704e45bb74bbaa717f635b37cf9 descends from dev 6794ce02b6210ec88837437affb8d7b525612804
 graftling commits since dev: f195b69 A consumer names its children's MCP server on every Runtime (551);68f89c8 Pi and DSH children: tools and disallowed_tools in their native terms (551);05e52af Refuse Codex tool filters for servers the captured settings lack (551);d995850 Pi and DSH children reach the host's extra tools beside agents (551);7e145ee Children keep the host's tools unless create or a preset chooses them (551);1db68a2 Test: graftling never imports, runs, declares or requires GraphTraj (551);8380121 Serve host tools beside agents to independent children (551);
 GraphTraj commits since dev f754d3a9: 14
@@ -445,7 +445,7 @@ A dsh deny {"disallowed_tools": ["tool-web"]}: OK (record shows tool-web=disable
 A dsh beyond {"tools": ["tool-fs", "tool-plugin-market"]}: OK (refused authorization-required) | DSH dsh STUB-551 | /private/tmp/claude-501/reh551p-230540/base/runs/A-beyond-dsh-20261121T230553-65107/summary.txt
 COMPLETE
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude deny   (USER: the beyond-host request answered by you; then AC claude)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude deny   (USER: the beyond-host request answered by you; then AC claude)
 (exit 0)
 
 =============== (rehearsal: the stub child's WebFetch asks the parent; the parent relays deny) ===============
@@ -471,7 +471,7 @@ When Claude has printed END-CHILD, type /exit.
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c2", "content": [{"type": "text", "text": "{\"agent\": \"agent-stub-claude\", \"state\": \"ended\", \"last_message\": \"TOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\\nMCP-551: graphtraj: agents\\nTASKS-551: absent\\nDESCRIBE-551: skipped\\nREAD-551: skipped\\nWEB-551: absent\"}"}]}]}}
 {"type": "result", "result": "BEGIN-CHILD\nTOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\nMCP-551: graphtraj: agents\nTASKS-551: absent\nDESCRIBE-551: skipped\nREAD-551: skipped\nWEB-551: absent\nEND-CHILD"}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
 (exit 0)
 
 =============== $ zsh steps.zsh AC claude ===============
@@ -511,5 +511,5 @@ host versions: claude 2.1.326 (Claude Code) STUB-551 | codex codex STUB-551 | pi
 the step told the user to answer: deny | parent REQUEST/REPLY lines:
 beyond-host evidence: YES (the request reached the user and the answer was relayed)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude allow   (the other answer), then AC claude; or G
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude allow   (the other answer), then AC claude; or G
 (exit 0)

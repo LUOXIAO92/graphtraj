@@ -2,10 +2,10 @@
 
 Main runs every step. No step needs the USER, unless 00 stops on a missing key variable or 02 shows an unanswered
 approval (see below). Each command returns within 10 minutes or starts its work in the background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/463-dsh-child-tool-process-reclaim/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/463-dsh-child-tool-process-reclaim/realhost/`
 (`…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/463-dsh-child-tool-process-reclaim/scripts/verify-463/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/463-dsh-child-tool-process-reclaim/scripts/verify-463/steps.zsh`.
 
 The base is `~/graphtraj-verify-463`, a new path. No other verify directory is touched.
 

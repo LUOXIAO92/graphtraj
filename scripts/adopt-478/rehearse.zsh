@@ -12,8 +12,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/478
 OB=$FH/tmp/475   # 475's backup base (under the Harness): listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 OLD=4ca57419137a7593f9275da210cd4c9ed54a8b99   # production now: 475's wheels
 NEW=a3fe1b92251d0510b962d8adddb49f690e1d1f07
 export ADOPT478_NW468_SECONDS=3 ADOPT478_H=$FH ADOPT478_BASE=$FB ADOPT478_RT=$FRT ADOPT478_PNPM_SHIM=$F/no-shim ADOPT478_STUB=$F/stub ADOPT478_WT=$WT ADOPT478_PROJECTS=$F/projects ADOPT478_WAIT=1 ADOPT478_OLDBASE=$OB
@@ -145,7 +145,7 @@ rm -rf $RW/S-shards
 
 head1 "S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals"
 print 3 > $W/S-basetemp-before-a3fe1b92
-PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-luoxiao}
+PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-user}
 print -l "test run id: abcdef0123456789 (shard n carries PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-<n>)" "== DONE 12:00:00" > $RW/S-suite.txt
 print -l -- $HOSTLINE $TIMERLINE "8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h" \
   "8282 1 1:00 $FB/svenv-a3fe1b92/bin/python fake_runtime.py" "8383 1 1:00 sleep 99 PWD=$PR/pytest-1/old" > $F/ps.txt

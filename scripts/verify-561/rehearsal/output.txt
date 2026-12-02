@@ -1,11 +1,11 @@
 $ zsh scripts/verify-561/steps.zsh 00
 
 ### versions (dialog: none)
-zsh 5.9 | git version 2.50.1 (Apple Git-155) | driver python: Python 3.13.11 (/Users/luoxiao/miniconda3/bin/python3.13) | node v26.5.0
+zsh 5.9 | git version 2.50.1 (Apple Git-155) | driver python: Python 3.13.11 (<HOME>/miniconda3/bin/python3.13) | node v26.5.0
 dsh 0.2.2-rc.5 (/opt/homebrew/bin/dsh -> /opt/homebrew/lib/node_modules/@deepseek-ai/dsh/lib/bin.js)
 installed cordis: 4.1.0
-TMPDIR=/private/tmp/claude/gl561-tmp (pytest's temp root in T/TB; must be outside /Users/luoxiao/workspace/you-are-a-product-architect-delivery) | BASE <REH>/base
-candidate: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/.scratch/561/graftling @ 04d5b00c75989d33e9aa16dd1c3364bb3cbfa607 (agent/561-graftling-dsh-agentmessages-inject-for-new-dsh)
+TMPDIR=/private/tmp/claude/gl561-tmp (pytest's temp root in T/TB; must be outside <Harness>) | BASE <REH>/base
+candidate: <Harness>/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/.scratch/561/graftling @ 04d5b00c75989d33e9aa16dd1c3364bb3cbfa607 (agent/561-graftling-dsh-agentmessages-inject-for-new-dsh)
 candidate author: LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
 baseline:  6794ce02b6210ec88837437affb8d7b525612804 (Merge branch 'agent/538-dsh-graphtraj-notice-block-display' into dev)
 baseline is an ancestor of the candidate: yes
@@ -14,13 +14,13 @@ baseline is an ancestor of the candidate: yes
 VERIFY561_NOMODEL: no model call (rehearsal)
 
 ### candidate copy BASE/src and venv BASE/venv (dialog: none)
-websockets: copied read only from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+websockets: copied read only from <Harness>/.venv-runtime/lib/python3.13/site-packages
 graftling 0.6.2 from /private<REH>/base/src/src/graftling/__init__.py
 websockets 16.1.1 | PyYAML 6.0.3
 agentMessages static inject in this copy: 1
 
 ### baseline copy BASE/base-src and venv BASE/base-venv (dialog: none)
-websockets: copied read only from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+websockets: copied read only from <Harness>/.venv-runtime/lib/python3.13/site-packages
 graftling 0.6.2 from /private<REH>/base/base-src/src/graftling/__init__.py
 websockets 16.1.1 | PyYAML 6.0.3
 agentMessages static inject in this copy: 0
@@ -28,7 +28,7 @@ agentMessages static inject in this copy: 0
 READY when: a READY-561-DSH line naming the model and login, dsh 0.2.2-rc.5 (or newer), two 'graftling 0.6.2 from'
 lines (BASE/src and BASE/base-src), static inject 1 (candidate) and 0 (baseline), the noreply candidate author.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh R
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh R
 (exit 0)
 $ zsh scripts/verify-561/steps.zsh R
 
@@ -139,7 +139,7 @@ Expected: candidate DELIVERED on all three; baseline fixture FAIL (cannot get pr
 Baseline on the real entry and plugin path: DELIVERED is expected too (plugin.mjs injects sessionQuery and agents), i.e. the
 reported error did not reach a real DSH Session through graftling's plugin; NOT DELIVERED there would mean it does.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh T
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh T
 (exit 0)
 $ zsh scripts/verify-561/steps.zsh T tests/test_dsh_live.py
 
@@ -149,7 +149,7 @@ candidate 04d5b00c75989d33e9aa16dd1c3364bb3cbfa607 in <REH>/base/src | TMPDIR=/p
 5 passed in 0.58s
 (candidate pytest exit 0)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh TB tests/test_dsh_live.py
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh TB tests/test_dsh_live.py
 $ zsh scripts/verify-561/steps.zsh TB
 
 ### graftling pytest on the baseline (dialog: none)
@@ -197,7 +197,7 @@ FAILED tests/test_dsh_live.py::test_installed_native_relay_without_duplicate_mod
 1 failed, 3 passed in 0.66s
 (baseline pytest exit 1)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh C
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/561-graftling-dsh-agentmessages-inject-for-new-dsh/scripts/verify-561/steps.zsh C
 $ zsh scripts/verify-561/steps.zsh C
 
 ### compare candidate and baseline failures (read only; dialog: none)
@@ -211,17 +211,17 @@ tests/test_dsh_live.py::test_installed_native_relay_without_duplicate_model_cont
 
 ### copy logs to <REH>/dest (dialog: none)
 total 104
--rw-r--r--  1 luoxiao  wheel    41 11月 21 23:27 BASELINE
--rw-r--r--  1 luoxiao  wheel    41 11月 21 23:27 CANDIDATE
--rw-r--r--  1 luoxiao  wheel  1217 11月 21 23:27 F-baseline.out
--rw-r--r--  1 luoxiao  wheel   838 11月 21 23:27 F-candidate.out
--rw-r--r--  1 luoxiao  wheel   243 11月 21 23:27 P-baseline.out
--rw-r--r--  1 luoxiao  wheel   241 11月 21 23:27 P-candidate.out
--rw-r--r--  1 luoxiao  wheel  1642 11月 21 23:27 R-baseline.out
--rw-r--r--  1 luoxiao  wheel  1655 11月 21 23:27 R-candidate.out
--rw-r--r--  1 luoxiao  wheel    23 11月 21 23:27 T.args
--rw-r--r--  1 luoxiao  wheel     0 11月 21 23:27 T.failing
--rw-r--r--  1 luoxiao  wheel    98 11月 21 23:27 T.out
--rw-r--r--  1 luoxiao  wheel    23 11月 21 23:27 TB.args
--rw-r--r--  1 luoxiao  wheel    84 11月 21 23:27 TB.failing
--rw-r--r--  1 luoxiao  wheel  2974 11月 21 23:27 TB.out
+-rw-r--r--  1 <user>  wheel    41 11月 21 23:27 BASELINE
+-rw-r--r--  1 <user>  wheel    41 11月 21 23:27 CANDIDATE
+-rw-r--r--  1 <user>  wheel  1217 11月 21 23:27 F-baseline.out
+-rw-r--r--  1 <user>  wheel   838 11月 21 23:27 F-candidate.out
+-rw-r--r--  1 <user>  wheel   243 11月 21 23:27 P-baseline.out
+-rw-r--r--  1 <user>  wheel   241 11月 21 23:27 P-candidate.out
+-rw-r--r--  1 <user>  wheel  1642 11月 21 23:27 R-baseline.out
+-rw-r--r--  1 <user>  wheel  1655 11月 21 23:27 R-candidate.out
+-rw-r--r--  1 <user>  wheel    23 11月 21 23:27 T.args
+-rw-r--r--  1 <user>  wheel     0 11月 21 23:27 T.failing
+-rw-r--r--  1 <user>  wheel    98 11月 21 23:27 T.out
+-rw-r--r--  1 <user>  wheel    23 11月 21 23:27 TB.args
+-rw-r--r--  1 <user>  wheel    84 11月 21 23:27 TB.failing
+-rw-r--r--  1 <user>  wheel  2974 11月 21 23:27 TB.out

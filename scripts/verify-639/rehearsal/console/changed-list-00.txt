@@ -64,6 +64,6 @@ FAIL: the expected list differs from the base (4899 -> 5019 bytes)
 NOTE: judged against /tmp/claude-501/rh639/changed-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh639/changed-list/graftling has no local agent/639-graftling-windows-codex (P creates it from the bundle)
 PASS: agent/639-graftling-windows-codex is absent on graftling /tmp/claude-501/rh639/changed-list/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
 VERDICT 639 00: PASS (P ready: no; remote branch absent; candidate graftling 2ee706eb749355afc3f73f03a1b0de4cd48da1f2)
 [exit 0]

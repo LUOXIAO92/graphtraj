@@ -1,14 +1,14 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 394 real-host step 01-install. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/01-install.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/01-install.zsh
 #
-# README's wheel install as written, from a clean checkout of COMMIT, into /Users/luoxiao/agents-394/venv
+# README's wheel install as written, from a clean checkout of COMMIT, into $HOME/agents-394/venv
 # (graftling only), then the metadata check: graftling and graphtraj wheels of COMMIT in a second venv,
-# /Users/luoxiao/agents-394/venv-graphtraj, where pip resolves graphtraj's graftling range. Never the
+# $HOME/agents-394/venv-graphtraj, where pip resolves graphtraj's graftling range. Never the
 # production .venv-runtime, Conda or the system. Downloads setuptools, PyYAML, websockets and click from
 # PyPI into these two venvs only.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
 step_begin 01-install 6 none 'one wheel graftling-0.5.0; the venv holds only graftling, PyYAML, websockets and pip; graphtraj resolves graftling>=0.5.0,<0.6 and pip check is clean'
 if [[ -n ${AGENTS_394_DRY_BIN:-} ]]; then note 'dry run: downloads nothing, not run'; step_end; fi
 

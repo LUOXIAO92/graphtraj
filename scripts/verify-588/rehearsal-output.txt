@@ -1,19 +1,19 @@
 ##### rehearsal: pre (Engineer sandbox; VERIFY588_T=$TMPDIR/t588, VERIFY588_ROOT=$TMPDIR/graphtraj-588-rehearsal, VERIFY588_NO_PS=1)
 == [pre] Main. Read-only preflight plus one claude -p call. Dialog: none. LOGIN: the user's Claude login (claude -p). ~30 s.
 PASS: /tmp/claude-501/graphtraj-588-rehearsal does not exist
-zsh 5.9 runs /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh
+zsh 5.9 runs <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh
 candidate HEAD 8a0227406ff61d6d5570f14cc550faf98f4866eb (verify-588: Main-run steps (pre, install, realhost, suite, SR, suite-base, push) and the r)
 PASS: base GraphTraj 350b8e19a60cdc49093e5633f05881e0b4415b83 resolvable (adopt-579 correction 1: README and rehearsal output (103 checks, all P)
-PASS: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c resolvable in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (v0.8.0)
+PASS: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c resolvable in <Harness>/graftling (v0.8.0)
 PASS: HEAD declares "graftling>=0.8.0,<0.9"
 PASS: no uncommitted change in src, tests, scripts
-PASS: TMPDIR=/tmp/claude-501 is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery
-PASS: /Users/luoxiao/miniconda3/bin/python3.13: Python 3.13.11
+PASS: TMPDIR=/tmp/claude-501 is outside the Harness <Harness>
+PASS: <HOME>/miniconda3/bin/python3.13: Python 3.13.11
 NOTE: ps cannot list processes here; check skipped (VERIFY588_NO_PS=1, rehearsal)
 PASS: no other pytest running
-FAIL: claude not found by 'command -v claude' or at /Users/luoxiao/.local/bin/claude; run this step in your own terminal where claude works
+FAIL: claude not found by 'command -v claude' or at <HOME>/.local/bin/claude; run this step in your own terminal where claude works
 writes: one empty temp directory and its answer.txt under /tmp/claude-501 only. dialog: none.
-next: fix the FAIL lines above, then: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh pre
+next: fix the FAIL lines above, then: zsh <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh pre
 STEP-END pre rc=1
 
 ##### rehearsal: install (Engineer sandbox; VERIFY588_T=$TMPDIR/t588, VERIFY588_ROOT=$TMPDIR/graphtraj-588-rehearsal, VERIFY588_NO_PS=1)
@@ -25,7 +25,7 @@ PASS: installed runner_control.py holds the 588 refusal text
 PASS: /tmp/claude-501/t588/venv-root-8a022740/bin/graphtraj
 PASS: /tmp/claude-501/t588/venv-root-8a022740/bin/agent-runner
 writes: /tmp/claude-501/t588/venv-root-8a022740, /tmp/claude-501/t588/venv-root-8a022740-src and /private/tmp/claude-501/verify-588-install-20261123T223957 only. dialog: none.
-next: ask the user to agree to the Claude login, then (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh realhost
+next: ask the user to agree to the Claude login, then (paste): zsh <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh realhost
 STEP-END install rc=0
 
 ##### rehearsal: realhost-dry (Engineer sandbox; VERIFY588_T=$TMPDIR/t588, VERIFY588_ROOT=$TMPDIR/graphtraj-588-rehearsal, VERIFY588_NO_PS=1)
@@ -34,7 +34,7 @@ Proposed dev base: 5b803ccd59e20236bcd780219575acc3332b9284
 Create dev from 5b803ccd59e20236bcd780219575acc3332b9284? [y/N]: Created Integration Worktree on dev.
 GraphTraj project setup complete.
 runner directory: /private/tmp/claude-501/graphtraj-588-rehearsal/.graphtraj/runner | inside the project: True
-/tmp/claude-501/graphtraj-588-rehearsal is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: no Harness AGENTS.md/CLAUDE.md lies above it
+/tmp/claude-501/graphtraj-588-rehearsal is outside the Harness <Harness>: no Harness AGENTS.md/CLAUDE.md lies above it
 roles file: /private/tmp/claude-501/graphtraj-588-rehearsal/.graphtraj/roles.yml
 roles OK (opus_coding_team.engineer: connection claude/anthropic/opus-5_5, reports engineer.md validation.md)
 task 1 submit-report-name-probe: status ready (ready before the dispatch)
@@ -52,19 +52,19 @@ STEP-END realhost rc=0
 load average: unavailable
 NOTE: ps cannot list processes here; check skipped (VERIFY588_NO_PS=1, rehearsal)
 temp root: /private/tmp/claude-501/verify-588-suite-20261123T224011 (TMPDIR=/tmp/claude-501, outside the Harness)
-/tmp/claude-501/t588/venv-suite-542a81df: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (editable)
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/t588/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+/tmp/claude-501/t588/venv-suite-542a81df: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (editable)
+graphtraj <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/t588/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 pytest temp root: /private/tmp/claude-501/verify-588-suite-20261123T224011 (TMPDIR, outside the Harness) | candidate GraphTraj 8a0227406ff61d6d5570f14cc550faf98f4866eb | graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'report_name_forms or issuers_assignment'
 started in the background at 22:40:15; output: /tmp/claude-501/t588/suite-8a022740-20261123T224015/suite.txt (ends with 'exit=N')
 writes: /tmp/claude-501/t588 (venv, sources, /tmp/claude-501/t588/suite-8a022740-20261123T224015) and /private/tmp/claude-501/verify-588-suite-20261123T224011 only. dialog: none.
 progress (paste): tail -3 /tmp/claude-501/t588/suite-8a022740-20261123T224015/suite.txt; ls -la /tmp/claude-501/t588/suite-8a022740-20261123T224015/shards
-next (paste, after /tmp/claude-501/t588/suite-8a022740-20261123T224015/suite.txt ends with exit=): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh SR
+next (paste, after /tmp/claude-501/t588/suite-8a022740-20261123T224015/suite.txt ends with exit=): zsh <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh SR
 STEP-END suite rc=0
 
 ##### rehearsal: SR (Engineer sandbox; VERIFY588_T=$TMPDIR/t588, VERIFY588_ROOT=$TMPDIR/graphtraj-588-rehearsal, VERIFY588_NO_PS=1)
 == [SR] read only: newest suite; FAILED/ERROR node ids classed against 516's current definition. Dialog: none.
-516 current definition (task.yml current_definition): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
 pytest temp root: /private/tmp/claude-501/verify-588-suite-20261123T224011 (TMPDIR, outside the Harness) | candidate GraphTraj 8a0227406ff61d6d5570f14cc550faf98f4866eb | graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'report_name_forms or issuers_assignment'
 ABNORMAL /tmp/claude-501/t588/suite-8a022740-20261123T224015/shards/shard-2.log: exit 5
@@ -91,15 +91,15 @@ STEP-END SR rc=0
   id: tests/test_report_access.py::test_report_submission_uses_only_the_issuers_assignment
   id: tests/test_report_access.py::test_report_name_forms_resolve_only_to_the_issuers_assignment
 NOTE: ps cannot list processes here; check skipped (VERIFY588_NO_PS=1, rehearsal)
-base checkout: /tmp/claude-501/t588/graphtraj-base (350b8e19 adopt-579 correction 1: README and rehearsal output (103 checks, all PASS)); candidate checkout: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (8a022740 verify-588: Main-run steps (pre, install, realhost, suite, SR, suite-base, push) and the real-host helper)
+base checkout: /tmp/claude-501/t588/graphtraj-base (350b8e19 adopt-579 correction 1: README and rehearsal output (103 checks, all PASS)); candidate checkout: <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (8a022740 verify-588: Main-run steps (pre, install, realhost, suite, SR, suite-base, push) and the real-host helper)
 /tmp/claude-501/t588/venv-base-350b8e19: graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj /tmp/claude-501/t588/graphtraj-base (editable)
-reusing /tmp/claude-501/t588/venv-suite-542a81df (graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (editable))
+reusing /tmp/claude-501/t588/venv-suite-542a81df (graftling 542a81df0c941f5b1a425d9807681b2a38daa87c (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error (editable))
 temp root: /private/tmp/claude-501/verify-588-base-20261123T224216 (TMPDIR=/tmp/claude-501, outside the Harness)
 == base: pytest in /tmp/claude-501/t588/graphtraj-base; graphtraj /private/tmp/claude-501/t588/graphtraj-base/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/t588/venv-base-350b8e19/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 not on base (not run there): tests/test_report_access.py::test_report_name_forms_resolve_only_to_the_issuers_assignment 
 base: pytest exit=0, 1 passed in 0.34s (output: /tmp/claude-501/t588/suite-base-20261123T224216/base.txt)
 temp root: /private/tmp/claude-501/verify-588-candidate-20261123T224217 (TMPDIR=/tmp/claude-501, outside the Harness)
-== candidate: pytest in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error; graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/t588/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+== candidate: pytest in <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error; graphtraj <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/src/graphtraj/__init__.py | graftling 0.8.0 /tmp/claude-501/t588/venv-suite-542a81df/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 candidate: pytest exit=0, 2 passed in 0.65s (output: /tmp/claude-501/t588/suite-base-20261123T224216/candidate.txt)
 == classification (each id: base, then candidate)
 passes on both now (not reproduced): tests/test_report_access.py::test_report_submission_uses_only_the_issuers_assignment   [base passed | candidate passed]

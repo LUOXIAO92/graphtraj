@@ -4,7 +4,7 @@
 # host that is really alive still keeps the project.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash/scripts/realhost-406/stale-channel.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash/scripts/realhost-406/stale-channel.sh
 #
 # Every PASS, FAIL and observed line also goes to the evidence directory's results.txt.
 #
@@ -31,11 +31,11 @@
 # every process killed here is a claude this script started, or that claude's host.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash
 # The code under test; later commits may change only this script's directory.
 COMMIT=401df0576f1c66549f3c839c2be9247eafdd22e6
-P=/Users/luoxiao/agents-406-realhost
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+P=$HOME/agents-406-realhost
+PY=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 WORK=$P/project
 EVIDENCE=$P/evidence
@@ -71,7 +71,7 @@ $PY -m venv --system-site-packages $VENV
 $VENV/bin/pip install -q --no-index --no-deps --no-build-isolation -e $WT -e $WT/src/agent_swarm
 if ! $VENV/bin/python -c 'import websockets' 2>/dev/null; then
   # One fixed source, read only: the Harness's persistent runtime venv.
-  SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+  SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
   DIST=($SRC/websockets-*.dist-info(N/))
   [[ -d $SRC/websockets && ${#DIST} -eq 1 ]] \
     || fail "websockets is missing; install it into the venv yourself: $VENV/bin/pip install websockets==16.1.1"

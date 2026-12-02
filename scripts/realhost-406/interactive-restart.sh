@@ -4,7 +4,7 @@
 # stopped with `No conversation found to continue` before any host started.
 #
 # Run in a plain macOS Terminal, outside any sandbox (about 3 minutes):
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash/scripts/realhost-406/interactive-restart.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash/scripts/realhost-406/interactive-restart.sh
 #
 # Dialogs: none expected. Any dialog: press Esc and tell Main its title.
 # You type: /exit, twice. Each time Claude Code starts, type nothing until it prints DONE, then
@@ -18,15 +18,15 @@
 # evidence directory, apart from results.txt.
 #
 # Not run with Claude Code before hand-off: written in the team's sandbox, which cannot run it.
-# Reuses /Users/luoxiao/agents-406-realhost as it is: nothing there is moved, deleted or recreated.
+# Reuses $HOME/agents-406-realhost as it is: nothing there is moved, deleted or recreated.
 # No credential is read or printed. Nothing is installed. Main's host and its .graphtraj/claude-host
 # are not touched; every process killed here is a claude this script started, or that claude's host.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/406-stale-host-channel-after-crash
 # The code under test; later commits may change only this script's directory.
 COMMIT=401df0576f1c66549f3c839c2be9247eafdd22e6
-P=/Users/luoxiao/agents-406-realhost
+P=$HOME/agents-406-realhost
 MODEL=claude-opus-5-5
 WORK=$P/project
 EVIDENCE=$P/evidence

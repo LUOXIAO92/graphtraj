@@ -30,12 +30,12 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml
 PASS: .github/workflows/windows.yml differs from bc4298b611afce70dd876c5fe79f764c9f966d8a only in on.push.branches, which adds agent/634-graftling-windows-durable-writes
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W2 (634) entries left in the list: 0
 PASS: agent/634-graftling-windows-durable-writes is absent on graftling /tmp/claude-501/rh634/timeout/gremote.git
 PASS: /tmp/claude-501/rh634/timeout/graftling has no local agent/634-graftling-windows-durable-writes (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh634/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle
+$ git -C /tmp/claude-501/rh634/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes
+  From <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/graftling-634.bundle
    * [new branch]      agent/634-graftling-windows-durable-writes -> agent/634-graftling-windows-durable-writes
 PASS: /tmp/claude-501/rh634/timeout/graftling local agent/634-graftling-windows-durable-writes = 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced
 $ git -C /tmp/claude-501/rh634/timeout/graftling push /tmp/claude-501/rh634/timeout/gremote.git refs/heads/agent/634-graftling-windows-durable-writes:refs/heads/agent/634-graftling-windows-durable-writes   (478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced)
@@ -46,6 +46,6 @@ looking for the .github/workflows/windows.yml run (event push) of 478dfd7f91a1ff
 appearance timeout after 4s: no .github/workflows/windows.yml run for 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000643	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000643
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-634/steps.zsh W 478dfd7f91a1ffbf1cdd74aed9eb8f7c3c039ced    (re-observe; no push)
 VERDICT 634 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

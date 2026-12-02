@@ -51,7 +51,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the expected list is unchanged (1 fail entries: ['tests/test_unified_data_root_577.py::test_claude_launcher_logs_into_the_variable'])
 STOP: graftling /tmp/claude-501/rh639/diverged/gremote.git has agent/639-graftling-windows-codex at 65f6b7df9d4a4e2e3d3f52b516e3ddca28bbec32, not an ancestor of the bundle head; never force. Inspect: git -C /tmp/claude-501/rh639/diverged/graftling fetch /tmp/claude-501/rh639/diverged/gremote.git agent/639-graftling-windows-codex && git -C /tmp/claude-501/rh639/diverged/graftling log --oneline -5 FETCH_HEAD
 VERDICT 639 P: STOP

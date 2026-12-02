@@ -8,8 +8,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/648-graftling-windows-pi
 BASE=eb5ad8e5b080f2cc0c826f8d0fe7c54882d96866
 BUNDLE=$HERE/../graftling-648.bundle

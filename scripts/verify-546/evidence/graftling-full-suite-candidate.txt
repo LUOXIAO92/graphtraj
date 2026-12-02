@@ -39,7 +39,7 @@ E         At index 0 diff: 'token-1' != '07c2419213c14ddf81d8ac1e4767d4c5'
 E         Left contains one more item: '07c2419213c14ddf81d8ac1e4767d4c5'
 E         Use -v to get more diff
 
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/tests/test_pi_dsh_notice_holding.py:601: AssertionError
+<Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/.scratch/graftling/tests/test_pi_dsh_notice_holding.py:601: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_pi_dsh_notice_holding.py::test_a_request_notice_returns_promptly_while_pi_holds_it
 1 failed, 637 passed, 21 skipped in 225.54s (0:03:45)

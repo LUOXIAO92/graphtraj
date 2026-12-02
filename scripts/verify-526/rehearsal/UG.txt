@@ -33,4 +33,4 @@ Expected (526): NO card 'session.jsonl を編集しました' (or any other file
 Before the fix 522's UG showed 'session.jsonl を編集しました +23 −1' there. Workspace 'project' is a git work tree and
 the graftling data root (/tmp/claude-501/rehearse526/base/project/.graphtraj/swarm) is inside it.
 The conclusion is only what the screenshot and step C show.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/526-dsh-workspace-shows-graftling-session-archive/scripts/verify-526/steps.zsh US (USER, plain Terminal)
+next: zsh <Harness>/.graphtraj/core/worktrees/526-dsh-workspace-shows-graftling-session-archive/scripts/verify-526/steps.zsh US (USER, plain Terminal)

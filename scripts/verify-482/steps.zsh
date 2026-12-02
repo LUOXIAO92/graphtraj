@@ -14,7 +14,7 @@ FIX_COMMIT=c498b8e2
 BEFORE_COMMIT=ddd80e0c
 BASE=$H/tmp/482; OUT=$BASE/out
 RT=$H/.venv-runtime
-CONDA=${VERIFY482_PYTHON:-/Users/luoxiao/miniconda3/bin/python3.13}
+CONDA=${VERIFY482_PYTHON:-$HOME/miniconda3/bin/python3.13}
 SHARDS=8
 OUTSIDE_TMP=${TMPDIR:-/tmp}
 STEP=${1:-help}
@@ -23,7 +23,7 @@ mkdir -p $OUT
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main): zsh $THIS $1"; }
 # $1 = TMPDIR; the rest is the command. No Session variables of the caller leak in.
-clean() { local T=$1; shift; env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$T LANG=${LANG:-en_US.UTF-8} \
+clean() { local T=$1; shift; env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$T LANG=${LANG:-en_US.UTF-8} \
     ${PYTEST_OUTSIDE_HARNESS_TMPDIR:+PYTEST_OUTSIDE_HARNESS_TMPDIR=$PYTEST_OUTSIDE_HARNESS_TMPDIR} "$@"; }
 venv() { print -r -- $BASE/venv-$1; }
 markers() { print -r -- $BASE pytest-of- graphtraj-tests- shared-native-session e3116b3f $OUTSIDE_TMP; }

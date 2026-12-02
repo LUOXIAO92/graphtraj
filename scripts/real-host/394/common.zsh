@@ -10,7 +10,7 @@
 #
 # Layout (fixed; AGENTS_394_DRY_* only exist for the dry run against stub hosts):
 #   HARNESS, WT     the Harness root and this Worktree
-#   AG              /Users/luoxiao/agents-394: the isolated project, outside the Harness, $TMPDIR and /tmp
+#   AG              $HOME/agents-394: the isolated project, outside the Harness, $TMPDIR and /tmp
 #   COMMIT          the code under test: step 00 freezes the branch head into $AG/COMMIT once; every
 #                   later step reads that file and stops unless the Worktree's code is still that commit
 #   VENV            $AG/venv: the graftling-only venv step 01 builds, with $VENV/installed-commit
@@ -42,13 +42,13 @@ setopt err_exit pipe_fail no_unset
   fi
 }
 
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 HERE=$HARNESS/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394
 # The dry run reads a clone of the branch head, so that work in progress in the Worktree does not stop it.
 WT=${AGENTS_394_DRY_WT:-$HARNESS/.graphtraj/core/worktrees/394-agents-rename-after-naming}
 # The base the suite's failures are compared with: dev when 394 began (392 accepted, 424 integrated).
 BASE=$(git -C $WT rev-parse --verify 'cb29c3a4^{commit}')
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 # Keys ~/.zshrc gives only to an interactive shell, or under names the pattern misses, are dropped too.
 () {
   local name extra=($($PY -I $HERE/shell_keys.py names))
@@ -58,7 +58,7 @@ PY=/Users/luoxiao/miniconda3/bin/python3.13
     export AGENTS_394_REMOVED_NAMES="${AGENTS_394_REMOVED_NAMES:-} $extra"
   fi
 }
-AG=${AGENTS_394_DRY_ROOT:-/Users/luoxiao/agents-394}
+AG=${AGENTS_394_DRY_ROOT:-$HOME/agents-394}
 mkdir -p $AG/zdotdir
 # Every zsh a host or child starts reads these empty files instead of the user's (392's isolation).
 for _rc in .zshenv .zprofile .zshrc .zlogin; do

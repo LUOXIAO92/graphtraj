@@ -131,7 +131,7 @@ REHEARSAL PASS: S: Worktree src/tests/pyproject equal the target
 
 ======== S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals
 REHEARSAL PASS: S2 exit 0
-run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-1745 under /tmp/claude-501/pytest-of-luoxiao
+run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-1745 under /tmp/claude-501/pytest-of-<user>
 leftover processes of the suite (never signalled): 2
   8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h
 REHEARSAL PASS: S2 counted 2 (run marker, suite venv; not an older basetemp)

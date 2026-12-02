@@ -19,12 +19,12 @@ setopt pipe_fail no_unset
 SD=${0:A:h}; THIS=${0:A}
 WT=${SD:h:h}                                            # this Task Worktree (scripts/verify-519/..)
 # VERIFY519_* are set only by a rehearsal (scratch BASE/OUT, a stub claude first on PATH); the defaults are real.
-H=${VERIFY519_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY519_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${VERIFY519_BASE:-/private/tmp/standby-519}        # outside the Harness: no parent .mcp.json/instructions/.graphtraj
 P=$BASE/project
 OUTBASE=${VERIFY519_OUT:-$H/tmp/519}
 RTPY=${VERIFY519_PY:-$H/.venv-runtime/bin/python}       # production graftling 0.6.0 + GraphTraj, read only
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 ISO=$WT/scripts/verify-common/claude_isolation.py
 OBS=$SD/obs519.py
 STATE=$OUTBASE/state.env                                # member, session, transcript, markers, A/B observation files
@@ -36,7 +36,7 @@ path=(/opt/homebrew/bin $HOME/.local/bin $path)
 [[ -n ${VERIFY519_STUB:-} ]] && path=($VERIFY519_STUB $path)   # rehearsal only: stub claude first
 
 BOUND=(/usr/bin/perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"')
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} PYTHONDONTWRITEBYTECODE=1 "$@"; }
 out_dir() { D=$OUTBASE/$1-$(date +%Y%m%dT%H%M%S); mkdir -p $D && print -r -- "output: $D"; }
 next() { print -r -- "next (paste): zsh $THIS $*"; }

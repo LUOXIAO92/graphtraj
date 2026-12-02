@@ -13,8 +13,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/648-graftling-windows-pi
 ROUND1=f759fd6c1611ab4fe812de0eac1663d0551b6352
 LIST=$HERE/../../../verify-632/windows-expected.txt

@@ -1,13 +1,13 @@
 
 =============== $ zsh steps.zsh pre ===============
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh:62: operation not permitted: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.yml
+<Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh:62: operation not permitted: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.yml
 
 ### [pre] short preflight (dialog: none). Each host prompt at most 120 s; no paid child run.
-script: zsh 5.9 running /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
-GraphTraj: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at 7781fcb2c2593f27b7ba5030cc67bae88415b7d0 (GT=7781fcb2c2593f27b7ba5030cc67bae88415b7d0; dev base 3b9c2af758dd7ff29d7482a03ebb4dec1477ddd1: descends)
-graftling: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.scratch/551/graftling.git branch agent/551-task-free-children-reach-tasks-methods at 94f59e6c1b64e38b0dcc8aff05f3548e6ec18a6d (dev base 9f962bcff91c37fc2aef177b4ab1457f3de5680b: descends)
+script: zsh 5.9 running <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
+GraphTraj: <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at 7781fcb2c2593f27b7ba5030cc67bae88415b7d0 (GT=7781fcb2c2593f27b7ba5030cc67bae88415b7d0; dev base 3b9c2af758dd7ff29d7482a03ebb4dec1477ddd1: descends)
+graftling: <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.scratch/551/graftling.git branch agent/551-task-free-children-reach-tasks-methods at 94f59e6c1b64e38b0dcc8aff05f3548e6ec18a6d (dev base 9f962bcff91c37fc2aef177b4ab1457f3de5680b: descends)
 pytest temp: TMPDIR=/tmp/claude (outside the Harness)
-516 current definition (from 516's task.yml current_definition): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/
+516 current definition (from 516's task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/
 host versions for this step: claude 2.1.326 (Claude Code) STUB-551 | codex codex STUB-551 | pi pi STUB-551 | dsh dsh STUB-551
 DEEPSEEK_API_KEY: unset
 NOTE: DEEPSEEK_API_KEY unset; pi and dsh cannot answer
@@ -31,9 +31,9 @@ dsh: reply (self-report, not judged): {"type": "final", "sessionId": "session-00
 READY-551 dsh: PASS (documented limit: DSH records no model; judged from its resolved config) (expected deepseek-flash; answered: True)
 raw host outputs: /private/tmp/claude/rehearse-551-pre-20261122T201309/base/runs/ready/{claude.jsonl,codex.txt,pi.jsonl,dsh.jsonl,dsh-config.yml,dsh-session/}
 
-### isolated project /private/tmp/claude/rehearse-551-pre-20261122T201309/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
-warning: unable to access '/Users/luoxiao/.config/git/ignore': Operation not permitted
-Error: fatal: unable to access '/Users/luoxiao/.gitconfig': Operation not permitted
+### isolated project /private/tmp/claude/rehearse-551-pre-20261122T201309/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from <Harness>/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
+warning: unable to access '<HOME>/.config/git/ignore': Operation not permitted
+Error: fatal: unable to access '<HOME>/.gitconfig': Operation not permitted
 READY when: 'READY-551 <host>: PASS' x4 (each with its configured model and login), 'CHECK 551 role <role>: PASS' x5, 'CHECK 551 tasks probe: PASS', both heads 'descends', the 516 path ends in definitions/<time>.md.
 
 NOT READY: 516-definition DEEPSEEK_API_KEY READY-claude build

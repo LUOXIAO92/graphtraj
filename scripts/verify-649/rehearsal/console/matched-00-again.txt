@@ -117,11 +117,11 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 57153234f90829e6629765e5b985f20c1491353c
 PASS: the 40 tests of dsh-new-tests.txt are defined at 0e5c92a602005ba0c0e53b887ff612dfd28180fd
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
 PASS: the 18 DSH-related lines of the expected list are unchanged (windows-tests has no DSH)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
 PASS: /tmp/claude-501/t649/rehearsal4/matched/graftling local agent/649-graftling-windows-dsh = bundle head
 PASS: graftling /tmp/claude-501/t649/rehearsal4/matched/gremote.git already has agent/649-graftling-windows-dsh at the bundle head
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
 VERDICT 649 00: PASS (P ready: yes; remote branch equal; candidate graftling 0e5c92a602005ba0c0e53b887ff612dfd28180fd)
 [exit 0]

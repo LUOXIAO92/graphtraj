@@ -5,8 +5,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 OUT=$HERE/console; mkdir -p $OUT; rm -f $OUT/*.txt(N)
 # Two tests that pass on macOS stand for the listed Windows failures (one in-process, one with a subprocess).
 FAILS=(tests/test_connection_serve.py::test_removed_control_directory_stops_the_service

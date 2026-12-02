@@ -22,6 +22,6 @@ PASS: .github/workflows/desktop-macos-adoption.yml: only the allowed lines chang
 PASS: .github/workflows/desktop-linux-adoption.yml: only the allowed lines changed: push branches + agent/623-windows-desktop-adoption-green; GRAFTLING_REF v0.10.1 -> v0.10.2
 PASS: .github/workflows/desktop-repair-package.yml: only the allowed lines changed: push branches + agent/623-windows-desktop-adoption-green; GRAFTLING_REF v0.10.1 -> v0.10.2
 PASS: LUOXIAO92/graftling tag v0.10.2 (tag) -> commit 57bca73657d3135a4504904fcc3f1898c2419766
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/623-windows-desktop-adoption-green/scripts/verify-623/steps.zsh P    (pushes agent/623-windows-desktop-adoption-green; the push starts the four desktop workflows; waits for all four)
+next: zsh <Harness>/.graphtraj/core/worktrees/623-windows-desktop-adoption-green/scripts/verify-623/steps.zsh P    (pushes agent/623-windows-desktop-adoption-green; the push starts the four desktop workflows; waits for all four)
 VERDICT 623 00: PASS (P ready: yes; remote branch absent; candidate 709df5aec2620649b9f0be00d47c66efd96eb393)
 [exit 0]

@@ -14,8 +14,8 @@
 =================================== FAILURES ===================================
 ________ test_child_ends_completed_after_the_owner_main_thread_returns _________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_child_ends_completed_afte0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_child_ends_completed_aft...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_child_ends_completed_afte0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_child_ends_completed_aft...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_child_ends_completed_after_the_owner_main_thread_returns(tmp_path: Path, native_settings: dict) -> None:
         """The turn completes during interpreter shutdown; the end processing runs in full."""
@@ -59,8 +59,8 @@ owner exit: 0 stderr:
 end record: {"state": "ended", "outcome": "completed", "error": null}
 ____________ test_normal_end_owner_stops_the_tool_the_service_left _____________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_normal_end_owner_stops_th0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_normal_end_owner_stops_t...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_normal_end_owner_stops_th0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_normal_end_owner_stops_t...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_normal_end_owner_stops_the_tool_the_service_left(tmp_path: Path, native_settings: dict) -> None:
         """The service exits after its turn without stopping its tool; the owner stops it."""
@@ -101,8 +101,8 @@ sidecar: [{"pid": 75851, "ppid": 75850, "pgid": 75851, "uid": 501, "start": 1795
 escaped_processes: {"found": [{"pid": 75851, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 75853, "command": "/bin/sleep 462"}], "stopped": [{"pid": 75851, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 75853, "command": "/bin/sleep 462"}], "remaining": []}
 _____________ test_owner_killed_then_reconciliation_stops_the_tool _____________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_owner_killed_then_reconci0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_owner_killed_then_reconci0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_owner_killed_then_reconciliation_stops_the_tool(tmp_path: Path, native_settings: dict) -> None:
         """SIGKILL the owner and its service; one reconciling read stops the recorded tool."""
@@ -151,8 +151,8 @@ E            +  where False = is_alive(Identity(pid=75867, ppid=75865, pgid=7586
 tests/test_codex_tool_reclaim_462.py:189: AssertionError
 __________ test_reclaim_runs_when_the_interpreter_refuses_new_threads __________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_reclaim_runs_when_the_int0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_reclaim_runs_when_the_int0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106342660>
 
     def test_reclaim_runs_when_the_interpreter_refuses_new_threads(
@@ -206,8 +206,8 @@ tests/test_codex_tool_reclaim_462.py:264: AssertionError
 escaped_processes: {"found": [{"pid": 75885, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 75887, "command": "/bin/sleep 462"}], "stopped": [{"pid": 75885, "command": "/bin/sh -c /bin/sleep 462; :"}, {"pid": 75887, "command": "/bin/sleep 462"}], "remaining": []}
 __________________ test_a_slow_reclaim_does_not_delay_the_end __________________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_a_slow_reclaim_does_not_d0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-435/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_a_slow_reclaim_does_not_d0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-435/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106343070>
 
     def test_a_slow_reclaim_does_not_delay_the_end(

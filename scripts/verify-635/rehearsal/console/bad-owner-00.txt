@@ -77,6 +77,6 @@ FAIL: a W3 (635) line remains
 NOTE: judged against /tmp/claude-501/rh635/bad-owner-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh635/bad-owner/graftling has no local agent/635-graftling-windows-process-tree (P creates it from the bundle)
 PASS: agent/635-graftling-windows-process-tree is absent on graftling /tmp/claude-501/rh635/bad-owner/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/635-graftling-windows-process-tree/scripts/verify-635/steps.zsh 00
 VERDICT 635 00: PASS (P ready: no; remote branch absent; candidate graftling 7609e52089e638c963cc54c28438c99ea3964f99)
 [exit 0]

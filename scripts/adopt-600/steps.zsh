@@ -42,7 +42,7 @@ emulate -L zsh
 setopt pipe_fail no_unset no_bg_nice
 TASKDIR=600-graftling-0-9-1-release
 TASK_ID=600
-H=${ADOPT600_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
+H=${ADOPT600_H:-$HOME/workspace/you-are-a-product-architect-delivery}   # the Harness (production)
 WT=${ADOPT600_WT:-$H/.graphtraj/core/worktrees/$TASKDIR}                           # this Task Worktree
 THIS=${0:A}
 SD=${0:A:h}
@@ -71,7 +71,7 @@ RELMSG="graftling 0.9.1 (compatible): the install command lets uv use its own ma
 SRCURL="git+https://github.com/LUOXIAO92/graftling.git@$GTAG"
 INSTALL=(uv tool install --managed-python $SRCURL)  # the README's command with <tag-or-commit> = v0.9.1
 [[ -n ${ADOPT600_SOURCE:-} ]] && INSTALL=(uv tool install --managed-python $ADOPT600_SOURCE)   # rehearsal only
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; builds the wheel, runs the helpers with -I
 CROOT=${CONDA:h:h}
 SCR=${ADOPT600_SCRATCH:-$H/tmp/600}
 GSRC=$SCR/gsrc                                      # git archive v0.9.1
@@ -108,7 +108,7 @@ MAIN=$(cat $SCR/main.session 2>/dev/null)
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT600_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT600_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

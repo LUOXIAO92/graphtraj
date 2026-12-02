@@ -5,24 +5,24 @@
 ## zsh steps.zsh pre (VERIFY603_NO_CLAUDE=1)
 == [pre] Main. Read-only preflight plus one claude -p call. Dialog: none. LOGIN: the user's Claude login (claude -p). ~30 s.
 PASS: /tmp/claude-501/603/rh/root does not exist
-zsh 5.9 runs /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh
+zsh 5.9 runs <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh
 candidate HEAD ec10b4b75adbfc832bd4bfd3750d5f61ffbcd60b (603: a cancelled Task's budget stops notifying; cleanup removes a cancelled Task; manual c)
 PASS: base GraphTraj 36b9385014d16f67c28fc85d951acaf4681bd111 resolvable (adopt-600: production adoption steps in the one ordered list (G/GR/SR/)
-PASS: graftling e8c2e80241dff1151f2122e8957fca5598ec987b resolvable in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling (v0.9.1)
+PASS: graftling e8c2e80241dff1151f2122e8957fca5598ec987b resolvable in <Harness>/graftling (v0.9.1)
 PASS: HEAD declares "graftling>=0.9.0,<0.10"
 PASS: no uncommitted change in src, tests, scripts
-PASS: TMPDIR=/tmp/claude-501 is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery
-PASS: click present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: yaml present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: websockets present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
-PASS: /Users/luoxiao/miniconda3/bin/python3.13: Python 3.13.11
+PASS: TMPDIR=/tmp/claude-501 is outside the Harness <Harness>
+PASS: click present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: yaml present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: websockets present in <Harness>/.venv-runtime/lib/python3.13/site-packages
+PASS: <HOME>/miniconda3/bin/python3.13: Python 3.13.11
 NOTE: ps cannot list processes here; check skipped (VERIFY603_NO_PS=1, rehearsal)
 PASS: no other pytest running
 user catalog Claude login connections: claude/anthropic/haiku-5_5 (claude-haiku-5-5), claude/anthropic/opus-5_5 (claude-opus-5-5)
 PASS: members will use Claude connection claude/anthropic/haiku-5_5
 REHEARSAL: claude checks skipped (VERIFY603_NO_CLAUDE=1)
 writes: one empty temp directory and its answer.txt under /tmp/claude-501 only. dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh install
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh install
 STEP-END pre rc=0
 ## zsh steps.zsh install
 == [install] Main. venv /tmp/claude-501/603/rh/t/venv-root-ec10b4b7: wheels of GraphTraj ec10b4b75adbfc832bd4bfd3750d5f61ffbcd60b and graftling e8c2e80241dff1151f2122e8957fca5598ec987b, offline. Dialog: none. No login. ~1 min.
@@ -34,7 +34,7 @@ PASS: installed runner_cleanup.py accepts a cancelled Task (603)
 PASS: /tmp/claude-501/603/rh/t/venv-root-ec10b4b7/bin/graphtraj
 PASS: /tmp/claude-501/603/rh/t/venv-root-ec10b4b7/bin/agent-runner
 writes: /tmp/claude-501/603/rh/t/venv-root-ec10b4b7, /tmp/claude-501/603/rh/t/venv-root-ec10b4b7-src and /private/tmp/claude-501/verify-603-install-20261124T183820 only. dialog: none.
-next: ask the user to agree to the Claude login, then (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh realhost
+next: ask the user to agree to the Claude login, then (paste): zsh <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh realhost
 STEP-END install rc=0
 ## zsh steps.zsh realhost (VERIFY603_DRY=1)
 == [realhost] Main. ONE swarm call (one real Claude Engineer each for probe Tasks 1 and 2) in /tmp/claude-501/603/rh/root, then task revise cancels Task 1. Dialog: expected none. LOGIN: the user's Claude login. ~1-2 min.
@@ -44,7 +44,7 @@ Proposed dev base: de371d054979def3956186356ce5dad829de2153
 Create dev from de371d054979def3956186356ce5dad829de2153? [y/N]: Created Integration Worktree on dev.
 GraphTraj project setup complete.
 runner directory: /private/tmp/claude-501/603/rh/root/.graphtraj/runner | inside the project: True
-/tmp/claude-501/603/rh/root is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: no Harness AGENTS.md/CLAUDE.md lies above it
+/tmp/claude-501/603/rh/root is outside the Harness <Harness>: no Harness AGENTS.md/CLAUDE.md lies above it
 roles file: /private/tmp/claude-501/603/rh/root/.graphtraj/roles.yml (probe_team.engineer: connection claude/anthropic/haiku-5_5, effort low, permission_mode auto)
 roles OK
 task statuses before the dispatch: {'1': 'ready', '2': 'ready'} (both must be ready)
@@ -99,7 +99,7 @@ PASS: the cancellation (2026-11-24T18:41:14+09:00) came before Task 1's planned 
 verdict: PASS
 wait: PASS (copy: /tmp/claude-501/603/rh/out/realhost-wait.txt)
 writes: /tmp/claude-501/603/rh/out/realhost-wait.txt only. dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh clean
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh clean
 STEP-END wait rc=0
 ## zsh steps.zsh clean (fake-claude project)
 == [clean] Main. Public cleanup of cancelled Task 1, then of active Task 2 (must be refused). Dialog: none. No login.
@@ -139,7 +139,7 @@ PASS: Task 2 Worktree kept
 verdict: PASS
 clean: PASS (copy: /tmp/claude-501/603/rh/out/realhost-clean.txt)
 writes: /tmp/claude-501/603/rh/root2 (Task 1 Worktree and branch removed by cleanup) and /tmp/claude-501/603/rh/out/realhost-clean.txt only. dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh suite
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh suite
 STEP-END clean rc=0
 
 ## zsh steps.zsh suite (VERIFY603_PYTEST_ARGS='-k test_installed_cleanup_removes_a_cancelled_task_worktree_and_unmerged_branch')
@@ -147,14 +147,14 @@ STEP-END clean rc=0
 load average: unavailable
 NOTE: ps cannot list processes here; check skipped (VERIFY603_NO_PS=1, rehearsal)
 temp root: /private/tmp/claude-501/verify-603-suite-20261124T184549 (TMPDIR=/tmp/claude-501, outside the Harness)
-/tmp/claude-501/603/rh/t/venv-suite-e8c2e802: graftling e8c2e80241dff1151f2122e8957fca5598ec987b (wheel) + graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup (editable)
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/603/rh/t/venv-suite-e8c2e802/lib/python3.13/site-packages/graftling/__init__.py | editable: False
+/tmp/claude-501/603/rh/t/venv-suite-e8c2e802: graftling e8c2e80241dff1151f2122e8957fca5598ec987b (wheel) + graphtraj <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup (editable)
+graphtraj <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/src/graphtraj/__init__.py | graftling 0.9.1 /tmp/claude-501/603/rh/t/venv-suite-e8c2e802/lib/python3.13/site-packages/graftling/__init__.py | editable: False
 pytest temp root: /private/tmp/claude-501/verify-603-suite-20261124T184549 (TMPDIR, outside the Harness) | candidate GraphTraj ba89a6c08a23bf71deec4a44922c65d4e9ea8eac | graftling e8c2e80241dff1151f2122e8957fca5598ec987b (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'test_installed_cleanup_removes_a_cancelled_task_worktree_and_unmerged_branch'
 started in the background at 18:45:53; output: /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/suite.txt (ends with 'exit=N')
 writes: /tmp/claude-501/603/rh/t (venv, sources, /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553) and /private/tmp/claude-501/verify-603-suite-20261124T184549 only. dialog: none.
 progress (paste): tail -3 /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/suite.txt; ls -la /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/shards
-next (paste, after /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/suite.txt ends with exit=): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh SR
+next (paste, after /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/suite.txt ends with exit=): zsh <Harness>/.graphtraj/core/worktrees/603-cancelled-task-timer-and-cleanup/scripts/verify-603/steps.zsh SR
 STEP-END suite rc=0
 ## the suite output when it ended:
 shard 3: 41 files -> /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/shards/shard-3.log
@@ -172,7 +172,7 @@ exit=1
 
 ## zsh steps.zsh SR
 == [SR] read only: newest suite; FAILED/ERROR node ids classed against 516's current definition. Dialog: none.
-516 current definition (task.yml current_definition): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+516 current definition (task.yml current_definition): <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
 pytest temp root: /private/tmp/claude-501/verify-603-suite-20261124T184549 (TMPDIR, outside the Harness) | candidate GraphTraj ba89a6c08a23bf71deec4a44922c65d4e9ea8eac | graftling e8c2e80241dff1151f2122e8957fca5598ec987b (wheel)
 REHEARSAL: extra pytest args after -- -rA: '-k' 'test_installed_cleanup_removes_a_cancelled_task_worktree_and_unmerged_branch'
 ABNORMAL /tmp/claude-501/603/rh/t/suite-ba89a6c0-20261124T184553/shards/shard-2.log: exit 5

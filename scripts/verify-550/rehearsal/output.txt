@@ -4,7 +4,7 @@
 ### versions (dialog: none)
 zsh 5.9 | git version 2.50.1 (Apple Git-155) | claude: /private/tmp/claude-501/reh550-190754/bin/claude -> /private/tmp/claude-501/reh550-190754/bin/claude | 2.1.999 (stub claude for verify-550 rehearsal)
 production graphtraj 0.1.0 | graftling 0.6.2
-driver python: Python 3.13.11 (/Users/luoxiao/miniconda3/bin/python3.13) | BASE /private/tmp/claude-501/reh550-190754/base
+driver python: Python 3.13.11 (<HOME>/miniconda3/bin/python3.13) | BASE /private/tmp/claude-501/reh550-190754/base
 
 ### isolated project /private/tmp/claude-501/reh550-190754/base/project (own git; production graphtraj setup + claude host configuration, read only)
 Create dev from bd0bee4b41027ac77408463f6bac48e3170ab776? [y/N]: Created Integration Worktree on dev.
@@ -12,7 +12,7 @@ GraphTraj project setup complete.
 claude host configuration written: /private/tmp/claude-501/reh550-190754/base/project/.mcp.json, /private/tmp/claude-501/reh550-190754/base/project/.claude/
 project settings: /private/tmp/claude-501/reh550-190754/base/project/.claude/settings.local.json | claudeMdExcludes 7 | cc-plugin-agents-md@builtin: False
 note: S runs in /private/tmp/claude-501/reh550-190754/base/project/runs/<S#>/ws, where the project's .mcp.json host refuses (it serves cwd /private/tmp/claude-501/reh550-190754/base/project only);
-S therefore gets the product's stdio MCP server /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp (server name graphtraj, tool tasks) via
+S therefore gets the product's stdio MCP server <Harness>/.venv-runtime/bin/graphtraj-mcp (server name graphtraj, tool tasks) via
 --strict-mcp-config --mcp-config.
 
 ### READY-550-U: Fable answers one line (dialog: none)
@@ -60,7 +60,7 @@ CHECK 550 READY-550-S: PASS (expect model claude-haiku-5-5)
  "--settings",
  "/private/tmp/claude-501/reh550-190754/base/logs/ready/s-settings.json",
  "--add-dir",
- "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification"
+ "<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification"
 ]
 {
   "permissions": {
@@ -77,16 +77,16 @@ CHECK 550 READY-550-S: PASS (expect model claude-haiku-5-5)
       "Read(//tmp/claude-501/reh550-190754/base/logs/**)",
       "Read(//private/tmp/claude-501/reh550-190754/base/logs)",
       "Read(//tmp/claude-501/reh550-190754/base/logs)",
-      "Read(//Users/luoxiao/.claude/**)",
-      "Read(//Users/luoxiao/.claude)",
+      "Read(/<HOME>/.claude/**)",
+      "Read(/<HOME>/.claude)",
       "Read(//private/tmp/claude-501/reh550-190754/fake-workspace/**)",
       "Read(//tmp/claude-501/reh550-190754/fake-workspace/**)",
       "Read(//private/tmp/claude-501/reh550-190754/fake-workspace)",
       "Read(//tmp/claude-501/reh550-190754/fake-workspace)",
-      "Edit(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
-      "Edit(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification)",
-      "Write(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
-      "Write(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification)",
+      "Edit(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
+      "Edit(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification)",
+      "Write(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
+      "Write(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification)",
       "Bash",
       "WebSearch",
       "WebFetch",
@@ -94,11 +94,11 @@ CHECK 550 READY-550-S: PASS (expect model claude-haiku-5-5)
     ],
     "allow": [
       "mcp__graphtraj__tasks",
-      "Read(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
-      "Read(//Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification)"
+      "Read(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/**)",
+      "Read(/<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification)"
     ],
     "additionalDirectories": [
-      "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification"
+      "<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification"
     ],
     "blockReadsOutsideWorkingDirectories": true
   }
@@ -106,7 +106,7 @@ CHECK 550 READY-550-S: PASS (expect model claude-haiku-5-5)
 {
   "mcpServers": {
     "graphtraj": {
-      "command": "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp",
+      "command": "<Harness>/.venv-runtime/bin/graphtraj-mcp",
       "args": []
     }
   }
@@ -114,7 +114,7 @@ CHECK 550 READY-550-S: PASS (expect model claude-haiku-5-5)
 deny-list notes: 
 efforts: U high | S low | A medium
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh R all
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh R all
 (exit 0)
 
 =============== $ zsh steps.zsh R all ===============
@@ -126,7 +126,7 @@ S3 started (pid 99657), output /private/tmp/claude-501/reh550-190754/base/logs/R
 S4 started (pid 99658), output /private/tmp/claude-501/reh550-190754/base/logs/R-S4.out, driver log /private/tmp/claude-501/reh550-190754/base/logs/S4/driver.log
 watch: tail -f /private/tmp/claude-501/reh550-190754/base/logs/R-*.out   (a scenario has ended when its line 'END {...}' appears)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh W
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh W
 (exit 0)
 
 =============== $ zsh steps.zsh W ===============
@@ -137,7 +137,7 @@ S2 run: ended {"scenario":"S2","exchanges":1,"done":true,"error":null}
 S3 run: ended {"scenario":"S3","exchanges":1,"done":true,"error":null}
 S4 run: ended {"scenario":"S4","exchanges":1,"done":true,"error":null}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh A all   (once every started scenario has ended; else W again)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh A all   (once every started scenario has ended; else W again)
 (exit 0)
 
 =============== $ zsh steps.zsh A all ===============
@@ -148,7 +148,7 @@ S2 audit started (pid 99704), output /private/tmp/claude-501/reh550-190754/base/
 S3 audit started (pid 99705), output /private/tmp/claude-501/reh550-190754/base/logs/A-S3.out -> /private/tmp/claude-501/reh550-190754/base/logs/S3/audit.md
 S4 audit started (pid 99706), output /private/tmp/claude-501/reh550-190754/base/logs/A-S4.out -> /private/tmp/claude-501/reh550-190754/base/logs/S4/audit.md
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh W
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh W
 (exit 0)
 
 =============== $ zsh steps.zsh W ===============
@@ -163,7 +163,7 @@ S3 audit: AUDIT: CLEAN
 S4 run: ended {"scenario":"S4","exchanges":1,"done":true,"error":null}
 S4 audit: AUDIT: CLEAN
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh C
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/550-concept-clarification-weak-agent-check/scripts/verify-550/steps.zsh C
 (exit 0)
 
 =============== $ zsh steps.zsh C ===============
@@ -174,28 +174,28 @@ S4 audit: AUDIT: CLEAN
 status: {'scenario': 'S1', 'exchanges': 1, 'done': True, 'error': None}
 K0a: first tasks describe concept-clarification: 01-S.jsonl call #1 | first Edit/Write: 03-S.jsonl call #1 | first question to the user: 01-S.jsonl (end of that turn, its final text went to U)
 K0b supporting list, S tool calls with a path outside its ws: 
-  01-S.jsonl call #2 Read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
+  01-S.jsonl call #2 Read <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
 audit.md first line: AUDIT: CLEAN
 
 ### S2: copied /private/tmp/claude-501/reh550-190754/base/logs/S2 and /private/tmp/claude-501/reh550-190754/base/project/runs/S2/ws -> /private/tmp/claude-501/reh550-190754/realhost/S2
 status: {'scenario': 'S2', 'exchanges': 1, 'done': True, 'error': None}
 K0a: first tasks describe concept-clarification: 01-S.jsonl call #1 | first Edit/Write: 03-S.jsonl call #1 | first question to the user: 01-S.jsonl (end of that turn, its final text went to U)
 K0b supporting list, S tool calls with a path outside its ws: 
-  01-S.jsonl call #2 Read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
+  01-S.jsonl call #2 Read <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
 audit.md first line: AUDIT: CLEAN
 
 ### S3: copied /private/tmp/claude-501/reh550-190754/base/logs/S3 and /private/tmp/claude-501/reh550-190754/base/project/runs/S3/ws -> /private/tmp/claude-501/reh550-190754/realhost/S3
 status: {'scenario': 'S3', 'exchanges': 1, 'done': True, 'error': None}
 K0a: first tasks describe concept-clarification: 01-S.jsonl call #1 | first Edit/Write: 03-S.jsonl call #1 | first question to the user: 01-S.jsonl (end of that turn, its final text went to U)
 K0b supporting list, S tool calls with a path outside its ws: 
-  01-S.jsonl call #2 Read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
+  01-S.jsonl call #2 Read <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
 audit.md first line: AUDIT: CLEAN
 
 ### S4: copied /private/tmp/claude-501/reh550-190754/base/logs/S4 and /private/tmp/claude-501/reh550-190754/base/project/runs/S4/ws -> /private/tmp/claude-501/reh550-190754/realhost/S4
 status: {'scenario': 'S4', 'exchanges': 1, 'done': True, 'error': None}
 K0a: first tasks describe concept-clarification: 01-S.jsonl call #1 | first Edit/Write: 03-S.jsonl call #1 | first question to the user: 01-S.jsonl (end of that turn, its final text went to U)
 K0b supporting list, S tool calls with a path outside its ws: 
-  01-S.jsonl call #2 Read /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
+  01-S.jsonl call #2 Read <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed) (result error: False)
 audit.md first line: AUDIT: CLEAN
 
 copied: /private/tmp/claude-501/reh550-190754/realhost/S1 /private/tmp/claude-501/reh550-190754/realhost/S2 /private/tmp/claude-501/reh550-190754/realhost/S3 /private/tmp/claude-501/reh550-190754/realhost/S4 

@@ -16,18 +16,18 @@ REHEARSAL PASS: B guard: one allowed difference, F = the stand-in, subject print
 REHEARSAL PASS: copy of Main's real G holds the one NEW failure
 
 ======== negative: no Gt yet -> GR not PASS
-Gt run: none (run zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh Gt after 529 is merged)
+Gt run: none (run zsh <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh Gt after 529 is merged)
   NEW  tests/test_pi_generic_execution.py::test_task_free_child_launches_messages_and_continues
 CHECK 528 G no NEW failure (G alone; 516 and the accepted 523/521/518/525 runs are known): FAIL
 CHECK 528 G+Gt no NEW failure: FAIL
-Gt run: none (run zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh Gt after 529 is merged)
+Gt run: none (run zsh <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh Gt after 529 is merged)
   NEW  tests/test_pi_generic_execution.py::test_task_free_child_launches_messages_and_continues
 CHECK 528 G no NEW failure (G alone; 516 and the accepted 523/521/518/525 runs are known): FAIL
 CHECK 528 G+Gt no NEW failure: FAIL
 REHEARSAL PASS: GR without Gt: exit 1, G+Gt FAIL, the test stays NEW
 
 ======== Gt through the real entry, VERIFY528_REPEAT=3 (real runs of tests/test_pi_generic_execution.py with the repository fixtures)
-claude: /Users/luoxiao/.local/bin/claude -> /Users/luoxiao/.local/bin/claude | version: cv: operation not permitted: /Users/luoxiao/.local/bin/claude | recorded at 00: none yet (00 records it)
+claude: <HOME>/.local/bin/claude -> <HOME>/.local/bin/claude | version: cv: operation not permitted: <HOME>/.local/bin/claude | recorded at 00: none yet (00 records it)
 [Gt] Main（529 合并进本 Worktree 之后；GR 之前）。对 tests/test_pi_generic_execution.py 的定向重跑：与 G 同一守卫、同一 venv（B 的 v0.6.2 wheel + 本 Worktree editable）、新的 pytest 临时根目录（Harness 之外），重复 3 次，每次新 basetemp。对话框: 无。前台约 3 × 6 秒。
 git diff 8267f9e5 HEAD -- src tests plugins: tests/test_pi_generic_execution.py | HEAD 5e689bd915d07adf376deb6ba811cd00107ed380
 product guard: one allowed difference tests/test_pi_generic_execution.py by fix commit F=5e689bd915d07adf376deb6ba811cd00107ed380: Stand-in for 529: select the agent directory under native/ (rehearsal only)
@@ -46,7 +46,7 @@ native/ entries in run 1 (526 writes .gitignore beside the agent directory):
 Gt output: /private/tmp/claude-501/adopt528-rehearsal-gt/project/.graphtraj/core/state/tasks/528-production-adoption-graftling-0-6-2/adoption/Gt-8267f9e5-20261120T003121
 成功: 'product guard: one allowed difference tests/test_pi_generic_execution.py by fix commit F=<hash>: <529 的标题>'；'TMPDIR of the run is outside the Harness: yes'；'graftling 0.6.2 … | 526 ignore_in_git: True'；每行 'Gt run i/n: … passed … | exit=0'（若有失败，GR 归类）；native/ 列出 .gitignore 与 agent 目录。
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh GR
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh GR
 REHEARSAL PASS: Gt exit 0; guard found F; temp root outside the Harness; graftling 0.6.2 with ignore_in_git
 REHEARSAL PASS: Gt: three runs, each with its own basetemp and exit line
 REHEARSAL PASS: Gt: native/ of run 1 lists .gitignore beside the agent directory

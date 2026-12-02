@@ -13,7 +13,7 @@ It is `scripts/adopt-492/` copied and adapted. Every 492 protection stays:
 Versions do not change (graphtraj 0.1.0, graftling 0.5.0). Install claims come from `proddiff.py`, `markers.py` and
 I's import lines.
 
-- Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/497-production-adoption-488-495/scripts/adopt-497/steps.zsh`.
+- Script: `S=<Harness>/.graphtraj/core/worktrees/497-production-adoption-488-495/scripts/adopt-497/steps.zsh`.
   Main runs `zsh $S <step>`. Every step prints the next command with real values.
 - Raw output: `.graphtraj/core/state/tasks/497-production-adoption-488-495/adoption/raw-2da634af/`. Control-record
   snapshots are in its `ctl/`, the timer records in `Nt-timers.json`, `T-end.epoch` and `I-install-{start,end}.epoch`.

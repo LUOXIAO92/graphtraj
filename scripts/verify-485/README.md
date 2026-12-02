@@ -1,7 +1,7 @@
 # 485: the interactive Codex Main's completion check fails with "failed to load workspace requirements"
 
-`S` = `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/485-codex-main-completion-check-workspace-requirements/scripts/verify-485/steps.zsh`.
-Evidence `OUT`: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/485-codex-main-completion-check-workspace-requirements/realhost/`.
+`S` = `zsh <Harness>/.graphtraj/core/worktrees/485-codex-main-completion-check-workspace-requirements/scripts/verify-485/steps.zsh`.
+Evidence `OUT`: `<Harness>/.graphtraj/core/state/tasks/485-codex-main-completion-check-workspace-requirements/realhost/`.
 Fresh isolated projects `$P` = `tmp/485/project` (I1, R) and `$P2` = `tmp/485/project2` (R3), each with its own git repo
 (Codex reads no Harness AGENTS.md), `graphtraj setup`, `.codex/hooks.json` and the graphtraj MCP entry in `.codex/config.toml`.
 The candidate (the Worktree's committed HEAD, printed by 00) is installed into `tmp/485/venv`; its dependencies are

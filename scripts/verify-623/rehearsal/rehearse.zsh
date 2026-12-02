@@ -8,7 +8,7 @@ emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; HERE=${0:A:h}; WT=$(git -C $HERE rev-parse --show-toplevel)
 BRANCH=agent/623-windows-desktop-adoption-green
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 OUT=$HERE/console; mkdir -p $OUT
 rm -rf $S; mkdir -p $S
 git clone -q --no-checkout $WT $S/repo

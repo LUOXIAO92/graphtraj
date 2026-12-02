@@ -79,6 +79,6 @@ PASS: PYTHONUTF8 stays 1
 PASS: /tmp/claude-501/w638/rehearsal/windows-expected-rehearsal.txt parses: 2 expected Windows failures and 0 expected hangs (W4 (636) 2), 19 allowed environment skips
 PASS: /tmp/claude-501/w638/rehearsal/matched/graftling local agent/638-graftling-windows-paths-encoding = bundle head
 PASS: graftling /tmp/claude-501/w638/rehearsal/matched/gremote.git already has agent/638-graftling-windows-paths-encoding at the bundle head
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W    (the branch is already at the bundle head; observes its push run, no push)
 VERDICT 638 00: PASS (P ready: yes; remote branch equal; candidate graftling d5fb80c7cf5d85a19971c434e7f247568ad22bef)
 [exit 0]

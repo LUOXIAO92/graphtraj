@@ -1,5 +1,5 @@
 == [GR] Main. Read only. Newest G; FAILED/ERROR lines classed known (528 accepted G, 516 current definition) or NEW. <10 s.
-516 current definition: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+516 current definition: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
 ---- G /tmp/claude-501/v563/out/G-c20b9487-20261122T032557
 pytest temp root: /private/tmp/claude-501/verify-563-G-20261122T032557
 candidate: c20b9487e8ea63cb7366e7ac751cfe95886d3d56 | graftling 1aa6f007857a5d029e6d49498d074cd1d96cbd5d

@@ -51,12 +51,12 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the expected list is unchanged (1 fail entries: ['tests/test_unified_data_root_577.py::test_claude_launcher_logs_into_the_variable'])
 PASS: agent/639-graftling-windows-codex is absent on graftling /tmp/claude-501/rh639/timeout/gremote.git
 PASS: /tmp/claude-501/rh639/timeout/graftling has no local agent/639-graftling-windows-codex (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh639/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle
+$ git -C /tmp/claude-501/rh639/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex
+  From <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/graftling-639.bundle
    * [new branch]      agent/639-graftling-windows-codex -> agent/639-graftling-windows-codex
 PASS: /tmp/claude-501/rh639/timeout/graftling local agent/639-graftling-windows-codex = 2ee706eb749355afc3f73f03a1b0de4cd48da1f2
 $ git -C /tmp/claude-501/rh639/timeout/graftling push /tmp/claude-501/rh639/timeout/gremote.git refs/heads/agent/639-graftling-windows-codex:refs/heads/agent/639-graftling-windows-codex   (2ee706eb749355afc3f73f03a1b0de4cd48da1f2)
@@ -67,6 +67,6 @@ looking for the .github/workflows/windows.yml run (event push) of 2ee706eb749355
 appearance timeout after 4s: no .github/workflows/windows.yml run for 2ee706eb749355afc3f73f03a1b0de4cd48da1f2
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000009	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000009
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh W 2ee706eb749355afc3f73f03a1b0de4cd48da1f2    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh W 2ee706eb749355afc3f73f03a1b0de4cd48da1f2    (re-observe; no push)
 VERDICT 639 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

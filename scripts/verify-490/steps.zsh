@@ -7,7 +7,7 @@
 # tmp/490/venv; production .venv-runtime only read (dependencies linked). The steps never signal a process they did
 # not start. pytest temp: ${TMPDIR:-/tmp}, refused if inside the Harness.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -30,7 +30,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): zsh $THIS $1 2>&1 | tee $OUT/$1.txt"; }
 # No GraphTraj/Graftling Session variables of Main leak in.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$TMPB \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$TMPB \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 # x490 <command> [args]: the helper with the candidate venv, inside the project.
 x490() { local command=$1; shift; (cd $P && clean $PY -I $SD/x490.py $command $P "$@"); }
@@ -195,7 +195,7 @@ step_SUITE() {
     make_venv $D/venv -e $D/src/src/graftling -e $D/src || { print "STOP: suite venv install failed"; return 1; }
     rm -rf $L; mkdir -p $L
     print "== start $(date +%T) commit $(git -C $D/src rev-parse HEAD)"
-    (cd $D/src && env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$D/venv/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB \
+    (cd $D/src && env -i HOME=$HOME USER=${USER:-user} PATH=$D/venv/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB \
        LANG=${LANG:-en_US.UTF-8} /usr/bin/perl -e 'alarm 1500; exec @ARGV' $D/venv/bin/python $D/src/scripts/run_test_shards.py \
        --shards 6 --log-dir $L) > $OUT/SUITE-suite.txt 2>&1
     rc=$?
@@ -249,7 +249,7 @@ ensure_clone() {
 run_ids() {
   local label=$1 dir=$2 run=classify-$1-$(date +%s)
   print "== $label: $(git -C $dir/src rev-parse --short HEAD), PYTEST_GRAPHTRAJ_RUN=$run, TMPDIR $TMPB, start $(date +%T)"
-  (cd $dir/src && env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$dir/venv/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB \
+  (cd $dir/src && env -i HOME=$HOME USER=${USER:-user} PATH=$dir/venv/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$TMPB \
      LANG=${LANG:-en_US.UTF-8} PYTEST_GRAPHTRAJ_RUN=$run /usr/bin/perl -e 'alarm 1500; exec @ARGV' \
      $dir/venv/bin/python -m pytest -p no:cacheprovider -q -rA $ids) > $OUT/CLASSIFY-$label.txt 2>&1
   print "== $label: pytest exit $? at $(date +%T) ($(tail -1 $OUT/CLASSIFY-$label.txt))"

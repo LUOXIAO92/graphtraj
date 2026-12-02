@@ -11,14 +11,14 @@
 set -u
 setopt no_bg_nice
 SD=${0:A:h}; THIS=${0:A}
-H=${VERIFY544_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY544_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 WT=${VERIFY544_WT:-$H/.graphtraj/core/worktrees/544-codex-sent-message-collapsible-card}
 BASE=${VERIFY544_BASE:-$H/tmp/544}                   # scratch venvs and wheels
 W=${VERIFY544_W:-$BASE/realhost}                     # raw output + the USER's screenshots
 RT=${VERIFY544_RT:-$H/.venv-runtime}                  # production: only read
 VPROJECT=${VERIFY544_VPROJECT:-/private/tmp/vproject-544}
 CODEX_HOME_USED=${VERIFY544_CODEX_HOME:-${CODEX_HOME:-$HOME/.codex}}   # only read (Pr/Vr read rollouts)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 CODEX_MODEL=gpt-6-luna
 path=(/opt/homebrew/bin $HOME/.local/bin ${path:#$RT/bin})
 
@@ -27,7 +27,7 @@ say()  { print -- "\n### $*"; }
 logged() { local file=$1; shift; "$@" 2>&1 | tee -a $file; return ${pipestatus[1]}; }
 codex_bin() { [[ -n ${VERIFY544_CODEX:-} ]] && { print -r -- $VERIFY544_CODEX; return; }; command -v codex; }
 cv() { local C=$(codex_bin); print -r -- "codex: $C -> ${C:A} | version: $($C --version 2>&1 | head -1)"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 bounded() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
 isolation() {  # git top level is the project; no AGENTS.md/CLAUDE.md at or above it (Codex/Claude read those)
   $CONDA -I - $VPROJECT <<'ISO'

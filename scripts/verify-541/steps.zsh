@@ -41,7 +41,7 @@ say()  { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 codex_bin() { [[ -n ${VERIFY541_CODEX:-} ]] && { print -r -- $VERIFY541_CODEX; return; }; command -v codex; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 bounded() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
 copy_deps() {  # production's click, yaml, websockets into venv $1 (read only; no PyPI on this host)

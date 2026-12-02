@@ -12,8 +12,8 @@ protections are 453's:
 The versions do not change (graphtraj 0.1.0, graftling 0.5.0), so versions prove nothing.
 Install claims come from `proddiff.py` and from `markers.py`.
 
-Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/458-production-adoption-451-456/scripts/adopt-458/steps.zsh`
-Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/458-production-adoption-451-456/adoption/raw/`
+Script: `S=<Harness>/.graphtraj/core/worktrees/458-production-adoption-451-456/scripts/adopt-458/steps.zsh`
+Raw output: `<Harness>/.graphtraj/core/state/tasks/458-production-adoption-451-456/adoption/raw/`
 Base: `~/graphtraj-adoption-458` (backup at `backup/`). The 393, 417, 448 and 453 bases are never touched. 453's backup is kept until 458 is accepted.
 
 ## Changes from adopt-453
@@ -127,7 +127,7 @@ command with real values. 00 detects the Main Session id and saves it to
 | Vu | **USER**, only if Vc says `loaded: NO` | `cd ~/graphtraj-adoption-458/vproject && claude`, then 'Yes, proceed', then `/exit` | folder trust | Main reruns Vc |
 | — | **USER** | `/exit` in Claude Main | none | |
 | I | **USER** (Main exited) | `zsh $S I` (Enter to confirm) | none | waits while BLOCKING processes (e.g. 457's) run, never kills; `-rw-------` ×3; `Successfully installed`; `PASS n FAIL 0`; `markers expected present: PASS (8/8)`; `SAME-AS-VALIDATED`; `plugin bytes as before the install: no trust dialog expected`; install-window BLOCKING list (information). On failure it prints R |
-| — | **USER** | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | none expected (plugin bytes unchanged); any dialog: decline and tell Main | |
+| — | **USER** | `cd <Harness> && claude --continue` | none expected (plugin bytes unchanged); any dialog: decline and tell Main | |
 | M | Main | `zsh $S M`, then paste its prompts | none | criterion 4: notices display normally, none seen before the install appears again (457 ends during the exit may arrive once) |
 | Mps | Main | `zsh $S Mps` | none | host uses `.venv-runtime`; `parent is claude --continue or --resume <id>: yes`; `outcome=ok` |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` |

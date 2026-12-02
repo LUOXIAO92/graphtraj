@@ -1,6 +1,6 @@
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.11, pytest-9.1.1, pluggy-1.5.0 -- /tmp/claude-501/v544/bin/python
-rootdir: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/544-codex-sent-message-collapsible-card
+rootdir: <Harness>/.graphtraj/core/worktrees/544-codex-sent-message-collapsible-card
 configfile: pyproject.toml
 plugins: anyio-4.10.0
 collecting ... collected 22 items

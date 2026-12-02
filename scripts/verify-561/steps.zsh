@@ -44,7 +44,7 @@ next() { print -r -- "
 BOUND=(/usr/bin/perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"')
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # Clean environment; $1 is the venv whose bin leads PATH.
-clean() { local venv=$1; shift; env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$venv/bin:/opt/homebrew/bin:/usr/bin:/bin \
+clean() { local venv=$1; shift; env -i HOME=$HOME USER=${USER:-user} PATH=$venv/bin:/opt/homebrew/bin:/usr/bin:/bin \
   TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 
 [[ -d $H/.graphtraj || -n ${VERIFY561_H:-} ]] || { print "STOP: $H is not the Harness root"; return 1; }
@@ -101,7 +101,7 @@ step_00() {
   if [[ -n ${VERIFY561_NOMODEL:-} ]]; then print "VERIFY561_NOMODEL: no model call (rehearsal)"
   else
     load_key
-    (cd $p && env -i HOME=$HOME USER=${USER:-luoxiao} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} \
+    (cd $p && env -i HOME=$HOME USER=${USER:-user} PATH=/opt/homebrew/bin:/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} \
       LANG=${LANG:-en_US.UTF-8} DSH_HOME=$dh ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} \
       $BOUND 120 dsh --profile headless --patch $BASE/llm.patch.yml --permission-mode read-only \
       'Reply with one line: READY-561-DSH, your exact model name, and the provider or login you answer through. Use no tool.' \

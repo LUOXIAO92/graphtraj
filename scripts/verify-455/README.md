@@ -2,10 +2,10 @@
 
 Main runs these steps. Each step prints ready-to-paste next commands, returns within
 10 minutes or runs in the background, prints no key value and leaves nothing running.
-Output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/455-agents-child-preset-not-recorded/realhost/`.
+Output: `<Harness>/.graphtraj/core/state/tasks/455-agents-child-preset-not-recorded/realhost/`.
 
 ```zsh
-T=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/455-agents-child-preset-not-recorded/scripts/verify-455/steps.zsh
+T=<Harness>/.graphtraj/core/worktrees/455-agents-child-preset-not-recorded/scripts/verify-455/steps.zsh
 zsh $T S      # full suite of this Worktree's HEAD in the background (6 shards, --timeout 1500)
 zsh $T 00     # preflight: scratch venv, isolated project ~/graphtraj-verify-455/project, login, plugin, roles, Task
 zsh $T 00u    # USER, only if 00 printed 'graphtraj-claude-host loaded: NO' (folder trust)

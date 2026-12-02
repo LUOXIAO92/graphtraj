@@ -1,5 +1,5 @@
 product guard: HEAD 6d92d99985aba37017cebb49c7ed8ffaa6ee5afa | git diff 4ef36426 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 4ef36426 outside scripts/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 4ef36426: "graftling>=0.10.0,<0.11",
-CHECK 617 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 617 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 
 ### graftling: git archive v0.10.1 (82e9d12b7c4a76e4074d405fbd135f3c38f1103a) -> /private/tmp/claude-501/r617/scr/gsrc
   src/graftling/__init__.py: __version__ = "0.10.1"

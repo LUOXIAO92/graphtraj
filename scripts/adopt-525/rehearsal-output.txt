@@ -3,7 +3,7 @@
 REHEARSAL PASS: zsh -n rehearse.zsh
 REHEARSAL PASS: zsh -n steps.zsh
 REHEARSAL PASS: base /tmp/claude-501/adopt525-rehearsal/project/tmp/525 absent before 00
-graftling repository (read only): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling | v0.6.1 type tag -> 483b16a8d6e05b1c866e69439fada8478791f1fb
+graftling repository (read only): <Harness>/graftling | v0.6.1 type tag -> 483b16a8d6e05b1c866e69439fada8478791f1fb
 
 ======== setup: fake production = graphtraj 4ad22e9065cf38bc3c976eed184d29b1a299413a + graftling v0.6.0 (real repository, git archive), plugin, configuration
 graftling-0.6.0-py3-none-any.whl
@@ -80,16 +80,16 @@ claude: /tmp/claude-501/adopt525-rehearsal/stub/claude -> /private/tmp/claude-50
 [G] Main. 全套测试（GraphTraj 8267f9e5 + graftling v0.6.1 的 wheel；6 分片，后台；每次新的 pytest 临时根目录，在 Harness 之外）。对话框: 无。立即返回；约 25 分钟（单进程约 73 分钟）。不要同时运行其它测试。
 git diff 8267f9e5 HEAD -- src tests plugins: empty | uncommitted there: none
 load average: sysctl: sysctl fmt -1 1024 1: Operation not permitted | other test runs: 0
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/src/graphtraj/__init__.py
 graftling 0.6.1 /tmp/claude-501/adopt525-rehearsal/project/tmp/525/venv-g-8267f9e5-gl-0.6.1/lib/python3.13/site-packages/graftling/__init__.py | 518 _archived_header: True | pytest 9.1.1
 graftling wheel: graftling-0.6.1-py3-none-any.whl built from git archive v0.6.1 483b16a8d6e05b1c866e69439fada8478791f1fb
 pytest temp root (new for this run; TMPDIR of every shard): /private/tmp/claude-501/verify-525-G-20261119T203324
 earlier G temp roots (kept; delete by hand later): 5 /private/tmp/claude-501/verify-525-G-20261119T202415 /private/tmp/claude-501/verify-525-G-20261119T202857 
 REHEARSAL: tests limited to tests/test_agent_runner_cleanup.py (plain pytest, same venv, temp root and exit file)
 started in the background at 20:33:27; output: /tmp/claude-501/adopt525-rehearsal/project/.graphtraj/core/state/tasks/525-production-adoption-graftling-0-6-1/adoption/G-8267f9e5-20261119T203327/suite.txt ('exit=' when it ends; ~25 min with 6 shards)
-成功: 打印 graphtraj 的路径（/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/src/graphtraj）、'graftling 0.6.1 … | 518 _archived_header: True'、新的 pytest temp root、'started in the background'。
+成功: 打印 graphtraj 的路径（<Harness>/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/src/graphtraj）、'graftling 0.6.1 … | 518 _archived_header: True'、新的 pytest temp root、'started in the background'。
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh V    （G 结束后，即 suite.txt 末行 exit=…: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh GR）
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh V    （G 结束后，即 suite.txt 末行 exit=…: zsh <Harness>/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh GR）
 REHEARSAL PASS: G started: graftling 0.6.1 with _archived_header from the B wheel, new temp root outside the Harness
 REHEARSAL PASS: G imported graphtraj from the Worktree
 ss.............................                                          [100%]
@@ -99,13 +99,13 @@ REHEARSAL PASS: G ran real tests: passed > 0, exit=0
 known source 523 F: 2 failures listed; files read: 1/1
 known source 521 F: 1 failures listed; files read: 1/1
 known source 518 G: 0 failures listed; files read: 7/7
-known source 516: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
+known source 516: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
 G failures: 0 | NEW: 0 | run ended: yes
 CHECK 525 G no NEW failure (516 and the accepted 523/521/518 runs are known): PASS
 known source 523 F: 2 failures listed; files read: 1/1
 known source 521 F: 1 failures listed; files read: 1/1
 known source 518 G: 0 failures listed; files read: 7/7
-known source 516: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
+known source 516: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
 G failures: 0 | NEW: 0 | run ended: yes
 CHECK 525 G no NEW failure (516 and the accepted 523/521/518 runs are known): PASS
 成功: 'CHECK 525 G no NEW failure …: PASS'（每个失败都是 'known (来源)'）；'run ended: yes'。PENDING: G 还在运行，稍后重跑 GR。NEW: 交 Leader（可先对该测试单独重跑一次，按 516 的做法记录）。
@@ -251,7 +251,7 @@ graphtraj source: /tmp/claude-501/adopt525-rehearsal/project/.venv-runtime/lib/p
 -----
 成功: graphtraj source 是 /tmp/claude-501/adopt525-rehearsal/project/.venv-runtime/lib/python3.13/site-packages/graphtraj；519 与 520 的每个成员都是 'not busy'（523 的修复已生效）。仍为 BUSY: 不要做 C，交 Main。
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh C
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/525-production-adoption-graftling-0-6-1/scripts/adopt-525/steps.zsh C
 REHEARSAL PASS: D runs diag523 on the installed site-packages
 REHEARSAL PASS: C prints 523's public cleanup calls for 519 and 520
 REHEARSAL PASS: Cc negative: no saved results -> NOT OBSERVED, exit 1
@@ -308,7 +308,7 @@ Version: 0.6.0
 成功: venv 与 plugin 都是 SAME differences=0；三个入口文件 OK；pip check 通过；graftling/sessions 只有 archive.py 不同（expected）。
 REHEARSAL PASS: R exit 0; venv and plugin SAME
 REHEARSAL PASS: R: graftling/sessions differs only in archive.py (expected)
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 ERROR: Pipe to stdout was broken
 Exception ignored on flushing sys.stdout:
 BrokenPipeError: [Errno 32] Broken pipe

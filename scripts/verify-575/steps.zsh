@@ -50,7 +50,7 @@ T=${VERIFY575_T:-$H/tmp/575}                            # the suite venv
 PROD=$H/.venv-runtime/bin/python                         # production GraphTraj + graftling 0.7.0, read only
 G=$H/graftling
 GCOMMIT=6a1f18be7e3f6cdf9587d98cb1c541832bcbd9ca          # graftling v0.7.0 (571) = production
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 RT=$H/.venv-runtime/lib/python3.13/site-packages
 ISO=$WT/scripts/verify-common/claude_isolation.py
 JUDGE=$SD/judge575.py
@@ -65,7 +65,7 @@ path=(/opt/homebrew/bin $HOME/.local/bin $path)
 [[ -n ${VERIFY575_STUB:-} ]] && path=($VERIFY575_STUB $path)   # rehearsal only: stub claude first
 
 BOUND=(/usr/bin/perl -e 'alarm shift; exec @ARGV or die "exec: $!\n"')
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$PYTEST_TMP \
   LANG=${LANG:-en_US.UTF-8} PYTHONDONTWRITEBYTECODE=1 ${VERIFY575_STUB_MODE:+VERIFY575_STUB_MODE=$VERIFY575_STUB_MODE} "$@"; }
 out_dir() { D=$OUTBASE/$1-$(date +%Y%m%dT%H%M%S); mkdir -p $D && print -r -- "output: $D"; }
 next() { print -r -- "next (paste): $*"; }

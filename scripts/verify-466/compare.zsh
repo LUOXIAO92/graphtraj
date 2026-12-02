@@ -8,7 +8,7 @@
 # pytest temp and cwd live under $TMPDIR, which must be outside the Harness (Task 482). Trees and venvs are in
 # Harness tmp/466/compare; logs in the Task's realhost/compare. Signals only its own process group.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/466-session-read-in-agents
 THIS=${0:A}
 BASE_C=d5b9797f
@@ -18,7 +18,7 @@ W=$H/tmp/466/compare
 OUT=$H/.graphtraj/core/state/tasks/466-session-read-in-agents/realhost/compare
 PT=${TMPDIR:-/tmp}/graphtraj-466-compare
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 TESTS=(
   tests/test_agent_runner_cleanup.py::test_native_interrupt_confirms_only_pre_runtime_allocations
   tests/test_child_env_own_key.py::test_codex_declared_ordinary_name_needs_no_set
@@ -34,7 +34,7 @@ TESTS=(
 mkdir -p $W $OUT $PT
 if [[ ${PT:A}/ == $H/* ]]; then print "STOP: pytest temp $PT is inside the Harness; set TMPDIR outside $H"; exit 1; fi
 path=(/opt/homebrew/bin $HOME/.local/bin $path)
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} COLUMNS=250 TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} COLUMNS=250 TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 
 # One pytest run of tests ($3...) for side $1 with basetemp label $2; cwd and temp outside the Harness.
 side_pytest() {

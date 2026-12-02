@@ -65,6 +65,6 @@ PASS: the expected list is GraphTraj afaf516d's without the W8 line and 1 other 
 NOTE: judged against /tmp/claude-501/rh647/other-removed.txt (rehearsal)
 PASS: /tmp/claude-501/rh647/other-removed/graftling has no local agent/647-graftling-windows-claude (P creates it from the bundle)
 PASS: agent/647-graftling-windows-claude is absent on graftling /tmp/claude-501/rh647/other-removed/gremote.git
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/steps.zsh P    (publishes graftling bbcea6d9d12b2ddf4d6e8259ccc75ee96d47269b to LUOXIAO92/graftling agent/647-graftling-windows-claude, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/647-graftling-windows-claude/scripts/verify-647/steps.zsh P    (publishes graftling bbcea6d9d12b2ddf4d6e8259ccc75ee96d47269b to LUOXIAO92/graftling agent/647-graftling-windows-claude, then waits for the Windows tests run)
 VERDICT 647 00: PASS (P ready: yes; remote branch absent; candidate graftling bbcea6d9d12b2ddf4d6e8259ccc75ee96d47269b)
 [exit 0]

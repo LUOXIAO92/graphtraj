@@ -1,17 +1,17 @@
 CHECK 616 00 runs under zsh: PASS (zsh 5.9)
 CHECK 616 00 TMPDIR outside the Harness: PASS
 CHECK 616 00 production is graphtraj 0.1.0 (612's wheels-78f929ee) + graftling 0.10.0 (612's wheels-0.10.0): PASS
-CHECK 616 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 616 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 616 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no agents): PASS
 CHECK 616 00 backup /private/tmp/claude-501/r616/scr/backup absent: PASS
 CHECK 616 00 HEAD contains TARGET 4ef36426, a descendant of 78f929ee by exactly 614's 4 product files, and differs from it only under scripts/adopt-616; clean: PASS
 CHECK 616 00 Task 616 ready (current_definition 20261125T112905.999727+0900.md exists): PASS
 CHECK 616 00 claude -p answers READY-616 on claude-opus-5-5 through the Claude login (apiKeySource none: no API key): PASS
 CHECK 616 00 Main's Session id found: PASS
-CHECK 616 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 616 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 CHECK 616 B 612's graftling wheel verifies (SHA256SUMS) and its sha256 is 6ae3e26efd9023e04e0b8a4fccf7eab65d7088bc5cae50eebd3482dd9b384a51: PASS
 CHECK 616 B 612's wheels-0.10.0 COMMIT is v0.10.0 6f4aeb8fe9f47b71d81b9771486167b123308066: PASS
-CHECK 616 B /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling's v0.10.0 peels to 6f4aeb8fe9f47b71d81b9771486167b123308066: PASS (6f4aeb8fe9f47b71d81b9771486167b123308066)
+CHECK 616 B <Harness>/graftling's v0.10.0 peels to 6f4aeb8fe9f47b71d81b9771486167b123308066: PASS (6f4aeb8fe9f47b71d81b9771486167b123308066)
 CHECK 616 B 612's graftling wheel equals git archive v0.10.0: PASS
 CHECK 616 B 612's graftling wheel's files equal git archive v0.10.0 (built from the same commit as Task 614's suite wheel): PASS
 CHECK 616 B graphtraj wheel equals git archive 4ef36426: PASS
@@ -32,7 +32,7 @@ CHECK 616 GR614 launch environment is exactly HOME USER PATH TERM TMPDIR LANG (n
 CHECK 616 GR614 the suite ended (exit= line): PASS
 CHECK 616 GR614 no new failure and no ABNORMAL shard: PASS
 CHECK 616 V product guard: PASS
-CHECK 616 V scratch venv pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 616 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r616/scr/vvenv vs /private/tmp/claude-501/r616/scr/vvenv)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.0', '/private/tmp/claude-501/r616/scr/vvenv/lib/python3.13/site-packages/graftling-0.10.0.dist-info')])
 CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.10.0.dist-info']; other graftling entries: none)
@@ -72,7 +72,7 @@ CHECK 616 I graftling direct_url is still 612's wheels-0.10.0: PASS
 CHECK 616 I installed graphtraj equals the 4ef36426 wheel: PASS
 CHECK 616 I installed graphtraj files equal the wheel: PASS
 CHECK 616 I share/graphtraj/manuals equals git archive 4ef36426's manuals (7 product files): PASS
-CHECK 616 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 616 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 616 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r616/project/.venv-runtime vs /private/tmp/claude-501/r616/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.0', '/private/tmp/claude-501/r616/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.10.0.dist-info')])
@@ -102,13 +102,13 @@ CHECK 616 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks aft
 CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
 CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
 CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
-CHECK 576 child without tools ran Bash and replied DONE-616 (member quotes the last_message): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/616-graphtraj-614-production-adoption/scripts/adopt-616/rehearsal/raw/N-reply.txt)
+CHECK 576 child without tools ran Bash and replied DONE-616 (member quotes the last_message): PASS (<Harness>/.graphtraj/core/worktrees/616-graphtraj-614-production-adoption/scripts/adopt-616/rehearsal/raw/N-reply.txt)
 CHECK 576 a Bash tool_use running echo n616-tool is in a Session archive: PASS (/private/tmp/claude-501/r616/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
 CHECK one child execution (create; 499 sends nothing else): PASS (1)
 CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
 CHECK execution ex-1 notification delivered: PASS (delivered)
 CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
-CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/616-graphtraj-614-production-adoption/scripts/adopt-616/rehearsal/raw/N-main-notice.txt)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<Harness>/.graphtraj/core/worktrees/616-graphtraj-614-production-adoption/scripts/adopt-616/rehearsal/raw/N-main-notice.txt)
 CHECK 477 no parent input pushed for waited execution ex-1: PASS
 CHECK 616 Nr 593's record checks ran (their CHECK lines above): PASS
 CHECK 616 Nr Main got exactly one completed notice of the member: PASS (1)

@@ -12,8 +12,8 @@ not HEAD) into production `.venv-runtime`. Production holds 458's 4e3aafce now. 
 The versions do not change (graphtraj 0.1.0, graftling 0.5.0), so versions prove nothing.
 Install claims come from `proddiff.py` and from `markers.py`.
 
-Script: `S=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/464-production-adoption-457-459/scripts/adopt-464/steps.zsh`
-Raw output: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/464-production-adoption-457-459/adoption/raw-44729d5b/`
+Script: `S=<Harness>/.graphtraj/core/worktrees/464-production-adoption-457-459/scripts/adopt-464/steps.zsh`
+Raw output: `<Harness>/.graphtraj/core/state/tasks/464-production-adoption-457-459/adoption/raw-44729d5b/`
 (`adoption/raw/` keeps the b3d522ad run's evidence: 00, B, V, Vc, S, S2.)
 Base: `~/graphtraj-adoption-464` (backup at `backup/`; trusted `vproject/` kept). The 393, 417, 448, 453 and 458
 bases are never touched. **458's backup (`~/graphtraj-adoption-458/backup`) stays untouched until 464 is accepted.**
@@ -278,7 +278,7 @@ Order. Main reruns 00, B, V, S (queued), Vc, and S2 once S shows `== DONE`. The 
 | Vu | **USER**, only if Vc says `loaded: NO` (not expected: vproject was trusted for b3d522ad) | `cd ~/graphtraj-adoption-464/vproject && claude`, then 'Yes, proceed', then `/exit` | folder trust | Main reruns Vc |
 | — | **USER** | `/exit` in Claude Main | none | |
 | I | **USER** (Main exited) | `zsh $S I` (Enter to confirm) | none | waits while BLOCKING processes (e.g. Tasks 465's or 469's) run, never kills; `-rw-------` ×3; `Successfully installed`; `PASS n FAIL 0`; `markers expected present: PASS (25/25)`; the 457/459 and the 460-463 import lines; `SAME-AS-VALIDATED`; `plugin bytes as before the install: no trust dialog expected`; install-window BLOCKING list (information). On failure it prints R |
-| — | **USER** | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery && claude --continue` | none expected (plugin bytes unchanged); any dialog: decline and tell Main | |
+| — | **USER** | `cd <Harness> && claude --continue` | none expected (plugin bytes unchanged); any dialog: decline and tell Main | |
 | M | Main | `zsh $S M`, then paste its prompts | none | criterion 4: notices display normally; none seen before the install appears again (465/469 ends during the exit may arrive once) |
 | Mps | Main | `zsh $S Mps` | none | host uses `.venv-runtime`; `parent is claude --continue or --resume <id>: yes`; `outcome=ok` |
 | inbox | Main | `zsh $S inbox` | none | `duplicate ids: 0` |

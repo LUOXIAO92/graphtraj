@@ -30,7 +30,7 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml
 PASS: .github/workflows/windows.yml differs from bc4298b611afce70dd876c5fe79f764c9f966d8a only in on.push.branches, which adds agent/634-graftling-windows-durable-writes
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/634-graftling-windows-durable-writes/scripts/verify-632/windows-expected.txt parses: 82 expected Windows failures and 0 expected hangs (W3 (635) 7, W4 (636) 37, W6 (638) 37, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W2 (634) entries left in the list: 0
 STOP: graftling /tmp/claude-501/rh634/diverged/gremote.git has agent/634-graftling-windows-durable-writes at ddbf2bdb6cb8e77c699f40cb504e504671df3242, not an ancestor of the bundle head; never force. Inspect: git -C /tmp/claude-501/rh634/diverged/graftling fetch /tmp/claude-501/rh634/diverged/gremote.git agent/634-graftling-windows-durable-writes && git -C /tmp/claude-501/rh634/diverged/graftling log --oneline -5 FETCH_HEAD
 VERDICT 634 P: STOP

@@ -13,7 +13,7 @@ set -u
 SD=${0:A:h}
 F=${1:?usage: zsh rehearse.zsh <empty directory>}; F=${F:A}
 [[ -e $F && -n "$(ls -A $F 2>/dev/null)" ]] && { print "STOP: $F is not empty"; exit 1; }
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 mkdir -p $F/H/.graphtraj $F/stub $F/st $F/codex-home/sessions/2026/11/21 $F/home/.graphtraj
 cat > $F/home/.graphtraj/connections.yml <<'EOF'
 version: 1

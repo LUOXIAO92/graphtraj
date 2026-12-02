@@ -4,7 +4,7 @@
 # macOS hides their environment); its Worker and Runtime group are SIGKILLed while the tool runs; the Runner's own
 # abnormal answer (one status read) must confirm the Runtime's end and stop the escaped tool shell and sleep through the
 # Worker's record (tool-processes-<execution>.yml -> tool_descendants), and nothing else.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/460-runner-member-killed-worker-tool-reclaim/scripts/verify-460/steps.zsh <00|00u|01|02|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/460-runner-member-killed-worker-tool-reclaim/scripts/verify-460/steps.zsh <00|00u|01|02|03>
 # 00  Main. preflight: scratch venv from COMMIT, isolated project, one-line model/login answer, probe Task ready,
 #     and a line proving the fix is in the venv.
 # 00u USER, once, only when 00 prints 'graphtraj-claude-host loaded: NO': folder trust.
@@ -18,7 +18,7 @@
 # the user's dotfiles, ~/.claude or ~/.codex. No key value is read or printed.
 # Rehearsal without a model: VERIFY460_NO_MODEL=1 (00 stops before Claude Code; 02 must print STOP on the empty project).
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/460-runner-member-killed-worker-tool-reclaim
 SD=${0:A:h}
 THIS=${0:A}
@@ -26,7 +26,7 @@ COMMIT=${VERIFY460_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY460_BASE:-$HOME/graphtraj-verify-460}
 OUT=${VERIFY460_OUT:-$H/.graphtraj/core/state/tasks/460-runner-member-killed-worker-tool-reclaim/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 SRC=$BASE/src
 VV=$BASE/venv
@@ -40,7 +40,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> 下一步 / next (Main pastes): $*"; }
 claude_bin() { [[ -n ${VERIFY460_CLAUDE:-} ]] && { print -r -- $VERIFY460_CLAUDE; return; }; command -v claude || print -r -- $HOME/.local/bin/claude; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 # click 8.5.0, yaml and websockets from production, copied (never changed there) into a venv's site-packages.
 copy_deps() {
   local S=($RT/lib/python*/site-packages(N)) D=($1/lib/python*/site-packages(N))

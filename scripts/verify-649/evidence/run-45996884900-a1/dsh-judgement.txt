@@ -35,5 +35,5 @@ collected in JUnit: 234 | passed 200 | failed 3 | errors 0 | skipped 31
     origins of the unexpected failures: test assertion, no graftling frame 3
 --- unexpected passes (listed as failing, passed): 0
 --- listed failures that were skipped or not collected: 0
-observed list written: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/evidence/live/run-45996884900-a1/dsh-observed-expected.txt
+observed list written: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/evidence/live/run-45996884900-a1/dsh-observed-expected.txt
 JUDGE FAIL 3 unexpected failures

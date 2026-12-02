@@ -80,7 +80,7 @@ SAME    .claude/settings.local.json
 SAME    .graphtraj/claude-host/config.json
 predictions written to $TMPDIR/adopt453-rehearsal/project/.graphtraj/core/state/tasks/453-production-adoption-449-450/adoption/ventries
 成功: 候选 ✘ 不多于 baseline；'449 hook change: notice title gains ...'，无 STOP；入口文件 SAME 或只列出可解释的变化；read_session failures=0。
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/453-production-adoption-449-450/scripts/adopt-453/steps.zsh S
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/453-production-adoption-449-450/scripts/adopt-453/steps.zsh S
 REHEARSAL PASS: V: 449 notice-title change recognised, local form kept
 REHEARSAL PASS: V wrote nothing to production entry files
 <     return `[Graftling notice from ${body.alias ?? 'graftling'} · ${body.event ?? 'event'}]\n${body.message ?? JSON.stringify(body)}`;

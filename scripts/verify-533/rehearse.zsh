@@ -6,7 +6,7 @@ set -u
 SD=${0:A:h}
 F=${1:?usage: zsh rehearse.zsh <empty directory>}; F=${F:A}
 [[ -e $F && -n "$(ls -A $F 2>/dev/null)" ]] && { print "STOP: $F is not empty"; exit 1; }
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 FH=$F/H; mkdir -p $FH/tmp $FH/graphtraj $FH/.graphtraj $F/stub $F/projects/-x-vproject-533 $F/w
 export VERIFY533_H=$FH VERIFY533_BASE=$F/base VERIFY533_W=$F/w VERIFY533_VPROJECT=$FH/tmp/vproject-533 \
   VERIFY533_PROJECTS=$F/projects VERIFY533_RT=$REALH/.venv-runtime VERIFY533_WT=${SD:h:h}

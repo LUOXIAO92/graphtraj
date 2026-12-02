@@ -59,6 +59,6 @@ FAIL: line 166: tests/test_dsh_standalone_host.py::test_host_binds_only_the_supp
 NOTE: judged against /tmp/claude-501/rh633/bad-owner-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh633/bad-owner/graftling has no local agent/633-graftling-windows-process (P creates it from the bundle)
 PASS: agent/633-graftling-windows-process is absent on graftling /tmp/claude-501/rh633/bad-owner/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/633-graftling-windows-process/scripts/verify-633/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/633-graftling-windows-process/scripts/verify-633/steps.zsh 00
 VERDICT 633 00: PASS (P ready: no; remote branch absent; candidate graftling bc4298b611afce70dd876c5fe79f764c9f966d8a)
 [exit 0]

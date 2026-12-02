@@ -1,5 +1,5 @@
 $ /tmp/claude-501/t546/r3/venv-g/bin/python -I scripts/verify-546/gtpath546.py <scratch>   (graftling wheel from git archive 11b7f8e4685d28d902f56d878b72c37f060b92a2)
-graphtraj: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/src/graphtraj/execution/agent_driver.py
+graphtraj: <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/src/graphtraj/execution/agent_driver.py
 graftling: /tmp/claude-501/t546/r3/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 case closing window: failed=False took=0.33s
   send result: {"at": 1795278879.6946712, "delivery": "next-execution", "closed_execution": "bc1a0844187e4650932cf969b0ca559c", "execution": "1dc482a550044d7d95063f948971bbe6"}

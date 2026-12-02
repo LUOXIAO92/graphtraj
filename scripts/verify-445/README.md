@@ -2,11 +2,11 @@
 
 Main runs these steps; the user does nothing. Each step: one command, no native dialog
 expected. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/445-budget-notice-idle-timed-leader/realhost/`.
+`<Harness>/.graphtraj/core/state/tasks/445-budget-notice-idle-timed-leader/realhost/`.
 
 | Step | Who | Command | Success |
 |---|---|---|---|
-| 00 | Main | `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/445-budget-notice-idle-timed-leader/scripts/verify-445/steps.zsh 00` | `timer module:` under `~/graphtraj-verify-445/src`, `roles OK`, `task 1 ready`, `result: MODEL OK` with `claude-opus-5-5` in `models`. Prints the 01 command. |
+| 00 | Main | `zsh <Harness>/.graphtraj/core/worktrees/445-budget-notice-idle-timed-leader/scripts/verify-445/steps.zsh 00` | `timer module:` under `~/graphtraj-verify-445/src`, `roles OK`, `task 1 ready`, `result: MODEL OK` with `claude-opus-5-5` in `models`. Prints the 01 command. |
 | 00u | USER, once, only if 00 prints `graphtraj-claude-host loaded: NO` | `cd ~/graphtraj-verify-445/project && claude`, choose 'Yes, proceed' on the folder-trust dialog, then `/exit` | Main reruns 00 and sees `graphtraj-claude-host loaded: YES`. |
 | 01 | Main | `zsh …/steps.zsh 01 2>&1 \| tee …/realhost/01.txt` | About 5 minutes. Ends with the 02 output. |
 | 03 | Main | `zsh …/steps.zsh 03` | Starts the full suite at HEAD in the background (~15-20 min); read it with `tail -n 25 …/realhost/03-suite.txt`. |

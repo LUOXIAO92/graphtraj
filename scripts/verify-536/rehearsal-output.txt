@@ -42,7 +42,7 @@ Vr536: PASS
 Expected: V0 FAIL (BEFORE: JSON in the notice, no display details); V1 PASS (AFTER).
 REHEARSAL PASS G: TMPDIR outside the Harness printed; both limited runs exit=0
 TMPDIR of the runs (outside the Harness): /private/tmp/claude-501 | graphtraj temp /private/tmp/claude-501/verify-536-gt-20261121T001741 | graftling temp /private/tmp/claude-501/verify-536-gl-20261121T001741
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/536-pi-main-agents-message-display/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/536-pi-main-agents-message-display/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/reh536c/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 graftling suite imports /private/tmp/claude-501/reh536c/base/src-candidate/gl/src/graftling/__init__.py
 ==> /private/tmp/claude-501/reh536c/w/G-20261121T001741/graphtraj.txt <==

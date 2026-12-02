@@ -112,7 +112,7 @@ PASS: the 40 tests of dsh-new-tests.txt are defined at 0e5c92a602005ba0c0e53b887
 PASS: /tmp/claude-501/t649/rehearsal4/dsh-list.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
 FAIL: DSH-related line added: 'skip-allowed\tInstalled DSH and Node are required (changed).\tconftest.unsupported_dsh / test_dsh_live.py: no DSH on the runner'
 FAIL: DSH-related line removed: 'skip-allowed\tInstalled DSH and Node are required.\tconftest.unsupported_dsh / test_dsh_live.py: no DSH on the runner'
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
 NOTE: judged against /tmp/claude-501/t649/rehearsal4/dsh-list.txt (rehearsal)
 STOP: the expected list does not meet the checks above; nothing pushed
 VERDICT 649 P: STOP

@@ -13,5 +13,5 @@ git status in /tmp/claude-501/rehearse530/base/before/work-standalone: lines now
   lines under a graftling data root: 0
 Main reads the screenshots (Read tool) and records only what they show (card present or not, file names).
 Fix scope: apply the GraphTraj fix only if UG's screenshot shows the card with .graphtraj/swarm files; apply the
-graftling fix only if US (or UG without GraphTraj's rule) shows a graftling-data/live file. Then: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh 0 (AFTER is
-already prepared by step 0) and zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh UG2
+graftling fix only if US (or UG without GraphTraj's rule) shows a graftling-data/live file. Then: zsh <Harness>/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh 0 (AFTER is
+already prepared by step 0) and zsh <Harness>/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh UG2

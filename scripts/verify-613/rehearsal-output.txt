@@ -9,22 +9,22 @@
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY
 == [00] Preflight. Login: the user's Claude login (owner only). Dialog: at most the macOS keychain prompt for 'Claude Code-credentials' (choose Allow). Network: Anthropic.
 PASS: run by zsh 5.9
-claude: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/rehearsal/stub_owner.py 2.1.300 (Claude Code) [rehearsal stub]
+claude: <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/rehearsal/stub_owner.py 2.1.300 (Claude Code) [rehearsal stub]
 git: git version 2.50.1 (Apple Git-155) | python: Python 3.13.11
-PASS: PyYAML and websockets present in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+PASS: PyYAML and websockets present in <Harness>/.venv-runtime/lib/python3.13/site-packages
 PASS: bundle verifies; its head is GCOMMIT ddc506b0a7f87372baf8edc2347c26eebc2a251c
 credentials carried by started processes: none (plus the user's own Claude login, read by Claude Code itself, for the owner)
 owner one-line prompt exit=0
 owner model: rehearsal-stub | login (apiKeySource): none | answer: OK (rehearsal stub)
 CHECK 613 00: the owner answered with the user's own login and no key variable: PASS
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh I
+next: zsh <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh I
 ### exit=0
 ### REHEARSAL (candidate): VERIFY613_REHEARSAL=1 VERIFY613_NO_BIND=1 VERIFY613_HOME=<fake home with .claude/.credentials.json> VERIFY613_ROOT=$TMPDIR/rehearsal-613 VERIFY613_OWNER_STUB=<rehearsal/stub_owner.py> VERIFY613_CHILD=<rehearsal/stub_child.py> zsh scripts/verify-613/steps.zsh I   (default GCOMMIT; shell seeded with fake ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_CUSTOM_HEADERS, UNRELATED_API_KEY)
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY
 == [I] Install GCOMMIT ddc506b0a7f87372baf8edc2347c26eebc2a251c as a wheel into /tmp/claude-501/rehearsal-613/venv. Login: none. Dialog: none. Network: none.
 credentials carried by started processes: none (plus the user's own Claude login, read by Claude Code itself, for the owner)
 CHECK 613 I: graftling 0.9.1 /tmp/claude-501/rehearsal-613/venv/lib/python3.13/site-packages/graftling/__init__.py from GCOMMIT ddc506b0a7f87372baf8edc2347c26eebc2a251c: PASS
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh A
+next: zsh <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh A
 ### exit=0
 ### REHEARSAL (candidate): VERIFY613_REHEARSAL=1 VERIFY613_NO_BIND=1 VERIFY613_HOME=<fake home with .claude/.credentials.json> VERIFY613_ROOT=$TMPDIR/rehearsal-613 VERIFY613_OWNER_STUB=<rehearsal/stub_owner.py> VERIFY613_CHILD=<rehearsal/stub_child.py> zsh scripts/verify-613/steps.zsh A   (default GCOMMIT; shell seeded with fake ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_CUSTOM_HEADERS, UNRELATED_API_KEY)
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY
@@ -47,7 +47,7 @@ CHECK 613 A: no Agent record was created: PASS
 recorder: 0 request(s) in /tmp/claude-501/rehearsal-613/recorder-A.jsonl
 CHECK 613 recorder received no request: PASS
 host.log refusal line: none
-follow-ups: cat /tmp/claude-501/rehearsal-613/calls-A.json; cat /tmp/claude-501/rehearsal-613/recorder-A.jsonl; next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh B
+follow-ups: cat /tmp/claude-501/rehearsal-613/calls-A.json; cat /tmp/claude-501/rehearsal-613/recorder-A.jsonl; next: zsh <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh B
 ### exit=0
 ### REHEARSAL (candidate): VERIFY613_REHEARSAL=1 VERIFY613_NO_BIND=1 VERIFY613_HOME=<fake home with .claude/.credentials.json> VERIFY613_ROOT=$TMPDIR/rehearsal-613 VERIFY613_OWNER_STUB=<rehearsal/stub_owner.py> VERIFY613_CHILD=<rehearsal/stub_child.py> zsh scripts/verify-613/steps.zsh B   (default GCOMMIT; shell seeded with fake ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_CUSTOM_HEADERS, UNRELATED_API_KEY)
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY
@@ -84,7 +84,7 @@ scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHR
 == [I] Install GCOMMIT 026267b5804d660caf1ea4f76610e9a73257c169 as a wheel into /tmp/claude-501/rehearsal-613-base/venv. Login: none. Dialog: none. Network: none.
 credentials carried by started processes: none (plus the user's own Claude login, read by Claude Code itself, for the owner)
 CHECK 613 I: graftling 0.9.1 /tmp/claude-501/rehearsal-613-base/venv/lib/python3.13/site-packages/graftling/__init__.py from GCOMMIT 026267b5804d660caf1ea4f76610e9a73257c169: PASS
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh A
+next: zsh <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh A
 ### exit=0
 ### NEGATIVE CONTROL (base 026267b): VERIFY613_REHEARSAL=1 VERIFY613_NO_BIND=1 VERIFY613_HOME=<fake home with .claude/.credentials.json> VERIFY613_ROOT=$TMPDIR/rehearsal-613-base VERIFY613_GCOMMIT=026267b5804d660caf1ea4f76610e9a73257c169 VERIFY613_OWNER_STUB=<rehearsal/stub_owner.py> VERIFY613_CHILD=<rehearsal/stub_child.py> zsh scripts/verify-613/steps.zsh A   (shell seeded with fake ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_CUSTOM_HEADERS, UNRELATED_API_KEY)
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY
@@ -108,7 +108,7 @@ recorder: 1 request(s) in /tmp/claude-501/rehearsal-613-base/recorder-A.jsonl
   #1 POST /v1/messages auth headers: none
 CHECK 613 recorder received no request: FAIL
 host.log refusal line: none
-follow-ups: cat /tmp/claude-501/rehearsal-613-base/calls-A.json; cat /tmp/claude-501/rehearsal-613-base/recorder-A.jsonl; next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh B
+follow-ups: cat /tmp/claude-501/rehearsal-613-base/calls-A.json; cat /tmp/claude-501/rehearsal-613-base/recorder-A.jsonl; next: zsh <Harness>/.graphtraj/core/worktrees/613-graftling-claude-gateway-login-leak/scripts/verify-613/steps.zsh B
 ### exit=0
 ### NEGATIVE CONTROL (base 026267b): VERIFY613_REHEARSAL=1 VERIFY613_NO_BIND=1 VERIFY613_HOME=<fake home with .claude/.credentials.json> VERIFY613_ROOT=$TMPDIR/rehearsal-613-base VERIFY613_GCOMMIT=026267b5804d660caf1ea4f76610e9a73257c169 VERIFY613_OWNER_STUB=<rehearsal/stub_owner.py> VERIFY613_CHILD=<rehearsal/stub_child.py> zsh scripts/verify-613/steps.zsh B   (shell seeded with fake ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, ANTHROPIC_CUSTOM_HEADERS, UNRELATED_API_KEY)
 scrubbed at start (names only): ANTHROPIC_CUSTOM_HEADERS UNRELATED_API_KEY ANTHROPIC_AUTH_TOKEN DEEPSEEK_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLOUDSDK_PROXY_PASSWORD OPEN_ROUTER_BASE_URL OPENCODE_BASE_URL ALI_BAILIAN_BASE_URL ANTHROPIC_API_KEY

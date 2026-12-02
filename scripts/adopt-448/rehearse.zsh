@@ -11,8 +11,8 @@ F=${TMPDIR:-/tmp}/adopt448-rehearsal
 FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$F/home/graphtraj-adoption-448
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 OLD=d11f3226422cb7a4de5e59d347f8d211d59350be   # production now: 393's wheels
 export ADOPT448_H=$FH ADOPT448_BASE=$FB ADOPT448_RT=$FRT ADOPT448_PNPM_SHIM=$F/no-shim ADOPT448_STUB=$F/stub ADOPT448_WT=$WT
 export PATH=$F/stub:$PATH

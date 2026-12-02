@@ -71,7 +71,7 @@ Noted the notice from n535probe.
 probe output in the Main rollout: YES
 REHEARSAL PASS G: TMPDIR outside the Harness printed; both limited runs exit=0
 TMPDIR of the runs (outside the Harness): /private/tmp/claude-501 | graphtraj temp /private/tmp/claude-501/verify-535-gt-20261121T013247 | graftling temp /private/tmp/claude-501/verify-535-gl-20261121T013247
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/535-codex-main-agents-message-display/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/535-codex-main-agents-message-display/src/graphtraj/__init__.py
 graftling 0.6.2 /private/tmp/claude-501/reh535/base/venv-g/lib/python3.13/site-packages/graftling/__init__.py
 graftling suite imports /private/tmp/claude-501/reh535/base/cand/gl-src/src/graftling/__init__.py
 ==> /private/tmp/claude-501/reh535/w/G-20261121T013247/graphtraj.txt <==

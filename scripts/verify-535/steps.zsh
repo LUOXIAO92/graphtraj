@@ -13,7 +13,7 @@
 set -u
 setopt no_bg_nice   # background suites must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}; THIS=${0:A}
-H=${VERIFY535_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY535_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 WT=${VERIFY535_WT:-$H/.graphtraj/core/worktrees/535-codex-main-agents-message-display}
 GLDEV=${VERIFY535_GLDEV:-$H/.graphtraj/core/worktrees/graftling-dev}   # baseline graftling commit is read from here
 GLREPO=${VERIFY535_GLREPO:-$WT/.scratch/graftling}    # untracked clone (its git dir: $WT/.scratch/graftling-git)
@@ -27,7 +27,7 @@ PRODH=${VERIFY535_PRODH:-$H}                         # production roles.yml: onl
 RT=${VERIFY535_RT:-$H/.venv-runtime}                  # production: only read (click/yaml/websockets copied out)
 VPROJECT=${VERIFY535_VPROJECT:-/private/tmp/vproject-535}
 CODEX_HOME_USED=${VERIFY535_CODEX_HOME:-${CODEX_HOME:-$HOME/.codex}}   # only read (Vr reads rollouts)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 CODEX_MODEL=gpt-6-luna
 CHILD=$(cat $W/child-name 2>/dev/null || print n535)   # step_V picks a fresh one per run; Vr reads it
 ACTIVE=$BASE/active                                    # link -> $BASE/base or $BASE/cand
@@ -38,7 +38,7 @@ say()  { print -- "\n### $*"; }
 logged() { local file=$1; shift; "$@" 2>&1 | tee -a $file; return ${pipestatus[1]}; }
 codex_bin() { [[ -n ${VERIFY535_CODEX:-} ]] && { print -r -- $VERIFY535_CODEX; return; }; command -v codex; }
 cv() { local C=$(codex_bin); print -r -- "codex: $C -> ${C:A} | version: $($C --version 2>&1 | head -1)"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 bounded() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
 site_of() { local s=($1/lib/python*/site-packages(N)); print -r -- ${s[1]}; }
 copy_deps() {  # production's click, yaml, websockets into venv $1 (read only; no PyPI on this host)

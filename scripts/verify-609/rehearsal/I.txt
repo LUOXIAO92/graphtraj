@@ -1,7 +1,7 @@
 [I] Main. Install into /private/tmp/claude-501/graftling-609-rh only. Login: none. Key: none passed. Dialog: none. Network: PyPI, github.com, registry.npmjs.org. No inference. ~2-4 min.
 cred_guard: started processes carry only these credential-like names: 
 
-### graftling ac09dce82dad134e0878c84f2be53430e4da12d7 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/609-graftling-provider-listing-and-create/.g609 (git archive) into /private/tmp/claude-501/graftling-609-rh/venv
+### graftling ac09dce82dad134e0878c84f2be53430e4da12d7 from <Harness>/.graphtraj/core/worktrees/609-graftling-provider-listing-and-create/.g609 (git archive) into /private/tmp/claude-501/graftling-609-rh/venv
 installed graftling: 0.9.1 /private/tmp/claude-501/graftling-609-rh/venv/lib/python3.13/site-packages/graftling
 CHECK 609 I installed graftling has the models feature and create's provider: PASS
 
@@ -31,4 +31,4 @@ CHECK 609 I config.yml declares pi-opencode (opencode) and pi-opencode-go (openc
 -----
 Success: every 'CHECK 609 I ...: PASS' and 'install-pi-sandbox.sh rc=0'.
 
-==> next (paste as is): Main asks the USER to approve OPENCODE_API_KEY for L and C, sets it, then: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/609-graftling-provider-listing-and-create/scripts/verify-609/steps.zsh L
+==> next (paste as is): Main asks the USER to approve OPENCODE_API_KEY for L and C, sets it, then: zsh <Harness>/.graphtraj/core/worktrees/609-graftling-provider-listing-and-create/scripts/verify-609/steps.zsh L

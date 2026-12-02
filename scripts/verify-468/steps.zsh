@@ -1,7 +1,7 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 468 real-host check: the Runner Worker of an actively working real Claude Task member, before and after.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/468-runner-worker-busy-cpu/scripts/verify-468/steps.zsh <00|00u|01|02|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/468-runner-worker-busy-cpu/scripts/verify-468/steps.zsh <00|00u|01|02|03>
 # 00  Main. preflight: claude --version, scratch venvs BEFORE (cfd7f688) and AFTER (the candidate), one isolated
 #     project each (own git, own .graphtraj, Claude settings without the Harness instruction files), probe Task 1
 #     ready in each, one-line host answer.
@@ -14,7 +14,7 @@
 # dotfiles, ~/.claude, ~/.codex or the Claude install. No key value is read or printed. No step signals a process
 # it did not start.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/468-runner-worker-busy-cpu
 SD=${0:A:h}
 THIS=${0:A}
@@ -23,7 +23,7 @@ AFTER_COMMIT=${VERIFY468_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=$H/tmp/468/verify
 OUT=$BASE/out
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 EXPECT_CLAUDE=2.1.325
 SV=$BASE/suite-venv
@@ -33,7 +33,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next ($1 pastes): $2"; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 claude_version() {
   local C=${$(command -v claude):-none} V=$(claude --version 2>&1 | head -1)
   print -r -- "claude --version: $V ($C) | expected $EXPECT_CLAUDE: $([[ $V == $EXPECT_CLAUDE* ]] && print yes || print NO)"

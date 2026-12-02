@@ -12,7 +12,7 @@
 set -u
 setopt no_bg_nice
 SD=${0:A:h}; THIS=${0:A}
-H=${VERIFY536_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY536_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 WT=${VERIFY536_WT:-$H/.graphtraj/core/worktrees/536-pi-main-agents-message-display}
 GLREPO=${VERIFY536_GLREPO:-$WT/.scratch/graftling}    # untracked clone (git dir $WT/.scratch/graftling-git)
 GLC=${VERIFY536_GLC:-fc081a3f1cf2664f603d4deba14a86d59a16fd8f}   # candidate graftling
@@ -23,7 +23,7 @@ BASE=${VERIFY536_BASE:-$H/tmp/536}
 W=${VERIFY536_W:-$H/.graphtraj/core/state/tasks/536-pi-main-agents-message-display/realhost/536}
 RT=${VERIFY536_RT:-$H/.venv-runtime}                   # production: only read (click/yaml/websockets copied out)
 VPROJECT=${VERIFY536_VPROJECT:-/private/tmp/vproject-536}
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 PI_PROVIDER=deepseek; PI_MODEL=deepseek-flash          # as scripts/verify-444 and verify-514
 CHILD=n536
 CLAUDE_MODEL=claude-opus-5-5                           # the child host (role 'claude': claude/anthropic/opus-5_5)
@@ -33,7 +33,7 @@ N=$BASE/wheels
 next() { print -- "\n==> 下一步 / next（直接粘贴）: $*"; }
 say()  { print -- "\n### $*"; }
 logged() { local file=$1; shift; "$@" 2>&1 | tee -a $file; return ${pipestatus[1]}; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 claude_bin() { command -v claude || print -r -- $HOME/.local/bin/claude; }

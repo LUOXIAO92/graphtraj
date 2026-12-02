@@ -2,11 +2,11 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 02: trust the one scratch Claude project the later steps share.
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/02-claude-trust.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/02-claude-trust.zsh
 #
 # Interactive Claude Code inherits this Terminal's stdio (417). Claude Code never runs in the
 # production Main here: this directory is empty until the host configuration is written.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 02-claude-trust 2 "'Do you trust the files in this folder?' -> choose 'Yes, proceed'; then type /exit" 'the scratch project is trusted and its host files are written'
 
 venv_check

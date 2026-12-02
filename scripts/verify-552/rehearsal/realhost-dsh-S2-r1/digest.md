@@ -6,7 +6,7 @@ K0a order: describe turn 01 call #1; first edit turn 03 call #1; first question 
 
 ## turn 01 S tool calls
 - #1 mcp__graphtraj__tasks {"action": "describe", "feature": "concept-clarification"}
-- #2 read {"file_path": "/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md"}  **/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed)**
+- #2 read {"file_path": "<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md"}  **<Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed)**
 - #3 read {"file_path": "/private/tmp/claude-501/reh552/base/project/runs/dsh-S2-r1/ws/glossary.md"}
 - #4 read {"file_path": "/private/tmp/claude-501/reh552/base/project/runs/dsh-S2-r1/ws/sap-draft.md"}
 

@@ -2,7 +2,7 @@
 ### tests/test_host_shutdown_stop.py (limit 8 s)
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.11, pytest-9.1.1, pluggy-1.5.0 -- /tmp/claude-501/vcand/bin/python
-rootdir: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632
+rootdir: <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632
 configfile: pytest.ini
 plugins: anyio-4.10.0
 collecting ... collected 61 items
@@ -30,7 +30,7 @@ tests/test_host_shutdown_stop.py::test_a_failing_interrupt_is_reported_and_stops
 ### tests/test_agent_completion.py (limit 8 s)
 ============================= test session starts ==============================
 platform darwin -- Python 3.13.11, pytest-9.1.1, pluggy-1.5.0 -- /tmp/claude-501/vcand/bin/python
-rootdir: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632
+rootdir: <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632
 configfile: pytest.ini
 plugins: anyio-4.10.0
 collecting ... collected 3 items

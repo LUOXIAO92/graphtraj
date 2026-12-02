@@ -5,17 +5,17 @@ pytest imports (pyproject pythonpath = src of this tree): /private/tmp/claude-50
 >       assert history_reads == []
 E       AssertionError: assert [PosixPath('/...nts_read_n0')] == []
 E         
-E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-121/test_unprotected_grants_read_n0')
+E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-121/test_unprotected_grants_read_n0')
 E         Use -v to get more diff
 >       assert history_reads == []
 E       AssertionError: assert [PosixPath('/...nts_read_n1')] == []
 E         
-E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-121/test_unprotected_grants_read_n1')
+E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-121/test_unprotected_grants_read_n1')
 E         Use -v to get more diff
 >       assert history_reads == []
 E       AssertionError: assert [PosixPath('/...nts_read_n2')] == []
 E         
-E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-121/test_unprotected_grants_read_n2')
+E         Left contains one more item: PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-121/test_unprotected_grants_read_n2')
 E         Use -v to get more diff
 >       assert parsed == []
 E       AssertionError: assert ['research@x1...'research@x3'] == []

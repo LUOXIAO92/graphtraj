@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 72-metadata. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/72-metadata.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/72-metadata.zsh
 # 413's opt-in metadata tests with the venv bin on PATH and local binding allowed: the run Task 413 could not make.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 72-metadata 5 none 'test_installed_runtime_metadata and test_installed_dsh_accepts each say passed, or a saved failure says how far it got past the bind'
 if [[ -n ${AGENTS_392_DRY_BIN:-} ]]; then note 'dry run: needs step 70, not run'; step_end; fi
 SUITE=$AG/suite

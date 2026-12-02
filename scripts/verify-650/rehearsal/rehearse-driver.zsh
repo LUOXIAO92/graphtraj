@@ -17,7 +17,7 @@ HERE=${0:A:h:h}
 OUT=$HERE/rehearsal/${1:-c1}
 mkdir -p $OUT
 rm -f $OUT/drv-*.txt(N)
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 PY=$HARNESS/.venv-runtime/bin/python   # has PyYAML and websockets (graftling's runtime needs); graftling from PYTHONPATH
 CANDIDATE=0e5c92a602005ba0c0e53b887ff612dfd28180fd
 REAL649=$HERE/../verify-649/evidence/run-45996884900-a1/dsh/npm-install.txt

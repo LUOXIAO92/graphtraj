@@ -17,12 +17,12 @@ dsh: TRANSPORT: Connection error.: getaddrinfo ENOTFOUND opencode.ai
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD OPENROUTER_API_KEY; kept if set: DEEPSEEK_API_KEY OPENCODE_API_KEY
 credential-class names a judge-run python3 sees: DEEPSEEK_API_KEY OPENCODE_API_KEY
 == [pre] Main. Preflight; creates /private/tmp/claude-501/r608c1. Dialog: none. ~1 min.
-zsh 5.9 (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh)
+zsh 5.9 (<Harness>/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh)
 node: /opt/homebrew/bin/node v26.5.0
 git: /usr/bin/git git version 2.50.1 (Apple Git-155)
 pi: /opt/homebrew/bin/pi 1.4.0
 dsh: /opt/homebrew/bin/dsh 0.2.2-rc.5
-PASS: bundle /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/graftling-608.bundle verifies
+PASS: bundle <Harness>/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/graftling-608.bundle verifies
 PASS: bundle head is ccff30e1d8160b50cab2432f0b9bcac9a56fda05
 DEEPSEEK_API_KEY: set (9 characters; not printed). OPENCODE_API_KEY: set (12 characters; not printed).
 allowlisted environment, e.g. child-opencode's Main (names only): DEEPSEEK_API_KEY EXAMPLE_STEP_VAR HOME LANG OPENCODE_API_KEY PATH PI_CODING_AGENT_DIR TMPDIR
@@ -34,7 +34,7 @@ deepseek  deepseek-v4-pro  1M       384K     yes       no
 == one-line Pi prompt: pi -p --provider deepseek --model deepseek-flash --no-session --no-extensions --no-tools
 Connection error.
 exit=1 (login: DEEPSEEK_API_KEY from the allowlisted environment)
-STOP: Pi could not answer; check DEEPSEEK_API_KEY and the network, then: rm -rf /private/tmp/claude-501/r608c1 && zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh pre
+STOP: Pi could not answer; check DEEPSEEK_API_KEY and the network, then: rm -rf /private/tmp/claude-501/r608c1 && zsh <Harness>/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh pre
 ### suite (filtered)
 credential scrub: removed from this script's environment (names only): CLOUDSDK_PROXY_PASSWORD OPENROUTER_API_KEY; kept if set: DEEPSEEK_API_KEY OPENCODE_API_KEY
 credential-class names a judge-run python3 sees: DEEPSEEK_API_KEY OPENCODE_API_KEY
@@ -50,4 +50,4 @@ candidate ccff30e1d8160b50cab2432f0b9bcac9a56fda05 | TMPDIR /private/tmp/claude-
 exit=0
 (full output: /private/tmp/claude-501/s608/suite-20261124T212119.txt)
 SUCCESS: graftling suite passed on ccff30e1d8160b50cab2432f0b9bcac9a56fda05 (FILTERED rehearsal run)
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh SR
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/608-graftling-dsh-multi-provider/scripts/adopt-608/steps.zsh SR

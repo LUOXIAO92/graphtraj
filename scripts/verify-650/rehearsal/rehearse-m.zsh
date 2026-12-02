@@ -16,7 +16,7 @@ WT=$(git -C $HERE rev-parse --show-toplevel)
 OUT=$HERE/rehearsal/${1:-c4}
 mkdir -p $OUT
 rm -f $OUT/m-*.txt(N)
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 S=$(mktemp -d ${TMPDIR:-/tmp}/v650m-rehearsal.XXXXXX)
 cat > $S/claude <<EOF
 #!$HARNESS/.venv-runtime/bin/python

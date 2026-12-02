@@ -2,7 +2,7 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392: run the unattended steps one at a time, in the fixed order, in a plain macOS Terminal
 # outside any sandbox, after the attended steps:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/run-unattended.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/run-unattended.zsh
 #
 # Running the same command again continues: a step already finished at this commit is skipped.
 # `--from <step>` starts at that step and runs it even if it is finished.
@@ -11,7 +11,7 @@
 # is finished; running it again continues, and `--rerun --restart` starts over. Its summary is realhost/run-rerun/.
 # native review dialog: none from this command; each step prints its own line, and all of them say none.
 # Nothing to type. Keep the Mac on power with its lid open: caffeinate stops idle sleep, not a closed lid.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 
 commit_check
 

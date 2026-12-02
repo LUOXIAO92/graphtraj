@@ -3,7 +3,7 @@
 # DSH child, without GraphTraj installed and without any GRAPHTRAJ_* variable.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host/scripts/realhost-383/codex-host-dsh-child.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host/scripts/realhost-383/codex-host-dsh-child.sh
 #
 # Why the Codex host: 381 ran `python -m agent_swarm.codex.host` for real, it is
 # a plain command (no Claude Code mod or MCP registration to install), and its
@@ -23,12 +23,12 @@
 # No credential is read, copied or printed: only whether DEEPSEEK_API_KEY is set.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/383-dsh-standalone-host
 # The code under test; later commits may change only this script's directory.
 # Whoever integrates further code commits sets COMMIT to the new code commit.
 COMMIT=289039fe375747c623b713c2feae19971007c5e2
-P=/Users/luoxiao/agents-383-realhost/b4
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+P=$HOME/agents-383-realhost/b4
+PY=$HOME/miniconda3/bin/python3.13
 CHILD_EFFORT=low
 DSH_MODEL=deepseek-flash
 WORK=$P/work
@@ -59,7 +59,7 @@ $PY -m venv --without-pip $VENV
 SITE=$VENV/lib/python3.13/site-packages
 # One fixed source for the dependencies: the Harness's persistent runtime venv
 # (PyYAML 6.0.3 and websockets 16.1.1 when written; built for this python3.13).
-SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
 for name in yaml websockets; do
   [[ -d $SRC/$name ]] || fail "$SRC/$name is missing; this script copies dependencies only from there"
   cp -R $SRC/$name $SITE/

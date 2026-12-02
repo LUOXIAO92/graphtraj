@@ -2,10 +2,10 @@
 
 Main runs every step except 00u. Each Main command returns within 10 minutes or starts its work in the
 background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/457-agents-child-tool-processes-outlive-runtime/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/457-agents-child-tool-processes-outlive-runtime/realhost/`
 (`…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/457-agents-child-tool-processes-outlive-runtime/scripts/verify-457/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/457-agents-child-tool-processes-outlive-runtime/scripts/verify-457/steps.zsh`.
 
 The base is `~/graphtraj-verify-457`, a new path. No other verify directory is touched.
 

@@ -2,7 +2,7 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 449 real-host check: the swarm result names the member's Agent, each end notice of one
 # agents-tool child names its execution, and the member's task_sessions node lists that child.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/449-agent-identity-in-status-notice-swarm/scripts/verify-449/steps.zsh <00|00u|01|02|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/449-agent-identity-in-status-notice-swarm/scripts/verify-449/steps.zsh <00|00u|01|02|03>
 # 00  Main. preflight: scratch venv from COMMIT, isolated project, one-line model/login answer, probe Task ready.
 # 00u USER, once, only when 00 prints 'graphtraj-claude-host loaded: NO': folder trust.
 # 01  Main. starts a `claude -p` Main in the background: swarm -> member creates one child, sends it once more,
@@ -12,7 +12,7 @@
 # Never touches production .venv-runtime (only copies click, yaml and websockets out of it, read only),
 # the user's dotfiles, ~/.claude or ~/.codex. No key value is read or printed.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 # VERIFY449_WT: another Worktree holding the commit under test (452 reuses these steps).
 WT=${VERIFY449_WT:-$H/.graphtraj/core/worktrees/449-agent-identity-in-status-notice-swarm}
 SD=${0:A:h}
@@ -21,7 +21,7 @@ COMMIT=${VERIFY449_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY449_BASE:-$HOME/graphtraj-verify-449}
 OUT=${VERIFY449_OUT:-$H/.graphtraj/core/state/tasks/449-agent-identity-in-status-notice-swarm/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 SRC=$BASE/src
 VV=$BASE/venv
@@ -35,7 +35,7 @@ next() { print -r -- ""; print -r -- "==> 下一步 / next (Main pastes): $*"; }
 # VERIFY449_CLAUDE names a stub host for a rehearsal without a model.
 claude_bin() { [[ -n ${VERIFY449_CLAUDE:-} ]] && { print -r -- $VERIFY449_CLAUDE; return; }; command -v claude || print -r -- $HOME/.local/bin/claude; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 # click 8.5.0, yaml and websockets from production, copied (never changed there) into a venv's site-packages.
 copy_deps() {
   local S=($RT/lib/python*/site-packages(N)) D=($1/lib/python*/site-packages(N))

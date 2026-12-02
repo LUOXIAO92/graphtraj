@@ -3,7 +3,7 @@
 REHEARSAL PASS: zsh -n rehearse.zsh
 REHEARSAL PASS: zsh -n steps.zsh
 REHEARSAL PASS: base /tmp/claude-501/adopt528-rehearsal/project/tmp/528 absent before 00
-graftling repository (read only): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling | v0.6.2 type tag -> 4a002129f8b97f32980afd59e5a1a64c428fe684
+graftling repository (read only): <Harness>/graftling | v0.6.2 type tag -> 4a002129f8b97f32980afd59e5a1a64c428fe684
 REHEARSAL PASS: the graftling repository read is the real one (no stand-in)
 
 ======== setup: fake production = graphtraj 8267f9e5a89dd8f504e5da916e6102b4bbff23c3 + graftling v0.6.1 (real repository, git archive), plugin, configuration
@@ -105,16 +105,16 @@ claude: /tmp/claude-501/adopt528-rehearsal/stub/claude -> /private/tmp/claude-50
 git diff 8267f9e5 HEAD -- src tests plugins: empty | uncommitted there: none
 TMPDIR of the run is outside the Harness: yes (/private/tmp/claude-501/verify-528-G-20261119T234757 not under /private/tmp/claude-501/adopt528-rehearsal/project; no Harness marker above it)
 load average: sysctl: sysctl fmt -1 1024 1: Operation not permitted | other test runs: 0
-graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/src/graphtraj/__init__.py
+graphtraj <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/src/graphtraj/__init__.py
 graftling 0.6.2 /tmp/claude-501/adopt528-rehearsal/project/tmp/528/venv-g-8267f9e5-gl-0.6.2/lib/python3.13/site-packages/graftling/__init__.py | 526 ignore_in_git: True | pytest 9.1.1
 graftling wheel: graftling-0.6.2-py3-none-any.whl built from git archive v0.6.2 4a002129f8b97f32980afd59e5a1a64c428fe684
 pytest temp root (new for this run; TMPDIR of every shard): /private/tmp/claude-501/verify-528-G-20261119T234757
 earlier G temp roots (kept; delete by hand later): 3 /private/tmp/claude-501/verify-528-G-20261119T234014 /private/tmp/claude-501/verify-528-G-20261119T234345 
 REHEARSAL: tests limited to tests/test_agent_runner_cleanup.py (plain pytest, same venv, temp root and exit file)
 started in the background at 23:48:00; output: /tmp/claude-501/adopt528-rehearsal/project/.graphtraj/core/state/tasks/528-production-adoption-graftling-0-6-2/adoption/G-8267f9e5-20261119T234800/suite.txt ('exit=' when it ends; ~25 min with 6 shards)
-成功: 'TMPDIR of the run is outside the Harness: yes'；graphtraj 的路径（/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/src/graphtraj）；'graftling 0.6.2 … | 526 ignore_in_git: True'；新的 pytest temp root；'started in the background'。
+成功: 'TMPDIR of the run is outside the Harness: yes'；graphtraj 的路径（<Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/src/graphtraj）；'graftling 0.6.2 … | 526 ignore_in_git: True'；新的 pytest temp root；'started in the background'。
 
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh V    （G 结束后，即 suite.txt 末行 exit=…: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh GR）
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh V    （G 结束后，即 suite.txt 末行 exit=…: zsh <Harness>/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2/scripts/adopt-528/steps.zsh GR）
 REHEARSAL PASS: G started: graftling 0.6.2 with ignore_in_git from the B wheel, new temp root outside the Harness
 REHEARSAL PASS: G imported graphtraj from the Worktree
 ss.............................                                          [100%]
@@ -125,16 +125,16 @@ known source 523 F: 2 failures listed; files read: 1/1
 known source 521 F: 1 failures listed; files read: 1/1
 known source 518 G: 0 failures listed; files read: 7/7
 known source 525 G: 1 failures listed; files read: 7/7
-known source 525 G decision: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/525-production-adoption-graftling-0-6-1/teams/1/rounds/1/leader.md present; names test_interrupt_returns_after_slow_terminal_record as known: yes
-known source 516: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
+known source 525 G decision: <Harness>/.graphtraj/core/state/tasks/525-production-adoption-graftling-0-6-1/teams/1/rounds/1/leader.md present; names test_interrupt_returns_after_slow_terminal_record as known: yes
+known source 516: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
 G failures: 0 | NEW: 0 | run ended: yes
 CHECK 528 G no NEW failure (516 and the accepted 523/521/518/525 runs are known): PASS
 known source 523 F: 2 failures listed; files read: 1/1
 known source 521 F: 1 failures listed; files read: 1/1
 known source 518 G: 0 failures listed; files read: 7/7
 known source 525 G: 1 failures listed; files read: 7/7
-known source 525 G decision: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/525-production-adoption-graftling-0-6-1/teams/1/rounds/1/leader.md present; names test_interrupt_returns_after_slow_terminal_record as known: yes
-known source 516: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
+known source 525 G decision: <Harness>/.graphtraj/core/state/tasks/525-production-adoption-graftling-0-6-1/teams/1/rounds/1/leader.md present; names test_interrupt_returns_after_slow_terminal_record as known: yes
+known source 516: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md present; 6 test ids, 2 files, clock message
 G failures: 0 | NEW: 0 | run ended: yes
 CHECK 528 G no NEW failure (516 and the accepted 523/521/518/525 runs are known): PASS
 成功: 'CHECK 528 G no NEW failure …: PASS'（每个失败都是 'known (来源)'；525 G 的 test_interrupt_returns_after_slow_terminal_record 为 known (525 G)）；'run ended: yes'。PENDING: G 还在运行，稍后重跑 GR。NEW: 交 Leader（可先对该测试单独重跑一次，按 516 的做法记录）。
@@ -345,11 +345,11 @@ Version: 0.6.1
 成功: venv 与 plugin 都是 SAME differences=0；三个入口文件 OK；pip check 通过；graftling/sessions 只有 archive.py 不同（expected）；Version graftling 0.6.1。
 REHEARSAL PASS: R exit 0; venv and plugin SAME
 REHEARSAL PASS: R: graftling/sessions differs only in archive.py (expected)
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 ERROR: Pipe to stdout was broken
 Exception ignored on flushing sys.stdout:
 BrokenPipeError: [Errno 32] Broken pipe
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 ERROR: Pipe to stdout was broken
 Exception ignored on flushing sys.stdout:
 BrokenPipeError: [Errno 32] Broken pipe

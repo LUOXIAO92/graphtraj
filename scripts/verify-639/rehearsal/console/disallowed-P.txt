@@ -53,7 +53,7 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 521c0d0164ae17abf0cf3f882420957063f5fea6 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
+STOP: the bundle head does not meet the checks above; nothing pushed. Run: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh 00
 VERDICT 639 P: STOP
 [exit 1]
 --- after P: remote absent

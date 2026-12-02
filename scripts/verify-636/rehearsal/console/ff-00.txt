@@ -43,10 +43,10 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml and README.md
 PASS: .github/workflows/windows.yml differs from 7609e52089e638c963cc54c28438c99ea3964f99 only in on.push.branches, which adds agent/636-graftling-windows-named-pipe
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W4 (636) entries left in the list: 0
 PASS: /tmp/claude-501/rh636/ff/graftling local agent/636-graftling-windows-named-pipe is at ff19b05441d234a8c1cc312233c9c0d4b409af93, an ancestor of the bundle head (P fast-forwards it from the bundle)
 PASS: graftling /tmp/claude-501/rh636/ff/gremote.git has agent/636-graftling-windows-named-pipe at ff19b05441d234a8c1cc312233c9c0d4b409af93, an ancestor of the bundle head (fast-forward)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh P    (publishes graftling 75cb93b2d6515f95e949a01eaf63a15944722e44 to LUOXIAO92/graftling agent/636-graftling-windows-named-pipe, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-636/steps.zsh P    (publishes graftling 75cb93b2d6515f95e949a01eaf63a15944722e44 to LUOXIAO92/graftling agent/636-graftling-windows-named-pipe, then waits for the Windows tests run)
 VERDICT 636 00: PASS (P ready: yes; remote branch ancestor; candidate graftling 75cb93b2d6515f95e949a01eaf63a15944722e44)
 [exit 0]

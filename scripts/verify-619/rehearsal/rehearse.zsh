@@ -5,8 +5,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 GSHA=$(git bundle list-heads $HERE/../graftling-619.bundle | cut -d' ' -f1)
 OUT=$HERE/console; mkdir -p $OUT
 fresh() {  # fresh <scenario>: new bare remotes, scratch graftling clone and fake gh state

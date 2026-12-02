@@ -6,8 +6,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/638-graftling-windows-paths-encoding
 # Correction round 2: graftling dev 478dfd7f (W1, W2 integrated) is the base; the remote and
 # <Harness>/graftling branch hold the round-1 correction candidate df091004, which Main's P pushed.

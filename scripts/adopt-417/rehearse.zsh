@@ -12,8 +12,8 @@ F=${TMPDIR:-/tmp}/adopt417-rehearsal
 FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$F/home/graphtraj-adoption-417
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-REAL_SITE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+REAL_SITE=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
 OLD=d9fdb75f286e79c40db7cd31b6ae996e3b09bcb0
 export ADOPT417_H=$FH ADOPT417_BASE=$FB ADOPT417_RT=$FRT ADOPT417_PI_SANDBOX=$F/no-pi-sandbox
 export PATH=$F/stub:$PATH

@@ -61,11 +61,11 @@
 set -u
 setopt no_bg_nice   # background samplers must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}
-H=${ADOPT593_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT593_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT593_BASE:-$H/tmp/593}
 RT=${ADOPT593_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT593_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT593_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption}
+PNPM_SHIM=${ADOPT593_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT593_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/593-graftling-0-9-0-release-and-production-adoption}
 G=${ADOPT593_G:-$H/graftling}   # graftling repository: rel writes dev, main and v0.9.0 there; B reads `git archive v0.9.0`
 GTAG=${VERIFY593_GTAG:-v0.9.0}
 GVERSION=0.9.0      # the graftling I installs
@@ -95,8 +95,8 @@ NEWS=graphtraj; OLDS=agents   # .mcp.json server keys: the one production has (5
 NEWTOOL=subagents; OLDTOOL=agents   # graftling's MCP tool: 0.9.0's name and 0.8.0's (591; no alias)
 ISO=$SD/../verify-common/claude_isolation.py   # 489's shared isolation (settings + answer check)
 CC_EXPECT=$(cat ${ADOPT593_BASE:-$H/tmp/593}/cc.version 2>/dev/null)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CONDABIN=${ADOPT593_CONDABIN:-/Users/luoxiao/miniconda3/bin/conda}   # requirement 5: activated only, never changed
+CONDA=$HOME/miniconda3/bin/python3.13
+CONDABIN=${ADOPT593_CONDABIN:-$HOME/miniconda3/bin/conda}   # requirement 5: activated only, never changed
 UVT=${ADOPT593_UVT:-/private/tmp/uvtool-593}   # requirement 5: isolated uv tool, bin, cache and Claude project (C5)
 MODEL=claude-opus-5-5
 W=${ADOPT593_W:-$H/.graphtraj/core/state/tasks/$TASK/adoption}
@@ -349,7 +349,7 @@ SV
 notice_count() { $CONDA -I $SD/notices499.py "$1" "${2:-}"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).
@@ -1707,7 +1707,7 @@ C5r) cv; print "[C5r] Main，C5 与 C5u 之后。在 USER 已有的 conda 环境
     ( for i in {1..150}; do ps -axww -o pid=,ppid=,command= 2>/dev/null | grep -E 'graftling|subagents' | grep -vE 'grep -E|C5r' >> $R/C5r-ps.txt; [[ -e $R/C5r.done ]] && break; sleep 2; done ) &!
     rm -f $R/C5r.done
     print -r -- "Reply with exactly the agent id after these calls. Using only mcp__graftling__subagents: execute create with arguments {\"runtime\":\"claude\",\"name\":\"c593\",\"instruction\":\"Reply with exactly: C5-CHILD-OK\"}; then execute wait with {\"agent\": <the agent id>, \"timeout_seconds\": 300}, repeating until the execution has ended; print the final last_message; then retire the child. Print one line DONE and stop." > $R/C5r-prompt.txt
-    env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} \
+    env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} \
       CONDABIN=$CONDABIN CENV=$CENV UVT=$UVT MODEL=$MODEL CLAUDE=$(claude_bin) C5PFILE=$R/C5r-prompt.txt OUT=$R/C5r-stream.jsonl /bin/zsh -f -c '
         eval "$($CONDABIN shell.zsh hook 2>/dev/null)" && conda activate $CENV || { print "STOP: conda activate $CENV failed"; exit 1; }
         print -r -- "conda active: CONDA_PREFIX=$CONDA_PREFIX | python on PATH: $(command -v python) | python3: $(command -v python3)"

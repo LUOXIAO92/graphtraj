@@ -62,7 +62,7 @@ suite temporary directory (temp-directory.txt): D:\a\_temp\graftling-测试-ü  
 per-file logs printing a path under it: 1 of 61 (e.g. test_agent_completion.txt)
 TEMP PASS the suite ran under 'D:\\a\\_temp\\graftling-\u6d4b\u8bd5-\xfc' (non-ASCII)
 evidence: /tmp/claude-501/w638/rehearsal/rerun/evidence/run-51000000000-a2
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 638 X: PASS (run 51000000000 attempt 2 on d5fb80c7cf5d85a19971c434e7f247568ad22bef; mechanics: 7 setup steps and the upload succeeded; the suite step ran; every test file ended or was stopped and recorded as hung; non-ASCII temporary directory; results: 975 tests: 952 passed, 2 failed as listed, 0 hangs as listed, 0 POSIX-only skips, 21 environment skips; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 0]

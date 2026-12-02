@@ -7,7 +7,7 @@
 #   zsh <this file> <00|D1|D2|X|SUITE|SUITEB|F>   order: 00 -> D1 -> D2 -> X -> SUITE -> SUITEB -> F
 # Reuses verify-481's DSH turn form (README "DSH as Main": dsh --profile headless --patch <file>) and verify-444/probe.py.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -33,7 +33,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): zsh $THIS $1 2>&1 | tee $OUT/$1.txt"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # No GraphTraj/Graftling Session variables of Main leak in; GRAFTLING_DSH_CONFIG is never set.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 probe() { (cd $P && clean $PY -I $PROBE "$@") | redact; return ${pipestatus[1]}; }
 iso() { clean $RT/bin/python -I $SRC/scripts/verify-common/claude_isolation.py "$@"; }
@@ -217,7 +217,7 @@ print("test venv imports the checkout:", "OK" if ok else "NO", graphtraj.__file_
   local tmp=${TMPDIR:-/tmp}
   print "pytest temp base TMPDIR=\${TMPDIR:-/tmp} = ${tmp:A} | outside the Harness $H: $([[ ${tmp:A} != $H* ]] && print YES || print NO)"
   [[ ${tmp:A} != $H* ]] || { print "STOP: TMPDIR is inside the Harness"; return 1; }
-  local cmd=(env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$tmp LANG=${LANG:-en_US.UTF-8}
+  local cmd=(env -i HOME=$HOME USER=${USER:-user} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$tmp LANG=${LANG:-en_US.UTF-8}
              $VT/bin/python -I -c 'import os, signal, subprocess, sys
 child = subprocess.Popen(sys.argv[1:], start_new_session=True)
 try:

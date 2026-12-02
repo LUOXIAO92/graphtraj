@@ -2,13 +2,13 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 394 real-host step 20-dsh-plugin: install/dsh.md as written, with the renamed package graftling-dsh.
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/20-dsh-plugin.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/20-dsh-plugin.zsh
 #
 # dsh plugin add (DSH runs pnpm in the profile directory) into a scratch DSH_HOME, so the user's DSH profiles
 # are neither read nor changed; then the start line without any --patch for the plugin: a DSH main Session
 # whose agents tool creates a Claude child, waits for it and reads its status; then --session-id continues.
 # 392's step 65, which said CANNOT only because pnpm was missing.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
 # Homebrew's pnpm 12.16.1 is a file without a shebang: zsh runs it, Node's spawn (DSH's) gets ENOEXEC.
 # A shim the user made (leader.md update 3, M1) goes before common.zsh's /opt/homebrew/bin, for this step only.
 PNPM_SHIM=$AG/pnpm-shim

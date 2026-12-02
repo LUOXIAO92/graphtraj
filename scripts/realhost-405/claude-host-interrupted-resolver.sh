@@ -4,7 +4,7 @@
 # operations: step 1 resumes the same Session, step 2 dispatches a new resolver.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/405-interrupted-resolver-recovery/scripts/realhost-405/claude-host-interrupted-resolver.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/405-interrupted-resolver-recovery/scripts/realhost-405/claude-host-interrupted-resolver.sh
 #
 # Steps (each states which native dialog appears and what to choose):
 #   0 preflight: shell, versions, Claude flags, a one-line model/login answer, scratch project,
@@ -23,12 +23,12 @@
 # No credential is read, copied or printed.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/405-interrupted-resolver-recovery
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/405-interrupted-resolver-recovery
 # The code under test; later commits may change only this script's directory.
 # Whoever integrates further code commits sets COMMIT to the new code commit.
 COMMIT=28caab3e16f36a763988bf9fc32ed9806d4e21d7
-P=/Users/luoxiao/agents-405-realhost
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+P=$HOME/agents-405-realhost
+PY=$HOME/miniconda3/bin/python3.13
 # The Claude adapter accepts only claude-opus-5-5 unless the role names an explicit model connection.
 MODEL=claude-opus-5-5
 WORK=$P/project
@@ -58,7 +58,7 @@ $PY -m venv --system-site-packages $VENV
 $VENV/bin/pip install -q --no-index --no-deps --no-build-isolation -e $WT -e $WT/src/agent_swarm
 if ! $VENV/bin/python -c 'import websockets' 2>/dev/null; then
   # One fixed source, read only: the Harness's persistent runtime venv (websockets 16.1.1 when written).
-  SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+  SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
   DIST=($SRC/websockets-*.dist-info(N/))
   [[ -d $SRC/websockets && ${#DIST} -eq 1 ]] \
     || fail "websockets is missing; install it into the venv yourself: $VENV/bin/pip install websockets==16.1.1"

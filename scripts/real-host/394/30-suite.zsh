@@ -2,14 +2,14 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 394 real-host step 30-suite: the whole test suite at COMMIT, compared with the base's failures.
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/30-suite.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/30-suite.zsh
 #
 # 392's step 70: a clean clone and venv, run_test_shards.py, an allowlisted environment (env -i with HOME,
 # PATH, TMPDIR, LANG). The base list is 392's saved run of the same code as cb29c3a4 in this Terminal;
 # when that record is missing or of other code, the suite runs at the base here too. A failure new at
 # COMMIT is run once more at COMMIT and once at the base, so a flaky or machine-bound one is told apart.
 # Downloads PyYAML, click, websockets, pytest and setuptools into $AG/suite*/venv only. No model call, no key.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/394-agents-rename-after-naming/scripts/real-host/394/common.zsh
 step_begin 30-suite 35 none 'new-failures.txt is empty (no failure at COMMIT that the base lacks), and the native-sandbox test says passed'
 if [[ -n ${AGENTS_394_DRY_BIN:-} && -z ${AGENTS_394_DRY_SUITE:-} ]]; then note 'dry run: downloads nothing, not run'; step_end; fi
 # A short path: tests make Unix sockets under it, and a socket path holds 104 bytes.

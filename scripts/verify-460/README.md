@@ -2,10 +2,10 @@
 
 Main runs every step except 00u. Each Main command returns within 10 minutes or starts its work in the
 background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/460-runner-member-killed-worker-tool-reclaim/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/460-runner-member-killed-worker-tool-reclaim/realhost/`
 (`…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/460-runner-member-killed-worker-tool-reclaim/scripts/verify-460/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/460-runner-member-killed-worker-tool-reclaim/scripts/verify-460/steps.zsh`.
 
 The base is `~/graphtraj-verify-460`, a new path. No other verify directory is touched.
 

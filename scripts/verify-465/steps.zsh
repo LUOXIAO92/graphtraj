@@ -3,7 +3,7 @@
 # Task 465 real-host check: with >= 1000 associated Sessions, a Runner-launched Claude member starts Bash under
 # Claude Code 2.1.323 and 2.1.325, reads an associated Session through session_read, and cannot read an unassociated
 # production Session file or a ~/.codex credential file. Its claude-settings.yml has no per-Session entry.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/465-bounded-team-history-read-grants/scripts/verify-465/steps.zsh <00|00u|01|02|02c|02t [task]|03|04>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/465-bounded-team-history-read-grants/scripts/verify-465/steps.zsh <00|00u|01|02|02c|02t [task]|03|04>
 # 00  Main. preflight: scratch venv from COMMIT, isolated project (own git, own .graphtraj), isolation facts,
 #     the fix line, and each binary's version and one-line model/login answer.
 # 00u USER, only if a member step reports a folder-trust or login refusal.
@@ -20,7 +20,7 @@
 # Rehearsal without a model: VERIFY465_NO_MODEL=1 VERIFY465_BASE=... VERIFY465_OUT=... (00 stops before Claude Code;
 # 01 runs fully; 02/03 stop before dispatch).
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/465-bounded-team-history-read-grants
 SD=${0:A:h}
 THIS=${0:A}
@@ -29,9 +29,9 @@ BASE=${VERIFY465_BASE:-$H/tmp/465}
 OUT=${VERIFY465_OUT:-$H/.graphtraj/core/state/tasks/465-bounded-team-history-read-grants/realhost}
 N=${VERIFY465_N:-1000}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
-C325=/Users/luoxiao/.local/share/claude/versions/2.1.325
+C325=$HOME/.local/share/claude/versions/2.1.325
 SRC=$BASE/src
 VV=$BASE/venv
 SV=$BASE/suite-venv
@@ -44,7 +44,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next ($1 pastes): $2"; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${P465PATH:-${(j.:.)path}} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${P465PATH:-${(j.:.)path}} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 copy_deps() {
   local S=($RT/lib/python*/site-packages(N)) D=($1/lib/python*/site-packages(N))
   cp -Rp $S[1]/click $S[1]/click-*.dist-info(N) $S[1]/yaml $S[1]/_yaml(N) $S[1]/pyyaml-*.dist-info(N) \
@@ -56,7 +56,7 @@ probe() { (cd $P && clean $VV/bin/python -I $SD/probe.py "$@") }
 unassociated() {
   [[ -n ${VERIFY465_UNASSOCIATED:-} ]] && { print -r -- $VERIFY465_UNASSOCIATED; return; }
   # A finished production Claude Main Session (not this Main's live one); the oldest file if it is gone.
-  local D=$HOME/.claude/projects/-Users-luoxiao-workspace-you-are-a-product-architect-delivery
+  local D=$HOME/.claude/projects/-Users-user-workspace-you-are-a-product-architect-delivery
   local F=($D/f3ce62db-d94b-4ba0-87c3-0238fcd12b61.jsonl(N) $D/*.jsonl(N.Om[1]))
   print -r -- ${F[1]:-$D/none.jsonl}
 }

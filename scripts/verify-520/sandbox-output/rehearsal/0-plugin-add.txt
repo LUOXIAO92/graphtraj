@@ -1,4 +1,4 @@
-[WARN] Issue while reading "/Users/luoxiao/.npmrc". Operation not permitted (os error 1)
+[WARN] Issue while reading "<HOME>/.npmrc". Operation not permitted (os error 1)
 Error: ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK
 
   × adding a new package

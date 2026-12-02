@@ -17,11 +17,11 @@
 # Only rehearse.zsh sets ADOPT475_*; the defaults are the real paths.
 set -u
 SD=${0:A:h}
-H=${ADOPT475_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT475_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT475_BASE:-$H/tmp/475}
 RT=${ADOPT475_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT475_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT475_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/475-production-adoption-465-469}
+PNPM_SHIM=${ADOPT475_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT475_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/475-production-adoption-465-469}
 TARGET=4ca57419137a7593f9275da210cd4c9ed54a8b99   # dev bf6cf300 + 464's scripts; src/tests/pyproject equal bf6cf300
 C8=${TARGET[1,8]}   # per-commit names
 OLD=44729d5b9ed59a2a8f3bedc3fdcb54eca3b31d9a   # production now: 464's wheels
@@ -29,7 +29,7 @@ OLDBASE=${ADOPT475_OLDBASE:-$HOME/graphtraj-adoption-464}   # 464's backup: list
 TASK=475-production-adoption-465-469
 TASK_ID=475
 CHILD=n475
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption
 R=$W/raw-$C8
@@ -116,7 +116,7 @@ wheel_of() { local f=($N/$1-*.whl(N)); print -r -- ${f[1]:-}; }
 summary() { print -- "\n----- 复制给 Main 的摘要（$1）-----"; shift; print -l -- "$@"; print -- "-----"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).
@@ -341,7 +341,7 @@ label_of() {
 }
 # The suite's pytest temporary root (under the TMPDIR clean() passes) and its newest pytest-<n> before the run.
 pytest_root() { clean $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())'; }
-basetemp_max() { local d=($(pytest_root)/pytest-of-${USER:-luoxiao}/pytest-<->(N/)); print ${${(n)${d##*/pytest-}}[-1]:-0}; }
+basetemp_max() { local d=($(pytest_root)/pytest-of-${USER:-user}/pytest-<->(N/)); print ${${(n)${d##*/pytest-}}[-1]:-0}; }
 step_S() {
   git -C $WT diff --quiet $TARGET HEAD -- src tests pyproject.toml || { print "STOP: $WT HEAD differs from $TARGET in src/tests/pyproject.toml"; return 1; }
   [[ -z $(git -C $WT status --porcelain -- src tests pyproject.toml) ]] || { print "STOP: uncommitted changes in $WT src/tests/pyproject.toml"; return 1; }
@@ -363,7 +363,7 @@ step_S() {
   rm -rf $BASE/sprobe-$C8; $SV/bin/python -m venv --system-site-packages $BASE/sprobe-$C8 || return 1
   local PD=($BASE/sprobe-$C8/lib/python*/site-packages(N)); print -r -- $D > $PD[1]/graphtraj_test_dependencies.pth
   $BASE/sprobe-$C8/bin/python -I -c 'import websockets; print("inner-style venv: websockets", websockets.__version__)' || { print "GUARD: inner-style venv cannot import websockets"; return 1; }
-  print "pytest temporary root: $(pytest_root)/pytest-of-${USER:-luoxiao} (newest before the run: pytest-$(basetemp_max))"
+  print "pytest temporary root: $(pytest_root)/pytest-of-${USER:-user} (newest before the run: pytest-$(basetemp_max))"
   basetemp_max > $W/S-basetemp-before-$C8
   rm -rf $R/S-shards; : > $R/S-suite.txt
   (cd $WT && nohup zsh $THIS _Srun >> $R/S-suite.txt 2>&1 &)
@@ -399,7 +399,7 @@ step__Srun() {
 # Listed and counted only; never signalled.
 step_S2() {
   grep -q '^== DONE' $R/S-suite.txt 2>/dev/null || { print "S has not printed '== DONE' yet: tail -n 25 $R/S-suite.txt"; return 1; }
-  local before=$(<$W/S-basetemp-before-$C8) root="$(pytest_root)/pytest-of-${USER:-luoxiao}" run n pats=() listing line hits=()
+  local before=$(<$W/S-basetemp-before-$C8) root="$(pytest_root)/pytest-of-${USER:-user}" run n pats=() listing line hits=()
   run=$(sed -n 's/^test run id: \([0-9a-f]*\).*/\1/p' $R/S-suite.txt | head -1)
   pats=("$SV/" "$SV " "PYTEST_GRAPHTRAJ_RUN=${run:-none}-")
   for n in {$(( before + 1 ))..$(basetemp_max)}; do (( n > before )) && pats+=("$root/pytest-$n/"); done

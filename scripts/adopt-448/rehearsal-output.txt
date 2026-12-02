@@ -67,7 +67,7 @@ SAME    .claude/settings.local.json
 SAME    .graphtraj/claude-host/config.json
 predictions written to /tmp/claude-501/adopt448-rehearsal/project/.graphtraj/core/state/tasks/448-production-adoption-418-445-446/adoption/ventries
 成功: 候选 ✘ 不多于 baseline；'418 hook change reaches the copy as bytes only: inert'；入口文件 SAME 或只列出可解释的变化；read_session failures=0。
-==> 下一步 / next（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/448-production-adoption-418-445-446/scripts/adopt-448/steps.zsh S
+==> 下一步 / next（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/448-production-adoption-418-445-446/scripts/adopt-448/steps.zsh S
 REHEARSAL PASS: V wrote nothing to production entry files
 NOT REHEARSED: Vc (real Claude Code); marker made by hand.
 

@@ -43,7 +43,7 @@ E         At index 0 diff: 'token-1' != 'b6897664b2e74b6c8410787cb08c9e25'
 E         Left contains one more item: 'b6897664b2e74b6c8410787cb08c9e25'
 E         Use -v to get more diff
 
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632/tests/test_pi_dsh_notice_holding.py:602: AssertionError
+<Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/.scratch/graftling-632/tests/test_pi_dsh_notice_holding.py:602: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_pi_dsh_notice_holding.py::test_a_request_notice_returns_promptly_while_pi_holds_it
 SKIPPED [1] tests/posix_only.py:37: POSIX-only: from here the test uses a process group (start_new_session, os.killpg, SIGKILL)

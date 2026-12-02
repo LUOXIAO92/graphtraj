@@ -8,7 +8,7 @@
 # Prints per window: the suite (commit, result), the count of kill lines, each killed pid/name and reason, the
 # window's peak 5-min load in the retained suite output (only start, quiet-check and end lines hold a load).
 set -u
-H=${VERIFY500_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY500_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 THIS=${0:A}
 T=$H/.graphtraj/core/state/tasks
 OUT=${VERIFY500_OUT:-$T/500-host-shutdown-survivor-death-after-498/realhost}

@@ -1,5 +1,5 @@
 CHECK 617 00 runs under zsh: PASS (zsh 5.9)
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 CHECK 617 00 this uv's 'uv tool install --help' lists --managed-python: PASS
 TMPDIR=/tmp/claude-501 (outside the Harness)
 CHECK 617 00 TMPDIR outside the Harness: PASS
@@ -19,7 +19,7 @@ CHECK 617 00 GitHub main = 6f4aeb8fe9f47b71d81b9771486167b123308066: PASS
 CHECK 617 00 GitHub v0.10.1 absent: PASS
 CHECK 617 00 GitHub dev (6f4aeb8fe9f47b71d81b9771486167b123308066) is 3a35334e977d5a9536a42d320e2a3243d3989f6d or its ancestor, so rp fast-forwards it: PASS
 
-### bundle /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/617-graftling-0-10-1-release-and-production-adoption/scripts/adopt-617/graftling-0.10.1.bundle
+### bundle <Harness>/.graphtraj/core/worktrees/617-graftling-0-10-1-release-and-production-adoption/scripts/adopt-617/graftling-0.10.1.bundle
 sha256: 73465bb69a725603e64015c32d8b2e1132cc144bdb5bd10ec541ac0c2c0b85a8
 CHECK 617 00 bundle sha256 = 73465bb69a725603e64015c32d8b2e1132cc144bdb5bd10ec541ac0c2c0b85a8: PASS
 CHECK 617 00 bundle verifies against /private/tmp/claude-501/r617/g (its prerequisite 3a35334e977d5a9536a42d320e2a3243d3989f6d is there): PASS
@@ -42,7 +42,7 @@ production graphtraj graftling: 0.1.0 0.10.0
 graphtraj direct_url: {"archive_info": {"hash": "sha256=ac805ac9b3fb88f328a932a52ecd807a369ff25500f15d67d94489a1508bf473", "hashes": {"sha256": "ac805ac9b3fb88f328a932a52ecd807a369ff25500f15d67d94489a1508bf473"}}, "url": "file:///private/tmp/claude-501/r617/project/.graphtraj/core/state/tasks/616-graphtraj-614-production-adoption/adoption/wheels-4ef36426/graphtraj-0.1.0-py3-none-any.whl"}
 graftling 0.10.0 direct_url: {"archive_info": {"hash": "sha256=6ae3e26efd9023e04e0b8a4fccf7eab65d7088bc5cae50eebd3482dd9b384a51", "hashes": {"sha256": "6ae3e26efd9023e04e0b8a4fccf7eab65d7088bc5cae50eebd3482dd9b384a51"}}, "url": "file:///private/tmp/claude-501/r617/project/.graphtraj/core/state/tasks/612-graftling-provider-release-and-production-adoption/adoption/wheels-0.10.0/graftling-0.10.0-py3-none-any.whl"}
 CHECK 617 00 production is graphtraj 0.1.0 (616's wheels-4ef36426) + graftling 0.10.0 (612's wheels-0.10.0): PASS
-CHECK 617 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 617 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp graphtraj-mcp agent-runner 
 CHECK 617 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no agents): PASS
 
@@ -50,7 +50,7 @@ CHECK 617 00 production bin has subagents, subagents-mcp, graphtraj-mcp (and no 
 616's backup /private/tmp/claude-501/r617/project/tmp/616/backup (the current rollback, information; never written): not complete or absent
 CHECK 617 00 backup /private/tmp/claude-501/r617/scr/backup absent: PASS
 
-### this Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/617-graftling-0-10-1-release-and-production-adoption (GraphTraj, unchanged: its product is production's 4ef36426; G tests it)
+### this Worktree <Harness>/.graphtraj/core/worktrees/617-graftling-0-10-1-release-and-production-adoption (GraphTraj, unchanged: its product is production's 4ef36426; G tests it)
 product guard: HEAD 6d92d99985aba37017cebb49c7ed8ffaa6ee5afa | git diff 4ef36426 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 4ef36426 outside scripts/: none | uncommitted (rehearsal outputs excepted): none | graftling range at 4ef36426: "graftling>=0.10.0,<0.11",
 CHECK 617 00 HEAD's product (src tests plugins manuals pyproject.toml) = 4ef36426, HEAD differs only under scripts/, clean: PASS
 CHECK 617 00 Task 617 ready (current_definition 20261125T120251.218772+0900.md exists): PASS

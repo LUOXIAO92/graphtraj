@@ -109,13 +109,13 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 57153234f90829e6629765e5b985f20c1491353c
 PASS: the 40 tests of dsh-new-tests.txt are defined at 0e5c92a602005ba0c0e53b887ff612dfd28180fd
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-632/windows-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 19 allowed environment skips
 PASS: the 18 DSH-related lines of the expected list are unchanged (windows-tests has no DSH)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/dsh-expected.txt parses: 0 expected Windows failures and 0 expected hangs (none), 7 allowed environment skips
 PASS: graftling /tmp/claude-501/t649/rehearsal4/timeout/gremote.git has agent/649-graftling-windows-dsh at 5b7bd91d6ed5d23b541ac89fb5f0066d2057567a, an ancestor of the bundle head (fast-forward)
 PASS: /tmp/claude-501/t649/rehearsal4/timeout/graftling has no local agent/649-graftling-windows-dsh (P creates it from the bundle)
-$ git -C /tmp/claude-501/t649/rehearsal4/timeout/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle
+$ git -C /tmp/claude-501/t649/rehearsal4/timeout/graftling fetch <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh
+  From <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/graftling-649.bundle
    * [new branch]      agent/649-graftling-windows-dsh -> agent/649-graftling-windows-dsh
 PASS: /tmp/claude-501/t649/rehearsal4/timeout/graftling local agent/649-graftling-windows-dsh = 0e5c92a602005ba0c0e53b887ff612dfd28180fd
 $ git -C /tmp/claude-501/t649/rehearsal4/timeout/graftling push /tmp/claude-501/t649/rehearsal4/timeout/gremote.git refs/heads/agent/649-graftling-windows-dsh:refs/heads/agent/649-graftling-windows-dsh   (0e5c92a602005ba0c0e53b887ff612dfd28180fd)
@@ -126,6 +126,6 @@ looking for the .github/workflows/windows.yml run (event push) of 0e5c92a602005b
 appearance timeout after 4s: no .github/workflows/windows.yml run for 0e5c92a602005ba0c0e53b887ff612dfd28180fd
 other workflows for this SHA:
   OTHER	.github/workflows/other.yml	51000000009	push	completed	success	https://github.com/LUOXIAO92/graftling/actions/runs/51000000009
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 0e5c92a602005ba0c0e53b887ff612dfd28180fd    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/649-graftling-windows-dsh/scripts/verify-649/steps.zsh W 0e5c92a602005ba0c0e53b887ff612dfd28180fd    (re-observe; no push)
 VERDICT 649 P: FAIL (the .github/workflows/windows.yml run never appeared within 4s)
 [exit 1]

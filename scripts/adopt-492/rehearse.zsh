@@ -12,8 +12,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/492
 OB=$FH/tmp/478   # 478's backup base (under the Harness): listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 OLD=a3fe1b92251d0510b962d8adddb49f690e1d1f07   # production now: 475's wheels
 NEW=9faa0274e7eb0102cbc17109869f4b6562d6e680
 export ADOPT492_NW468_SECONDS=3 ADOPT492_H=$FH ADOPT492_BASE=$FB ADOPT492_RT=$FRT ADOPT492_PNPM_SHIM=$F/no-shim ADOPT492_STUB=$F/stub ADOPT492_WT=$WT ADOPT492_PROJECTS=$F/projects ADOPT492_WAIT=1 ADOPT492_OLDBASE=$OB
@@ -41,7 +41,7 @@ case "$1" in
       # echo mode (a file next to the stub): answer with the prompt itself, as the Task 489 failure did.
       if [[ -e ${0:A:h}/echo-mode ]]; then
         print -r -- '{"type":"system","subtype":"init","plugins":[]}'
-        /Users/luoxiao/miniconda3/bin/python3.13 -I -c 'import json, sys; print(json.dumps({"type": "result", "is_error": False, "result": sys.argv[1], "modelUsage": {}}))' "$in"
+        $HOME/miniconda3/bin/python3.13 -I -c 'import json, sys; print(json.dumps({"type": "result", "is_error": False, "result": sys.argv[1], "modelUsage": {}}))' "$in"
         exit 0
       fi
       print -r -- '{"type":"system","subtype":"init","plugins":[]}'
@@ -195,7 +195,7 @@ rm -rf $RW/S-shards
 
 head1 "S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals"
 print 3 > $W/S-basetemp-before-9faa0274
-PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-luoxiao}
+PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/private/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-user}
 print -l "test run id: abcdef0123456789 (shard n carries PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-<n>)" "== DONE 12:00:00" > $RW/S-suite.txt
 print -l -- $HOSTLINE $TIMERLINE "8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h" \
   "8282 1 1:00 $FB/svenv-9faa0274/bin/python fake_runtime.py" "8383 1 1:00 sleep 99 PWD=$PR/pytest-1/old" > $F/ps.txt

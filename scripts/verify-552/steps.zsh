@@ -46,7 +46,7 @@ say() { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 drv() { $PY -I $SD/drv552.py "$@"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 load_key() {  # verify-549 load_key: the value is never printed or written
   if [[ -z ${DEEPSEEK_API_KEY:-} ]]; then

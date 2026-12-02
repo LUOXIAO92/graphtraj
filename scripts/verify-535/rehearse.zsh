@@ -8,7 +8,7 @@ set -u
 SD=${0:A:h}
 F=${1:?usage: zsh rehearse.zsh <empty directory>}; F=${F:A}
 [[ -e $F && -n "$(ls -A $F 2>/dev/null)" ]] && { print "STOP: $F is not empty"; exit 1; }
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 FH=$F/H; mkdir -p $FH/.graphtraj $F/stub $F/w $F/codex-home/sessions
 # Stand-ins with the REAL layout (correction round 1): production roles use catalog connections and NO preset uses
 # gpt-6-luna (astra presets: codex/openai/gpt-6-astra, effort medium; coding_team: codex/deepseek/deepseek-flash);

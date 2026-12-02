@@ -35,7 +35,7 @@ PASS: author and committer are the noreply identity
 PASS: changed files are under src/graftling/ and tests/, plus .github/workflows/windows.yml and README.md
 PASS: .github/workflows/windows.yml differs from 7609e52089e638c963cc54c28438c99ea3964f99 only in on.push.branches, which adds agent/636-graftling-windows-named-pipe
 PASS: the 7 setup steps, 'Run the graftling test suite' and 'Retain JUnit results' are named as judged
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/636-graftling-windows-named-pipe/scripts/verify-632/windows-expected.txt parses: 2 expected Windows failures and 0 expected hangs (W5 (637) 1, W8 (not registered; outside this round) 1), 19 allowed environment skips
 W4 (636) entries left in the list: 0
 STOP: graftling /tmp/claude-501/rh636/diverged/gremote.git has agent/636-graftling-windows-named-pipe at 6275942b9a67e64f7c18ecf5ea92f39e1157c1d9, not an ancestor of the bundle head; never force. Inspect: git -C /tmp/claude-501/rh636/diverged/graftling fetch /tmp/claude-501/rh636/diverged/gremote.git agent/636-graftling-windows-named-pipe && git -C /tmp/claude-501/rh636/diverged/graftling log --oneline -5 FETCH_HEAD
 VERDICT 636 P: STOP

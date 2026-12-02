@@ -32,4 +32,4 @@ Call the MCP tool mcp__graftling__agents exactly once with {"action": "execute",
 Expected BEFORE: probably NO card. graftling alone writes no config.yml; a status call creates only
 graftling-data/live/dsh-host/control-*/ (a socket, which git does not list). The screenshot decides.
 The conclusion is only what the screenshot and step C show.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh C (Main's Bash)
+next: zsh <Harness>/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh C (Main's Bash)

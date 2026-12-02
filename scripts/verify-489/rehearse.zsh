@@ -6,7 +6,7 @@
 set -u
 SD=${0:A:h}
 ISO=${SD:h}/verify-common/claude_isolation.py
-PY=${1:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/python}
+PY=${1:-$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/python}
 R=${TMPDIR:-/tmp}/rehearse489
 FH=$R/harness
 STUB=$R/bin

@@ -6,7 +6,7 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 BRANCH=agent/622-process-reclaim-windows-noise
 OUT=$S/console; rm -rf $OUT; mkdir -p $OUT
 fresh() {  # fresh <scenario>: new bare remote and fake gh state

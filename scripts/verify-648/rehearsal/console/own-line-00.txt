@@ -65,6 +65,6 @@ FAIL: W10 tests listed as expected failures or hangs: ['tests/test_pi_windows_64
 NOTE: judged against /tmp/claude-501/rh648/own-line-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh648/own-line/graftling has no local agent/648-graftling-windows-pi (P creates it from the bundle)
 PASS: agent/648-graftling-windows-pi is absent on graftling /tmp/claude-501/rh648/own-line/gremote.git
-next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh 00
+next: fix the FAIL lines above (new bundle or list from the Engineer), then zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh 00
 VERDICT 648 00: PASS (P ready: no; remote branch absent; candidate graftling f759fd6c1611ab4fe812de0eac1663d0551b6352)
 [exit 0]

@@ -9,8 +9,8 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; JUNIT=${2:?junit file}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh
-PY=/Users/luoxiao/miniconda3/bin/python3.13
-REAL=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling
+PY=$HOME/miniconda3/bin/python3.13
+REAL=$HOME/workspace/you-are-a-product-architect-delivery/graftling
 BRANCH=agent/649-graftling-windows-dsh
 BASE=57153234f90829e6629765e5b985f20c1491353c
 PREV=5b7bd91d6ed5d23b541ac89fb5f0066d2057567a   # the remote's branch head since run 45996884900

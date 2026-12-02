@@ -6,11 +6,11 @@
 # Only rehearse.zsh sets ADOPT417_*; the defaults are the real paths.
 set -u
 SD=${0:A:h}
-H=${ADOPT417_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT417_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT417_BASE:-$HOME/graphtraj-adoption-417}
 RT=${ADOPT417_RT:-$H/.venv-runtime}
 PISBX=${ADOPT417_PI_SANDBOX:-$HOME/agents-pi-sandbox}
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/417-production-adoption-agents-024
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/417-production-adoption-agents-024
 TARGET=1a648ca32d651ce379dbfaa89040a35745c182af
 TASK=417-production-adoption-agents-024
 LEADER=417-production_adoption_agents_024-handover0-team_leader@team_leader
@@ -18,7 +18,7 @@ ENGINEER=417-production_adoption_agents_024-handover0-engineer@engineer
 OLD_LEADER=402-integrate_resolver_approval_deadlock-handover0-team_leader@team_leader
 OLD_SESSION=d0251020-c512-4db5-939f-a6993aae74fd
 MAIN=1845493c-4a13-43d4-b4ea-c5864f8b22cb
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption
 R=$W/raw

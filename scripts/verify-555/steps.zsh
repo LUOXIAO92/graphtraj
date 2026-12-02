@@ -37,7 +37,7 @@ say() { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 # Clean environment; $1 is the venv whose bin leads PATH.
-clean() { local venv=$1; shift; env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$venv/bin:/opt/homebrew/bin:/usr/bin:/bin \
+clean() { local venv=$1; shift; env -i HOME=$HOME USER=${USER:-user} PATH=$venv/bin:/opt/homebrew/bin:/usr/bin:/bin \
   TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 
 [[ -d $H/.graphtraj || -n ${VERIFY555_H:-} ]] || { print "STOP: $H is not the Harness root"; return 1; }

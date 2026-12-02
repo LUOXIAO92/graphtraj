@@ -30,4 +30,4 @@ Call the MCP tool mcp__graphtraj__agents exactly once with {"action": "execute",
 
 Expected AFTER: NO file-change card under DONE-530-UG2. The data root of this case is new and inside the git workspace.
 The conclusion is only what the screenshot and step C2 show.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh US2
+next: zsh <Harness>/.graphtraj/core/worktrees/530-graftling-root-files-in-dsh-changes/scripts/verify-530/steps.zsh US2

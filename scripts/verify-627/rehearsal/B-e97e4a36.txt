@@ -17,5 +17,5 @@ build exit 0
 ℹ cancelled 0
 ℹ skipped 0
 unit exit 0 (log /tmp/claude-501/graphtraj-627-e97e4a36532f9fc7f6887a2f96a212a2a89f8ebc/unit.log)
-NEXT: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/627-desktop-ui-structure-redesign/scripts/verify-627/steps.zsh S
+NEXT: zsh <Harness>/.graphtraj/core/worktrees/627-desktop-ui-structure-redesign/scripts/verify-627/steps.zsh S
 VERDICT 627 B: PASS (build and 98 unit checks passed for e97e4a36532f9fc7f6887a2f96a212a2a89f8ebc)

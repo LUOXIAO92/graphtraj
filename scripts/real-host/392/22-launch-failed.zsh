@@ -2,13 +2,13 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 22: 421's public code, on GraphTraj's Runner in a scratch project.
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/22-launch-failed.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/22-launch-failed.zsh
 #
 # launch-failed is GraphTraj's code (src/graphtraj/execution/runner_models.py), so this one step needs
 # a separate venv, $AG/venv-graphtraj, with GraphTraj beside agents, built from this commit. The
 # agents-only venv is not touched. The Runner runs under sandbox-exec with TCP binding denied, the
 # refusal 421 saw, so the real DSH member cannot start; no model answers and no Main is involved.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 22-launch-failed 6 none "the Runner's task error has code launch-failed and its message names EPERM"
 
 prepare_checks

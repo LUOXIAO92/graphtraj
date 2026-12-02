@@ -212,7 +212,7 @@ SAME    .graphtraj/claude-host/config.json
 成功: SAME ×3 与 'plugin unchanged: no plugin/hooks trust dialog is expected'；'source diff' 为空或只有 plugin.json 的 "version" 行；'graftling code vs production: SAME CODE'（VERSION 行只有 __init__.py 与 manifest 的版本；DOC 行是文档，diff 在 /tmp/claude-501/adopt503-rehearsal/project/.graphtraj/core/state/tasks/503-production-adoption-graftling-split/adoption/raw-6115c724/V-graftcode.txt）；
   'markers expected present: PASS (7/7)' 与 'markers expected absent: PASS (7/7)'；'503 layout: PASS' 与两行 'CHECK 503 node resolves … : PASS'（scratch venv）；候选 ✘ 不多于 baseline；无 STOP；入口文件 SAME 或只列出可解释的变化；read_session failures=0。
   'graftling code vs production: STOP'：把 /tmp/claude-501/adopt503-rehearsal/project/.graphtraj/core/state/tasks/503-production-adoption-graftling-split/adoption/raw-6115c724/V-graftcode.txt 交给 Leader，不要做 I。
-==> 下一步 / next（直接粘贴）: USER: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh Vu    （之后 Main: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh Vc）
+==> 下一步 / next（直接粘贴）: USER: zsh <Harness>/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh Vu    （之后 Main: zsh <Harness>/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh Vc）
 REHEARSAL PASS: V: plugin files SAME x3, no trust dialog predicted
 REHEARSAL PASS: V: Claude hook/plugin source diff is only the plugin manifest's version line
 REHEARSAL PASS: V: graftling code vs production SAME CODE: VERSION __init__.py and both package.json, DOC CHANGELOG.md, code-differences=0
@@ -263,12 +263,12 @@ NOT REHEARSED: Vc's real claude -p (real Claude Code); marker made by hand.
 running suites: 0
 ours: 0
 leftover test processes (information; never signalled; not a running suite): 6
-  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51002 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51003 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51004 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51005 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/project/.graphtr
+  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51002 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51003 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51004 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51005 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/project/.graphtr
 REHEARSAL PASS: busy499 positive: Main's 22:21 shapes (5 installed-environment timers, 1 Worker under pytest-of-*) are not a running suite, listed as 6 leftovers
 running suites: 5
   running: 7272 01:00 /x/venv/bin/python -m pytest -q tests/test_x.py
@@ -292,8 +292,8 @@ REHEARSAL PASS: S refused while N's watcher runs (Nw.txt without '== END')
 loadavg:  | CPUs: 8 | 1-minute load limit: 4 (half the CPU count; ADOPT503_LOADMAX overrides)
 running suites: 0
 leftover test processes (information; never signalled; not a running suite): 2
-  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/project/.graphtr
+  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/project/.graphtr
 ### fresh git checkout of 6115c72491a238cc672d88ec539cda800e4c3651 at /tmp/claude-501/adopt503-rehearsal/project/tmp/503/checkout-6115c724
 checkout /tmp/claude-501/adopt503-rehearsal/project/tmp/503/checkout-6115c724 at 6115c72491a238cc672d88ec539cda800e4c3651 (clean)
 ### test venv /tmp/claude-501/adopt503-rehearsal/project/tmp/503/svenv-6115c724: production's base Python, dependencies linked into its own site-packages; graftling from B's wheel (graftling-0.5.2-py3-none-any.whl), graphtraj editable from the checkout (as 395's G)
@@ -324,8 +324,8 @@ quiet check 19:19:20 loadavg { 14.74 28.21 19.52 } | running suites 0
 quiet check 19:19:21 loadavg { 1.10 9.00 12.00 } | running suites 0
 == quiet at 19:19:21 start
 leftover test processes (information; never signalled; not a running suite): 2
-  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/project/.graphtr
+  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/project/.graphtr
 == DRYRUN: quiet wait done, suite not run (rehearsal)
 REHEARSAL PASS: quiet wait: logged 'quiet check HH:MM:SS loadavg { 14.74 … } | running suites 0' while high, then '== quiet at … start'; leftovers listed; exit 0
 == quiet wait: every 1 s, up to 0 min (2 s): no running pytest/shard runner and 1-minute load <= 4 (CPUs 8)
@@ -333,9 +333,9 @@ quiet check 19:19:22 loadavg { 14.74 28.21 19.52 } | running suites 0
 quiet check 19:19:23 loadavg { 14.74 28.21 19.52 } | running suites 0
 quiet check 19:19:24 loadavg { 14.74 28.21 19.52 } | running suites 0
 leftover test processes (information; never signalled; not a running suite): 2
-  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-luoxiao/pytest-968/install
-  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-luoxiao/pytest-1794/test_x0/project/.graphtr
-== STOP not quiet within 0 min (2 s); the suite was not run. Main reruns S later: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh S
+  leftover: 51001 2-22:01:10 /private/var/folders/xx/T/pytest-of-<user>/pytest-968/installed-environment0/venv/bin/python -I -m graphtraj.execution.budget_idle_timer /private/var/folders/xx/T/pytest-of-<user>/pytest-968/install
+  leftover: 51006 2-22:03:00 /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/venv/bin/python -I -m graphtraj.execution.runner_worker /private/var/folders/xx/T/pytest-of-<user>/pytest-1794/test_x0/project/.graphtr
+== STOP not quiet within 0 min (2 s); the suite was not run. Main reruns S later: zsh <Harness>/.graphtraj/core/worktrees/503-production-adoption-graftling-split/scripts/adopt-503/steps.zsh S
 REHEARSAL PASS: quiet wait always high (limit shortened to 2 s): '== STOP not quiet within', exit non-zero, suite not started
 REHEARSAL PASS: quiet wait with another suite running at low load: 'running suites 2' listed, STOP
 
@@ -350,7 +350,7 @@ REHEARSAL PASS: S labels: the 477 race [6-True] (480/481 only) is NEW now
 
 ======== S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals
 REHEARSAL PASS: S2 exit 0
-run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-37 under /tmp/claude-501/pytest-of-luoxiao
+run id: abcdef0123456789; suite base temporary directories: pytest-4 .. pytest-37 under /tmp/claude-501/pytest-of-<user>
 leftover processes of the suite (never signalled): 2
   8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h
 REHEARSAL PASS: S2 counted 2 (run marker, suite venv under tmp/499; not an older basetemp)

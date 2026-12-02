@@ -7,7 +7,7 @@
 emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; HERE=${0:A:h}; STEPS=$HERE/../steps.zsh; WT=$(git -C $HERE rev-parse --show-toplevel)
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 OUT=$HERE/console; mkdir -p $OUT $S
 
 # (a) base vs fixed scenario

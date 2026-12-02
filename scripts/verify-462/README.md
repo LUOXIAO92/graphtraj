@@ -2,12 +2,12 @@
 
 Adapted from `scripts/verify-459`. Main runs every step except 00u. Each Main command returns within 10 minutes
 or starts its work in the background. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/462-codex-child-tool-process-reclaim/realhost/reopen/`
+`<Harness>/.graphtraj/core/state/tasks/462-codex-child-tool-process-reclaim/realhost/reopen/`
 (`…/reopen` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/462-codex-child-tool-process-reclaim/scripts/verify-462/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/462-codex-child-tool-process-reclaim/scripts/verify-462/steps.zsh`.
 
-The base is `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/462/verify` (scratch venv `venv`, project `project`, suite venv `suite-venv`), under the
+The base is `<Harness>/tmp/462/verify` (scratch venv `venv`, project `project`, suite venv `suite-venv`), under the
 Harness `tmp/` as AGENTS.md asks (2026-11-14). No other verify directory is touched.
 
 The Main and the member are Claude (`claude-opus-5-5`), as in 459. The child is Codex with `gpt-6-luna` only: its
@@ -18,7 +18,7 @@ seen on the first real-host run, Correction 1). One Codex run.
 | Step | Who | Command | Success |
 |---|---|---|---|
 | 00 | Main | `S 00` | Shows `462 fix: reconcile reads tool_descendants: True \| Codex owner samples: True \| Codex owner reclaims: True \| agents driver records Codex: True`, `deps: click 8.5.0`, `roles OK`, `task 1 ready`, `codex logged in: YES`, `codex result: MODEL OK`, `codex AGENTS.md from the Harness: none`, `graphtraj runner directory: …/project/.graphtraj/runner | project own: True`, `claude --version` (2.1.323) and `codex --version`, `claude memory from the Harness: none`, `result: MODEL OK` with `claude-opus-5-5`, and `graphtraj-claude-host loaded: YES`. Prints the 01 command. |
-| 00u | USER, once, only if 00 prints `graphtraj-claude-host loaded: NO` | `cd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/462/verify/project && claude`, choose 'Yes, proceed' on the folder-trust dialog, then `/exit` | Main reruns 00 and sees `loaded: YES`. |
+| 00u | USER, once, only if 00 prints `graphtraj-claude-host loaded: NO` | `cd <Harness>/tmp/462/verify/project && claude`, choose 'Yes, proceed' on the folder-trust dialog, then `/exit` | Main reruns 00 and sees `loaded: YES`. |
 | 01 | Main | `S 01` | Returns at once. It starts a `claude -p` Main in the background and prints its pid and the 02 command. |
 | 02 | Main | `S 02 2>&1 \| tee …/reopen/02.txt` | Waits up to 9 minutes for 01's Main; STOPs (signals nothing) without a running child, its record facts, a live app-server leading its own group and carrying the child's marker. Kills ONLY the child's app-server group; the owner stays alive. Prints `CHECK A`-`D` and `summary: ALL PASS`; writes `02-kill.json`. Up to about 45 s after 01's Main ends. |
 | 03 | Main | `S 03` | Starts the full suite at HEAD in the background; it stops itself after 25 minutes. Read it with `tail -n 25 …/reopen/03-suite.txt`. It is done when the file shows `== totals:`. |

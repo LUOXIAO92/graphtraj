@@ -12,6 +12,6 @@ NOTE: rehearsal remote <scratch>/success/remote.git is used instead of origin fo
 PASS: HEAD scenario reads the peer's rollout (codex-home beside the scenario, FAKE_CODEX_SESSION_ID)
 PASS: .github/workflows/desktop-linux-adoption.yml push branches list agent/620-linux-adoption-codex-fixture
 PASS: no other desktop workflow lists agent/620-linux-adoption-codex-fixture
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12
+next: zsh <Harness>/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12
 STOP: <scratch>/success/remote.git already has agent/620-linux-adoption-codex-fixture at HEAD 631f1fb6f514e6884cebfdb782ebe55b15e54f12; nothing to push. Observe instead with the next command.
 [exit 1]

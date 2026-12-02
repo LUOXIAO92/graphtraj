@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 70-suite. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/70-suite.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/70-suite.zsh
 # The whole test suite in a clean clone and a clean venv, by run_test_shards.py, with an allowlisted environment.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 # Nothing of your environment reaches the tests and nothing writes it to a file: env -i with HOME, PATH, TMPDIR, LANG.
 # It downloads PyYAML, click, websockets, pytest and setuptools into $AG/suite/venv only. No model call, no key.
 step_begin 70-suite 30 none 'the suite ends with its counts and failures.txt saved, the native-sandbox test says passed, and every failure is a line to read'

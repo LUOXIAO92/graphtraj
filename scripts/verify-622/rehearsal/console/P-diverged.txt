@@ -9,7 +9,7 @@ $ triggercheck.py agent/622-process-reclaim-windows-noise <HEAD's .github/workfl
   OK   desktop-win-adoption.yml: strict YAML; push of agent/622-process-reclaim-windows-noise: RUNS
   PASS desktop-win-adoption.yml push branches = the four earlier branches + agent/622-process-reclaim-windows-noise
   PASS only desktop-win-adoption.yml runs for a push of agent/622-process-reclaim-windows-noise
-STOP: /tmp/claude-501/622/rh2/pdiverged/remote.git has agent/622-process-reclaim-windows-noise at 3395ab47d6e38e3c83e828e900fe1d8bdeec69eb, not an ancestor of HEAD ca4a151778a50f8fdd1280ec40eb7d0745c6399f; nothing was pushed, never force. Run: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh 00
+STOP: /tmp/claude-501/622/rh2/pdiverged/remote.git has agent/622-process-reclaim-windows-noise at 3395ab47d6e38e3c83e828e900fe1d8bdeec69eb, not an ancestor of HEAD ca4a151778a50f8fdd1280ec40eb7d0745c6399f; nothing was pushed, never force. Run: zsh <Harness>/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh 00
 [exit 1]
 before P: remote agent/622-process-reclaim-windows-noise: 3395ab47d6e38e3c83e828e900fe1d8bdeec69eb
 after P:  remote agent/622-process-reclaim-windows-noise: 3395ab47d6e38e3c83e828e900fe1d8bdeec69eb

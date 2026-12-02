@@ -65,6 +65,6 @@ PASS: none of the 11 W10 tests is listed; other Tasks' entries (1 in all) are ju
 NOTE: judged against /tmp/claude-501/rh648/other-task-list.txt (rehearsal)
 PASS: /tmp/claude-501/rh648/other-task/graftling has no local agent/648-graftling-windows-pi (P creates it from the bundle)
 PASS: agent/648-graftling-windows-pi is absent on graftling /tmp/claude-501/rh648/other-task/gremote.git
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh P    (publishes graftling f759fd6c1611ab4fe812de0eac1663d0551b6352 to LUOXIAO92/graftling agent/648-graftling-windows-pi, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/648-graftling-windows-pi/scripts/verify-648/steps.zsh P    (publishes graftling f759fd6c1611ab4fe812de0eac1663d0551b6352 to LUOXIAO92/graftling agent/648-graftling-windows-pi, then waits for the Windows tests run)
 VERDICT 648 00: PASS (P ready: yes; remote branch absent; candidate graftling f759fd6c1611ab4fe812de0eac1663d0551b6352)
 [exit 0]

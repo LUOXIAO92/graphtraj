@@ -49,8 +49,8 @@ GURL="git+https://github.com/LUOXIAO92/graftling.git@$GTAG"
 INSTALL=(uv tool install --managed-python $GURL)   # the README's command with <tag-or-commit> = v0.9.0
 # Rehearsal only: ADOPT597_SOURCE replaces the GitHub source in C5 (a sandbox whose proxy refuses git); Main leaves it unset.
 [[ -n ${ADOPT597_SOURCE:-} ]] && INSTALL=(uv tool install --managed-python $ADOPT597_SOURCE)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; runs the helper scripts with -I
-CONDABIN=/Users/luoxiao/miniconda3/bin/conda        # activated only, never changed
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; runs the helper scripts with -I
+CONDABIN=$HOME/miniconda3/bin/conda        # activated only, never changed
 CROOT=${CONDABIN:h:h}
 UVT=${ADOPT597_UVT:-/private/tmp/uvtool-597}
 R=${ADOPT597_OUT:-$H/.graphtraj/core/state/tasks/$TASKDIR/realhost/main-raw}
@@ -62,7 +62,7 @@ NOCLAUDE=${ADOPT597_NOCLAUDE:-}
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT597_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT597_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

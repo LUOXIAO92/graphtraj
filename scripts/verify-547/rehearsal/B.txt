@@ -12,4 +12,4 @@ REHEARSAL: tests limited to tests/test_github_backup.py (plain pytest, same venv
 11 passed in 5.87s
 exit=0
 Success: the graphtraj line under /tmp/claude-501/r547/t/base-src-fba1b6b5/src, 'started in the background'.
-next: after B's suite.txt ends with exit=: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/547-backup-cross-repository-sub-issues/scripts/verify-547/steps.zsh GR
+next: after B's suite.txt ends with exit=: zsh <Harness>/.graphtraj/core/worktrees/547-backup-cross-repository-sub-issues/scripts/verify-547/steps.zsh GR

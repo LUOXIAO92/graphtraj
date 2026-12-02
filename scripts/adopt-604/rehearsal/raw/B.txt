@@ -1,5 +1,5 @@
 git archive 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 -> /private/tmp/claude-501/r604/scr/gsrc
-CHECK 604 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 604 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 wheel: graphtraj-0.1.0-py3-none-any.whl
 
 ### wheel == git archive 1fdbbca5, file by file (593's pkgdiff532.py)

@@ -14,4 +14,4 @@ CHECK 612 R hook copy restored: PASS
 /private/tmp/claude-501/r612/project/.graphtraj/claude-host/config.json: OK
 CHECK 612 R entry files restored: PASS
 CHECK 612 R graphtraj from wheels-1fdbbca5 and graftling 0.9.1 from 600's wheel again: PASS
-CHECK 612 R pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 612 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)

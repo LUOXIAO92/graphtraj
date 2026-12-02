@@ -57,7 +57,7 @@ phase_vars() {
   if [[ $PH == before ]]; then GT_REPO=$WT GT=$GTBASE GL_REPO=$GLSRC GL=$GLBASE
   else GT_REPO=$WT GT=$(git -C $WT rev-parse HEAD) GL_REPO=$GLREPO GL=$GLC; fi
 }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
   LANG=${LANG:-en_US.UTF-8} DSH_HOME=${DH:-$BASE/dsh-home-00} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 load_key() {
   if [[ -z ${DEEPSEEK_API_KEY:-} ]]; then
@@ -243,7 +243,7 @@ run_case() {  # $1 G|S, $2 run label (run1|run2); phase_vars already set
   print -r -- "$PH $c $2 GraphTraj $GT graftling $GL" > $R/build.txt
   say "[$PH $c/$2] $([[ $c == G ]] && print 'GraphTraj DSH Main (graphtraj-main row)' || print 'graftling alone (graftling-dsh agents-host row)'), workspace $cwd, $tool, output $R"
   trap 'stop_started' EXIT INT TERM
-  (cd $cwd && exec env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
+  (cd $cwd && exec env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=$BASE/tmp \
      LANG=en_US.UTF-8 DSH_HOME=$DH DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY SSH_CONNECTION="127.0.0.1 1 127.0.0.1 1" $envs \
      dsh --profile $WEB --patch $patch --port 0 --no-open) > $R/server.log 2>&1 &
   spid=$!; STARTED+=$spid

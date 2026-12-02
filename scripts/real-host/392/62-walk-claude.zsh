@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 62-walk-claude. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/62-walk-claude.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/62-walk-claude.zsh
 # install/claude-code.md as written, from a wheel-only install: generate, start, see that it worked, quit.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 # You type four things in the Session; the script prints them first. Claude Code keeps this Terminal (417).
 step_begin 62-walk-claude 8 "Claude Code's project MCP server prompt for 'agents' -> choose to use this MCP server (Yes / Use this)" 'the plugin files are written, /agents-context and /mcp show agents, a Claude child answers, host.log ends with the stopped line'
 venv_check

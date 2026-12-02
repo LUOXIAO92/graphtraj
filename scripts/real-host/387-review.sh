@@ -3,9 +3,9 @@
 #
 # Run in your own macOS Terminal (outside any Agent sandbox), in this order:
 #   1. the installer, once:
-#      /bin/bash /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters/scripts/real-host/install-pi-sandbox.sh
+#      /bin/bash $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters/scripts/real-host/install-pi-sandbox.sh
 #   2. then this script:
-#      bash /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters/scripts/real-host/387-review.sh [--only dsh|pi] [sandbox-location]
+#      bash $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters/scripts/real-host/387-review.sh [--only dsh|pi] [sandbox-location]
 # No --only runs everything. --only dsh runs the preflight and steps 2 and 3. --only pi
 # runs the preflight and steps 1 and 4, then 5 and 6 if step 4 passes. A scoped run says
 # in its summary what it did not run: its exit 0 covers that scope, not the whole criterion.
@@ -45,10 +45,10 @@
 # included; 2 when it stopped early.
 set -uo pipefail
 
-WORKTREE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters
-PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
+WORKTREE=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/387-review-plugin-pi-dsh-adapters
+PYTHON=$HOME/miniconda3/bin/python3.13
 BRANCH=agent/387-review-plugin-pi-dsh-adapters
-WEBSOCKETS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
+WEBSOCKETS=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/websockets
 SCOPE=all
 SANDBOX_LOCATION=
 while [ $# -gt 0 ]; do

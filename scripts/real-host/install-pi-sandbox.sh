@@ -37,9 +37,9 @@ SRT_TARBALL=https://registry.npmjs.org/@anthropic-ai/sandbox-runtime/-/sandbox-r
 SRT_INTEGRITY=sha512-t8Ggc0A7UizxMGPk/ANEH8nwnCqzNWIKpkdKgxDVUaKNMQnMzzWR6aErrqIdU03/ZP5RN6/OL/kjFOw/Vox3KQ==
 # -------------------------------------------------------------------------------
 
-PYTHON=/Users/luoxiao/miniconda3/bin/python3.13
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
-CONDA=/Users/luoxiao/miniconda3
+PYTHON=$HOME/miniconda3/bin/python3.13
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
+CONDA=$HOME/miniconda3
 
 CHECK=
 LOCATION=

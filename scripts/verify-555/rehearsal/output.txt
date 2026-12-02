@@ -2,27 +2,27 @@
 =============== $ zsh steps.zsh 00 ===============
 
 ### versions (dialog: none)
-zsh 5.9 | git version 2.50.1 (Apple Git-155) | driver python: Python 3.13.11 (/Users/luoxiao/miniconda3/bin/python3.13) | BASE /private/tmp/claude-501/gl555-rehearsal3/base
-candidate: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/.scratch/555/graftling @ aea5962d118aa785f32878ada095862d5ec545a3 (agent/555-graftling-mcp-full-validation-json-file-arguments)
+zsh 5.9 | git version 2.50.1 (Apple Git-155) | driver python: Python 3.13.11 (<HOME>/miniconda3/bin/python3.13) | BASE /private/tmp/claude-501/gl555-rehearsal3/base
+candidate: <Harness>/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/.scratch/555/graftling @ aea5962d118aa785f32878ada095862d5ec545a3 (agent/555-graftling-mcp-full-validation-json-file-arguments)
 candidate author: LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
 baseline:  6794ce02b6210ec88837437affb8d7b525612804 (Merge branch 'agent/538-dsh-graphtraj-notice-block-display' into dev)
 baseline is an ancestor of the candidate: yes
 model host: none (no model is called by any step)
 
 ### candidate copy BASE/src and venv BASE/venv (dialog: none)
-websockets: copied read only from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+websockets: copied read only from <Harness>/.venv-runtime/lib/python3.13/site-packages
 graftling 0.6.2 from /private/tmp/claude-501/gl555-rehearsal3/base/src/src/graftling/__init__.py
 websockets 16.1.1 | PyYAML 6.0.3
 555 public names: True
 agents-mcp entry: /private/tmp/claude-501/gl555-rehearsal3/base/venv/bin/agents-mcp
 
 ### baseline copy BASE/base-src and venv BASE/base-venv (dialog: none)
-websockets: copied read only from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+websockets: copied read only from <Harness>/.venv-runtime/lib/python3.13/site-packages
 graftling 0.6.2 from /private/tmp/claude-501/gl555-rehearsal3/base/base-src/src/graftling/__init__.py
 websockets 16.1.1 | PyYAML 6.0.3
 555 public names: False
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh D
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh D
 (exit 0)
 
 =============== $ zsh steps.zsh D ===============
@@ -68,7 +68,7 @@ owning host exit: 0; agents-mcp exit: 0
 
 'secret-555' (file content) in any result: no
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh T
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh T
 (exit 0)
 
 =============== $ zsh steps.zsh T tests/test_dsh_standalone_host.py tests/test_approval_layers.py ===============
@@ -79,7 +79,7 @@ candidate aea5962d118aa785f32878ada095862d5ec545a3 in /private/tmp/claude-501/gl
 60 passed in 8.15s
 (candidate pytest exit 0)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh TB tests/test_dsh_standalone_host.py tests/test_approval_layers.py
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh TB tests/test_dsh_standalone_host.py tests/test_approval_layers.py
 (exit 0)
 
 =============== $ zsh steps.zsh TB ===============
@@ -90,7 +90,7 @@ baseline 6794ce02b6210ec88837437affb8d7b525612804 in /private/tmp/claude-501/gl5
 60 passed in 5.17s
 (baseline pytest exit 0)
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh C
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/555-graftling-mcp-full-validation-json-file-arguments/scripts/verify-555/steps.zsh C
 (exit 0)
 
 =============== $ zsh steps.zsh C ===============
@@ -105,14 +105,14 @@ baseline only: 0
 
 ### copy logs to /private/tmp/claude-501/gl555-rehearsal3/realhost (dialog: none)
 total 88
--rw-r--r--  1 luoxiao  wheel    41 11月 21 21:51 BASELINE
--rw-r--r--  1 luoxiao  wheel    41 11月 21 21:51 CANDIDATE
--rw-r--r--  1 luoxiao  wheel  4157 11月 21 21:51 D.out
--rw-r--r--  1 luoxiao  wheel  8419 11月 21 21:51 D.transcript.jsonl
--rw-r--r--  1 luoxiao  wheel    64 11月 21 21:51 T.args
--rw-r--r--  1 luoxiao  wheel     0 11月 21 21:51 T.failing
--rw-r--r--  1 luoxiao  wheel    99 11月 21 21:51 T.out
--rw-r--r--  1 luoxiao  wheel    64 11月 21 21:51 TB.args
--rw-r--r--  1 luoxiao  wheel     0 11月 21 21:51 TB.failing
--rw-r--r--  1 luoxiao  wheel    99 11月 21 21:51 TB.out
+-rw-r--r--  1 <user>  wheel    41 11月 21 21:51 BASELINE
+-rw-r--r--  1 <user>  wheel    41 11月 21 21:51 CANDIDATE
+-rw-r--r--  1 <user>  wheel  4157 11月 21 21:51 D.out
+-rw-r--r--  1 <user>  wheel  8419 11月 21 21:51 D.transcript.jsonl
+-rw-r--r--  1 <user>  wheel    64 11月 21 21:51 T.args
+-rw-r--r--  1 <user>  wheel     0 11月 21 21:51 T.failing
+-rw-r--r--  1 <user>  wheel    99 11月 21 21:51 T.out
+-rw-r--r--  1 <user>  wheel    64 11月 21 21:51 TB.args
+-rw-r--r--  1 <user>  wheel     0 11月 21 21:51 TB.failing
+-rw-r--r--  1 <user>  wheel    99 11月 21 21:51 TB.out
 (exit 0)

@@ -1,7 +1,7 @@
 == [GR] Main. Read only. Newest G; FAILED/ERROR lines classed known (560 accepted G, 516 current definition) or NEW. <10 s.
 pytest temp: TMPDIR=/tmp/claude-501 (outside the Harness)
-516 current definition: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
-560 accepted G: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/560-graftling-0-6-3-release-and-production-adoption/adoption/G-8949caff-20261122T214834/suite.txt
+516 current definition: <Harness>/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/definitions/20261122T023936.454919+0900.md
+560 accepted G: <Harness>/.graphtraj/core/state/tasks/560-graftling-0-6-3-release-and-production-adoption/adoption/G-8949caff-20261122T214834/suite.txt
 ---- G /tmp/claude-501/565/out-cls/G-fake
 fake
 FAILED tests/test_native_gateway.py::test_codex_uses_progressive_mcp_with_native_session_authority[thread-1-independent] - AssertionError: x

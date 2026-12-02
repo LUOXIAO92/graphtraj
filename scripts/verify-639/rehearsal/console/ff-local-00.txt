@@ -59,10 +59,10 @@ PASS: suite step timeout-minutes 75
 PASS: upload runs always() with retention 7 days
 PASS: .github/run_test_files.py and tests/posix_only.py unchanged since 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb
 PASS: the 12 W7 tests of new-tests.txt are defined at 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 (tests/test_codex_windows_639.py, tests/test_codex_independent_control.py)
-PASS: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
+PASS: <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-632/windows-expected.txt parses: 1 expected Windows failures and 0 expected hangs (W8 (not registered; outside this round) 1), 19 allowed environment skips
 PASS: the expected list is unchanged (1 fail entries: ['tests/test_unified_data_root_577.py::test_claude_launcher_logs_into_the_variable'])
 PASS: /tmp/claude-501/rh639/ff-local/graftling local agent/639-graftling-windows-codex is at 9bbf644321d1746b5f268a94dcff4b1e7a2a92fb, an ancestor of the bundle head (P fast-forwards it from the bundle)
 PASS: agent/639-graftling-windows-codex is absent on graftling /tmp/claude-501/rh639/ff-local/gremote.git
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh P    (publishes graftling 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 to LUOXIAO92/graftling agent/639-graftling-windows-codex, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/639-graftling-windows-codex/scripts/verify-639/steps.zsh P    (publishes graftling 2ee706eb749355afc3f73f03a1b0de4cd48da1f2 to LUOXIAO92/graftling agent/639-graftling-windows-codex, then waits for the Windows tests run)
 VERDICT 639 00: PASS (P ready: yes; remote branch absent; candidate graftling 2ee706eb749355afc3f73f03a1b0de4cd48da1f2)
 [exit 0]

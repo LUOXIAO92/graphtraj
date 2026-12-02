@@ -12,7 +12,7 @@ $ VERIFY546_BASE=/tmp/claude-501/t546/scopy VERIFY546_T=/tmp/claude-501/t546/sco
   run-5: VERDICT 546: NOT-HIT (send after the end: it started a new send execution)
 B summary: valid 5, REPRODUCED 3 (run-2, run-3, run-4), NOT-HIT 2, other 0, summary failures 0
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/546-send-after-create-runtime-input-closed/scripts/verify-546/steps.zsh A
 (exit 0)
 
 # full summary of run-2 (scratch copy)

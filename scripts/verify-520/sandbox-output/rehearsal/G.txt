@@ -9,4 +9,4 @@ agents calls in stdout.jsonl (expected: one mcp__graphtraj__agents call, its res
 last line of the answer: 
 DSH Session id (stdout.jsonl): stub-session-1
 DSH Session files changed in this run:
-follow-up (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display/scripts/verify-520/steps.zsh U
+follow-up (paste as is): zsh <Harness>/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display/scripts/verify-520/steps.zsh U

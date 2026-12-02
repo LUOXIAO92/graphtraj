@@ -20,7 +20,7 @@ WT=$(git -C $SD rev-parse --show-toplevel)
 REALH=${WT:h:h:h:h}
 REALS=$REALH/.venv-runtime/lib/python3.13/site-packages
 REALSTATE=$REALH/.graphtraj/core/state
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 OUTD=$SD/${ADOPT600_ROUT:-rehearsal}                 # rehearsal outputs (a debug run may name another directory)
 SB=${${TMPDIR:-/tmp}:A}/${ADOPT600_RNAME:-r600}      # scratch root
 FH=$SB/project; FRT=$FH/.venv-runtime

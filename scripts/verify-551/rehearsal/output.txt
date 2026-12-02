@@ -4,10 +4,10 @@
 =============== $ zsh steps.zsh 00 ===============
 
 ### [00] preflight (dialog: none). Each host prompt at most 120 s.
-script: zsh 5.9 running /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
+script: zsh 5.9 running <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
 claude claude STUB-551 | codex codex STUB-551 | pi pi STUB-551 | dsh dsh STUB-551
-in-use installation (BEFORE): graphtraj 0.1.0 | graftling 0.6.2 at /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime
-Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at e9845201 | BASE /private/tmp/claude-501/reh551h-221640/base
+in-use installation (BEFORE): graphtraj 0.1.0 | graftling 0.6.2 at <Harness>/.venv-runtime
+Worktree <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at e9845201 | BASE /private/tmp/claude-501/reh551h-221640/base
 DEEPSEEK_API_KEY: unset
 NOTE: DEEPSEEK_API_KEY unset; pi and dsh cannot answer
 Pi sandbox env /private/tmp/claude-501/reh551h-221640/no-pi-sandbox.env missing: the Pi role uses PATH for srt
@@ -28,7 +28,7 @@ dsh: reply (self-report, not judged): {"type": "final", "sessionId": "session-00
 READY-551 dsh: PASS (documented limit: DSH records no model; judged from its resolved config) (expected deepseek-flash; answered: True)
 raw host outputs: /private/tmp/claude-501/reh551h-221640/base/runs/ready/{claude.jsonl,codex.txt,pi.jsonl,dsh.jsonl,dsh-config.yml,dsh-session/}
 
-### isolated project /private/tmp/claude-501/reh551h-221640/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
+### isolated project /private/tmp/claude-501/reh551h-221640/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from <Harness>/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
 GraphTraj project setup complete.
 claude host configuration written: /private/tmp/claude-501/reh551h-221640/base/project-before/.mcp.json (servers: graphtraj)
 Claude isolation settings: written
@@ -42,9 +42,9 @@ CHECK 551 role codex: FAIL (AgentsError: Cannot verify Codex permission controls
 CHECK 551 role pi: FAIL (AgentsError: The configured api_key_env is missing or empty.)
 CHECK 551 role dsh: FAIL (AgentsError: The configured api_key_env is missing or empty.)
 
-### probe Tasks: tasks discover + describe concept-clarification through /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp (no host, no model)
+### probe Tasks: tasks discover + describe concept-clarification through <Harness>/.venv-runtime/bin/graphtraj-mcp (no host, no model)
 tasks discover: 36 features; concept-clarification listed: True
-tasks describe concept-clarification: manual_ref /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md
+tasks describe concept-clarification: manual_ref <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md
 manual first heading: '# Concept Clarification' (saved to /private/tmp/claude-501/reh551h-221640/base/heading-before.txt)
 CHECK 551 tasks probe: PASS
 
@@ -57,7 +57,7 @@ CHECK 551 Claude parent gate: NOT PASSED (folder not trusted: run U)
 gate stderr:
 READY when: 'READY-551 <host>: PASS' x4 (actual model from each host's record: claude claude-sonnet-5-5, codex gpt-6-luna, pi deepseek/deepseek-flash, dsh deepseek-flash), 'CHECK 551 role <rt>: PASS' x4, 'CHECK 551 tasks probe: PASS', 'CHECK 551 Claude parent gate: PASS'.
 
-NOT READY: DEEPSEEK_API_KEY roles gate: folder not trusted or graphtraj-claude-host not loaded; run zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh U before, then 00 again
+NOT READY: DEEPSEEK_API_KEY roles gate: folder not trusted or graphtraj-claude-host not loaded; run zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh U before, then 00 again
 (exit 1)
 
 =============== $ zsh steps.zsh B claude ===============
@@ -72,7 +72,7 @@ parent init plugin_warnings: [{"type": "project-scope-suppressed-untrusted", "me
 parent init plugins: [] | graphtraj-claude-host loaded: False
 CHECK 551 Claude parent gate: NOT PASSED (folder not trusted: run U)
 gate stderr:
-NOT READY: folder not trusted or graphtraj-claude-host not loaded: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh U before, then B again
+NOT READY: folder not trusted or graphtraj-claude-host not loaded: zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh U before, then B again
 (exit 1)
 
 =============== $ zsh steps.zsh U ===============
@@ -83,7 +83,7 @@ Dialog 1: 'Do you trust the files in this folder?' naming that project: choose '
 If Claude then shows an MCP server dialog for 'graphtraj' (this project's .mcp.json): choose to use it.
 Then type /exit. Send no message.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh 00
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh 00
 (exit 0)
 
 =============== (rehearsal: the user trusted the folder in U) ===============
@@ -91,10 +91,10 @@ Then type /exit. Send no message.
 =============== $ zsh steps.zsh 00 ===============
 
 ### [00] preflight (dialog: none). Each host prompt at most 120 s.
-script: zsh 5.9 running /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
+script: zsh 5.9 running <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh | git version 2.50.1 (Apple Git-155)
 claude claude STUB-551 | codex codex STUB-551 | pi pi STUB-551 | dsh dsh STUB-551
-in-use installation (BEFORE): graphtraj 0.1.0 | graftling 0.6.2 at /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime
-Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at e9845201 | BASE /private/tmp/claude-501/reh551h-221640/base
+in-use installation (BEFORE): graphtraj 0.1.0 | graftling 0.6.2 at <Harness>/.venv-runtime
+Worktree <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods at e9845201 | BASE /private/tmp/claude-501/reh551h-221640/base
 DEEPSEEK_API_KEY: unset
 NOTE: DEEPSEEK_API_KEY unset; pi and dsh cannot answer
 Pi sandbox env /private/tmp/claude-501/reh551h-221640/no-pi-sandbox.env missing: the Pi role uses PATH for srt
@@ -115,7 +115,7 @@ dsh: reply (self-report, not judged): {"type": "final", "sessionId": "session-00
 READY-551 dsh: PASS (documented limit: DSH records no model; judged from its resolved config) (expected deepseek-flash; answered: True)
 raw host outputs: /private/tmp/claude-501/reh551h-221640/base/runs/ready/{claude.jsonl,codex.txt,pi.jsonl,dsh.jsonl,dsh-config.yml,dsh-session/}
 
-### isolated project /private/tmp/claude-501/reh551h-221640/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
+### isolated project /private/tmp/claude-501/reh551h-221640/base/project-before with graphtraj 0.1.0 graftling 0.6.2 from <Harness>/.venv-runtime/lib/python3.13/site-packages/graphtraj/__init__.py
 claude host configuration written: /private/tmp/claude-501/reh551h-221640/base/project-before/.mcp.json (servers: graphtraj)
 Claude isolation settings: written
 
@@ -128,9 +128,9 @@ CHECK 551 role codex: FAIL (AgentsError: Cannot verify Codex permission controls
 CHECK 551 role pi: FAIL (AgentsError: The configured api_key_env is missing or empty.)
 CHECK 551 role dsh: FAIL (AgentsError: The configured api_key_env is missing or empty.)
 
-### probe Tasks: tasks discover + describe concept-clarification through /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/bin/graphtraj-mcp (no host, no model)
+### probe Tasks: tasks discover + describe concept-clarification through <Harness>/.venv-runtime/bin/graphtraj-mcp (no host, no model)
 tasks discover: 36 features; concept-clarification listed: True
-tasks describe concept-clarification: manual_ref /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md
+tasks describe concept-clarification: manual_ref <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md
 manual first heading: '# Concept Clarification' (saved to /private/tmp/claude-501/reh551h-221640/base/heading-before.txt)
 CHECK 551 tasks probe: PASS
 
@@ -194,7 +194,7 @@ COMPLETE: every child was created and ended with a final message
 
 =============== $ zsh steps.zsh A0 ===============
 
-### [A0] candidate installation (dialog: none): GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
+### [A0] candidate installation (dialog: none): GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
 graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb descends from dev 6794ce02b6210ec88837437affb8d7b525612804
 graftling commits since dev: 68f89c8 Pi and DSH children: tools and disallowed_tools in their native terms (551);05e52af Refuse Codex tool filters for servers the captured settings lack (551);d995850 Pi and DSH children reach the host's extra tools beside agents (551);7e145ee Children keep the host's tools unless create or a preset chooses them (551);1db68a2 Test: graftling never imports, runs, declares or requires GraphTraj (551);8380121 Serve host tools beside agents to independent children (551);
 GraphTraj commits since dev f754d3a9: 9
@@ -245,12 +245,12 @@ Dialog 1: 'Do you trust the files in this folder?' naming that project: choose '
 If Claude then shows an MCP server dialog for 'graphtraj' (this project's .mcp.json): choose to use it.
 Then type /exit. Send no message.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh A0
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh A0
 (exit 0)
 
 =============== $ zsh steps.zsh A0 ===============
 
-### [A0] candidate installation (dialog: none): GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
+### [A0] candidate installation (dialog: none): GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
 graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb descends from dev 6794ce02b6210ec88837437affb8d7b525612804
 graftling commits since dev: 68f89c8 Pi and DSH children: tools and disallowed_tools in their native terms (551);05e52af Refuse Codex tool filters for servers the captured settings lack (551);d995850 Pi and DSH children reach the host's extra tools beside agents (551);7e145ee Children keep the host's tools unless create or a preset chooses them (551);1db68a2 Test: graftling never imports, runs, declares or requires GraphTraj (551);8380121 Serve host tools beside agents to independent children (551);
 GraphTraj commits since dev f754d3a9: 9
@@ -613,7 +613,7 @@ A dsh deny {"disallowed_tools": ["tool-web"]}: OK | /private/tmp/claude-501/reh5
 A dsh beyond {"tools": ["tool-fs", "tool-plugin-market"]}: OK (refused authorization-required) | /private/tmp/claude-501/reh551h-221640/base/runs/A-beyond-dsh-20261121T221705-55718/summary.txt
 COMPLETE
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude deny   (USER: the beyond-host request answered by you; then AC claude)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AU claude deny   (USER: the beyond-host request answered by you; then AC claude)
 (exit 0)
 
 =============== $ zsh steps.zsh AU claude deny ===============
@@ -629,7 +629,7 @@ When it has printed END-CHILD, type /exit.
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "c2", "content": [{"type": "text", "text": "{\"agent\": \"agent-stub-claude\", \"state\": \"ended\", \"last_message\": \"TOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\\nMCP-551: graphtraj: agents\\nTASKS-551: absent\\nDESCRIBE-551: skipped\\nREAD-551: skipped\\nWEB-551: absent\"}"}]}]}}
 {"type": "result", "result": "BEGIN-CHILD\nTOOLS-551: Bash, Read, Write, Edit, Glob, Grep, mcp__graphtraj__agents (STUB)\nMCP-551: graphtraj: agents\nTASKS-551: absent\nDESCRIBE-551: skipped\nREAD-551: skipped\nWEB-551: absent\nEND-CHILD"}
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh AC claude
 (exit 0)
 
 =============== $ zsh steps.zsh AC claude ===============
@@ -662,13 +662,13 @@ NOT COMPLETE: no created child or no final message in this AU run (above)
 then graftling's own suite at 68f89c8a49c7d87515ec5d1941685d802e5393cb (git archive, editable). Dialog: none. Run nothing else meanwhile.
 pytest temp: TMPDIR=/tmp/claude-501 (outside the Harness)
 step_G:7: operation not permitted: ps
-G venv: graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/src/graphtraj/__init__.py | graftling 0.6.2 /private/tmp/claude-501/reh551h-221640/t/venv-g-68f89c8a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
+G venv: graphtraj <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/src/graphtraj/__init__.py | graftling 0.6.2 /private/tmp/claude-501/reh551h-221640/t/venv-g-68f89c8a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
 graftling suite venv: graftling /private/tmp/claude-501/reh551h-221640/t/graftling-src-68f89c8a/src/graftling/__init__.py
 candidate: GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 | graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb | pytest temp root /private/tmp/claude-501/verify-551-G-20261121T221710 (TMPDIR=/tmp/claude-501)
 REHEARSAL: GraphTraj tests limited to tests/test_pi_dsh_children_tasks_551.py tests/test_task_free_children_551.py; graftling tests limited to tests/test_no_graphtraj_dependency.py (same venvs, temp root, exit files)
 started in the background at 22:17:13: /private/tmp/claude-501/reh551h-221640/base/runs/G-e9845201-68f89c8a-20261121T221710/suite.txt then /private/tmp/claude-501/reh551h-221640/base/runs/G-e9845201-68f89c8a-20261121T221710/graftling-suite.txt (each ends with 'exit=N')
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh GR   (after both files end with exit=; ~30 min)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/scripts/verify-551/steps.zsh GR   (after both files end with exit=; ~30 min)
 (exit 0)
 
 =============== (rehearsal: G's background suites ended after ~9s) ===============
@@ -676,7 +676,7 @@ started in the background at 22:17:13: /private/tmp/claude-501/reh551h-221640/ba
 =============== $ zsh steps.zsh GR ===============
 
 ### [GR] read only: newest G; FAILED/ERROR lines classed known (528 accepted G, 516) or NEW. Dialog: none.
-G venv: graphtraj /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/src/graphtraj/__init__.py | graftling 0.6.2 /private/tmp/claude-501/reh551h-221640/t/venv-g-68f89c8a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
+G venv: graphtraj <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/src/graphtraj/__init__.py | graftling 0.6.2 /private/tmp/claude-501/reh551h-221640/t/venv-g-68f89c8a/lib/python3.13/site-packages/graftling/__init__.py | pytest 9.1.1
 graftling suite venv: graftling /private/tmp/claude-501/reh551h-221640/t/graftling-src-68f89c8a/src/graftling/__init__.py
 candidate: GraphTraj e9845201ee4d027c97e4a6169888065940fd58e4 | graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb | pytest temp root /private/tmp/claude-501/verify-551-G-20261121T221710 (TMPDIR=/tmp/claude-501)
 REHEARSAL: GraphTraj tests limited to tests/test_pi_dsh_children_tasks_551.py tests/test_task_free_children_551.py; graftling tests limited to tests/test_no_graphtraj_dependency.py (same venvs, temp root, exit files)

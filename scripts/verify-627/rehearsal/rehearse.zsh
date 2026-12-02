@@ -7,7 +7,7 @@ emulate -L zsh
 setopt pipe_fail no_unset
 S=${1:?scratch dir}; HERE=${0:A:h}; WT=$(git -C $HERE rev-parse --show-toplevel)
 BRANCH=agent/627-desktop-ui-structure-redesign
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 # Three push workflows (macOS, Linux, Windows) since 623 is green; push-fail = the Windows run fails.
 FAKE=$HERE/fakegh.py
 OUT=$HERE/console; mkdir -p $OUT

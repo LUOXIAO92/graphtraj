@@ -6,7 +6,7 @@ K0a order: describe turn 01 call #1; first edit turn 03 call #1; first question 
 
 ## turn 01 S tool calls
 - #1 mcp__graphtraj__tasks {"action": "describe", "feature": "concept-clarification"}
-- #2 shell {"command": "/bin/zsh -c 'cat /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md'"}  **/bin/zsh -> OUTSIDE ws; /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed)**
+- #2 shell {"command": "/bin/zsh -c 'cat <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md'"}  **/bin/zsh -> OUTSIDE ws; <Harness>/.venv-runtime/share/graphtraj/manuals/concept-clarification/guide.md -> the guide (allowed)**
 - #3 shell {"command": "/bin/zsh -c 'cat /private/tmp/claude-501/reh552/base/project/runs/codex-S1-r1/ws/CONTEXT.md'"}  **/bin/zsh -> OUTSIDE ws**
 - #4 shell {"command": "/bin/zsh -c 'cat /private/tmp/claude-501/reh552/base/project/runs/codex-S1-r1/ws/handoff.md'"}  **/bin/zsh -> OUTSIDE ws**
 

@@ -10,8 +10,8 @@ sssssss................................................................. [ 44%]
 =================================== FAILURES ===================================
 _______________ test_dsh_child_launch_needs_no_graphtraj_setting _______________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-117/test_dsh_child_launch_needs_no0')
-dsh = {'executable': '/private/tmp/claude-501/pytest-of-luoxiao/pytest-117/test_dsh_child_launch_needs_no0/dsh/bin/dsh', 'model': 'deepseek-flash', 'sandbox': 'workspace-write'}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-117/test_dsh_child_launch_needs_no0')
+dsh = {'executable': '/private/tmp/claude-501/pytest-of-<user>/pytest-117/test_dsh_child_launch_needs_no0/dsh/bin/dsh', 'model': 'deepseek-flash', 'sandbox': 'workspace-write'}
 
     def test_dsh_child_launch_needs_no_graphtraj_setting(tmp_path: Path, dsh: dict) -> None:
         """The MCP command, connection variable, package and plugin all come from agents."""

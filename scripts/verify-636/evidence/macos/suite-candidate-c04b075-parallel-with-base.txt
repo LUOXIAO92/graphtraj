@@ -16,8 +16,8 @@ s....................................................................... [ 35%]
 =================================== FAILURES ===================================
 ____________ test_normal_end_owner_stops_the_tool_the_service_left _____________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-612/test_normal_end_owner_stops_th0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-612/test_normal_end_owner_stops_t...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-612/test_normal_end_owner_stops_th0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-612/test_normal_end_owner_stops_t...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_normal_end_owner_stops_the_tool_the_service_left(tmp_path: Path, native_settings: dict) -> None:
         """The service exits after its turn without stopping its tool; the owner stops it."""

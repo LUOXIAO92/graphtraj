@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 71-flaky. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/71-flaky.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/71-flaky.zsh
 # Repeats the listed tests (the definition's flaky tests, step 70's failures and 428's Seatbelt test), each on its own, outside the sandbox. Each failure's log is kept.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 step_begin 71-flaky 25 none "each listed test has a pass and fail count and every failing run's log; 'FAIL' means it failed at least once"
 if [[ -n ${AGENTS_392_DRY_BIN:-} ]]; then note 'dry run: needs step 70, not run'; step_end; fi
 SUITE=$AG/suite

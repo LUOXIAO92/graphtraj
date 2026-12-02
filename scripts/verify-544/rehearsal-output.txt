@@ -9,7 +9,7 @@ REHEARSAL PASS T: one dialog (folder trust), /exit, next = P
 REHEARSAL PASS P: config.toml has ONLY the probe server, real probe544.py self-test PASS, USER command, the 543 prompt, screenshot paths, next = Pr
 wrote /private/tmp/claude-501/reh544e-1795267798/vproject/.codex/config.toml:
     [mcp_servers.probe]
-    command = "/Users/luoxiao/miniconda3/bin/python3.13"
+    command = "<HOME>/miniconda3/bin/python3.13"
     args = ["-I", "/private/tmp/claude-501/reh544e-1795267798/base/probe544.py"]
     default_tools_approval_mode = "approve"
 
@@ -79,7 +79,7 @@ REHEARSAL PASS Vr (code mode): YAML content + 535 hook copy -> FAIL
 /private/tmp/claude-501/reh544e-1795267798/Vr-hook.out:CHECK no 535 hook copy ("agents → n5442230" / "n5442230 · replied"): [8]: FAIL
 /private/tmp/claude-501/reh544e-1795267798/Vr-hook.out:CHECK 544 rollout: FAIL
 REHEARSAL PASS Vr parser self-test on the real probe rollout: one McpToolCall probe.send_note via exec, sizes a/b/c
-self-test on /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/544-codex-sent-message-collapsible-card/realhost/main-raw/probe-rollout.jsonl: 1 McpToolCall item(s)
+self-test on <Harness>/.graphtraj/core/state/tasks/544-codex-sent-message-collapsible-card/realhost/main-raw/probe-rollout.jsonl: 1 McpToolCall item(s)
 ---- line 24 probe.send_note (exec exec line 22); content last line: '→ member-x [probe-id]'
   SIZE (a) actual CallToolResult 269 B | (b) same with today's YAML content 143 B (DERIVED, not observed) | (c) custom_tool_call_output the model got 316 B (line 25) | delta (b)-(a) -126 B
 REHEARSAL PASS G (limited, real tests incl. repo fixtures): exit=0, TMPDIR outside the Harness printed

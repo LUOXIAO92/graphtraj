@@ -11,7 +11,7 @@
 # Layout (fixed; AGENTS_392_DRY_* only exist for the dry run against stub hosts):
 #   HARNESS, WT     the Harness root and this Worktree
 #   COMMIT          the code under test, from scripts/real-host/392/COMMIT
-#   AG              /Users/luoxiao/agents-392: scratch, outside the Harness, $TMPDIR and /tmp
+#   AG              $HOME/agents-392: scratch, outside the Harness, $TMPDIR and /tmp
 #   VENV            $AG/venv: the agents-only venv. The install step (Engineer 2) builds it and
 #                   writes the commit it built from to $VENV/installed-commit
 #   RUN             $AG/runs/<step>-<time>: this run's scratch; WORK under it is free to use
@@ -44,7 +44,7 @@ setopt err_exit pipe_fail no_unset
   fi
 }
 
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$HARNESS/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance
 HERE=$WT/scripts/real-host/392
 # The runner reads COMMIT once and exports it, so an edit of the file during a run cannot split the run
@@ -55,7 +55,7 @@ else
   COMMIT=$(<$HERE/COMMIT)
 fi
 # Used only to read the scan and for small fixed logic before the venv exists; nothing imports agents.
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+PY=$HOME/miniconda3/bin/python3.13
 # Second pass: keys ~/.zshrc gives only to an interactive shell, or under names the pattern misses, are
 # dropped too, found by name or by value through shell_keys.py. Names only are printed.
 () {
@@ -66,7 +66,7 @@ PY=/Users/luoxiao/miniconda3/bin/python3.13
     export AGENTS_392_REMOVED_NAMES="${AGENTS_392_REMOVED_NAMES:-} $extra"
   fi
 }
-AG=${AGENTS_392_DRY_ROOT:-/Users/luoxiao/agents-392}
+AG=${AGENTS_392_DRY_ROOT:-$HOME/agents-392}
 # One scratch ZDOTDIR for the whole run: every zsh a host, a child or Codex's shell snapshot starts reads these
 # empty files instead of the user's, so ~/.zshrc cannot bring back the keys removed above. PATH and the rest
 # are already in the environment. shell_keys.py drops ZDOTDIR, so the key scans still read the real files.

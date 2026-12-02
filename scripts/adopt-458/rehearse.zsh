@@ -11,8 +11,8 @@ F=${TMPDIR:-/tmp}/adopt458-rehearsal
 FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$F/home/graphtraj-adoption-458
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-CSITE=/Users/luoxiao/miniconda3/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+CSITE=$HOME/miniconda3/lib/python3.13/site-packages
 OLD=cfd5e4322318dff8354317225f3127859328b8c0   # production now: 453's wheels
 NEW=4e3aafce010c1bc88353d502714cea5bb5c874bd
 export ADOPT458_H=$FH ADOPT458_BASE=$FB ADOPT458_RT=$FRT ADOPT458_PNPM_SHIM=$F/no-shim ADOPT458_STUB=$F/stub ADOPT458_WT=$WT ADOPT458_PROJECTS=$F/projects ADOPT458_WAIT=1
@@ -114,7 +114,7 @@ print -l -- $HOSTLINE $TIMERLINE > $F/ps.txt
 
 head1 "S2 counts leftovers of a finished suite (synthetic suite output; ps -E stub), never signals"
 mkdir -p $W/raw; print 3 > $W/S-basetemp-before
-PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-luoxiao}
+PR=$(env -i HOME=$HOME PATH=/usr/bin:/bin TMPDIR=${TMPDIR:-/tmp} $CONDA -I -c 'import tempfile; print(tempfile.gettempdir())')/pytest-of-${USER:-user}
 print -l "test run id: abcdef0123456789 (shard n carries PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-<n>)" "== DONE 12:00:00" > $W/raw/S-suite.txt
 print -l -- $HOSTLINE $TIMERLINE "8181 1 1:00 /usr/bin/python3 -m graphtraj.execution.budget_idle_timer x PYTEST_GRAPHTRAJ_RUN=abcdef0123456789-2 HOME=/h" \
   "8282 1 1:00 $FB/svenv/bin/python fake_runtime.py" "8383 1 1:00 sleep 99 PWD=$PR/pytest-1/old" > $F/ps.txt

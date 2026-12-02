@@ -8,14 +8,14 @@ PASS: installed runner_control.py holds the 588 refusal text
 PASS: /tmp/claude-501/t588/venv-root-2e343d1d/bin/graphtraj
 PASS: /tmp/claude-501/t588/venv-root-2e343d1d/bin/agent-runner
 writes: /tmp/claude-501/t588/venv-root-2e343d1d, /tmp/claude-501/t588/venv-root-2e343d1d-src and /private/tmp/claude-501/verify-588-install-20261123T230740 only. dialog: none.
-next: ask the user to agree to the Claude login, then (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh realhost
+next: ask the user to agree to the Claude login, then (paste): zsh <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh realhost
 STEP-END install rc=0
 == [realhost] Main. ONE real opus_coding_team Engineer in /tmp/claude-501/graphtraj-588-rehearsal3. Dialog: expected none. LOGIN: the user's Claude login. ~3-6 min.
 Proposed dev base: 56874f7dc88de2d8a338dae1c2ca9109915fe198
 Create dev from 56874f7dc88de2d8a338dae1c2ca9109915fe198? [y/N]: Created Integration Worktree on dev.
 GraphTraj project setup complete.
 runner directory: /private/tmp/claude-501/graphtraj-588-rehearsal3/.graphtraj/runner | inside the project: True
-/tmp/claude-501/graphtraj-588-rehearsal3 is outside the Harness /Users/luoxiao/workspace/you-are-a-product-architect-delivery: no Harness AGENTS.md/CLAUDE.md lies above it
+/tmp/claude-501/graphtraj-588-rehearsal3 is outside the Harness <Harness>: no Harness AGENTS.md/CLAUDE.md lies above it
 roles file: /private/tmp/claude-501/graphtraj-588-rehearsal3/.graphtraj/roles.yml
 roles OK (opus_coding_team.engineer: connection claude/anthropic/opus-5_5, reports engineer.md validation.md)
 task 1 submit-report-name-probe: status ready (ready before the dispatch)
@@ -62,5 +62,5 @@ submit_report calls in the Engineer's Claude transcript (read only): 3
   PASS nothing written elsewhere (no engineer-budget* file, no file holding a probe text outside Round 1, Worktree clean)
 realhost: PASS (copy: /tmp/claude-501/t588/out/realhost-check.txt)
 writes: /tmp/claude-501/t588/out/realhost-check.txt only (ROOT is left as it is for inspection). dialog: none.
-next (paste): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh suite
+next (paste): zsh <Harness>/.graphtraj/core/worktrees/588-submit-report-name-forms-and-error/scripts/verify-588/steps.zsh suite
 STEP-END check rc=0

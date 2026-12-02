@@ -26,7 +26,7 @@ lines of step 'Build desktop and check Windows native settings': 7
 pytest summary line(s) in that step:
   windows-adoption	Build desktop and check Windows native settings	2026-11-26T01:10:26.6337076Z 1 error in 0.43s
 no line contains 'libproc' or 'leftover test processes'
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O 45600000999    (re-reads this run; read only)
+next: zsh <Harness>/.graphtraj/core/worktrees/622-process-reclaim-windows-noise/scripts/verify-622/steps.zsh O 45600000999    (re-reads this run; read only)
 VERDICT 622 P: PASS (run 45600000999 at ca4a151778a50f8fdd1280ec40eb7d0745c6399f: pytest finished, no libproc noise)
 [exit 0]
 remote agent/622-process-reclaim-windows-noise: ca4a151778a50f8fdd1280ec40eb7d0745c6399f

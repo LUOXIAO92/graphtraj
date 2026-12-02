@@ -1,7 +1,7 @@
 click==8.1.8
 colorama==0.4.6
 graftling @ file:///private/tmp/claude-501/618/graphtraj/graftling
--e git+file:///Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref@e96adbb20c0f9cf9e90cd293274b15d027face8f#egg=graphtraj
+-e git+file://<Harness>/.graphtraj/core/worktrees/618-desktop-workflows-graftling-ref@e96adbb20c0f9cf9e90cd293274b15d027face8f#egg=graphtraj
 iniconfig==2.1.0
 packaging==25.0
 pluggy==1.6.0

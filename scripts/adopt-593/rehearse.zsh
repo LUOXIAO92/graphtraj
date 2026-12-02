@@ -27,8 +27,8 @@ FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$FH/tmp/593
 OB=$FH/tmp/579   # 579's backup base: listed only, never modified
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-REALH=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+CONDA=$HOME/miniconda3/bin/python3.13
+REALH=$HOME/workspace/you-are-a-product-architect-delivery
 REALS=$REALH/.venv-runtime/lib/python3.13/site-packages
 REALG=$REALH/graftling
 REALSTATE=$REALH/.graphtraj/core/state
@@ -88,7 +88,7 @@ case "$1" in
   --version) print "2.1.325 (stub Claude Code)" ;;
   plugin) print "✔ Validation passed (stub)" ;;
   -p) in=$(cat); print -r -- "$in" > .stub-last-prompt; tag=$(print -r -- "$in" | sed -n 's/.*Line 1: \([A-Z-]*\) followed.*/\1/p')
-      /Users/luoxiao/miniconda3/bin/python3.13 -I -c '
+      $HOME/miniconda3/bin/python3.13 -I -c '
 import json, os
 try: servers = sorted((json.load(open(".mcp.json")).get("mcpServers") or {}))
 except Exception: servers = []
@@ -115,7 +115,7 @@ if [[ $1 == plugin && $2 == --profile && $4 == add ]]; then
   P=$3 U=$5 D=$DSH_HOME/profiles/$3
   mkdir -p $D/node_modules/pkg || exit 1
   git --git-dir=$U archive HEAD | tar -x -C $D/node_modules/pkg || exit 1
-  name=$(/Users/luoxiao/miniconda3/bin/python3.13 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["name"] if "dsh" in d and "bundle" in d["dsh"] else "")' $D/node_modules/pkg/package.json 2>/dev/null)
+  name=$($HOME/miniconda3/bin/python3.13 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["name"] if "dsh" in d and "bundle" in d["dsh"] else "")' $D/node_modules/pkg/package.json 2>/dev/null)
   if [[ -n $name ]]; then mv $D/node_modules/pkg $D/node_modules/$name; bundles="\"@deepseek-ai/dsh-base\", \"$name\""
     print "dependencies:\n+ $name (stub)"
   else rm -rf $D/node_modules/pkg; bundles='"@deepseek-ai/dsh-base"'; print "WARN declares no dsh.bundle — installed as a plain dependency (stub)"; name=placeholder; fi
@@ -512,7 +512,7 @@ head1 "C5 interpreter check (correction 1): sys.prefix = the uv tool environment
 UC=$F/uvc-conda; $CONDA -m venv $UC/tools/graftling && $UC/tools/graftling/bin/python -m pip install -q --disable-pip-version-check --no-cache-dir --no-index --no-deps $W/wheels-${NEW[1,8]}/graftling-0.9.0-*.whl
 for d in yaml _yaml pyyaml-6.0.3.dist-info websockets websockets-16.1.1.dist-info; do cp -Rp $REALS/$d $UC/tools/graftling/lib/python3.13/site-packages/ 2>/dev/null; done   # graftling's own two dependencies, as uv installs them
 ADOPT593_UVT=$UC steps _c5interp > $F/c5i-conda.out 2>&1; CI1=$?; cat $F/c5i-conda.out
-check "C5 class conda (real venv on Miniconda's Python): CHECK PASS, REPORT (conda), the NOTE printed, exit 0 (not a FAIL)" sh -c "[ $CI1 -eq 0 ] && grep -q 'CHECK 593 C5 one install from GitHub v0.9.0 in the uv tool environment $UC/tools/graftling (sys.prefix), graftling 0.9.0: PASS' $F/c5i-conda.out && grep -q '^REPORT 593 C5 base interpreter: /Users/luoxiao/miniconda3/.* (conda)$' $F/c5i-conda.out && grep -q '^NOTE 593 C5: the uv tool environment is based on conda.s Python' $F/c5i-conda.out && ! grep -q ': FAIL' $F/c5i-conda.out"
+check "C5 class conda (real venv on Miniconda's Python): CHECK PASS, REPORT (conda), the NOTE printed, exit 0 (not a FAIL)" sh -c "[ $CI1 -eq 0 ] && grep -q 'CHECK 593 C5 one install from GitHub v0.9.0 in the uv tool environment $UC/tools/graftling (sys.prefix), graftling 0.9.0: PASS' $F/c5i-conda.out && grep -q '^REPORT 593 C5 base interpreter: $HOME/miniconda3/.* (conda)$' $F/c5i-conda.out && grep -q '^NOTE 593 C5: the uv tool environment is based on conda.s Python' $F/c5i-conda.out && ! grep -q ': FAIL' $F/c5i-conda.out"
 # uv-managed class, REHEARSAL FIXTURE interpreter: a stand-in bin/python that answers like a uv tool environment whose
 # base is a uv-managed CPython under <uvt>/python (the real one needs uv's network download).
 UM=$F/uvc-uv; mkdir -p $UM/tools/graftling/bin $UM/python/cpython-3.13-macos-aarch64/bin
@@ -545,7 +545,7 @@ check "X: claude -p ran in <uvt>/project with --allowedTools mcp__graftling__sub
 check "X: production config, .venv-runtime and /private/tmp/vproject-593's stand-in untouched; next is done" sh -c "shasum -a 256 -c --quiet $F/X-untouched.sha256 && grep -q \"next.*: zsh $SD/steps.zsh done\" $F/X.out"
 head1 "C5r inner shell (correction 4): the step's own env -i ... /bin/zsh -f -c with a conda activation; the prompt file arrives unchanged"
 # The REAL conda hook cannot run in the Engineer sandbox: `conda shell.zsh hook` raises PermissionError: [Errno 1]
-# Operation not permitted: '/Users/luoxiao/miniconda3/.condarc' (conda/common/configuration.py:1429 _expand_search_path
+# Operation not permitted: '$HOME/miniconda3/.condarc' (conda/common/configuration.py:1429 _expand_search_path
 # -> os.stat; the sandbox reads only miniconda3/bin and lib). STAND-IN conda: its `shell.zsh hook` defines `conda` whose
 # `activate <env>` does what conda's activation does to the shell that matters here: PS1="(<env>) $PS1" (PS1 and PROMPT
 # are the same zsh parameter), CONDA_PREFIX, CONDA_DEFAULT_ENV, CONDA_PROMPT_MODIFIER and PATH.

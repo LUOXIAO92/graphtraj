@@ -14,7 +14,7 @@
 set -u
 setopt no_bg_nice   # background suites must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}; THIS=${0:A}
-H=${VERIFY540_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY540_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 WT=${VERIFY540_WT:-$H/.graphtraj/core/worktrees/540-codex-task-free-child-claims-main}
 GLDEV=${VERIFY540_GLDEV:-$H/.graphtraj/core/worktrees/graftling-dev}   # graftling commits are read from here
 GTBASE=f754d3a955fe7740fa11b54f194d19fb70d2d438       # GraphTraj dev the Worktree branched from
@@ -28,7 +28,7 @@ W=$ST/540                                             # raw step output
 RT=${VERIFY540_RT:-$H/.venv-runtime}                  # production: only read (click/yaml/websockets copied out)
 VPROJECT=${VERIFY540_VPROJECT:-/private/tmp/vproject-540}
 CODEX_HOME_USED=${VERIFY540_CODEX_HOME:-${CODEX_HOME:-$HOME/.codex}}   # only read (C reads rollouts)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 CODEX_MODEL=gpt-6-luna
 KNOWN516=$H/.graphtraj/core/state/tasks/516-low-priority-flaky-tests/task.md
 CHILD=$(cat $W/child-name 2>/dev/null || print n540)   # step_V picks a fresh one per run; C reads it
@@ -41,7 +41,7 @@ say()  { print -- "\n### $*"; }
 logged() { local file=$1; shift; "$@" 2>&1 | tee -a $file; return ${pipestatus[1]}; }
 codex_bin() { [[ -n ${VERIFY540_CODEX:-} ]] && { print -r -- $VERIFY540_CODEX; return; }; command -v codex; }
 cv() { local C=$(codex_bin); print -r -- "codex: $C -> ${C:A} | version: $($C --version 2>&1 | head -1)"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 bounded() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
 site_of() { local s=($1/lib/python*/site-packages(N)); print -r -- ${s[1]}; }
 copy_deps() {  # production's click, yaml, websockets into venv $1 (read only; no PyPI on this host)

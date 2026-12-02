@@ -4,7 +4,7 @@
 # bash call, then runs a second, still-running bash call (`sleep 1200`); its owner Worker and Runtime group are
 # SIGKILLed; the orphan must still be alive then (CHECK 0, else NOT OBSERVED); one reconciling read must stop it
 # through the recorded descendants (tool_descendants), and nothing else.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/461-pi-child-tool-process-reclaim/scripts/verify-461/steps.zsh <00|00u|01|02|03>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/461-pi-child-tool-process-reclaim/scripts/verify-461/steps.zsh <00|00u|01|02|03>
 # Timeline (t0 = 01's dispatch): the orphan starts about t0+2 min and lives 24 min (to >= t0+26); the second call
 # starts about t0+3 min and runs 20 min (to >= t0+23); 01's Main ends by about t0+10; 02 waits <= 9 min for it and
 # kills at once (<= t0+9, or <= t0+18 when 02 is rerun once after 'still running'). Both are alive at the kill.
@@ -25,7 +25,7 @@
 set -u
 # A step's exit status is its own, not tee's (00's STOP lines then also end in a nonzero status).
 setopt pipefail
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/461-pi-child-tool-process-reclaim
 SD=${0:A:h}
 THIS=${0:A}
@@ -34,7 +34,7 @@ COMMIT=${VERIFY461_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY461_BASE:-$H/tmp/461}
 OUT=${VERIFY461_OUT:-$H/.graphtraj/core/state/tasks/461-pi-child-tool-process-reclaim/realhost/r2}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 AGENT_DIR=${VERIFY461_AGENT_DIR:-$HOME/.pi/agent}
 SRC=$BASE/src
@@ -54,7 +54,7 @@ KEEP=(DEEPSEEK_API_KEY ${=VERIFY461_KEEP_ENV:-})
 kept() { local n; for n in $KEEP; do [[ -n ${(P)n:-} ]] && print -r -- "$n=${(P)n}"; done }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
 # clean0: no key variable at all (setup, probe, suite); clean: plus the kept key variables (claude -p, the Pi line).
-clean0() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean0() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 clean() { clean0 ${(f)"$(kept)"} "$@"; }
 # click 8.5.0, yaml and websockets from production, copied (never changed there) into a venv's site-packages.
 copy_deps() {

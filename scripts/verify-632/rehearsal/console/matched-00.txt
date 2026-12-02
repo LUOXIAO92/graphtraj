@@ -82,6 +82,6 @@ PASS: .github/run_test_files.py imports only the standard library (no yaml/psuti
 PASS: /tmp/claude-501/rh632/windows-expected-rehearsal.txt parses: 2 expected Windows failures and 0 expected hangs (W4 2), 19 allowed environment skips
 PASS: /tmp/claude-501/rh632/matched/graftling has no local agent/632-graftling-windows-ci (P creates it from the bundle)
 PASS: graftling /tmp/claude-501/rh632/matched/gremote.git has agent/632-graftling-windows-ci at 0034097e031168c9b5076f6eea743997626c0572, an ancestor of the bundle head (fast-forward)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh P    (publishes graftling defad1db083e911900cbea1cb0ef165e6a66d322 to LUOXIAO92/graftling agent/632-graftling-windows-ci, then waits for the Windows tests run)
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh P    (publishes graftling defad1db083e911900cbea1cb0ef165e6a66d322 to LUOXIAO92/graftling agent/632-graftling-windows-ci, then waits for the Windows tests run)
 VERDICT 632 00: PASS (P ready: yes; remote branch ancestor; candidate graftling defad1db083e911900cbea1cb0ef165e6a66d322)
 [exit 0]

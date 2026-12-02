@@ -19,7 +19,7 @@ HERE=${0:A:h:h}
 OUT=$HERE/rehearsal/${1:-c1}
 mkdir -p $OUT
 rm -f $OUT/drv-*.txt(N)
-HARNESS=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+HARNESS=$HOME/workspace/you-are-a-product-architect-delivery
 PY=$HARNESS/.venv-runtime/bin/python   # has PyYAML and websockets (graftling's runtime needs); graftling from PYTHONPATH
 CANDIDATE=2ee706eb749355afc3f73f03a1b0de4cd48da1f2
 STATE=$HARNESS/.graphtraj/core/state/tasks

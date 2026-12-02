@@ -75,7 +75,7 @@ say() { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} \
   ${V551_PI_PATH:+V551_PI_PATH=$V551_PI_PATH} ${V551_PI_PYTHON:+V551_PI_PYTHON=$V551_PI_PYTHON} "$@"; }
 load_key() {  # verify-513 load_key: the value is never printed or written

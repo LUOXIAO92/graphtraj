@@ -8,7 +8,7 @@ graphtraj-0.1.0.dist-info
 pip-25.3.dist-info
 pyyaml-6.0.3.dist-info
 websockets-16.1.1.dist-info
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 Proposed dev base: d4bc0a2b7c38cd867400b4ae28ef3615ec017e19
 Create dev from d4bc0a2b7c38cd867400b4ae28ef3615ec017e19? [y/N]: Created Integration Worktree on dev.
@@ -19,9 +19,9 @@ archives=2 by-version={'5': 2} total-bytes=304
 
 ======== step B (rehearsed: real build of the target commit)
 [B] 从 git archive d11f3226422cb7a4de5e59d347f8d211d59350be 构建两个 wheel（不用 Worktree、不联网、不改 Conda 和生产）。无对话框。
-生产 venv 没有 setuptools/wheel，用 /Users/luoxiao/miniconda3/bin/python3.13 构建（不修改 Conda）
+生产 venv 没有 setuptools/wheel，用 <HOME>/miniconda3/bin/python3.13 构建（不修改 Conda）
 
-### build with /Users/luoxiao/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation)
+### build with <HOME>/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation)
 Processing /tmp/claude-501/adopt393-rehearsal/project/.graphtraj/core/state/tasks/393-graphtraj-adoption-after-agents-release/adoption/src
   Preparing metadata (pyproject.toml): started
   Preparing metadata (pyproject.toml): finished with status 'done'
@@ -53,7 +53,7 @@ leaked: 0  agent_swarm entries: 0
 -----
 证明: graphtraj-0.1.0、graftling-0.5.0 各一个 wheel 及 sha256；leaked: 0  agent_swarm entries: 0。
 
-==> 下一步（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh V
+==> 下一步（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh V
 REHEARSAL PASS: B exit 0
 REHEARSAL PASS: wheels are graphtraj-0.1.0 and graftling-0.5.0
 
@@ -63,7 +63,7 @@ graftling-0.5.0-py3-none-any.whl: OK
 graphtraj-0.1.0-py3-none-any.whl: OK
 
 ### scratch venv: new wheels plus production's click, yaml, websockets
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 scratch venv pip check rc=0
 graftling 0.5.0 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/vvenv/lib/python3.13/site-packages/graphtraj/runtimes/claude/host.py
@@ -132,7 +132,7 @@ task graph of the clone: tasks = 1
 -----
 证明: 候选 ✘ 不多于 baseline；候选读 GRAFTLING_CLAUDE_HOST_*（GRAPHTRAJ_ 为 0）；.mcp.json 与 config.json 为 SAME 或只列出可解释的变化，agents.env kept 含 LANGUAGE；settings.local.json 的 CHANGES 只有 GRAFTLING_CLAUDE_HOST_* 两项新增与 GRAPHTRAJ_CLAUDE_HOST_* 两项移除；read_session failures=0。
 
-==> 下一步（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh Vc
+==> 下一步（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh Vc
 REHEARSAL PASS: V exit 0
 REHEARSAL PASS: V.ok written
 REHEARSAL PASS: production plugin not written by V (still reads GRAPHTRAJ_CLAUDE_HOST_*)
@@ -187,7 +187,7 @@ bc5714b6a10542e8b55d55dd80bb8a3ce799f2090981f4b6e38f29164f194189  /tmp/claude-50
 
 ### archive clones (cp -cRp) and per-file version and sha256
 archives=2 by-version={'5': 2} total-bytes=304
-drwx------  13 luoxiao  wheel  416 11月  5 19:40 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup
+drwx------  13 <user>  wheel  416 11月  5 19:40 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup
 backup end 2026-11-05 19:40:37
 
 ### wheels (expect 2 x OK)
@@ -201,7 +201,7 @@ graphtraj-0.1.0-py3-none-any.whl: OK
 /tmp/claude-501/adopt393-rehearsal/project/.graphtraj/claude-host/config.json: OK
 
 ### remove agent-swarm (the renamed package), then install both wheels
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 Found existing installation: agent-swarm 0.2.4
 Uninstalling agent-swarm-0.2.4:
   Successfully uninstalled agent-swarm-0.2.4
@@ -231,7 +231,7 @@ ok agents
 ok agents-mcp
 
 ### pip check and imports
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 graftling 0.5.0
 /tmp/claude-501/adopt393-rehearsal/project/.venv-runtime/lib/python3.13/site-packages/graphtraj/runtimes/claude/host.py
@@ -281,7 +281,7 @@ bytes unchanged: .graphtraj/claude-host/config.json
 预期对话框: 至多一个插件/hooks 信任框（host_context.mjs 的字节变了），选信任。其它任何框选拒绝并告诉 Main。
 升级前未确认的通知可能再送达一次（394 Handed on）：只在这一次 resume 时可接受，记下来。
 
-==> 下一步（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh M
+==> 下一步（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh M
 REHEARSAL PASS: I exit 0
 PASS 244 FAIL 0
 REHEARSAL PASS: PASS n FAIL 0
@@ -357,7 +357,7 @@ Name: graphtraj
 Version: 0.1.0
 Name: agent-swarm
 Version: 0.2.4
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 
 回退的代价: 安装后新建或改写的 Session 档案仍是 version 5，0.2.4 照常读；只有 0.2.4 读不了的才移到 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup/after-install-20261105T194039/archives。
@@ -445,7 +445,7 @@ bc5714b6a10542e8b55d55dd80bb8a3ce799f2090981f4b6e38f29164f194189  /tmp/claude-50
 
 ### archive clones (cp -cRp) and per-file version and sha256
 archives=3 by-version={'5': 3} total-bytes=473
-drwx------  13 luoxiao  wheel  416 11月  5 19:40 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup
+drwx------  13 <user>  wheel  416 11月  5 19:40 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup
 backup end 2026-11-05 19:40:45
 REHEARSAL PASS: backup alone exit 0
 ADDED lib/python3.13/site-packages/graftling/codex/diagnostics.py
@@ -499,7 +499,7 @@ Name: graphtraj
 Version: 0.1.0
 Name: agent-swarm
 Version: 0.2.4
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 
 回退的代价: 安装后新建或改写的 Session 档案仍是 version 5，0.2.4 照常读；只有 0.2.4 读不了的才移到 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup/after-install-20261105T194046/archives。
@@ -609,7 +609,7 @@ Name: graphtraj
 Version: 0.1.0
 Name: agent-swarm
 Version: 0.2.4
-WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
 No broken requirements found.
 
 回退的代价: 安装后新建或改写的 Session 档案仍是 version 5，0.2.4 照常读；只有 0.2.4 读不了的才移到 /tmp/claude-501/adopt393-rehearsal/home/graphtraj-adoption-393/backup/after-install-20261105T194048/archives。
@@ -793,7 +793,7 @@ running lines: 0
 任一不符，停下告诉 Main。权威的成员检查：在 Main 里粘贴（无对话框），确认没有 running，否则不要做 I：
   Using only the agents tool: status with no agent. Print, for every agent and Task session, its alias, activity and state, and say whether any is running.
 
-==> 下一步（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh B
+==> 下一步（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh B
 REHEARSAL PASS: 0 runs (rc=0)
 --- Vc 1: stopped right after git init; not a terminal: setup is reached, the start is refused
 拒绝启动：本步要显示信任框，stdin 和 stdout 都必须是终端。请在普通 Terminal 里直接运行，不要加管道或重定向。
@@ -831,7 +831,7 @@ PASS mcp__agents__agents: answers=1 ok=1
 -----
 证明: PASS mcp__agents__tasks 与 PASS mcp__agents__agents。
 
-==> 下一步（直接粘贴）: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh I
+==> 下一步（直接粘贴）: zsh <Harness>/.graphtraj/core/worktrees/393-graphtraj-adoption-after-agents-release/scripts/adopt-393/steps.zsh I
 REHEARSAL PASS: answering yes continues (rc=0)
 REHEARSAL PASS: Vc.txt records the yes
 REHEARSAL PASS: Vc.ok, trust marker and configuration written

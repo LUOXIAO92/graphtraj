@@ -1,7 +1,7 @@
 
-### source: a local clone of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling; its default branch main = /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling's main; tag v0.9.1
+### source: a local clone of <Harness>/graftling; its default branch main = <Harness>/graftling's main; tag v0.9.1
 source git+file:///private/tmp/claude-501/uvup-605/repo: HEAD -> refs/heads/main = e8c2e80241dff1151f2122e8957fca5598ec987b; v0.9.1 = e8c2e80241dff1151f2122e8957fca5598ec987b
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 
 ### 1. install without a ref (the README's default form) and pinned @v0.9.1
 $ UV_TOOL_DIR=/private/tmp/claude-501/uvup-605/default/tools UV_TOOL_BIN_DIR=/private/tmp/claude-501/uvup-605/default/bin UV_CACHE_DIR=/private/tmp/claude-501/uvup-605/cache UV_PYTHON_INSTALL_DIR=/private/tmp/claude-501/uvup-605/python uv tool install --managed-python git+file:///private/tmp/claude-501/uvup-605/repo

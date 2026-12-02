@@ -2,7 +2,7 @@
 # Task 381 real-host check: the independent Claude Code host (Main) runs a Codex child.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/381-claude-codex-hosts-cross-runtime/scripts/realhost-381/claude-host-codex-child.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/381-claude-codex-hosts-cross-runtime/scripts/realhost-381/claude-host-codex-child.sh
 #
 # Steps (each states which native dialog appears and what to choose):
 #   0 preflight: versions, Claude flags, login status, one-line model answers from claude and codex
@@ -20,12 +20,12 @@
 # No credential is read, copied or printed.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/381-claude-codex-hosts-cross-runtime
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/381-claude-codex-hosts-cross-runtime
 # The code under test; later commits may change only this script's directory.
 # Whoever integrates further code commits sets COMMIT to the new code commit.
 COMMIT=c76734cc540230e4586b679acc49333b69b0ca59
-P=/Users/luoxiao/agents-381-realhost/claude-host
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+P=$HOME/agents-381-realhost/claude-host
+PY=$HOME/miniconda3/bin/python3.13
 CHILD_EFFORT=low
 WORK=$P/project
 ROOT=$WORK/.agents-control
@@ -50,7 +50,7 @@ $PY -m venv --system-site-packages $VENV
 $VENV/bin/pip install -q --no-index --no-deps --no-build-isolation -e $WT/src/agent_swarm
 if ! $VENV/bin/python -c 'import websockets' 2>/dev/null; then
   # One fixed source: the Harness's persistent runtime venv (websockets 16.1.1 when written).
-  SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+  SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
   DIST=($SRC/websockets-*.dist-info(N/))
   [[ -d $SRC/websockets && ${#DIST} -eq 1 ]] \
     || fail "websockets is missing; install it into the venv yourself: $VENV/bin/pip install websockets==16.1.1"

@@ -20,7 +20,7 @@ OTHER workflows triggered for this SHA:
 full log: <scratch>/failure/out/run-46100000000.log (119 bytes, 1 lines)
 --- tail of: gh run view 46100000000 --repo LUOXIAO92/graphtraj --log-failed
 installed-desktop	Exercise the installed desktop under Xvfb	2026-11-25T00:00:00Z ERROR: stand-in failed log for run 46100000000
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
 next: gh run view 46100000000 --repo LUOXIAO92/graphtraj --log > <scratch>/failure/out/run-46100000000.log
 next: gh run rerun 46100000000 --repo LUOXIAO92/graphtraj --failed    (only if the failure is transient; not run by this step)
 VERDICT 620 P: FAIL (run 46100000000 completed/failure, https://github.com/LUOXIAO92/graphtraj/actions/runs/46100000000)

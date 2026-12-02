@@ -1,9 +1,9 @@
 \n######## rehearsal: 00
 [00] Main. Read only, apart from creating /private/tmp/claude-501/r600/project/tmp/600 (main.session, cc.version, a scratch clone g00.git to read the bundle). Login: yes, one claude -p probe with the USER's Claude login, pre-approved (Worldline user-decision 20261124T115605.289456+0900); no Codex, Pi or DSH. Network: github.com (git ls-remote). Dialog: none.
 CHECK 600 00 runs under zsh: PASS (zsh 5.9)
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 CHECK 600 00 this uv's 'uv tool install --help' lists --managed-python: PASS (--managed-python       Require use of uv-managed Python versions [env: UV_MANAGED_PYTHON=])
-uv user config: /Users/luoxiao/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
+uv user config: <HOME>/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
 TMPDIR: /tmp/claude-501
 CHECK 600 00 /private/tmp/claude-501/r600/uvtool-600 absent: PASS
 
@@ -21,7 +21,7 @@ CHECK 600 00 GitHub main = 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9: PASS
 CHECK 600 00 GitHub v0.9.1 absent: PASS
 CHECK 600 00 GitHub dev (7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9) is an ancestor of 2b4a33aef93dc45b953bd412e4d5dd61347c38ea, so rp fast-forwards it: PASS
 
-### bundle /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle
+### bundle <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle
 sha256: b5c6d530ef5f3f5324438a4f3ba6d47d0ef8bee271e4b7f53f34f2f2fe66ee12
 CHECK 600 00 bundle sha256 = b5c6d530ef5f3f5324438a4f3ba6d47d0ef8bee271e4b7f53f34f2f2fe66ee12: PASS
 CHECK 600 00 bundle verifies against /private/tmp/claude-501/r600/g (its prerequisite 2b4a33aef93dc45b953bd412e4d5dd61347c38ea is there): PASS
@@ -46,7 +46,7 @@ production graphtraj graftling: 0.1.0 0.9.0
 graphtraj direct_url: {"archive_info": {"hash": "sha256=8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa", "hashes": {"sha256": "8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa"}}, "url": "file:///private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graphtraj-0.1.0-py3-none-any.whl"}
 graftling direct_url: {"archive_info": {"hash": "sha256=62bb119d9732bac5c1aeada9233d2830caaeec6bc13ae52f79d481e8f8137e6f", "hashes": {"sha256": "62bb119d9732bac5c1aeada9233d2830caaeec6bc13ae52f79d481e8f8137e6f"}}, "url": "file:///private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graftling-0.9.0-py3-none-any.whl"}
 CHECK 600 00 production is graphtraj 0.1.0 + graftling 0.9.0, both from 593's wheels-6fe8c8d9: PASS
-CHECK 600 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 600 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp 
 CHECK 600 00 production bin has subagents, subagents-mcp (and no agents): PASS
 593 wheels: graftling-0.9.0-py3-none-any.whl
@@ -83,9 +83,9 @@ members_idle [00]: no member execution is active: PASS
 
 ----- summary for Main (00) -----
 CHECK 600 00 runs under zsh: PASS (zsh 5.9)
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin)
 CHECK 600 00 this uv's 'uv tool install --help' lists --managed-python: PASS (--managed-python       Require use of uv-managed Python versions [env: UV_MANAGED_PYTHON=])
-uv user config: /Users/luoxiao/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
+uv user config: <HOME>/.config/uv/uv.toml absent; /etc/uv/uv.toml absent; 
 TMPDIR: /tmp/claude-501
 CHECK 600 00 /private/tmp/claude-501/r600/uvtool-600 absent: PASS
 dev: 2b4a33aef93dc45b953bd412e4d5dd61347c38ea in /private/tmp/claude-501/r600/gdev | main: 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9 in /private/tmp/claude-501/r600/g
@@ -113,7 +113,7 @@ TMPDIR=/tmp/claude-501 (outside the Harness)
 CHECK 600 00 TMPDIR outside the Harness: PASS
 production graphtraj graftling: 0.1.0 0.9.0
 CHECK 600 00 production is graphtraj 0.1.0 + graftling 0.9.0, both from 593's wheels-6fe8c8d9: PASS
-CHECK 600 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 600 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp 
 CHECK 600 00 production bin has subagents, subagents-mcp (and no agents): PASS
 CHECK 600 00 593's graphtraj and graftling 0.9.0 wheels are in /private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9 (suite-base's base side, V's graphtraj): PASS
@@ -130,14 +130,14 @@ members_idle [00]: no member execution is active: PASS
 -----
 Success: every 'CHECK 600 00 ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rel
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rel
 ######## exit=0 (00)
 \n######## rehearsal: rel
 [rel] Main. graftling repository /private/tmp/claude-501/r600/g: fetch agent/600-graftling-0.9.1 from the bundle, fast-forward dev (/private/tmp/claude-501/r600/gdev) and main (/private/tmp/claude-501/r600/g) to e8c2e80241dff1151f2122e8957fca5598ec987b, annotated tag v0.9.1 (LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>). No network, no login. Dialog: none.
 before: dev 2b4a33aef93dc45b953bd412e4d5dd61347c38ea (in /private/tmp/claude-501/r600/gdev) | main 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9 (in /private/tmp/claude-501/r600/g) | v0.9.1 absent
 
 ### bundle (sha256 b5c6d530ef5f3f53...): verify, fetch agent/600-graftling-0.9.1, check it is e8c2e80241dff1151f2122e8957fca5598ec987b on 2b4a33aef93dc45b953bd412e4d5dd61347c38ea
-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle is okay
+<Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/graftling-0.9.1.bundle is okay
 agent/600-graftling-0.9.1 = e8c2e80241dff1151f2122e8957fca5598ec987b (parent 2b4a33aef93dc45b953bd412e4d5dd61347c38ea) | author / committer: LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com> / LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>
 
 ### dev: fast-forward 2b4a33aef93dc45b953bd412e4d5dd61347c38ea -> e8c2e80241dff1151f2122e8957fca5598ec987b in /private/tmp/claude-501/r600/gdev
@@ -162,7 +162,7 @@ CHECK 600 rel version at v0.9.1 is 0.9.1: PASS (__version__ = "0.9.1")
 -----
 Success: every 'CHECK 600 rel ...: PASS' (or 'already released').
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh B
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh B
 ######## exit=0 (rel)
 \n######## rehearsal: rel
 [rel] Main. graftling repository /private/tmp/claude-501/r600/g: fetch agent/600-graftling-0.9.1 from the bundle, fast-forward dev (/private/tmp/claude-501/r600/gdev) and main (/private/tmp/claude-501/r600/g) to e8c2e80241dff1151f2122e8957fca5598ec987b, annotated tag v0.9.1 (LUOXIAO92 <89069722+LUOXIAO92@users.noreply.github.com>). No network, no login. Dialog: none.
@@ -186,10 +186,10 @@ CHECK 600 rel version at v0.9.1 is 0.9.1: PASS (__version__ = "0.9.1")
 -----
 Success: every 'CHECK 600 rel ...: PASS' (or 'already released').
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh B
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh B
 ######## exit=0 (rel)
 \n######## rehearsal: B
-[B] Main, before the push. git archive v0.9.1 -> /private/tmp/claude-501/r600/project/tmp/600/gsrc; wheel from the archive root with /Users/luoxiao/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation) -> /private/tmp/claude-501/r600/project/tmp/600/wheel. No network, no login. Dialog: none.
+[B] Main, before the push. git archive v0.9.1 -> /private/tmp/claude-501/r600/project/tmp/600/gsrc; wheel from the archive root with <HOME>/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation) -> /private/tmp/claude-501/r600/project/tmp/600/wheel. No network, no login. Dialog: none.
 git archive v0.9.1 (e8c2e80241dff1151f2122e8957fca5598ec987b) -> /private/tmp/claude-501/r600/project/tmp/600/gsrc
 
 ### version strings in the archive
@@ -229,7 +229,7 @@ CHECK 600 B 597's and 599's markers are in the wheel: PASS
 leaked build/ or __pycache__/ entries: 0
 CHECK 600 B no build/ or __pycache__ in the wheel: PASS
 
-### GraphTraj's graftling requirement (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/pyproject.toml; information: no change needed)
+### GraphTraj's graftling requirement (<Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/pyproject.toml; information: no change needed)
 REPORT 600 B GraphTraj Requires-Dist graftling<0.10,>=0.9.0 includes 0.9.1: yes, no change needed
 CHECK 600 B GraphTraj's graftling range includes 0.9.1: PASS
 wheel sha256: 85962851792c8dec6fd41b134bf18fae5a8a49083a43e0bb871c7e4e767cc701  /private/tmp/claude-501/r600/project/tmp/600/wheel/graftling-0.9.1-py3-none-any.whl
@@ -255,7 +255,7 @@ CHECK 600 B /private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/600
 -----
 Success: every 'CHECK 600 B ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh G    (it starts the full suite in the background and returns; then: ADOPT600_PUSH_CONFIRMED=yes zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh G    (it starts the full suite in the background and returns; then: ADOPT600_PUSH_CONFIRMED=yes zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp)
 ######## exit=0 (B)
 \n######## rehearsal: I before V/GR (STOP, nothing changed)
 [I] USER (Main tells the USER first; the USER /exits Main, then runs this in a normal Terminal). Waits for members, backs up, installs ONLY the graftling v0.9.1 wheel into /private/tmp/claude-501/r600/project/.venv-runtime (graphtraj unchanged), checks the real entries. No login. Dialog: none (one Enter to confirm). ~3 min plus waiting.
@@ -274,16 +274,16 @@ REHEARSAL: extra pytest args after -- -rA: -k test_wheels_have_separate_owners o
 G started in the background at 12:22:18: record /private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/G-20261124T122215 (suite.txt ends with exit=N)
 Success: 'G started' (or 'queued'); run.txt names the candidate, the v0.9.1 wheel and a pytest temp root outside the Harness.
 
-==> next (paste as is): ADOPT600_PUSH_CONFIRMED=yes zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp    (G keeps running; GR after it ends)
+==> next (paste as is): ADOPT600_PUSH_CONFIRMED=yes zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp    (G keeps running; GR after it ends)
 ######## exit=0 (G (-k: real tests incl. repository fixtures))
 \n######## rehearsal: rp unconfirmed
 [rp] Main. Outward-facing: push graftling dev, main and refs/tags/v0.9.1 to origin (/private/tmp/claude-501/r600/origin.git), fast-forward only, atomic, no force. The user's release decision is the push decision (Worldline user-decision 20261124T114043.053104+0900). Network: github.com with the user's usual git credentials (osxkeychain); no other login. Dialog: none.
 origin: /private/tmp/claude-501/r600/origin.git
 remote before: 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9	refs/heads/dev | 7b5f4e6b48ec2c502947942f5ebbb3029ecc2fc9	refs/heads/main
 will push: dev e8c2e80241dff1151f2122e8957fca5598ec987b, main e8c2e80241dff1151f2122e8957fca5598ec987b, refs/tags/v0.9.1 (6120b31f745bd9e2fd5d10333f3f7bfd483167da) (fast-forward only, --atomic, no force)
-STOP: the push is outward-facing. It is the user's decision 20261124T114043.053104+0900; run: ADOPT600_PUSH_CONFIRMED=yes zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp
+STOP: the push is outward-facing. It is the user's decision 20261124T114043.053104+0900; run: ADOPT600_PUSH_CONFIRMED=yes zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh rp
 
-rp STOP (see above). Hand /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/rp.txt to the Team.
+rp STOP (see above). Hand <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/rp.txt to the Team.
 ######## exit=1 (rp unconfirmed)
 \n######## rehearsal: rp confirmed
 [rp] Main. Outward-facing: push graftling dev, main and refs/tags/v0.9.1 to origin (/private/tmp/claude-501/r600/origin.git), fast-forward only, atomic, no force. The user's release decision is the push decision (Worldline user-decision 20261124T114043.053104+0900). Network: github.com with the user's usual git credentials (osxkeychain); no other login. Dialog: none.
@@ -306,7 +306,7 @@ CHECK 600 rp remote dev == local dev (e8c2e80241dff1151f2122e8957fca5598ec987b):
 -----
 Success: both 'CHECK 600 rp ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh gh
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh gh
 ######## exit=0 (rp confirmed)
 \n######## rehearsal: gh
 [gh] Main. Read only: git ls-remote /private/tmp/claude-501/r600/origin.git. Network: github.com. No login. Dialog: none.
@@ -323,7 +323,7 @@ CHECK 600 gh GitHub v0.9.1 is the local annotated tag object: PASS (remote 6120b
 -----
 Success: three 'CHECK 600 gh ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh C5
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh C5
 ######## exit=0 (gh)
 \n######## rehearsal: C5 (source git+file:// scratch origin @v0.9.1)
 [C5] Main. README's install command for GitHub v0.9.1 in /private/tmp/claude-501/r600/uvtool-600 only (uv's tool, bin, cache and Python directories under it); the USER's ~/.local, uv tool directory, dotfiles and conda are not touched. Network: github.com, PyPI, uv's Python download. No login. Dialog: none. ~2-3 min.
@@ -332,14 +332,14 @@ Success: three 'CHECK 600 gh ...: PASS'.
 snap: skipped (ADOPT600_NOSNAP, rehearsal only)
 
 ### README line 1: the install, uv directories isolated under /private/tmp/claude-501/r600/uvtool-600
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin) | environment: UV_TOOL_DIR=/private/tmp/claude-501/r600/uvtool-600/tools UV_TOOL_BIN_DIR=/private/tmp/claude-501/r600/uvtool-600/bin UV_CACHE_DIR=/private/tmp/claude-501/r600/uvtool-600/cache UV_PYTHON_INSTALL_DIR=/private/tmp/claude-501/r600/uvtool-600/python
-command: uv tool install --managed-python git+file:///private/tmp/claude-501/r600/origin.git@v0.9.1   (uv = /Users/luoxiao/miniconda3/bin/uv)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin) | environment: UV_TOOL_DIR=/private/tmp/claude-501/r600/uvtool-600/tools UV_TOOL_BIN_DIR=/private/tmp/claude-501/r600/uvtool-600/bin UV_CACHE_DIR=/private/tmp/claude-501/r600/uvtool-600/cache UV_PYTHON_INSTALL_DIR=/private/tmp/claude-501/r600/uvtool-600/python
+command: uv tool install --managed-python git+file:///private/tmp/claude-501/r600/origin.git@v0.9.1   (uv = <HOME>/miniconda3/bin/uv)
  + graftling==0.9.1 (from git+file:///private/tmp/claude-501/r600/origin.git@e8c2e80241dff1151f2122e8957fca5598ec987b)
  + pyyaml==6.0.4
  + websockets==16.1.1
 Installed 2 executables: subagents, subagents-mcp
 warning: `/private/tmp/claude-501/r600/uvtool-600/bin` is not on your PATH. To use installed tools, add the directory to your PATH.
-uv tool install rc=0 (full output: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/C5-uv.txt)
+uv tool install rc=0 (full output: <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/C5-uv.txt)
 CHECK 600 C5 uv tool install rc 0: PASS
 
 ### README line 2: AGENTS_PYTHON="$(uv tool dir)/graftling/bin/python" (isolated environment)
@@ -363,9 +363,9 @@ CHECK 600 C5 /private/tmp/claude-501/r600/uvtool-600/bin/subagents-mcp exists: P
 snap compare: skipped (ADOPT600_NOSNAP, rehearsal only)
 
 ----- summary for Main (C5) -----
-uv: /Users/luoxiao/miniconda3/bin/uv -> /Users/luoxiao/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin) | environment: UV_TOOL_DIR=/private/tmp/claude-501/r600/uvtool-600/tools UV_TOOL_BIN_DIR=/private/tmp/claude-501/r600/uvtool-600/bin UV_CACHE_DIR=/private/tmp/claude-501/r600/uvtool-600/cache UV_PYTHON_INSTALL_DIR=/private/tmp/claude-501/r600/uvtool-600/python
-command: uv tool install --managed-python git+file:///private/tmp/claude-501/r600/origin.git@v0.9.1   (uv = /Users/luoxiao/miniconda3/bin/uv)
-uv tool install rc=0 (full output: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/C5-uv.txt)
+uv: <HOME>/miniconda3/bin/uv -> <HOME>/miniconda3/bin/uv | uv 0.12.3 (507230998 2026-08-07 aarch64-apple-darwin) | environment: UV_TOOL_DIR=/private/tmp/claude-501/r600/uvtool-600/tools UV_TOOL_BIN_DIR=/private/tmp/claude-501/r600/uvtool-600/bin UV_CACHE_DIR=/private/tmp/claude-501/r600/uvtool-600/cache UV_PYTHON_INSTALL_DIR=/private/tmp/claude-501/r600/uvtool-600/python
+command: uv tool install --managed-python git+file:///private/tmp/claude-501/r600/origin.git@v0.9.1   (uv = <HOME>/miniconda3/bin/uv)
+uv tool install rc=0 (full output: <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/rehearsal/raw/C5-uv.txt)
 CHECK 600 C5 uv tool install rc 0: PASS
 uv tool dir: /private/tmp/claude-501/r600/uvtool-600/tools
 CHECK 600 C5 uv tool dir is /private/tmp/claude-501/r600/uvtool-600/tools: PASS
@@ -383,5 +383,5 @@ CHECK 600 C5 /private/tmp/claude-501/r600/uvtool-600/bin/subagents-mcp exists: P
 -----
 Success: every 'CHECK 600 C5 ...: PASS' (rc 0; version 0.9.1; base interpreter under /private/tmp/claude-501/r600/uvtool-600/python; commit e8c2e80241dff1151f2122e8957fca5598ec987b; subagents --help rc 0; USER directories and conda unchanged).
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh GR    (after G has ended: the last line of /private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/G-20261124T122215/suite.txt is exit=N)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/600-graftling-0-9-1-release/scripts/adopt-600/steps.zsh GR    (after G has ended: the last line of /private/tmp/claude-501/r600/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/G-20261124T122215/suite.txt is exit=N)
 ######## exit=0 (C5 (source git+file:// scratch origin @v0.9.1))

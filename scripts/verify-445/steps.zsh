@@ -2,7 +2,7 @@
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 445 real-host check: an idle timed Leader's planned end reaches its root parent (Main)
 # without any new execution. Main runs every step; the user does nothing.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/445-budget-notice-idle-timed-leader/scripts/verify-445/steps.zsh <00|01|02>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/445-budget-notice-idle-timed-leader/scripts/verify-445/steps.zsh <00|01|02>
 # 00 preflight: scratch venv from COMMIT, isolated project, one-line model/login answer, probe Task ready.
 # 01 probe: a `claude -p` Main in the isolated project dispatches the Leader (1-minute budget). The
 #    Leader replies one line and ends its turn; Main then only runs `sleep` (no message to the Leader)
@@ -12,14 +12,14 @@
 # Never touches production .venv-runtime (only copies click, yaml and websockets out of it, read only),
 # the user's dotfiles, ~/.claude or ~/.codex. No key value is read or printed.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=$H/.graphtraj/core/worktrees/445-budget-notice-idle-timed-leader
 SD=${0:A:h}
 COMMIT=${VERIFY445_COMMIT:-$(git -C $WT rev-parse HEAD)}
 BASE=${VERIFY445_BASE:-$HOME/graphtraj-verify-445}
 OUT=${VERIFY445_OUT:-$H/.graphtraj/core/state/tasks/445-budget-notice-idle-timed-leader/realhost}
 RT=$H/.venv-runtime
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 SRC=$BASE/src
 VV=$BASE/venv
@@ -31,7 +31,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> 下一步 / next (Main pastes): $*"; }
 claude_bin() { command -v claude || print -r -- $HOME/.local/bin/claude; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 
 step_00() {
   say "[00] Main. preflight. Dialog: none. Output also in $OUT/00.txt"

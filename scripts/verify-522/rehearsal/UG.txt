@@ -33,4 +33,4 @@ Observable for this case: /tmp/claude-501/rehearse522/base/screenshot-UG.png exi
 Source prediction only (NOT observed; graftling dsh/client.mjs:55-57 registers AgentsRow for tool.call.toolview keys
 mcp__graftling__agents and mcp__agents__agents only): UG renders as DSH's generic tool card (raw tool name, JSON arguments/result), since GraphTraj's graphtraj-main row has no browser view.
 The conclusion is only what the screenshot shows.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/522-dsh-browser-agents-display/scripts/verify-522/steps.zsh C (Main's Bash)
+next: zsh <Harness>/.graphtraj/core/worktrees/522-dsh-browser-agents-display/scripts/verify-522/steps.zsh C (Main's Bash)

@@ -71,8 +71,8 @@ PASS: PYTHONUTF8 stays 1
 PASS: /tmp/claude-501/w638/rehearsal/windows-expected-rehearsal.txt parses: 2 expected Windows failures and 0 expected hangs (W4 (636) 2), 19 allowed environment skips
 PASS: graftling /tmp/claude-501/w638/rehearsal/no-temp/gremote.git has agent/638-graftling-windows-paths-encoding at df09100421e56d8c02a8c49a50664e601244eb17, an ancestor of the bundle head (fast-forward)
 PASS: /tmp/claude-501/w638/rehearsal/no-temp/graftling has no local agent/638-graftling-windows-paths-encoding (P creates it from the bundle)
-$ git -C /tmp/claude-501/w638/rehearsal/no-temp/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/graftling-638.bundle refs/heads/agent/638-graftling-windows-paths-encoding:refs/heads/agent/638-graftling-windows-paths-encoding
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/graftling-638.bundle
+$ git -C /tmp/claude-501/w638/rehearsal/no-temp/graftling fetch <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/graftling-638.bundle refs/heads/agent/638-graftling-windows-paths-encoding:refs/heads/agent/638-graftling-windows-paths-encoding
+  From <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/graftling-638.bundle
    * [new branch]      agent/638-graftling-windows-paths-encoding -> agent/638-graftling-windows-paths-encoding
 PASS: /tmp/claude-501/w638/rehearsal/no-temp/graftling local agent/638-graftling-windows-paths-encoding = d5fb80c7cf5d85a19971c434e7f247568ad22bef
 $ git -C /tmp/claude-501/w638/rehearsal/no-temp/graftling push /tmp/claude-501/w638/rehearsal/no-temp/gremote.git refs/heads/agent/638-graftling-windows-paths-encoding:refs/heads/agent/638-graftling-windows-paths-encoding   (d5fb80c7cf5d85a19971c434e7f247568ad22bef)
@@ -134,7 +134,7 @@ observed list written: /tmp/claude-501/w638/rehearsal/no-temp/evidence/run-51000
 --- non-ASCII paths
 TEMP FAIL no temp-directory.txt in the artifact (/tmp/claude-501/w638/rehearsal/no-temp/evidence/run-51000000000-a1/junit)
 evidence: /tmp/claude-501/w638/rehearsal/no-temp/evidence/run-51000000000-a1
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: zsh <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/638-graftling-windows-paths-encoding/scripts/verify-638/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
 VERDICT 638 P: FAIL (run 51000000000 attempt 1 on d5fb80c7cf5d85a19971c434e7f247568ad22bef; mechanics: FAIL no temp-directory.txt in the artifact (/tmp/claude-501/w638/rehearsal/no-temp/evidence/run-51000000000-a1/junit); results: PASS 975 tests: 952 passed, 2 failed as listed, 0 hangs as listed, 0 POSIX-only skips, 21 environment skips; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 1]

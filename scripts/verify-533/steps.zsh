@@ -13,7 +13,7 @@
 set -u
 setopt no_bg_nice   # background suites must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}; THIS=${0:A}
-H=${VERIFY533_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY533_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 WT=${VERIFY533_WT:-$H/.graphtraj/core/worktrees/533-claude-main-agents-message-display}
 GLREPO=${VERIFY533_GLREPO:-$WT/.scratch/graftling}    # untracked clone (its git dir: $WT/.scratch/graftling-git)
 GLC=${VERIFY533_GLC:-f67d147a222d7db214ecad14d24809debad999a4}
@@ -25,7 +25,7 @@ RT=${VERIFY533_RT:-$H/.venv-runtime}                   # production: only read (
 VPROJECT=${VERIFY533_VPROJECT:-/private/tmp/vproject-533}
 PROJECTS=${VERIFY533_PROJECTS:-$HOME/.claude/projects}
 ISO=$SD/../verify-common/claude_isolation.py
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 MINCC=2.1.314
 CHILD=n533
@@ -36,7 +36,7 @@ say()  { print -- "\n### $*"; }
 logged() { local file=$1; shift; "$@" 2>&1 | tee -a $file; return ${pipestatus[1]}; }
 claude_bin() { command -v claude || print -r -- $HOME/.local/bin/claude; }
 cv() { local C=$(claude_bin); print -r -- "claude: $C -> ${C:A} | version: $($C --version 2>&1 | head -1)"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 site_of() { local s=($1/lib/python*/site-packages(N)); print -r -- ${s[1]}; }
 copy_deps() {  # production's click, yaml, websockets into venv $1 (read only; no PyPI on this host)
   local S=$(site_of $RT) D=$(site_of $1)

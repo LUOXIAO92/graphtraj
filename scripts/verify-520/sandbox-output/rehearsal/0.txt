@@ -1,6 +1,6 @@
 == [0] preflight. Dialog: none. Builds wheels and a venv (no network), the isolated project and DSH home, then one one-line dsh answer (at most 120 s).
 zsh 5.9; git version 2.50.1 (Apple Git-155); conda Python 3.13.11; dsh 0.2.2-alpha.2; node v26.5.0
-candidate: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display 81dde17ec099e8bb7d70f25eb2f320f61cc41ffb (branch agent/520-unobserved-redaction-and-dsh-display); graftling: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/graftling-dev a51e1004a0
+candidate: <Harness>/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display 81dde17ec099e8bb7d70f25eb2f320f61cc41ffb (branch agent/520-unobserved-redaction-and-dsh-display); graftling: <Harness>/.graphtraj/core/worktrees/graftling-dev a51e1004a0
 isolated layout: BASE=/tmp/claude-501/rehearse520/base  project=/tmp/claude-501/rehearse520/base/project  standalone work=/tmp/claude-501/rehearse520/base/work-standalone  venv=/tmp/claude-501/rehearse520/base/venv  DSH_HOME=/tmp/claude-501/rehearse520/base/dsh-home (never ~/.dsh)
 venv: graftling 0.6.0 graphtraj 0.1.0 from /tmp/claude-501/rehearse520/base/venv
 == isolated GraphTraj project and probe Task 1 (G)
@@ -36,4 +36,4 @@ web profile dependencies: []
 graftling-dsh tool view keys: ["mcp__graftling__agents","mcp__agents__agents"]
 VERIFY520_NOMODEL: no model call (rehearsal)
 Ready when: the venv versions, 'roles OK' and 'probe Task 1 ready', profile web520 created with graftling-dsh, view keys listed, and one READY-520 line naming the model.
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display/scripts/verify-520/steps.zsh S
+next: zsh <Harness>/.graphtraj/core/worktrees/520-unobserved-redaction-and-dsh-display/scripts/verify-520/steps.zsh S

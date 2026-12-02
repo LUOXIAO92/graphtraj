@@ -12,8 +12,8 @@ F=${TMPDIR:-/tmp}/adopt393-rehearsal
 FH=$F/project
 FRT=$FH/.venv-runtime
 FB=$F/home/graphtraj-adoption-393
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
-REAL_SITE=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+CONDA=$HOME/miniconda3/bin/python3.13
+REAL_SITE=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
 OLD=1a648ca32d651ce379dbfaa89040a35745c182af   # production now: agent-swarm 0.2.4 (417)
 export ADOPT393_H=$FH ADOPT393_BASE=$FB ADOPT393_RT=$FRT ADOPT393_PI_SANDBOX=$F/no-pi-sandbox ADOPT393_PNPM_SHIM=$F/no-shim ADOPT393_STUB=$F/stub
 export PATH=$F/stub:$PATH

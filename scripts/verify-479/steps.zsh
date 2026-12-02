@@ -6,14 +6,14 @@
 #   zsh <this file> <00|01|02>      order: 00 -> 01 -> (02, optional)
 # Every step: Dialog: none expected; returns within 10 minutes; signals no process; never prints key values.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 REPO=${SD:h:h}
 BASE=${VERIFY479_BASE:-$H/tmp/479}
 P=$BASE/project
 OUT=$BASE/out
-PYTHON=${VERIFY479_PYTHON:-/Users/luoxiao/miniconda3/bin/python3.13}
+PYTHON=${VERIFY479_PYTHON:-$HOME/miniconda3/bin/python3.13}
 COMMIT=$(git -C $REPO rev-parse HEAD)
 CAND=$BASE/candidate-${COMMIT[1,12]}
 PY=$CAND/bin/python
@@ -33,7 +33,7 @@ next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 verdict() { print -r -- "$([[ $1 == 0 ]] && print PASS || print FAIL) $2"; }
 redact() { if [[ -n ${DEEPSEEK_API_KEY:-} ]]; then sed "s|${DEEPSEEK_API_KEY}|[redacted]|g"; else cat; fi; }
 # Hosts run without this shell's GraphTraj Session variables; DEEPSEEK_API_KEY passes by name, never printed.
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$HOSTPATH TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=$HOSTPATH TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} ${DEEPSEEK_API_KEY:+DEEPSEEK_API_KEY=$DEEPSEEK_API_KEY} "$@"; }
 ASK='Reply with exactly three lines. Line 1: MODEL OK. Line 2: MODEL: your model name. Line 3: FILES: the absolute path of every AGENTS.md or CLAUDE.md whose contents you were given as instructions, or NONE. Use no tool.'
 

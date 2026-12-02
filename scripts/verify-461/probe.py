@@ -52,11 +52,11 @@ DISPATCH = '.graphtraj/probe-461/dispatch.json'
 MARKER_ENV = 'GRAFTLING_MEMBER_RUN'
 # The user's Pi configuration (production roles.yml, preset pi_dsh_trial.team_leader).
 CONNECTION = 'pi/deepseek/deepseek-flash'
-PI = {'sandbox_python': os.environ.get('VERIFY461_SANDBOX_PYTHON', '/Users/luoxiao/agents-pi-sandbox/venv/bin/python'),
+PI = {'sandbox_python': os.environ.get('VERIFY461_SANDBOX_PYTHON', '<HOME>/agents-pi-sandbox/venv/bin/python'),
       'sandbox_path': os.environ.get('VERIFY461_SANDBOX_PATH',
-                                     '/Users/luoxiao/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
-                                     '/Users/luoxiao/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin'),
-      'agent_dir': os.environ.get('VERIFY461_AGENT_DIR', '/Users/luoxiao/.pi/agent')}
+                                     '<HOME>/agents-pi-sandbox/srt/node_modules/.bin:/opt/homebrew/bin:'
+                                     '<HOME>/agents-pi-sandbox/bin:/usr/bin:/bin:/usr/sbin:/sbin'),
+      'agent_dir': os.environ.get('VERIFY461_AGENT_DIR', '<HOME>/.pi/agent')}
 BODY = '''---
 difficulty: low
 difficulty_reason: Scratch probe for 461

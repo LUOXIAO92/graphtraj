@@ -27,11 +27,11 @@
 set -u
 setopt no_bg_nice   # background samplers and G must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}
-H=${ADOPT528_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT528_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT528_BASE:-$H/tmp/528}
 RT=${ADOPT528_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT528_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT528_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2}
+PNPM_SHIM=${ADOPT528_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT528_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/528-production-adoption-graftling-0-6-2}
 G=${ADOPT528_G:-$H/graftling}   # graftling repository; only `git archive v0.6.2` is read, never the working tree
 GTAG=${VERIFY528_GTAG:-v0.6.2}
 GVERSION=0.6.2
@@ -47,7 +47,7 @@ CHILD=n528
 NEWS=graphtraj; OLDS=agents   # .mcp.json server keys: the one production has (514/515) and the old one
 ISO=$SD/../verify-common/claude_isolation.py   # 489's shared isolation (settings + answer check)
 CC_EXPECT=$(cat ${ADOPT528_BASE:-$H/tmp/528}/cc.version 2>/dev/null)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=${ADOPT528_W:-$H/.graphtraj/core/state/tasks/$TASK/adoption}
 R=$W/raw-$C8
@@ -291,7 +291,7 @@ SV
 notice_count() { $CONDA -I $SD/notices499.py "$1" "${2:-}"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).

@@ -17,6 +17,6 @@ CHECK 615 R: 'list models' -> ['models'] includes models: PASS
 CHECK 615 R: 'providers' -> ['models'] includes models: PASS
 CHECK 615 R: 'choose a model' -> ['models'] includes models: PASS
 CHECK 615 R: outside the claimed directory the CLI refuses (authority-denied): PASS
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/615-graftling-models-description-intent-match/scripts/verify-615/steps.zsh T   (optional), then rm -rf /private/tmp/claude-501/graftling-615 when done
+next: zsh <Harness>/.graphtraj/core/worktrees/615-graftling-models-description-intent-match/scripts/verify-615/steps.zsh T   (optional), then rm -rf /private/tmp/claude-501/graftling-615 when done
 VERDICT 615 R: PASS
 exit=0

@@ -1,9 +1,9 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
 # Task 392 real-host step 65-walk-dsh. Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/65-walk-dsh.zsh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/65-walk-dsh.zsh
 # install/dsh.md: dsh plugin add into a scratch DSH home, over an earlier add, --patch, the start lines as written, --session-id.
-source /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
+source $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/392-agents-standalone-combined-acceptance/scripts/real-host/392/common.zsh
 # DSH_HOME points at this run, so the user's profile is neither read nor changed. pnpm is not installed by this script.
 step_begin 65-walk-dsh 10 none 'dsh plugin add works (or is CANNOT with pnpm named), the start line reaches a model and a Claude child answers with one relay notice'
 prepare_checks

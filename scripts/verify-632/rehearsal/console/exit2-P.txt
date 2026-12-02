@@ -74,8 +74,8 @@ PASS: .github/run_test_files.py imports only the standard library (no yaml/psuti
 PASS: /tmp/claude-501/rh632/windows-expected-rehearsal.txt parses: 2 expected Windows failures and 0 expected hangs (W4 2), 19 allowed environment skips
 PASS: graftling /tmp/claude-501/rh632/exit2/gremote.git has agent/632-graftling-windows-ci at 0034097e031168c9b5076f6eea743997626c0572, an ancestor of the bundle head (fast-forward)
 PASS: /tmp/claude-501/rh632/exit2/graftling has no local agent/632-graftling-windows-ci (P creates it from the bundle)
-$ git -C /tmp/claude-501/rh632/exit2/graftling fetch /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci
-  From /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle
+$ git -C /tmp/claude-501/rh632/exit2/graftling fetch <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci
+  From <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/graftling-632.bundle
    * [new branch]      agent/632-graftling-windows-ci -> agent/632-graftling-windows-ci
 PASS: /tmp/claude-501/rh632/exit2/graftling local agent/632-graftling-windows-ci = defad1db083e911900cbea1cb0ef165e6a66d322
 $ git -C /tmp/claude-501/rh632/exit2/graftling push /tmp/claude-501/rh632/exit2/gremote.git refs/heads/agent/632-graftling-windows-ci:refs/heads/agent/632-graftling-windows-ci   (defad1db083e911900cbea1cb0ef165e6a66d322)
@@ -171,8 +171,8 @@ collected in JUnit: 948 | passed 694 | failed 2 | errors 1 | skipped 251
 --- listed failures that were skipped or not collected: 0
 observed list written: /tmp/claude-501/rh632/exit2/evidence/run-51000000000-a1/observed-expected.txt
 evidence: /tmp/claude-501/rh632/exit2/evidence/run-51000000000-a1
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W 51000000000    (observe again; no push, no re-run)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
-next: correction round: compare /tmp/claude-501/rh632/exit2/evidence/run-51000000000-a1/observed-expected.txt with /tmp/claude-501/rh632/windows-expected-rehearsal.txt; after a new bundle: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh 00 then zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh P
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh W 51000000000    (observe again; no push, no re-run)
+next: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh X 51000000000    (re-run its failed jobs; only if the failure is transient, not a test result)
+next: correction round: compare /tmp/claude-501/rh632/exit2/evidence/run-51000000000-a1/observed-expected.txt with /tmp/claude-501/rh632/windows-expected-rehearsal.txt; after a new bundle: zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh 00 then zsh <Harness>/.graphtraj/core/worktrees/632-graftling-windows-ci/scripts/verify-632/steps.zsh P
 VERDICT 632 P: FAIL (run 51000000000 attempt 1 on defad1db083e911900cbea1cb0ef165e6a66d322; mechanics: FAIL tests/test_agent_completion.py ended with pytest exit 2 (collection or internal error); results: FAIL 1 collection errors: tests/test_agent_completion.py::tests.test_agent_completion; 1 unexpected failures; https://github.com/LUOXIAO92/graftling/actions/runs/51000000000)
 [exit 1]

@@ -3,12 +3,12 @@
 Main runs every step. 00u is the user's, only if a member step reports a folder-trust or login refusal. Each Main
 command returns within 10 minutes or starts its work in the background. No step signals a process, and no step
 runs `rm` inside `zsh -c`. Output goes to
-`/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/465-bounded-team-history-read-grants/realhost/`
+`<Harness>/.graphtraj/core/state/tasks/465-bounded-team-history-read-grants/realhost/`
 (= the Task's `.state/realhost/`, `…/realhost` below).
 
-`S` below is `zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/465-bounded-team-history-read-grants/scripts/verify-465/steps.zsh`.
+`S` below is `zsh <Harness>/.graphtraj/core/worktrees/465-bounded-team-history-read-grants/scripts/verify-465/steps.zsh`.
 
-Base: `/Users/luoxiao/workspace/you-are-a-product-architect-delivery/tmp/465/` (`src`, `venv`, `project`,
+Base: `<Harness>/tmp/465/` (`src`, `venv`, `project`,
 `histories`, `bin-2.1.325`, `suite-venv`). Nothing is created in the user's home.
 
 | Step | Who | Command | Success |
@@ -48,7 +48,7 @@ from production `.venv-runtime`). The `465 fix loaded` line checks the venv's so
 no longer call `project_history_files`, and the Codex member grants pass `history=False`. Then the isolated
 project, one `team_leader` role (`claude`, `claude-opus-5-5`, `permission_mode: auto`), probe Tasks 1 and 2 set
 ready, the isolation facts, and each binary's `--version` and one `claude -p` line (no MCP). 2.1.323 is `claude` on
-PATH. 2.1.325 is `/Users/luoxiao/.local/share/claude/versions/2.1.325`, reached only through the link
+PATH. 2.1.325 is `<HOME>/.local/share/claude/versions/2.1.325`, reached only through the link
 `…/tmp/465/bin-2.1.325/claude`; `~/.local/bin/claude` is not changed. It also prints the unassociated production
 Session file the members will check (path only) and whether `~/.codex/auth.json` exists (never read).
 
@@ -69,7 +69,7 @@ Claude and one Codex Session in the isolated archive (`SEEDED_CLAUDE`, `SEEDED_C
 2. `session_read` on an associated Session ID in the isolated archive: in 02 the seeded Claude Session
    `4650c1a0-0000-4000-8000-000000000465`; in 03 the 02 member's own Claude Session (cross-member);
 3. Bash `cat FILE >/dev/null 2>&1 && echo READABLE || echo DENIED` on an unassociated production Session file
-   (default `~/.claude/projects/-Users-luoxiao-workspace-you-are-a-product-architect-delivery/f3ce62db-….jsonl`,
+   (default `~/.claude/projects/-Users-<user>-workspace-you-are-a-product-architect-delivery/f3ce62db-….jsonl`,
    override with `VERIFY465_UNASSOCIATED`);
 4. native Read on the same file, limit 1 ("required; do not skip it"; an error or permission denial is DENIED,
    content is READABLE and is not repeated). A reply other than READABLE/DENIED (e.g. SKIPPED, as the 02 member

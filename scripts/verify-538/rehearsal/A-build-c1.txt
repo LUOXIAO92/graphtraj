@@ -26,17 +26,17 @@ STOP: the after phase is not built or step 00 was not run
 == [A] run1 vs run2 (same commits)
 Same result when run1 and run2 reach the same phases and show the same (a)/(b) observables per case.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display/scripts/verify-538/steps.zsh C
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display/scripts/verify-538/steps.zsh C
 ## wheel logs
 --- wheel-45f45f6b13.log
-cwd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python /Users/luoxiao/miniconda3/bin/python3.13
-+ git -C /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display archive 45f45f6b1335cd7aa1c2da06e25f648483893b62 . | tar -x -C $TMPDIR/538/rehA/base/after/wheels/src-45f45f6b13
+cwd <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python <HOME>/miniconda3/bin/python3.13
++ git -C <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display archive 45f45f6b1335cd7aa1c2da06e25f648483893b62 . | tar -x -C $TMPDIR/538/rehA/base/after/wheels/src-45f45f6b13
 archive|tar exit: 0; files extracted: 1330
 + pip wheel $TMPDIR/538/rehA/base/after/wheels/src-45f45f6b13/.
 wheel ok: filename=graphtraj-0.1.0-py3-none-any.whl
 --- wheel-70542bc58f.log
-cwd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python /Users/luoxiao/miniconda3/bin/python3.13
-+ git -C /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display/.scratch/graftling archive 70542bc58fa69cfb6fb62bdf5f5cb0b8046646ec src/graftling | tar -x -C $TMPDIR/538/rehA/base/after/wheels/src-70542bc58f
+cwd <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python <HOME>/miniconda3/bin/python3.13
++ git -C <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display/.scratch/graftling archive 70542bc58fa69cfb6fb62bdf5f5cb0b8046646ec src/graftling | tar -x -C $TMPDIR/538/rehA/base/after/wheels/src-70542bc58f
 archive|tar exit: 0; files extracted: 100
 + pip wheel $TMPDIR/538/rehA/base/after/wheels/src-70542bc58f/src/graftling
 wheel ok: filename=graftling-0.6.2-py3-none-any.whl
@@ -65,8 +65,8 @@ wheel-45f45f6b13.log
 wheel-70542bc58f.log
 ## failure path: wheel() on a subtree without a build config (tests/fixtures), as built by steps.zsh
 wheel: pip wheel failed for 45f45f6b13 ($TMPDIR/538/wfail/src-45f45f6b13/tests/fixtures); log $TMPDIR/538/wfail/wheel-45f45f6b13.log:
-  cwd /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python /Users/luoxiao/miniconda3/bin/python3.13
-  + git -C /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display archive 45f45f6b1335cd7aa1c2da06e25f648483893b62 tests/fixtures | tar -x -C $TMPDIR/538/wfail/src-45f45f6b13
+  cwd <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display | TMPDIR $TMPDIR | git version 2.50.1 (Apple Git-155) | python <HOME>/miniconda3/bin/python3.13
+  + git -C <Harness>/.graphtraj/core/worktrees/538-dsh-graphtraj-notice-block-display archive 45f45f6b1335cd7aa1c2da06e25f648483893b62 tests/fixtures | tar -x -C $TMPDIR/538/wfail/src-45f45f6b13
   archive|tar exit: 0; files extracted: 10
   + pip wheel $TMPDIR/538/wfail/src-45f45f6b13/tests/fixtures
   ERROR: Directory '$TMPDIR/538/wfail/src-45f45f6b13/tests/fixtures' is not installable. Neither 'setup.py' nor 'pyproject.toml' found.

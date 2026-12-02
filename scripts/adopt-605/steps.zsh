@@ -61,8 +61,8 @@ LSURL=${ADOPT605_LSURL:-https://github.com/LUOXIAO92/graftling.git}
 INSTALL=(uv tool install --managed-python $GURL)    # the README's default command, exactly
 README_LINE="uv tool install --managed-python \"$GURL\""
 SRC_I=${ADOPT605_SOURCE:-$GURL}                     # rehearsal only: a local git+file:// source
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13      # read only; runs the snapshot helper with -I
-CONDABIN=/Users/luoxiao/miniconda3/bin/conda
+CONDA=$HOME/miniconda3/bin/python3.13      # read only; runs the snapshot helper with -I
+CONDABIN=$HOME/miniconda3/bin/conda
 CROOT=${CONDABIN:h:h}
 UVT=${ADOPT605_UVT:-/private/tmp/uvtool-605}
 UPD=${ADOPT605_UPD:-/private/tmp/uvup-605}
@@ -74,7 +74,7 @@ NOSNAP=${ADOPT605_NOSNAP:-}
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 summary() { print -- "\n----- summary for Main ($1) -----"; shift; print -l -- "$@"; print -- "-----"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT605_CLEAN_EXTRA:-} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} ${=ADOPT605_CLEAN_EXTRA:-} "$@"; }
 cred_guard() {
   local names; names=$(clean env | cut -d= -f1 | grep -E '_API_KEY$|_TOKEN$|_BASE_URL$|_AUTH' | tr '\n' ' ')
   [[ -z $names ]] || { print -r -- "STOP: credential-like names in the clean environment: $names"; exit 97; }

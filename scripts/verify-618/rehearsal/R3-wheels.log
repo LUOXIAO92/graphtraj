@@ -8,8 +8,8 @@ graphtraj-0.1.0-py3-none-any.whl
     11940  graftling/install/pi.md
 $ git -c core.symlinks=false clone --branch v0.10.1 <graftling repo> graftling-stub
 warning: refs/tags/v0.10.1 9ccfa01a1658cbdb991a81a2e61e34eaedf335f4 is not a commit!
--rw-r--r--  1 luoxiao  wheel  18 Nov 25 13:14 /tmp/claude-501/618/graftling-stub/src/graftling/install
--rw-r--r--  1 luoxiao  wheel  19 Nov 25 13:14 /tmp/claude-501/618/graftling-stub/src/graftling/PUBLIC_API.md
+-rw-r--r--  1 <user>  wheel  18 Nov 25 13:14 /tmp/claude-501/618/graftling-stub/src/graftling/install
+-rw-r--r--  1 <user>  wheel  19 Nov 25 13:14 /tmp/claude-501/618/graftling-stub/src/graftling/PUBLIC_API.md
 stub content: ../../PUBLIC_API.md
 stub wheel exit=0
 graftling-0.10.1-py3-none-any.whl

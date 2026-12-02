@@ -47,7 +47,7 @@ CHECK 612 I installed graphtraj files equal the wheel: PASS
 INFO 612 I tolerated in /private/tmp/claude-501/r612c1/project/.venv-runtime/share/graphtraj/manuals: .claude/.cc-writes (empty), the Claude Code sandbox write marker (inferred; not a product file, in no RECORD); .claude 2026-11-24 20:47:07 | .cc-writes 2026-11-24 20:47:07
 diff -r archive manuals vs /private/tmp/claude-501/r612c1/project/.venv-runtime/share/graphtraj/manuals (the marker excepted): Only in /private/tmp/claude-501/r612c1/project/.venv-runtime/share/graphtraj/manuals: stray-c1.txt
 CHECK 612 I share/graphtraj/manuals equals git archive 78f929ee's manuals (8 product files): FAIL
-CHECK 612 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 612 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 612 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r612c1/project/.venv-runtime vs /private/tmp/claude-501/r612c1/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.0', '/private/tmp/claude-501/r612c1/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.10.0.dist-info')])

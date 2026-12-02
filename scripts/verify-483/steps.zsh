@@ -6,7 +6,7 @@
 # Order: 00 -> (00u, USER, only if 00 says so) -> A1 A2 A3 (codex exec Main: 373, 401-exec) -> I1 (USER, interactive
 # Codex) -> I2 (401-interactive) -> F. Each wait has a limit (README); steps signal only processes they started.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 BASE=${VERIFY483_BASE:-$H/tmp/483}
@@ -23,7 +23,7 @@ say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 claude_bin() { [[ -n ${VERIFY483_CLAUDE:-} ]] && { print -r -- $VERIFY483_CLAUDE; return; }; command -v claude || print -r -- $HOME/.local/bin/claude; }
 # Hosts run without this shell's GraphTraj Session variables (Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 probe() { (cd $P && clean $PY -I $SD/probe.py "$@"); }
 # A foreground host call with a hard limit (seconds) via perl alarm.
 limit() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }

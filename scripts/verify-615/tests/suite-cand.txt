@@ -15,8 +15,8 @@
 =================================== FAILURES ===================================
 _____________ test_owner_killed_then_reconciliation_stops_the_tool _____________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_owner_killed_then_reconci0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_owner_killed_then_reconci0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_owner_killed_then_reconc...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 
     def test_owner_killed_then_reconciliation_stops_the_tool(tmp_path: Path, native_settings: dict) -> None:
         """SIGKILL the owner and its service; one reconciling read stops the recorded tool."""
@@ -76,8 +76,8 @@ tests/test_codex_tool_reclaim_462.py:197: AssertionError
 escaped_processes: {"found": [{"command": "/bin/sh -c /bin/sleep 462; :", "pid": 75861}, {"command": "/bin/sleep 462", "pid": 75863}], "remaining": [], "stopped": [{"command": "/bin/sh -c /bin/sleep 462; :", "pid": 75861}, {"command": "/bin/sleep 462", "pid": 75863}]}
 __________ test_reclaim_runs_when_the_interpreter_refuses_new_threads __________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_reclaim_runs_when_the_int0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_reclaim_runs_when_the_int0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_reclaim_runs_when_the_in...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1113caac0>
 
     def test_reclaim_runs_when_the_interpreter_refuses_new_threads(
@@ -132,8 +132,8 @@ tests/test_codex_tool_reclaim_462.py:267: AssertionError
 escaped_processes: {"found": [{"pid": 75889, "command": ""}, {"pid": 75891, "command": ""}], "stopped": [{"pid": 75889, "command": ""}, {"pid": 75891, "command": ""}], "remaining": []}
 __________________ test_a_slow_reclaim_does_not_delay_the_end __________________
 
-tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_a_slow_reclaim_does_not_d0')
-native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-luoxiao/pytest-434/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
+tmp_path = PosixPath('/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_a_slow_reclaim_does_not_d0')
+native_settings = {'adapter_request': {'arguments': ['/private/tmp/claude-501/pytest-of-<user>/pytest-434/test_a_slow_reclaim_does_not_...onfig': {'default_permissions': 'chosen', 'permissions': {'chosen': {'extends': ':workspace', 'filesystem': {...}}}}}}}
 monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1113caba0>
 
     def test_a_slow_reclaim_does_not_delay_the_end(

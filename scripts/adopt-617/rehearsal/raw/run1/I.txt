@@ -39,7 +39,7 @@ CHECK 617 I installed graftling equals the v0.10.1 wheel: PASS
 CHECK 617 I installed graftling files equal the wheel: PASS
 diff -r archive manuals vs /private/tmp/claude-501/r617/project/.venv-runtime/share/graphtraj/manuals (the marker excepted): none
 CHECK 617 I share/graphtraj/manuals equals git archive 4ef36426's manuals (7 product files): PASS
-CHECK 617 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 617 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 617 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r617/project/.venv-runtime vs /private/tmp/claude-501/r617/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.10.1', '/private/tmp/claude-501/r617/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.10.1.dist-info')])

@@ -37,7 +37,7 @@ say() { print -r -- "
 next() { print -r -- "
 ==> next (paste as is): $*"; }
 drv() { $PY -I $SD/drv550.py "$@"; }
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} \
   LANG=${LANG:-en_US.UTF-8} "$@"; }
 scen_list() { if [[ $1 == all ]]; then print S1 S2 S3 S4; elif [[ $1 == S[1-4] ]]; then print $1; else return 1; fi; }
 

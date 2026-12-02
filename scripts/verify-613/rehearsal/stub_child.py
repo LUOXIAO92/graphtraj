@@ -1,4 +1,4 @@
-#!/Users/luoxiao/miniconda3/bin/python3.13 -I
+#!<HOME>/miniconda3/bin/python3.13 -I
 """REHEARSAL ONLY: a stand-in for a Claude child's Claude Code; never acceptance evidence.
 
 `--version` answers a supported version. Otherwise it sends one Messages request to

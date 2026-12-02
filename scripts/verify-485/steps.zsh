@@ -6,7 +6,7 @@
 #   zsh <this file> <00|E|R|I1|I2|S|F>
 # Order: 00 -> E -> R (reproduce/discriminate, no user) -> I1 (the only USER step) -> I2 -> (R again, optional) -> S -> F.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 SD=${0:A:h}
 THIS=${0:A}
 SRC=${SD:h:h}
@@ -29,7 +29,7 @@ mkdir -p $OUT $BASE
 say() { print -r -- ""; print -r -- "### $*"; }
 next() { print -r -- ""; print -r -- "==> next (Main pastes): $*"; }
 # Hosts run without this shell's GraphTraj Session variables (Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 probe() { (cd $P && clean $PY -I $SD/probe.py "$@"); }
 # A foreground call with a hard limit (seconds) via perl alarm.
 limit() { local s=$1; shift; clean /usr/bin/perl -e "alarm $s; exec @ARGV" "$@"; }
@@ -247,7 +247,7 @@ print("test venv imports the checkout:", "OK" if ok else "NO", graphtraj.__file_
   print "pytest temp base: ${tmp:A} | outside the Harness $H: $([[ ${tmp:A} != $H* ]] && print YES || print NO)"
   [[ ${tmp:A} != $H* ]] || { print "STOP: TMPDIR is inside the Harness"; return 1; }
   # A 1500 s self-limit that stops the shard runner's whole process group (verify-482 suite()).
-  local cmd=(env -i HOME=$HOME USER=${USER:-luoxiao} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$tmp LANG=${LANG:-en_US.UTF-8}
+  local cmd=(env -i HOME=$HOME USER=${USER:-user} PATH=$VT/bin:/opt/homebrew/bin:/usr/bin:/bin TMPDIR=$tmp LANG=${LANG:-en_US.UTF-8}
              $VT/bin/python -I -c 'import os, signal, subprocess, sys
 child = subprocess.Popen(sys.argv[1:], start_new_session=True)
 try:

@@ -1,5 +1,5 @@
-  names in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/513-graftling-mcp-server-name/realhost/C-20261118T122002/8ab074f1-17fe-4134-9a84-c62ef9d03559.jsonl: mcp__graftling__agents=21 mcp__agents__agents=0
-  names in /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/513-graftling-mcp-server-name/realhost/C-20261118T122002/stream.jsonl: mcp__graftling__agents=8 mcp__agents__agents=0
+  names in <Harness>/.graphtraj/core/state/tasks/513-graftling-mcp-server-name/realhost/C-20261118T122002/8ab074f1-17fe-4134-9a84-c62ef9d03559.jsonl: mcp__graftling__agents=21 mcp__agents__agents=0
+  names in <Harness>/.graphtraj/core/state/tasks/513-graftling-mcp-server-name/realhost/C-20261118T122002/stream.jsonl: mcp__graftling__agents=8 mcp__agents__agents=0
   init mcp tools: ['mcp__graftling__agents'] servers: ['graftling']
 PASS model-visible tools (system init record): mcp__graftling__agents listed=True, mcp__agents__agents listed=False
 PASS retained records name mcp__graftling__agents 29 times and mcp__agents__agents 0 times

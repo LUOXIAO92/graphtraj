@@ -1,7 +1,7 @@
 
 =============== $ zsh steps.zsh A0 ===============
 
-### [A0] candidate installation (dialog: none): GraphTraj c54dcc7e243851c17c477893267496d2d56102ae + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
+### [A0] candidate installation (dialog: none): GraphTraj c54dcc7e243851c17c477893267496d2d56102ae + graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb (branch agent/551-task-free-children-reach-tasks-methods of <Harness>/.graphtraj/core/worktrees/551-task-free-children-reach-tasks-methods/.graftling-551.git, base 6794ce02b6210ec88837437affb8d7b525612804)
 graftling 68f89c8a49c7d87515ec5d1941685d802e5393cb descends from dev 6794ce02b6210ec88837437affb8d7b525612804
 graftling commits since dev: 68f89c8 Pi and DSH children: tools and disallowed_tools in their native terms (551);05e52af Refuse Codex tool filters for servers the captured settings lack (551);d995850 Pi and DSH children reach the host's extra tools beside agents (551);7e145ee Children keep the host's tools unless create or a preset chooses them (551);1db68a2 Test: graftling never imports, runs, declares or requires GraphTraj (551);8380121 Serve host tools beside agents to independent children (551);
 GraphTraj commits since dev f754d3a9: 10
@@ -14,7 +14,7 @@ graphtraj installed in this venv: False
 graftling modules imported: 72 | failed: none | graphtraj modules loaded: []
 CHECK 551 dependency direction: PASS
 DEEPSEEK_API_KEY: unset
-Pi sandbox (srt) from /tmp/claude-501/fake-pi-sandbox.env: python /Users/luoxiao/miniconda3/bin/python3.13, path /stub/srt/bin
+Pi sandbox (srt) from /tmp/claude-501/fake-pi-sandbox.env: python <HOME>/miniconda3/bin/python3.13, path /stub/srt/bin
 
 ### isolated project /private/tmp/claude-501/reh551k-222058/base/project-after with graphtraj 0.1.0 graftling 0.6.2 from /private/tmp/claude-501/reh551k-222058/base/venv-after/lib/python3.13/site-packages/graphtraj/__init__.py
 GraphTraj project setup complete.

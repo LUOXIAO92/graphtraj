@@ -3,7 +3,7 @@
 REHEARSAL PASS: zsh -n rehearse.zsh
 REHEARSAL PASS: zsh -n steps.zsh
 REHEARSAL PASS: base /tmp/claude-501/adopt532-rehearsal/project/tmp/532 absent before 00
-Worktree HEAD a7b20447ce9c4ffeee62aba026265f6a1e0f10d2 | graftling repository (read only): /Users/luoxiao/workspace/you-are-a-product-architect-delivery/graftling | v0.6.2 type tag -> 4a002129f8b97f32980afd59e5a1a64c428fe684
+Worktree HEAD a7b20447ce9c4ffeee62aba026265f6a1e0f10d2 | graftling repository (read only): <Harness>/graftling | v0.6.2 type tag -> 4a002129f8b97f32980afd59e5a1a64c428fe684
 
 ======== setup: fake production = graphtraj 8267f9e5a89dd8f504e5da916e6102b4bbff23c3 + graftling v0.6.2 (real repository, git archive), plugin, configuration
 graftling-0.6.2-py3-none-any.whl
@@ -121,7 +121,7 @@ REHEARSAL PASS: guard positive: a scripts-only commit on top of a7b20447 passes 
 product guard: HEAD a7b20447ce9c4ffeee62aba026265f6a1e0f10d2 | git diff a7b20447 HEAD -- src tests plugins pyproject.toml: empty | uncommitted there: none
 product guard: git diff 83e84fba a7b20447 -- src tests plugins pyproject.toml (basis for reusing 531's G): empty
 product guard: PASS (HEAD's src tests plugins pyproject.toml = a7b20447 = 83e84fba; only scripts/ differ)
-reused G: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/531-child-create-runner-record-walk/realhost/G-83e84fba-20261120T204653
+reused G: <Harness>/.graphtraj/core/state/tasks/531-child-create-runner-record-walk/realhost/G-83e84fba-20261120T204653
 candidate: 83e84fba8b450a3101f991936e41bfbfec17cc5d (expected 83e84fba8b450a3101f991936e41bfbfec17cc5d): yes
 graftling commit of the wheel: 4a002129f8b97f32980afd59e5a1a64c428fe684 (expected 4a002129f8b97f32980afd59e5a1a64c428fe684 = production 0.6.2): yes
 totals: 3608 passed, 48 skipped | exit: 0
@@ -131,7 +131,7 @@ CHECK 532 GR (guard + reused G): PASS
 product guard: HEAD a7b20447ce9c4ffeee62aba026265f6a1e0f10d2 | git diff a7b20447 HEAD -- src tests plugins pyproject.toml: empty | uncommitted there: none
 product guard: git diff 83e84fba a7b20447 -- src tests plugins pyproject.toml (basis for reusing 531's G): empty
 product guard: PASS (HEAD's src tests plugins pyproject.toml = a7b20447 = 83e84fba; only scripts/ differ)
-reused G: /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/state/tasks/531-child-create-runner-record-walk/realhost/G-83e84fba-20261120T204653
+reused G: <Harness>/.graphtraj/core/state/tasks/531-child-create-runner-record-walk/realhost/G-83e84fba-20261120T204653
 candidate: 83e84fba8b450a3101f991936e41bfbfec17cc5d (expected 83e84fba8b450a3101f991936e41bfbfec17cc5d): yes
 graftling commit of the wheel: 4a002129f8b97f32980afd59e5a1a64c428fe684 (expected 4a002129f8b97f32980afd59e5a1a64c428fe684 = production 0.6.2): yes
 totals: 3608 passed, 48 skipped | exit: 0

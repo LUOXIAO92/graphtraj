@@ -10,7 +10,7 @@ RUN .github/workflows/desktop-linux-adoption.yml | id 46100000000 | completed | 
     job: installed-desktop | completed | success | https://github.com/LUOXIAO92/graphtraj/actions/runs/46100000000/job/47100000000
 no other workflow triggered for this SHA
 full log: <scratch>/success/out/run-46100000000.log (119 bytes, 1 lines)
-next: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
+next: zsh <Harness>/.graphtraj/core/worktrees/620-linux-adoption-codex-fixture/scripts/verify-620/steps.zsh W 631f1fb6f514e6884cebfdb782ebe55b15e54f12    (re-observe; no push)
 next: gh run view 46100000000 --repo LUOXIAO92/graphtraj --log > <scratch>/success/out/run-46100000000.log
 VERDICT 620 W: PASS (run 46100000000 success, https://github.com/LUOXIAO92/graphtraj/actions/runs/46100000000)
 [exit 0]

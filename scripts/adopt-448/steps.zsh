@@ -12,15 +12,15 @@
 # Only rehearse.zsh sets ADOPT448_*; the defaults are the real paths.
 set -u
 SD=${0:A:h}
-H=${ADOPT448_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT448_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT448_BASE:-$HOME/graphtraj-adoption-448}
 RT=${ADOPT448_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT448_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT448_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/448-production-adoption-418-445-446}
+PNPM_SHIM=${ADOPT448_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT448_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/448-production-adoption-418-445-446}
 TARGET=2be27dd664ce2388c969156c8238f63774567246
 TASK=448-production-adoption-418-445-446
 TASK_ID=448
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=$H/.graphtraj/core/state/tasks/$TASK/adoption
 R=$W/raw
@@ -61,7 +61,7 @@ wheel_of() { local f=($N/$1-*.whl(N)); print -r -- ${f[1]:-}; }
 summary() { print -- "\n----- 复制给 Main 的摘要（$1）-----"; shift; print -l -- "$@"; print -- "-----"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).

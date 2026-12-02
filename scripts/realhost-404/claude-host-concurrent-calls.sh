@@ -3,7 +3,7 @@
 # progress and another call finishes first; a cancellation stops the long call's work.
 #
 # Run in a plain macOS Terminal, outside any sandbox:
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/404-claude-host-concurrent-calls/scripts/realhost-404/claude-host-concurrent-calls.sh
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/404-claude-host-concurrent-calls/scripts/realhost-404/claude-host-concurrent-calls.sh
 #
 # The long call is task_integrate with a sleeping validation command. It needs no dialog and
 # no Agent, and its duration does not depend on a model. A failing validation keeps the Task
@@ -34,11 +34,11 @@
 # only read for one fixed websockets copy, as in 402; nothing is installed into it.
 setopt err_exit pipe_fail no_unset
 
-WT=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/404-claude-host-concurrent-calls
+WT=$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/404-claude-host-concurrent-calls
 # The code under test; later commits may change only this script's directory.
 COMMIT=deccdf57ab85fae46b564bf375cca7c6ae6e5a0c
-P=/Users/luoxiao/agents-404-realhost
-PY=/Users/luoxiao/miniconda3/bin/python3.13
+P=$HOME/agents-404-realhost
+PY=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 WORK=$P/project
 EVIDENCE=$P/evidence
@@ -69,7 +69,7 @@ $PY -m venv --system-site-packages $VENV
 $VENV/bin/pip install -q --no-index --no-deps --no-build-isolation -e $WT -e $WT/src/agent_swarm
 if ! $VENV/bin/python -c 'import websockets' 2>/dev/null; then
   # One fixed source, read only: the Harness's persistent runtime venv.
-  SRC=/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
+  SRC=$HOME/workspace/you-are-a-product-architect-delivery/.venv-runtime/lib/python3.13/site-packages
   DIST=($SRC/websockets-*.dist-info(N/))
   [[ -d $SRC/websockets && ${#DIST} -eq 1 ]] \
     || fail "websockets is missing; install it into the venv yourself: $VENV/bin/pip install websockets==16.1.1"

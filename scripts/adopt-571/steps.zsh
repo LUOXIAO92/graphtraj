@@ -38,11 +38,11 @@
 set -u
 setopt no_bg_nice   # background samplers must not try to renice themselves (refused in a sandbox)
 SD=${0:A:h}
-H=${ADOPT571_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${ADOPT571_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 BASE=${ADOPT571_BASE:-$H/tmp/571}
 RT=${ADOPT571_RT:-$H/.venv-runtime}
-PNPM_SHIM=${ADOPT571_PNPM_SHIM:-/Users/luoxiao/agents-394/pnpm-shim}
-WT=${ADOPT571_WT:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/571-graftling-0-6-4-release-and-production-adoption}
+PNPM_SHIM=${ADOPT571_PNPM_SHIM:-$HOME/agents-394/pnpm-shim}
+WT=${ADOPT571_WT:-$HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/571-graftling-0-6-4-release-and-production-adoption}
 G=${ADOPT571_G:-$H/graftling}   # graftling repository: rel writes dev, main and v0.7.0 there; B reads `git archive v0.7.0`
 GTAG=${VERIFY571_GTAG:-v0.7.0}
 GVERSION=0.7.0      # the graftling I installs
@@ -64,7 +64,7 @@ CHILD=n571
 NEWS=graphtraj; OLDS=agents   # .mcp.json server keys: the one production has (514/515) and the old one
 ISO=$SD/../verify-common/claude_isolation.py   # 489's shared isolation (settings + answer check)
 CC_EXPECT=$(cat ${ADOPT571_BASE:-$H/tmp/571}/cc.version 2>/dev/null)
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 MODEL=claude-opus-5-5
 W=${ADOPT571_W:-$H/.graphtraj/core/state/tasks/$TASK/adoption}
 R=$W/raw-$C8
@@ -309,7 +309,7 @@ SV
 notice_count() { $CONDA -I $SD/notices499.py "$1" "${2:-}"; }
 inbox_key() { print -rn -- "$1" | shasum -a 256 | cut -d' ' -f1; }
 # Child commands run without this shell's GraphTraj Session variables (a Main's own would leak in).
-clean() { env -i HOME=$HOME USER=${USER:-luoxiao} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+clean() { env -i HOME=$HOME USER=${USER:-user} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 need_main() { [[ -n $MAIN ]] || { print "没有 $BASE/main.session（Main 的 Session id）。先运行 00。"; exit 1; }; }
 
 # Values of exported credential-like names, used only to count raw files that contain one (never printed).

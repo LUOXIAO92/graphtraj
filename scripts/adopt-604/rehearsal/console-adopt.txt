@@ -10,11 +10,11 @@ production graphtraj graftling: 0.1.0 0.9.1
 graphtraj direct_url: {"archive_info": {"hash": "sha256=8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa", "hashes": {"sha256": "8246c97f45646929a65403de7a7ae9a80b4048d25fd32dc1fb6a50c4e3b2cafa"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graphtraj-0.1.0-py3-none-any.whl"}
 graftling direct_url: {"archive_info": {"hash": "sha256=1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986", "hashes": {"sha256": "1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/wheels-0.9.1/graftling-0.9.1-py3-none-any.whl"}
 CHECK 604 00 production is graphtraj 0.1.0 (593's wheels-6fe8c8d9) + graftling 0.9.1 (600's wheels-0.9.1): PASS
-CHECK 604 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp graphtraj-mcp agent-runner 
 CHECK 604 00 production bin has subagents, subagents-mcp (and no agents): PASS
 
-### this Worktree /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption and GraphTraj dev
+### this Worktree <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption and GraphTraj dev
 product guard: dev 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 | HEAD 5755b163b78f52db890e138a443656fb0fca6ef6 | git diff 1fdbbca5 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 1fdbbca5 outside scripts/adopt-604: none | uncommitted (rehearsal outputs excepted): none
 CHECK 604 00 GraphTraj dev = 1fdbbca5; this Worktree's HEAD contains it, its product (src tests plugins manuals pyproject.toml) equals it, and it is clean: PASS
 git diff --name-only 6fe8c8d9 1fdbbca5 (information; 603's changes): manuals/task-delivery/guide.md manuals/task-delivery/references/command-inputs.md manuals/task-delivery/references/recovery.md src/graphtraj/execution/budget_idle_timer.py src/graphtraj/execution/execution_budget.py src/graphtraj/execution/runner_cleanup.py src/graphtraj/interfaces/cli/agent_runner.py src/graphtraj/interfaces/tools.py tests/test_agent_runner_cleanup.py tests/test_budget_notice_idle.py tests/test_cleanup_content_integrated.py tests/test_task_recovery.py 
@@ -59,7 +59,7 @@ TMPDIR=/tmp/claude-501 (outside the Harness)
 CHECK 604 00 TMPDIR outside the Harness: PASS
 production graphtraj graftling: 0.1.0 0.9.1
 CHECK 604 00 production is graphtraj 0.1.0 (593's wheels-6fe8c8d9) + graftling 0.9.1 (600's wheels-0.9.1): PASS
-CHECK 604 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 production bin: subagents subagents-mcp graphtraj-mcp agent-runner 
 CHECK 604 00 production bin has subagents, subagents-mcp (and no agents): PASS
 CHECK 604 00 GraphTraj dev = 1fdbbca5; this Worktree's HEAD contains it, its product (src tests plugins manuals pyproject.toml) equals it, and it is clean: PASS
@@ -80,7 +80,7 @@ members_idle [00]: no member execution is active: PASS
 -----
 Success: every 'CHECK 604 00 ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh S
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh S
 ######## exit=0 (00)
 
 ######## rehearsal: STOP: I before S/V (nothing changed)
@@ -110,7 +110,7 @@ CHECK 604 S no ABNORMAL or timed-out shard: PASS
 603's new-ids.txt non-blank lines: 0
 CHECK 604 S 603's new-ids.txt is empty: PASS
 
-S STOP (see above). Nothing changed. Hand /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw-stop/S.txt to the Leader (a full suite would be needed).
+S STOP (see above). Nothing changed. Hand <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw-stop/S.txt to the Leader (a full suite would be needed).
 ######## exit=1 (STOP: S with a FIXTURE record carrying an id not named in 516)
 
 ######## rehearsal: S
@@ -149,13 +149,13 @@ CHECK 604 S 603's new-ids.txt is empty: PASS
 -----
 Success: every 'CHECK 604 S ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh B
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh B
 ######## exit=0 (S)
 
 ######## rehearsal: B
-[B] Main. git archive 1fdbbca5 -> /private/tmp/claude-501/r604/scr/gsrc; graphtraj wheel from the archive root with /Users/luoxiao/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation) -> /private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/wheels-1fdbbca5. No network, no login. Dialog: none.
+[B] Main. git archive 1fdbbca5 -> /private/tmp/claude-501/r604/scr/gsrc; graphtraj wheel from the archive root with <HOME>/miniconda3/bin/python3.13 (--no-index --no-deps --no-build-isolation) -> /private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/wheels-1fdbbca5. No network, no login. Dialog: none.
 git archive 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 -> /private/tmp/claude-501/r604/scr/gsrc
-CHECK 604 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 604 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 wheel: graphtraj-0.1.0-py3-none-any.whl
 
 ### wheel == git archive 1fdbbca5, file by file (593's pkgdiff532.py)
@@ -184,7 +184,7 @@ graphtraj-0.1.0-py3-none-any.whl: OK
 CHECK 604 B /private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/wheels-1fdbbca5 holds the wheel with SHA256SUMS and COMMIT 1fdbbca5: PASS
 
 ----- summary for Main (B) -----
-CHECK 604 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 604 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 wheel: graphtraj-0.1.0-py3-none-any.whl
 CHECK 604 B graphtraj wheel equals git archive 1fdbbca5: PASS
 CHECK 604 B the wheel's graphtraj/ files equal git archive 1fdbbca5: PASS
@@ -201,7 +201,7 @@ CHECK 604 B /private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604
 -----
 Success: every 'CHECK 604 B ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh V
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh V
 ######## exit=0 (B)
 
 ######## rehearsal: V
@@ -210,7 +210,7 @@ graphtraj-0.1.0-py3-none-any.whl: OK
 product guard: dev 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 | HEAD 5755b163b78f52db890e138a443656fb0fca6ef6 | git diff 1fdbbca5 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 1fdbbca5 outside scripts/adopt-604: none | uncommitted (rehearsal outputs excepted): none
 CHECK 604 V product guard: PASS
 603 under src/graphtraj/runtimes/claude (information; prediction none): 
-CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/scr/vvenv vs /private/tmp/claude-501/r604/scr/vvenv)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/scr/vvenv/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
 CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.9.1.dist-info']; other graftling entries: none)
@@ -225,7 +225,7 @@ CHECK 604 V scratch venv bin has subagents, subagents-mcp, graphtraj-mcp: PASS
 ### the hook copy: regenerated by the product (adopt_plugin.py regen) into a scratch copy of production's; prediction: byte-identical
 written: ['/private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/vplug/graphtraj-claude-host/.claude-plugin/plugin.json', '/private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/vplug/graphtraj-claude-host/hooks/hooks.json', '/private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/vplug/graphtraj-claude-host/hooks/host_context.mjs']
 not written here: ['/private/tmp/claude-501/r604/project/.claude/settings.local.json', '/private/tmp/claude-501/r604/project/.graphtraj/claude-host/config.json', '/private/tmp/claude-501/r604/project/.mcp.json']
-diff -r production copy vs regenerated: 0 lines (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/V-plugin.diff)
+diff -r production copy vs regenerated: 0 lines (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/V-plugin.diff)
 CHECK 604 V the regenerated hook copy is byte-identical to production's (no regeneration in I, no plugin/hooks trust dialog at claude --continue): PASS
 
 ### real entries of the scratch venv in the isolated project /private/tmp/claude-501/r604/vproject
@@ -245,7 +245,7 @@ a5941de7df3f3376962ed9ad09d787f801dc87f8f4099a0c8276791c4236aceb  /private/tmp/c
 ----- summary for Main (V) -----
 product guard: dev 1fdbbca5a95e68c098cb8e19c3d1159e40e96930 | HEAD 5755b163b78f52db890e138a443656fb0fca6ef6 | git diff 1fdbbca5 HEAD -- src tests plugins manuals pyproject.toml: empty | other changes since 1fdbbca5 outside scripts/adopt-604: none | uncommitted (rehearsal outputs excepted): none
 CHECK 604 V product guard: PASS
-CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/scr/vvenv vs /private/tmp/claude-501/r604/scr/vvenv)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/scr/vvenv/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
 CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.9.1.dist-info']; other graftling entries: none)
@@ -255,7 +255,7 @@ CHECK 503 layout imported here: PASS (/private/tmp/claude-501/r604/scr/vvenv/lib
 CHECK 503 layout graphtraj clean: PASS (0 graftling/ files in graphtraj RECORD)
 CHECK 604 V one graftling 0.9.1 from the wheel in the scratch venv (onegraft.py): PASS
 CHECK 604 V scratch venv bin has subagents, subagents-mcp, graphtraj-mcp: PASS
-diff -r production copy vs regenerated: 0 lines (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/V-plugin.diff)
+diff -r production copy vs regenerated: 0 lines (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/V-plugin.diff)
 CHECK 604 V the regenerated hook copy is byte-identical to production's (no regeneration in I, no plugin/hooks trust dialog at claude --continue): PASS
 CHECK 604 V isolated project /private/tmp/claude-501/r604/vproject (own git, graphtraj setup): PASS
 CHECK 593 V-scratch MCP tools/list is exactly subagents, tasks: PASS
@@ -266,7 +266,7 @@ CHECK 604 Codex hooks entry of /private/tmp/claude-501/r604/scr/vvenv runs (neut
 -----
 Success: every 'CHECK 604 V ...: PASS' (incl. the hook copy byte-identical and graphtraj-mcp tools/list subagents, tasks).
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Mpre
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Mpre
 ######## exit=0 (V)
 
 ######## rehearsal: STOP: Mpre with a member Worker running (ps FIXTURE line)
@@ -291,7 +291,7 @@ CHECK 604 Mpre no member Worker or swarm batch runs: PASS
 Why Main exits: Main's subagents/tasks calls run in its host process, which keeps the graphtraj modules it loaded; I replaces them. So Main exits before I and resumes after it.
 Main tells the USER, then the USER /exits Main and runs I in a Terminal:
 
-==> next (paste as is): (USER, normal Terminal, after /exit in Main) zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh I
+==> next (paste as is): (USER, normal Terminal, after /exit in Main) zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh I
 ######## exit=0 (Mpre)
 
 ######## rehearsal: I
@@ -338,7 +338,7 @@ CHECK 604 I graftling unchanged (installed vs backup): PASS
 CHECK 604 I graftling package unchanged vs the backup: PASS
 graftling direct_url: {"archive_info": {"hash": "sha256=1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986", "hashes": {"sha256": "1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/wheels-0.9.1/graftling-0.9.1-py3-none-any.whl"}
 CHECK 604 I graftling direct_url is still 600's wheel: PASS
-CHECK 604 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 604 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/project/.venv-runtime vs /private/tmp/claude-501/r604/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
@@ -379,7 +379,7 @@ CHECK 604 I graftling unchanged (installed vs backup): PASS
 CHECK 604 I graftling package unchanged vs the backup: PASS
 graftling direct_url: {"archive_info": {"hash": "sha256=1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986", "hashes": {"sha256": "1b4de5e09bd26db6811318e0d891441b68eac5a1a6e0ec618da3ae3843f3e986"}}, "url": "file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/600-graftling-0-9-1-release/adoption/wheels-0.9.1/graftling-0.9.1-py3-none-any.whl"}
 CHECK 604 I graftling direct_url is still 600's wheel: PASS
-CHECK 604 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 604 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/project/.venv-runtime vs /private/tmp/claude-501/r604/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
@@ -406,7 +406,7 @@ Next (USER, normal Terminal): resume Main (same Session):
   cd /private/tmp/claude-501/r604/project && claude --continue
 Expected dialog: none (the hook copy and .mcp.json are unchanged). If a plugin/hooks trust dialog appears anyway: Esc and tell Main (unexpected). If --continue opens another conversation: /exit, then cd /private/tmp/claude-501/r604/project && claude --resume 11111111-2222-3333-4444-555555555604
 
-==> next (paste as is): Main (resumed): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh M
+==> next (paste as is): Main (resumed): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh M
 ######## exit=0 (I)
 
 ######## rehearsal: STOP: I again (backup exists)
@@ -416,7 +416,7 @@ STOP: /private/tmp/claude-501/r604/scr/backup exists; I never overwrites a backu
 
 ######## rehearsal: M
 claude: /private/tmp/claude-501/r604/stub/claude -> /private/tmp/claude-501/r604/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
-[M] Main (resumed with claude --continue, Session 11111111-2222-3333-4444-555555555604). Paste one at a time; Main saves each raw answer as /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/M-<letter>.txt. Login: none beyond the running Main. Dialog: none expected (if a tool permission dialog appears: 'Yes' once, not always, and tell the Team).
+[M] Main (resumed with claude --continue, Session 11111111-2222-3333-4444-555555555604). Paste one at a time; Main saves each raw answer as <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/M-<letter>.txt. Login: none beyond the running Main. Dialog: none expected (if a tool permission dialog appears: 'Yes' once, not always, and tell the Team).
 Every tool call below passes its arguments INLINE in the "arguments" field; never use arguments_file (600's Mr failed on a nonexistent arguments_file).
 
 [a] Using no tools: list exactly every tool in your current tool list whose name starts with mcp__graphtraj__, mcp__graftling__ or mcp__agents__, and list every GraphTraj/Graftling notice delivered to you since this resume, saying for each whether you had seen it before the resume.
@@ -425,7 +425,7 @@ Every tool call below passes its arguments INLINE in the "arguments" field; neve
 [b] Using only mcp__graphtraj__subagents: execute status with arguments {} given inline (no agent, no arguments_file). Print the raw result and whether it was an error. Then using only mcp__graphtraj__tasks: execute task_graph with arguments {"view":"current","details":["604"]} given inline (no arguments_file) and print only whether an error was returned and Task 604's current definition path.
   Success: subagents status answers without error; task_graph without error, Task 604's current definition definitions/<time>.md.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Mr
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Mr
 ######## exit=0 (M)
 ## FIXTURE: Main's transcript after I (M[b] calls), timestamps now
 
@@ -443,17 +443,17 @@ INFO 593 [Main 11111111-2222-3333-4444-555555555604] old-name calls after the sp
 CHECK 604 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks after I without error (rec593.py above): PASS
 Success: 'CHECK 604 Mr ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh N
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh N
 ######## exit=0 (Mr)
 
 ######## rehearsal: N
 [N] Main. claude: /private/tmp/claude-501/r604/stub/claude -> /private/tmp/claude-501/r604/stub/claude | version: 2.1.330 (stub Claude Code, rehearsal fixture) | recorded at 00: 2.1.330 (stub Claude Code, rehearsal fixture)
 [N] Main. One real dispatch: an advisor member on Task 604 creates the Claude child n604 through mcp__graphtraj__subagents WITHOUT tools; the child runs Bash and replies DONE-604; the member waits, reads and retires it. Login: the USER's Claude login, pre-approved (Worldline user-decision 20261124T182814.218485+0900); Main does not ask again. Dialog: none expected (a tool permission dialog: 'Yes' once and tell the Team). 604's Leader and Engineer have ended their turns. ~3-5 min. Paste in the Claude Main (arguments INLINE, never arguments_file):
 Using only mcp__graphtraj__tasks: execute swarm with these arguments given inline in the "arguments" field (no arguments_file) {"tasks":[{"task_id":"604","role":"opus_coding_team.advisor","instruction":"This is a production check. Do NOT call submit_result or submit_report. Pass every tool's arguments inline in the arguments field; never use arguments_file. (a) Using the subagents tool (mcp__graphtraj__subagents), create ONE claude child named n604 with configuration opus_coding_team.advisor, WITHOUT a tools argument (do not pass tools or disallowed_tools), and this message: <<This is a scripted probe. Call Bash once with exactly: echo n604-tool && sleep 20 ; then reply with exactly: DONE-604>>. Quote the raw create result (agent id, session, execution id). If the child asks you to approve a Bash command, approve exactly that command. (b) Call subagents wait on that agent id with timeout_seconds 300, repeating until the execution has ended; quote the final wait result's last_message. Then call subagents status with arguments {agent: <agent id>} and quote its configuration, model and last_message. (c) Retire the child by its agent id and quote the raw result. End your turn."}]}. Print the raw result and end your turn. Do not wait.
-  Main saves the raw swarm result as /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N.txt (it must hold "agent"), every notice of this member (one per line, starting '[Graftling notice from <alias> · ...' or '[GraphTraj notice from ...') as /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt, and the member's final reply as /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt.
-  After the member's completed notice, before retiring the member, Main's Bash: zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Nr
+  Main saves the raw swarm result as <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N.txt (it must hold "agent"), every notice of this member (one per line, starting '[Graftling notice from <alias> · ...' or '[GraphTraj notice from ...') as <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt, and the member's final reply as <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt.
+  After the member's completed notice, before retiring the member, Main's Bash: zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Nr
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Nr
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh Nr
 ######## exit=0 (N)
 ## FIXTURE: Nr's child record n604, member mapping/end, archives, Main's saved notice/reply/swarm result
 
@@ -465,7 +465,7 @@ child n604: agent=ag-1 parent=604-x@advisor executions=1 retired=True record=/pr
 CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
 CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
 CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
-CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
+CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
 CHECK 576 a Bash tool_use running echo n604-tool is in a Session archive: PASS (/private/tmp/claude-501/r604/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
   execution ex-1: state=ended outcome=completed error=None notification=delivered
 CHECK one child execution (create; 499 sends nothing else): PASS (1)
@@ -474,7 +474,7 @@ CHECK execution ex-1 notification delivered: PASS (delivered)
 member 604-x@advisor: record=/private/tmp/claude-501/r604/project/.graphtraj/core/runner/sessions/604-x@advisor/mapping.yml session=claude:m-1 task=604 role=opus_coding_team.advisor execution=me-1
   member end: execution.yml execution_id=me-1 outcome=completed terminal_confirmed=True
 CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
-CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
   archive s-member: execution ex-1: events naming it by type {}; user/message inputs naming it with graphtraj: 0
 CHECK 477 no parent input pushed for waited execution ex-1: PASS
 MEMBER 604-x@advisor
@@ -494,11 +494,11 @@ SWARM_AGENT ag-member-1
 Retire the member (Main pastes): Using only mcp__graphtraj__subagents: retire with arguments {"agent":"ag-member-1"} given inline (no arguments_file) and print the raw result.
 Success: every CHECK line PASS (child completed with DONE-604, created without tools, one execution, notice delivered; member's subagents calls; one notice; swarm agent).
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh C601
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh C601
 ######## exit=0 (Nr)
 
 ######## rehearsal: C601
-[C601] Main. Read only: records Task 601's pre-state to /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt and prints ONE prompt for Main's public cleanup call. This step never calls cleanup. No login. Dialog: none.
+[C601] Main. Read only: records Task 601's pre-state to <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt and prints ONE prompt for Main's public cleanup call. This step never calls cleanup. No login. Dialog: none.
 PRE status implementing
 PRE disposition cancelled
 PRE worktree /private/tmp/claude-501/r604/project/.graphtraj/core/worktrees/601-graftling-changelog-intro-stale
@@ -533,20 +533,20 @@ CHECK 604 C601 dev is b0c01496: PASS
 CHECK 604 C601 no member Worker for 601 runs: PASS
 
 [C601] Paste in the Claude Main (ONE public cleanup call; arguments INLINE, never arguments_file):
-Using only mcp__graphtraj__tasks: execute cleanup with arguments {"task_id":"601"} given inline in the "arguments" field (no arguments_file). Print the raw result exactly and whether it was an error. Then, with Bash, save that raw result exactly as /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt.
+Using only mcp__graphtraj__tasks: execute cleanup with arguments {"task_id":"601"} given inline in the "arguments" field (no arguments_file). Print the raw result exactly and whether it was an error. Then, with Bash, save that raw result exactly as <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt.
   Success: cleanup_status "cleaned", evidence task_disposition "cancelled", task_commit 3d7a4113ebbd5840bbaf88753af73dbea94b3691.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh C601r    (after Main saved /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt)
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh C601r    (after Main saved <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt)
 ######## exit=0 (C601)
 
 ######## rehearsal: STOP: C601r before C601.txt exists
-[C601r] Main. Read only: Main's raw cleanup result and the repository after it, against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt. No login. Dialog: none.
-STOP: no /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt: Main has not saved the raw cleanup result yet (C601's prompt)
+[C601r] Main. Read only: Main's raw cleanup result and the repository after it, against <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt. No login. Dialog: none.
+STOP: no <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt: Main has not saved the raw cleanup result yet (C601's prompt)
 
-C601r STOP or FAIL (see above). Hand /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601r.txt and /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt to the Team.
+C601r STOP or FAIL (see above). Hand <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601r.txt and <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt to the Team.
 ######## exit=1 (STOP: C601r before C601.txt exists)
 ## REHEARSAL STAND-IN for Main's MCP call: the installed candidate's public cleanup CLI from the fake production venv
-command: (cd /private/tmp/claude-501/r604/project && /private/tmp/claude-501/r604/project/.venv-runtime/bin/agent-runner cleanup --task-id 601) > /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt
+command: (cd /private/tmp/claude-501/r604/project && /private/tmp/claude-501/r604/project/.venv-runtime/bin/agent-runner cleanup --task-id 601) > <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601.txt
 agent-runner cleanup exit=0 | stdout:
 task_id: '601'
 cleanup_status: cleaned
@@ -560,7 +560,7 @@ evidence:
 stderr: 
 
 ######## rehearsal: C601r
-[C601r] Main. Read only: Main's raw cleanup result and the repository after it, against /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt. No login. Dialog: none.
+[C601r] Main. Read only: Main's raw cleanup result and the repository after it, against <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/C601-pre.txt. No login. Dialog: none.
 raw result (first 600 chars): task_id: '601'
 cleanup_status: cleaned
 worktree_path: /private/tmp/claude-501/r604/project/.graphtraj/core/worktrees/601-graftling-changelog-intro-stale
@@ -592,7 +592,7 @@ CHECK 604 C601r dev unchanged (b0c01496): PASS (b0c01496098aacba7a75ec3e14e878c0
 -----
 Success: every 'CHECK 604 C601r ...: PASS'.
 
-==> next (paste as is): zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh done
+==> next (paste as is): zsh <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/steps.zsh done
 ######## exit=0 (C601r)
 
 ######## rehearsal: done
@@ -600,7 +600,7 @@ Success: every 'CHECK 604 C601r ...: PASS'.
 CHECK 604 00 runs under zsh: PASS (zsh 5.9)
 CHECK 604 00 TMPDIR outside the Harness: PASS
 CHECK 604 00 production is graphtraj 0.1.0 (593's wheels-6fe8c8d9) + graftling 0.9.1 (600's wheels-0.9.1): PASS
-CHECK 604 00 production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 00 production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 604 00 production bin has subagents, subagents-mcp (and no agents): PASS
 CHECK 604 00 GraphTraj dev = 1fdbbca5; this Worktree's HEAD contains it, its product (src tests plugins manuals pyproject.toml) equals it, and it is clean: PASS
 CHECK 604 00 backup /private/tmp/claude-501/r604/scr/backup absent: PASS
@@ -618,7 +618,7 @@ CHECK 604 S totals and exit are 603's accepted run: PASS
 CHECK 604 S every FAILED/ERROR id is named in 516's current definition: PASS
 CHECK 604 S no ABNORMAL or timed-out shard: PASS
 CHECK 604 S 603's new-ids.txt is empty: PASS
-CHECK 604 B setuptools importable offline in /Users/luoxiao/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
+CHECK 604 B setuptools importable offline in <HOME>/miniconda3/bin/python3.13: PASS (setuptools 80.9.0 | pip 25.3)
 CHECK 604 B graphtraj wheel equals git archive 1fdbbca5: PASS
 CHECK 604 B the wheel's graphtraj/ files equal git archive 1fdbbca5: PASS
 CHECK 604 B data files equal the archive manuals (7 files): PASS
@@ -629,7 +629,7 @@ CHECK 604 B 603's markers are in the wheel: PASS
 CHECK 604 B no build/ or __pycache__ in the wheel: PASS
 CHECK 604 B /private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/604-graphtraj-603-production-adoption/adoption/wheels-1fdbbca5 holds the wheel with SHA256SUMS and COMMIT 1fdbbca5: PASS
 CHECK 604 V product guard: PASS
-CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 V scratch venv pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/scr/vvenv vs /private/tmp/claude-501/r604/scr/vvenv)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/scr/vvenv/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
 CHECK 503 layout one package: PASS (graftling dir: True; dist-info: ['graftling-0.9.1.dist-info']; other graftling entries: none)
@@ -658,7 +658,7 @@ CHECK 604 I share/graphtraj/manuals equals git archive 1fdbbca5's manuals (7 fil
 CHECK 604 I graftling unchanged (installed vs backup): PASS
 CHECK 604 I graftling package unchanged vs the backup: PASS
 CHECK 604 I graftling direct_url is still 600's wheel: PASS
-CHECK 604 I production pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 I production pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 CHECK 604 I production bin subagents, subagents-mcp, graphtraj-mcp (this venv's python): PASS
 CHECK 503 layout python is the venv: PASS (/private/tmp/claude-501/r604/project/.venv-runtime vs /private/tmp/claude-501/r604/project/.venv-runtime)
 CHECK 503 layout one distribution: PASS (1 found: [('0.9.1', '/private/tmp/claude-501/r604/project/.venv-runtime/lib/python3.13/site-packages/graftling-0.9.1.dist-info')])
@@ -684,13 +684,13 @@ CHECK 604 Mr Main called mcp__graphtraj__subagents and mcp__graphtraj__tasks aft
 CHECK 455 stored record: configuration and model not null: PASS (configuration='opus_coding_team.advisor' model='claude-opus-5-5')
 CHECK 455 create/status result quoted by the member: configuration and model not null: PASS (configuration values ['"opus_coding_team.advisor"'] model values ['"claude-opus-5-5"'])
 CHECK 576 child created without tools (stored selection.tools is null): PASS (tools=None)
-CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
+CHECK 576 child without tools ran Bash and replied DONE-604 (member quotes the last_message): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-reply.txt)
 CHECK 576 a Bash tool_use running echo n604-tool is in a Session archive: PASS (/private/tmp/claude-501/r604/project/.graphtraj/swarm/sessions/s-child/session.jsonl)
 CHECK one child execution (create; 499 sends nothing else): PASS (1)
 CHECK 452 child execution ex-1 ended completed, not owner-exited: PASS (outcome=completed error=None)
 CHECK execution ex-1 notification delivered: PASS (delivered)
 CHECK 452 member execution ended and recorded (execution.yml terminal, same execution as the mapping): PASS (outcome=completed)
-CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (/Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
+CHECK 452 member reported its end to Main (raw/N-main-notice.txt names completed): PASS (<Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw/N-main-notice.txt)
 CHECK 477 no parent input pushed for waited execution ex-1: PASS
 CHECK 604 Nr 593's record checks ran (their CHECK lines above): PASS
 CHECK 604 Nr Main got exactly one completed notice of the member: PASS (1)
@@ -721,7 +721,7 @@ steps without a raw file: none | CHECK PASS 114 | CHECK not passed 0
 CHECK 604 done every step ran and every CHECK passed: PASS
 Success: both 'CHECK 604 done ...: PASS' (production graphtraj 1fdbbca5 wheel, graftling 0.9.1 unchanged; every step's CHECK passed).
 
-==> next (paste as is): Main: hand /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw to the Team; Task 604 steps complete. Rollback stays available (Main asks the USER first): zsh /private/tmp/claude-501/r604/scr/backup/tools/steps.zsh R
+==> next (paste as is): Main: hand <Harness>/.graphtraj/core/worktrees/604-graphtraj-603-production-adoption/scripts/adopt-604/rehearsal/raw to the Team; Task 604 steps complete. Rollback stays available (Main asks the USER first): zsh /private/tmp/claude-501/r604/scr/backup/tools/steps.zsh R
 ######## exit=0 (done)
 ## R (rollback) after the adoption, run from the backup's own copy of steps.zsh
 
@@ -743,7 +743,7 @@ CHECK 604 R hook copy restored: PASS
 /private/tmp/claude-501/r604/project/.graphtraj/claude-host/config.json: OK
 CHECK 604 R entry files restored: PASS
 CHECK 604 R graphtraj from wheels-6fe8c8d9 and graftling 0.9.1 from 600's wheel again: PASS
-CHECK 604 R pip check: PASS (WARNING: The directory '/Users/luoxiao/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
+CHECK 604 R pip check: PASS (WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by th)
 Success: every 'CHECK 604 R ...: PASS'. Then (USER): cd /private/tmp/claude-501/r604/project && claude --continue
 ######## exit=0 (R)
 after R: fake production graphtraj 0.1.0 graftling 0.9.1 | graphtraj direct_url: file:///private/tmp/claude-501/r604/project/.graphtraj/core/state/tasks/593-graftling-0-9-0-release-and-production-adoption/adoption/wheels-6fe8c8d9/graphtraj-0.1.0-py3-none-any.whl

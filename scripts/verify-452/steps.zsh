@@ -3,7 +3,7 @@
 # Task 452 real-host check: an agents-tool child of a Runner member ends with outcome completed, not
 # owner-exited, after the member's turn ends. Runs 449's steps 00/00u/01/02 (scripts/verify-449/steps.zsh)
 # at the commit under test in the same isolated project ~/graphtraj-verify-449, writing to 452's realhost/.
-#   zsh /Users/luoxiao/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/452-isolated-default-model-child-hang/scripts/verify-452/steps.zsh <00|00u|01|02>
+#   zsh $HOME/workspace/you-are-a-product-architect-delivery/.graphtraj/core/worktrees/452-isolated-default-model-child-hang/scripts/verify-452/steps.zsh <00|00u|01|02>
 # 00  Main. Dialog: none. Keeps the 449 child records found in the project, then 449's 00: scratch venv
 #     from COMMIT, recreated isolated project, one-line model/login answer. ~2-4 min.
 # 00u USER, once, only when 00 prints 'graphtraj-claude-host loaded: NO': folder trust (one dialog).
@@ -14,7 +14,7 @@
 # Never touches production .venv-runtime (449's steps copy click, yaml and websockets out of it, read only),
 # the user's dotfiles, ~/.claude or ~/.codex. No key value is read or printed.
 set -u
-H=/Users/luoxiao/workspace/you-are-a-product-architect-delivery
+H=$HOME/workspace/you-are-a-product-architect-delivery
 WT=${0:A:h:h:h}
 THIS=${0:A}
 INNER=$WT/scripts/verify-449/steps.zsh

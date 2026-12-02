@@ -15,11 +15,11 @@ setopt pipe_fail no_unset
 SD=${0:A:h}; THIS=${0:A}
 WT=${SD:h:h}                                            # this Task Worktree (scripts/verify-517/..)
 # VERIFY517_* are set only by a rehearsal (empty scratch directories); the defaults are the real paths.
-H=${VERIFY517_H:-/Users/luoxiao/workspace/you-are-a-product-architect-delivery}
+H=${VERIFY517_H:-$HOME/workspace/you-are-a-product-architect-delivery}
 TASK=515-production-adoption-mcp-server-names
 RAW=${VERIFY517_RAW:-$H/.graphtraj/core/state/tasks/$TASK/adoption/raw-4ad22e90}
 OUTBASE=${VERIFY517_OUT:-$H/tmp/517}                    # a rehearsal sets a scratch directory
-CONDA=/Users/luoxiao/miniconda3/bin/python3.13
+CONDA=$HOME/miniconda3/bin/python3.13
 ADOPT=$WT/scripts/adopt-515
 CHILD=n515                                              # adopt-515 steps.zsh CHILD
 STEP=${1:-}

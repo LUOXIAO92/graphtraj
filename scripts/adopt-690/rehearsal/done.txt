@@ -1,0 +1,32 @@
+
+### done Main (doctor in Harness; isolated CLI/MCP probes under TMPDIR with isolated HOME). Dialog: none.
+CHECK 690 done TMPDIR <TMPDIR> is outside the Harness: PASS
+CHECK 690 done installed CLI and MCP present (<scratch-venv-runtime>): PASS
+CHECK 690 done legacy bin/agent-runner absent (<scratch-venv-runtime>/bin/agent-runner): PASS
+  doctor: roles: OK
+CHECK 690 done graphtraj doctor in <scratch-harness> exits 0: PASS
+  FACT entry-points: bin_agent_runner=absent dist_agent_runner=absent console_scripts=graphtraj,graphtraj-mcp,graphtraj-session,graphtraj-tool
+  FACT doctor: harness_exit=0
+  FACT cli-root-help: exit=0 lists_delivery=True contains_agent_runner=False
+  FACT delivery-help: exit=0 swarm_input_opt=True subcommands=11/11 all_subcommand_help_exit=0 contains_agent_runner=False
+  FACT delivery-error-paths: no_swarm=exit1(invalid-input) reports_empty_dir=exit1(invalid-config) continue_projection=exit1(invalid-input) missing_swarm_file=exit2(BadParameter)
+  FACT sibling-cli-help: runtimes_exit=0 uninstall_exit=0 contains_agent_runner=False
+  FACT mcp-tasks: tools=subagents,tasks discover_delivery_refs=6/6 describe_swarm_ref=True contains_agent_runner=False
+
+--- scrubbed summary ---
+Task 690 V verification summary (scrubbed)
+CLI: <venv-runtime>/bin/graphtraj | MCP: <venv-runtime>/bin/graphtraj-mcp
+FACT entry-points: bin_agent_runner=absent dist_agent_runner=absent console_scripts=graphtraj,graphtraj-mcp,graphtraj-session,graphtraj-tool
+FACT doctor: harness_exit=0
+FACT cli-root-help: exit=0 lists_delivery=True contains_agent_runner=False
+FACT delivery-help: exit=0 swarm_input_opt=True subcommands=11/11 all_subcommand_help_exit=0 contains_agent_runner=False
+FACT delivery-error-paths: no_swarm=exit1(invalid-input) reports_empty_dir=exit1(invalid-config) continue_projection=exit1(invalid-input) missing_swarm_file=exit2(BadParameter)
+FACT sibling-cli-help: runtimes_exit=0 uninstall_exit=0 contains_agent_runner=False
+FACT mcp-tasks: tools=subagents,tasks discover_delivery_refs=6/6 describe_swarm_ref=True contains_agent_runner=False
+CHECK 690 done installed graphtraj delivery CLI, RunnerError projection, and MCP tasks passed in isolated scratch TMPDIR: PASS
+CHECK 690 done scrubbed summary retained at <scratch-tmp-690>/raw/V-summary.txt: PASS
+END-OF-STEP
+
+VERDICT 690 done: PASS
+
+==> next (paste as is): none: Task 690 adoption verified (summary: <scratch-tmp-690>/raw/V-summary.txt; backup kept at <scratch-tmp-690>/backup; rollback: zsh <scratch-tmp-690>/backup/tools/steps.zsh R)

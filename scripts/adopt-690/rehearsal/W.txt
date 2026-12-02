@@ -1,0 +1,25 @@
+
+### W Main. Build GraphTraj wheel from git archive TARGET and verify in scratch venv. Dialog: none.
+CHECK 690 W TMPDIR <TMPDIR> is outside the Harness: PASS
+CHECK 690 W TARGET=HEAD resolved (88b987160a6a45aa01c33b62af1d1a22e322c86e): PASS
+CHECK 690 W Worktree <scratch-worktree> is clean: PASS
+CHECK 690 W RT ready and graftling == 0.14.0 (RT untouched): PASS
+CHECK 690 W base/build python resolved (<HOME>/miniconda3/bin/python3.13): PASS
+CHECK 690 W exported git archive 88b987160a6a45aa01c33b62af1d1a22e322c86e: PASS
+CHECK 690 W built GraphTraj wheel (graphtraj-0.1.0-py3-none-any.whl): PASS
+12585a882538d7f678224fd163b144d8ee51a43e04b43c9377983ddaab6e9d2a  graphtraj-0.1.0-py3-none-any.whl
+CHECK 690 W wrote SHA256SUMS and COMMIT in <scratch-tmp-690>/wheels: PASS
+CHECK 690 W wheel entry_points.txt [console_scripts] exact and free of agent-runner: PASS (console_scripts=graphtraj,graphtraj-mcp,graphtraj-session,graphtraj-tool)
+CHECK 690 W created scratch venv under TMPDIR (<scratch-step-tmp>/venv): PASS
+CHECK 690 W seeded scratch venv with RT site-packages (including graftling, excluding graphtraj): PASS
+CHECK 690 W installed graphtraj-0.1.0-py3-none-any.whl --no-deps --no-index into scratch venv: PASS
+CHECK 690 W verified wheel metadata in scratch venv: PASS (name=graphtraj version=0.1.0 graftling=0.14.0)
+CHECK 690 W scratch venv pip check: PASS (No broken requirements found.)
+CHECK 690 W scratch venv graphtraj --help lists delivery and has no agent-runner: PASS
+CHECK 690 W scratch venv graphtraj delivery --help exits 0: PASS
+CHECK 690 W scratch venv bin/ has no agent-runner: PASS
+END-OF-STEP
+
+VERDICT 690 W: PASS
+
+==> next (paste as is): zsh <scratch-worktree>/scripts/adopt-690/steps.zsh I    (run by THE USER in a normal Terminal after stopping hosts using .venv-runtime)

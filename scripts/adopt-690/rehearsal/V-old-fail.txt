@@ -1,0 +1,17 @@
+
+### V Main (doctor in Harness; isolated CLI/MCP probes under TMPDIR with isolated HOME). Dialog: none.
+CHECK 690 V TMPDIR <TMPDIR> is outside the Harness: PASS
+CHECK 690 V installed CLI and MCP present (<scratch-venv-runtime>): PASS
+CHECK 690 V legacy bin/agent-runner absent (<scratch-venv-runtime>/bin/agent-runner): FAIL
+  doctor: roles: OK
+CHECK 690 V graphtraj doctor in <scratch-harness> exits 0: PASS
+Traceback (most recent call last):
+  File "<stdin>", line 54, in <module>
+AssertionError: legacy script present: <scratch-venv-runtime>/bin/agent-runner
+CHECK 690 V installed graphtraj delivery CLI, RunnerError projection, and MCP tasks passed in isolated scratch TMPDIR: FAIL
+CHECK 690 V scrubbed summary retained at <scratch-tmp-690-old-v>/raw/V-summary.txt: FAIL
+END-OF-STEP
+
+VERDICT 690 V: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): zsh <scratch-tmp-690-old-v>/backup/tools/steps.zsh R    (if rollback is needed; inspect <scratch-tmp-690-old-v>/raw/V.txt)

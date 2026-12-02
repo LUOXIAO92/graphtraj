@@ -1,0 +1,20 @@
+
+### I THE USER (normal Terminal, no host using .venv-runtime). Dialog: none.
+CHECK 690 I pre-install checks passed (clean Worktree, wheel/COMMIT match 88b987160a6a45aa01c33b62af1d1a22e322c86e, SHA256SUMS ok, graftling 0.14.0): PASS
+CHECK 690 I backup venv copied and verified at <scratch-tmp-690>/backup/venv (before_agent_runner=present): PASS
+CHECK 690 I installed graphtraj-0.1.0-py3-none-any.whl with --force-reinstall --no-deps --no-index into <scratch-venv-runtime>: PASS
+  legacy bin/agent-runner already removed during reinstall
+CHECK 690 I legacy bin/agent-runner absent (<scratch-venv-runtime>/bin/agent-runner): PASS
+CHECK 690 I pip check: PASS (No broken requirements found.)
+  doctor: roles: OK
+CHECK 690 I graphtraj doctor in <scratch-harness> exits 0: PASS
+CHECK 690 I installed graphtraj delivery --help exits 0: PASS
+CHECK 690 I installed graphtraj runtimes --help exits 0: PASS
+CHECK 690 I installed graphtraj uninstall --help exits 0: PASS
+CHECK 690 I graftling remains 0.14.0: PASS (found: 0.14.0)
+  installed now: graphtraj 0.1.0 | graftling 0.14.0
+END-OF-STEP
+
+VERDICT 690 I: PASS
+
+==> next (paste as is): zsh <scratch-worktree>/scripts/adopt-690/steps.zsh V    (run by Main)

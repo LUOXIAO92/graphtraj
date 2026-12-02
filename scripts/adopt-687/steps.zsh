@@ -344,16 +344,20 @@ def record_fact(line: str) -> None:
     print(f"  {line}")
 
 
+fake_bin = root / "bin"
+
+
 def isolated_env(home_dir: Path) -> dict[str, str]:
     resolved_home = home_dir.resolve()
     assert resolved_home != real_home, "Refusing to run verification against real HOME"
     assert resolved_home != Path.home().resolve(), "Refusing to run verification against Path.home()"
     assert str(resolved_home).startswith(str(root) + os.sep), f"Scratch HOME outside root: {resolved_home}"
+    base_path = os.environ.get("PATH") or "/usr/bin:/bin"
     return {
         "HOME":        str(resolved_home),
         "USERPROFILE": str(resolved_home),
         "USER":        os.environ.get("USER", "user"),
-        "PATH":        os.environ.get("PATH", "/usr/bin:/bin"),
+        "PATH":        f"{fake_bin}{os.pathsep}{base_path}",
         "TERM":        "xterm",
         "TMPDIR":      str(scratch_tmp),
         "LANG":        "en_US.UTF-8",

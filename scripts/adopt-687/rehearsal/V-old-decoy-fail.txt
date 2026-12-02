@@ -1,0 +1,15 @@
+
+### V Main (isolated scratch under TMPDIR only; real HOME and production project untouched). Dialog: none.
+CHECK 687 V TMPDIR /tmp is outside the Harness: PASS
+CHECK 687 V installed CLI and MCP present (<scratch-venv-runtime>): PASS
+  FACT runtimes-empty: exit=0 runtimes=5(antigravity,claude,codex,dsh,pi) initialized=False setup_guide=bound_to_project
+Traceback (most recent call last):
+  File "<stdin>", line 156, in <module>
+AssertionError: {'integrated': True, 'files': {'mcp_json': {'path': '<scratch-step-tmp>/runtimes-check/configured-project/.mcp.json', 'exists': True, 'has_graphtraj_server': True, 'python': {'recorded': '<scratch-venv-runtime>/bin/python', 'exists': True, 'matches_current': True, 'stale': False}}, 'plugin_dir': {'path': '<scratch-step-tmp>/runtimes-check/configured-project/.claude/skills/graphtraj-claude-host', 'exists': True, 'complete': True}, 'settings_local_json': {'path': '<scratch-step-tmp>/runtimes-check/configured-project/.claude/settings.local.json', 'exists': True, 'has_host_env': True, 'has_stop_hook': True, 'env_python': {'recorded': '<scratch-venv-runtime>/bin/python', 'exists': True, 'matches_current': True, 'stale': False}, 'stop_hook_python': {'recorded': '<scratch-venv-runtime>/bin/python', 'exists': True, 'matches_current': True, 'stale': False}}, 'host_config_json': {'path': '<scratch-step-tmp>/runtimes-check/configured-project/.graphtraj/claude-host/config.json', 'exists': True, 'valid': True, 'cwd_matches': True, 'claude_executable': {'recorded': '<scratch-step-tmp>/bin/claude', 'exists': True, 'matches_current': False, 'stale': True}}}, 'warnings': ['Claude host config executable is stale or missing: <scratch-step-tmp>/bin/claude']}
+CHECK 687 V installed graphtraj runtimes, MCP project_runtimes, and graphtraj uninstall passed in isolated scratch TMPDIR: FAIL
+CHECK 687 V scrubbed summary retained at <scratch-tmp-687>/old-decoy/raw/V-summary.txt: FAIL
+END-OF-STEP
+
+VERDICT 687 V: FAIL (see the FAIL and STOP lines)
+
+==> next (paste as is): zsh <scratch-tmp-687>/old-decoy/backup/tools/steps.zsh R    (if rollback is needed; inspect <scratch-tmp-687>/old-decoy/raw/V.txt)

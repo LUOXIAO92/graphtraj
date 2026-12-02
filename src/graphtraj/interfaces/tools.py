@@ -95,6 +95,20 @@ _PROJECT_SETUP_SCHEMA = {
     },
     "additionalProperties": False,
 }
+_PROJECT_RUNTIMES_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "project": {
+            "type": ["string", "null"],
+            "description": (
+                "Target project directory to probe. Omit to probe the server "
+                "working directory; MCP calls restrict this path to the "
+                "server working directory."
+            ),
+        },
+    },
+    "additionalProperties": False,
+}
 _WORLDLINE_APPEND_SCHEMA = {
     "type": "object",
     "properties": {"event": {"type": "object"}},
@@ -340,6 +354,30 @@ def diagnose_current_project(
         },
         failed=not diagnosis.succeeded,
     )
+
+
+def probe_project_runtimes(
+    arguments: Mapping[str, Any],
+    *,
+    cwd: Path | None = None,
+    allow_outside_cwd: bool = False,
+) -> ToolResult:
+    """Probe local Runtime availability and project integration without side effects."""
+    from graphtraj.configuration.runtime_probe import probe_runtimes
+
+    base     = (cwd or Path.cwd()).resolve()
+    supplied = _optional_string_argument(arguments, "project")
+    if supplied is None:
+        target = base
+    else:
+        if not supplied.strip() or "\x00" in supplied:
+            raise ValueError("project must be a non-empty directory path.")
+        target = (base / supplied).resolve()
+        if not allow_outside_cwd and not target.is_relative_to(base):
+            raise ValueError(
+                "project must stay within the server working directory."
+            )
+    return ToolResult(probe_runtimes(target))
 
 
 def append_worldline_event(
@@ -765,6 +803,18 @@ register_tool(
     _EMPTY_SCHEMA,
     diagnose_current_project,
     manual_ref="manuals/setup-project/guide.md",
+)
+register_tool(
+    "project_runtimes",
+    "Probe local availability of supported Agent Runtimes (antigravity, claude, "
+    "codex, dsh, pi), project host/hook/MCP integration and stale interpreter "
+    "paths, and exact setup commands. Purely read-only: writes no files, starts "
+    "no sessions, and never reads credential contents. Works in uninitialized "
+    "directories. Equivalent to `graphtraj runtimes`.",
+    _PROJECT_RUNTIMES_SCHEMA,
+    probe_project_runtimes,
+    manual_ref="manuals/setup-project/guide.md",
+    examples=({}, {"project": "."}),
 )
 register_tool(
     "worldline_append",
@@ -1259,6 +1309,7 @@ _CLI = {
     "task_backup": (("graphtraj", "task", "backup"), {}),
     "project_setup": (("graphtraj", "setup"), {}),
     "project_doctor": (("graphtraj", "doctor"), {}),
+    "project_runtimes": (("graphtraj", "runtimes"), {}),
     "worldline_append": (("graphtraj", "worldline", "append"), {"event_file": ("event", "yaml")}),
     "worldline_read": (("graphtraj", "worldline", "read"), {}),
     "worldline_render": (("graphtraj", "worldline", "render"), {}),

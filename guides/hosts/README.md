@@ -22,6 +22,23 @@ page. See also
 [completion checking](../../manuals/task-delivery/guide.md#main-completion-checking)
 and [recovery](../../manuals/task-delivery/references/recovery.md).
 
+## Probe installed Runtimes and host integration
+
+To check which Runtimes are installed on this machine, inspect a project's
+existing host/hook/MCP files (including stale interpreter paths), and print
+exact initialization commands for the current GraphTraj installation, run:
+
+```bash
+graphtraj runtimes --project /path/to/project
+```
+
+Omit `--project` to probe the current working directory; the command works even
+before `graphtraj setup`. Inside a connected host, the read-only `tasks` MCP
+feature `project_runtimes` returns the same structured result (its optional
+`project` argument stays within the server working directory). The probe is
+strictly read-only: it writes no files, starts no Runtime sessions, makes no
+network calls, and never reads credential contents.
+
 ## Continuing Main from any Runtime
 
 A project keeps one Main working state: its Main-owned root Agents and

@@ -1,0 +1,753 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600">
+  <rect width="1040" height="600" fill="#F8FAFC"/>
+  <rect x="0.5" y="0.5" width="1039" height="599" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <g><line x1="80" y1="74" x2="80" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="160" y1="74" x2="160" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="240" y1="74" x2="240" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="320" y1="74" x2="320" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="400" y1="74" x2="400" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="480" y1="74" x2="480" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="560" y1="74" x2="560" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="640" y1="74" x2="640" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="720" y1="74" x2="720" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="800" y1="74" x2="800" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="880" y1="74" x2="880" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="960" y1="74" x2="960" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="134" x2="1016" y2="134" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="214" x2="1016" y2="214" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="294" x2="1016" y2="294" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="374" x2="1016" y2="374" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="454" x2="1016" y2="454" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="534" x2="1016" y2="534" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/></g>
+
+  <style>
+      @keyframes showBeat0 {
+        0%, 0% { opacity: 1; }
+        0.00%, 14.99% { opacity: 1; }
+        15.00%, 100% { opacity: 0; }
+      }
+      .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
+    
+
+      @keyframes showBeat1 {
+        0%, 14.99% { opacity: 0; }
+        15.00%, 30.99% { opacity: 1; }
+        31.00%, 100% { opacity: 0; }
+      }
+      .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
+    
+
+      @keyframes showBeat2 {
+        0%, 30.99% { opacity: 0; }
+        31.00%, 46.99% { opacity: 1; }
+        47.00%, 100% { opacity: 0; }
+      }
+      .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
+    
+
+      @keyframes showBeat3 {
+        0%, 46.99% { opacity: 0; }
+        47.00%, 60.99% { opacity: 1; }
+        61.00%, 100% { opacity: 0; }
+      }
+      .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
+    
+
+      @keyframes showBeat4 {
+        0%, 60.99% { opacity: 0; }
+        61.00%, 74.99% { opacity: 1; }
+        75.00%, 100% { opacity: 0; }
+      }
+      .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
+    
+
+      @keyframes showBeat5 {
+        0%, 74.99% { opacity: 0; }
+        75.00%, 99.99% { opacity: 1; }
+        100% { opacity: 1; }
+      }
+      .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
+    
+
+    @media (prefers-reduced-motion: reduce) {
+      .beat { animation: none !important; opacity: 0 !important; }
+      .b5 { opacity: 1 !important; }
+    }
+  </style>
+<g class="beat b0"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#64748B" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#64748B" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 5"/>
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 5"/>
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#64748B" stroke-width="2.4" stroke-dasharray="5 5"/>
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">ready</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="0" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="0.0" height="6" rx="3" fill="#1D4ED8"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">ready</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="0" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="0.0" height="6" rx="3" fill="#1D4ED8"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <circle cx="636" cy="238" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <circle cx="636" cy="288" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <circle cx="636" cy="338" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">Validate in dev</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">needs 102, 103</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="0.40">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="0.40">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="0.40">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="0.40">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b1"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 5"/>
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#64748B" stroke-width="2.2" stroke-dasharray="5 5"/>
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#64748B" stroke-width="2.4" stroke-dasharray="5 5"/>
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">implementing</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="0" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="61.9" height="6" rx="3" fill="#1D4ED8"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">implementing</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="0" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="61.9" height="6" rx="3" fill="#1D4ED8"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <circle cx="636" cy="238" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <circle cx="636" cy="288" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <circle cx="636" cy="338" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">Validate in dev</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">needs 102, 103</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="1.00">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="0.40">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="0.40">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="0.40">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b2"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#B45309" stroke-width="2.2" />
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#B45309" stroke-width="2.2" />
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#64748B" stroke-width="2.4" stroke-dasharray="5 5"/>
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">implementing</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="1" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submitted · a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="242.0" height="6" rx="3" fill="#B45309"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">implementing</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="1" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submitted · 7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="242.0" height="6" rx="3" fill="#B45309"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <g>
+    <circle cx="636.0" cy="238.0" r="8.0" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/>
+    <path d="M 632.6 238.2 L 635.2 240.7 L 639.7 235.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <circle cx="636" cy="288" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <circle cx="636" cy="338" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">Validate in dev</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">needs 102, 103</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="1.00">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="1.00">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#B45309" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="0.40">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="0.40">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b3"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#B45309" stroke-width="2.2" />
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#B45309" stroke-width="2.2" />
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#64748B" stroke-width="2.4" stroke-dasharray="5 5"/>
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">awaiting-integration</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">awaiting-integration</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <g>
+    <circle cx="636.0" cy="238.0" r="8.0" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/>
+    <path d="M 632.6 238.2 L 635.2 240.7 L 639.7 235.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <g>
+    <circle cx="636.0" cy="288.0" r="8.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 632.6 288.2 L 635.2 290.7 L 639.7 285.4" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <circle cx="636" cy="338" r="7" fill="none" stroke="#64748B" stroke-width="1.5"/>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">Validate in dev</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">needs 102, 103</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="1.00">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="1.00">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#B45309" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="1.00">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#047857" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="0.40">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b4"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#047857" stroke-width="2.2" />
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#047857" stroke-width="2.2" />
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#64748B" stroke-width="2.4" stroke-dasharray="5 5"/>
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">integrated</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">integrated</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <g>
+    <circle cx="636.0" cy="238.0" r="8.0" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/>
+    <path d="M 632.6 238.2 L 635.2 240.7 L 639.7 235.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <g>
+    <circle cx="636.0" cy="288.0" r="8.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 632.6 288.2 L 635.2 290.7 L 639.7 285.4" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <g>
+    <circle cx="636.0" cy="338.0" r="8.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 632.6 338.2 L 635.2 340.7 L 639.7 335.4" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">dev @ 9d20f4a</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">needs 102, 103</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="1.00">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="1.00">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#B45309" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="1.00">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#047857" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="0.40">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b5"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Finishing a Turn != Done: Acceptance &amp; Integration Unlock Tasks</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <path d="M 206.0 266.0 C 238.0 266.0, 242.0 178.0, 274.0 178.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 206.0 286.0 C 238.0 286.0, 242.0 374.0, 274.0 374.0" fill="none" stroke="#1D4ED8" stroke-width="2.2"/>
+    <path d="M 552.0 178.0 C 582.0 178.0, 582.0 262.0, 612.0 262.0" fill="none" stroke="#047857" stroke-width="2.2" />
+    <path d="M 552.0 374.0 C 582.0 374.0, 582.0 294.0, 612.0 294.0" fill="none" stroke="#047857" stroke-width="2.2" />
+    <path d="M 816.0 278.0 C 834.0 278.0, 834.0 278.0, 852.0 278.0" fill="none" stroke="#047857" stroke-width="2.4" />
+    
+    
+    
+    
+    
+  
+    <g>
+      <rect x="36" y="214" width="170" height="126" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="54" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 101</text>
+      <g opacity="1.00">
+    <rect x="54.0" y="254.0" width="96.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="102.0" y="268.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <text x="54" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Core Schema</text>
+      <text x="54" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.5">dev @ 3b19c40</text>
+    </g>
+  <g>
+      <rect x="274" y="104" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="132" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 102</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="116.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="130.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">integrated</text>
+  </g>
+      <text x="292" y="162" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Search Index</text>
+      <rect x="292" y="176" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="196" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/102-index</text>
+      <text x="306" y="213" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="213" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">a41c902</text>
+      <rect x="292" y="232" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="232" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g><g>
+      <rect x="274" y="300" width="278" height="148" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="292" y="328" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 103</text>
+      <g opacity="1.00">
+    <rect x="378.0" y="312.0" width="158.0" height="22.0" rx="11.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="457.0" y="326.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.8" font-weight="700">integrated</text>
+  </g>
+      <text x="292" y="358" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="700">Eval Harness</text>
+      <rect x="292" y="372" width="242" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="306" y="392" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.2">agent/103-eval</text>
+      <text x="306" y="409" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11">Role Session</text>
+      <text x="520" y="409" text-anchor="end" opacity="1" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">7e3b118</text>
+      <rect x="292" y="428" width="242" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="292" y="428" width="242.0" height="6" rx="3" fill="#047857"/>
+    </g>
+    <g>
+      <rect x="612" y="168" width="204" height="220" rx="12" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <text x="714" y="198" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Acceptance &amp; Merge</text>
+      <line x1="630" y1="212" x2="798" y2="212" stroke="#CBD5E1"/>
+
+      <g>
+    <circle cx="636.0" cy="238.0" r="8.0" fill="#B45309" fill-opacity="0.16" stroke="#B45309" stroke-width="1.5"/>
+    <path d="M 632.6 238.2 L 635.2 240.7 L 639.7 235.4" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="242" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">submit_result</text>
+      <text x="654" y="259" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Commit + evidence</text>
+
+      <g>
+    <circle cx="636.0" cy="288.0" r="8.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 632.6 288.2 L 635.2 290.7 L 639.7 285.4" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="292" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">decide_result</text>
+      <text x="654" y="309" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="11.5">Parent accepts</text>
+
+      <g>
+    <circle cx="636.0" cy="338.0" r="8.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 632.6 338.2 L 635.2 340.7 L 639.7 335.4" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="654" y="342" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">task_integrate</text>
+      <text x="654" y="359" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">dev @ 9d20f4a</text>
+    </g>
+  
+    <g>
+      <rect x="852" y="214" width="152" height="126" rx="12" fill="#D1FAE5" stroke="#047857" stroke-width="2"/>
+      <text x="868" y="243" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">Task 104</text>
+      <g opacity="1.00">
+    <rect x="868.0" y="254.0" width="86.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#047857" stroke-width="1.2"/>
+    <text x="911.0" y="268.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">ready</text>
+  </g>
+      <text x="868" y="302" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">Benchmark</text>
+      <text x="868" y="324" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">deps integrated</text>
+    </g>
+  
+    <g>
+      <rect x="36" y="498" width="968" height="70" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+      <text x="56" y="538" fill="#0F172A" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="13" font-weight="700">Worldline</text>
+      <g opacity="1.00">
+    <rect x="188.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="285.0" y="536.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-started</text>
+  </g><g opacity="1.00">
+    <rect x="392.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#B45309" stroke-width="1.2"/>
+    <text x="489.0" y="536.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">result-submitted</text>
+  </g><g opacity="1.00">
+    <rect x="596.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#047857" stroke-width="1.2"/>
+    <text x="693.0" y="536.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">team-round-accepted</text>
+  </g><g opacity="1.00">
+    <rect x="800.0" y="518.0" width="194.0" height="30.0" rx="15.0" fill="#F1F5F9" stroke="#047857" stroke-width="1.2"/>
+    <text x="897.0" y="536.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task-dependency-unlocked</text>
+  </g>
+    </g>
+  
+</g>
+</svg>

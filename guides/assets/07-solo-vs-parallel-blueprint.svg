@@ -1,0 +1,690 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600">
+  <rect width="1040" height="600" fill="#F8FAFC"/>
+  <rect x="0.5" y="0.5" width="1039" height="599" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <g><line x1="80" y1="74" x2="80" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="160" y1="74" x2="160" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="240" y1="74" x2="240" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="320" y1="74" x2="320" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="400" y1="74" x2="400" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="480" y1="74" x2="480" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="560" y1="74" x2="560" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="640" y1="74" x2="640" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="720" y1="74" x2="720" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="800" y1="74" x2="800" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="880" y1="74" x2="880" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="960" y1="74" x2="960" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="134" x2="1016" y2="134" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="214" x2="1016" y2="214" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="294" x2="1016" y2="294" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="374" x2="1016" y2="374" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="454" x2="1016" y2="454" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="534" x2="1016" y2="534" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/></g>
+
+  <style>
+      @keyframes showBeat0 {
+        0%, 0% { opacity: 1; }
+        0.00%, 13.99% { opacity: 1; }
+        14.00%, 100% { opacity: 0; }
+      }
+      .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
+    
+
+      @keyframes showBeat1 {
+        0%, 13.99% { opacity: 0; }
+        14.00%, 28.99% { opacity: 1; }
+        29.00%, 100% { opacity: 0; }
+      }
+      .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
+    
+
+      @keyframes showBeat2 {
+        0%, 28.99% { opacity: 0; }
+        29.00%, 43.99% { opacity: 1; }
+        44.00%, 100% { opacity: 0; }
+      }
+      .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
+    
+
+      @keyframes showBeat3 {
+        0%, 43.99% { opacity: 0; }
+        44.00%, 58.99% { opacity: 1; }
+        59.00%, 100% { opacity: 0; }
+      }
+      .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
+    
+
+      @keyframes showBeat4 {
+        0%, 58.99% { opacity: 0; }
+        59.00%, 74.99% { opacity: 1; }
+        75.00%, 100% { opacity: 0; }
+      }
+      .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
+    
+
+      @keyframes showBeat5 {
+        0%, 74.99% { opacity: 0; }
+        75.00%, 99.99% { opacity: 1; }
+        100% { opacity: 1; }
+      }
+      .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
+    
+
+    @media (prefers-reduced-motion: reduce) {
+      .beat { animation: none !important; opacity: 0 !important; }
+      .b5 { opacity: 1 !important; }
+    }
+  </style>
+<g class="beat b0"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">implementing</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="0.0" height="6" rx="3" fill="#1D4ED8"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b1"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">implementing</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">pending</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="0.0" height="6" rx="3" fill="#1D4ED8"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b2"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">implementing</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="0.0" height="6" rx="3" fill="#1D4ED8"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b3"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">implementing</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="128.7" height="6" rx="3" fill="#1D4ED8"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">implementing</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="128.7" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b4"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">implementing</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="383.9" height="6" rx="3" fill="#1D4ED8"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#F1F5F9" stroke="#1D4ED8" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">implementing</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="383.9" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b5"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+      <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
+      <text x="58" y="149" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Delegates execution and reads structured state from 4D Project Memory</text>
+      <g opacity="1.00">
+    <rect x="794.0" y="114.0" width="188.0" height="30.0" rx="15.0" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+      <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
+      <text x="58" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">No complex multi-role pipeline needed — steady for weeks:</text>
+      <g>
+        <rect x="58" y="266" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="289" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 1 · Survey</text>
+        <text x="76" y="307" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/1-survey</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="279.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="294.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="330" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="353" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 3 · Baseline</text>
+        <text x="76" y="371" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/3-baseline</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="343.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="358.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g><g>
+        <rect x="58" y="394" width="426" height="50" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="1.4"/>
+        <text x="76" y="417" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700">Task 4 · Pivot Code</text>
+        <text x="76" y="435" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">1-Agent Team · agent/4-pivot</text>
+        <g opacity="1.00">
+    <rect x="362.0" y="407.0" width="106.0" height="24.0" rx="12.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="415.0" y="422.8" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">integrated</text>
+  </g>
+      </g>
+    </g>
+  
+    <g>
+      <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
+      <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
+      <text x="556" y="244" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Each ready Task runs in its own isolated Git Worktree:</text>
+
+      <!-- Task 7 Worktree -->
+      <rect x="556" y="266" width="426" height="84" rx="10" fill="#D1FAE5" stroke="#047857" stroke-width="1.5"/>
+      <text x="574" y="292" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 7 · FSS L-Sweep</text>
+      <text x="574" y="313" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/7-fss (Codex)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="276.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="913.0" y="290.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <rect x="574" y="330" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="330" width="390.0" height="6" rx="3" fill="#047857"/>
+
+      <!-- Task 8 Worktree -->
+      <rect x="556" y="368" width="426" height="84" rx="10" fill="#D1FAE5" stroke="#047857" stroke-width="1.5"/>
+      <text x="574" y="394" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">Task 8 · χ-Extrapolation</text>
+      <text x="574" y="415" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11">.agent-worktrees/8-chi (Antigravity)</text>
+      <g opacity="1.00">
+    <rect x="860.0" y="378.0" width="106.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="913.0" y="392.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">integrated</text>
+  </g>
+      <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
+      <rect x="574" y="432" width="390.0" height="6" rx="3" fill="#047857"/>
+    </g>
+  
+    <g>
+      <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
+      <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
+      <text x="58" y="551" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.2">Normalized traces retain score &amp; logprobs for RL / OPD</text>
+      <g opacity="1.00">
+    <rect x="562.0" y="518.0" width="92.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="608.0" y="536.5" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="518.0" width="86.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="705.0" y="536.5" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="756.0" y="518.0" width="162.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="837.0" y="536.5" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="926.0" y="518.0" width="58.0" height="30.0" rx="15.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+</svg>

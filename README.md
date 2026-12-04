@@ -4,10 +4,150 @@ GraphTraj coordinates Agent work in your own project. It tracks which tasks
 need which results, runs the Agents you configure, and keeps the submitted
 versions, decisions and execution history together.
 
-Use it when work spans multiple tasks or Agents and you need to track what is
-ready, what is blocked, and which results have been accepted and integrated.
-The same workflow fits research, documents, data and software. A task can use
-just one Agent; you choose the roles and methods.
+Long-horizon work—such as multi-week scientific research or multi-stage
+software delivery—breaks down when project memory lives only inside a single
+chat session. Context compaction erases why earlier ideas were rejected or
+failed in experiments, a finished turn gets mistaken for verified completion,
+and hitting model quota or switching hosts traps progress inside one
+conversation buffer.
+
+GraphTraj externalizes project memory on disk across four linked local
+records—**Task Graph × Worldline × Unified Session Trace × Git** (under
+`.graphtraj/` and `.git/`). Your **Main Agent** owns dialogue, decisions, task
+breakdown and acceptance, while **child Agents** execute tasks in isolated Git
+Worktrees—one task at a time or in parallel across ready branches. Because the
+state lives in your repository rather than chat text, another Agent or host can
+continue the project without re-explaining past work or repeating dead ends.
+
+![Externalized project memory across Task Graph, Worldline, Unified Session Trace, and Git](guides/assets/06-4d-project-memory-blueprint.svg)
+
+## Core concepts
+
+### 1. Externalized project memory & RL / OPD-ready Unified Session Traces
+
+Instead of relying on summarized chat transcripts, GraphTraj keeps four
+connected project records on disk:
+
+- **Task Graph (`.graphtraj/`)** tracks open work, dependencies, `cancelled`
+  proposals that were ruled out before spending compute, and `integrated`
+  deliverables. Completed history folds out of the default view so active
+  context stays small, while remaining queryable anytime with
+  `graphtraj task graph --view full`.
+- **Project Worldline** records an append-only timeline of graph revisions,
+  dispatches, submissions, acceptance decisions and integrations.
+- **Unified Session Trace** normalizes conversations across supported Runtimes
+  (Claude Code, Codex, Antigravity, Pi, DSH) into one Session v5 event log
+  ([interface](https://github.com/LUOXIAO92/graftling/blob/main/PUBLIC_API.md),
+  [per-Runtime status](https://github.com/LUOXIAO92/graftling/blob/main/docs/status-and-limits.md))—preserving
+  recorded native message/tool causal order, `native` provenance, explicit
+  `missing` reasons, fork prefix cuts, compaction boundaries, disjoint
+  token/cache usage, and `encrypted` reasoning/signature blocks. Without
+  requiring a separate trajectory format, the same event log retains
+  append-only fields designed for **RL post-training and On-Policy Distillation
+  (OPD)**:
+  - `score` — event-, attempt-, or token-level rewards and rubric evaluations
+    with explicit producer provenance (`native`, `recomputed`, `supplemented`);
+  - `logprobs` — distinguishing `raw` vs. `sampled` (`temperature`, `topP`,
+    `topK`) distributions with zero-based `position`, `tokenId`, and UTF-8 byte
+    `span` alignment (enabling rollout vs. teacher-`recomputed` logprob
+    alignment for RL and OPD);
+  - `derived` — teacher or local-model supplemented content linked to context
+    events without overwriting original events or `encrypted` ciphertext.
+- **Git & Task Worktrees** isolate in-progress work per task and merge accepted
+  results into `dev`, keeping your primary checkout on `main` clean.
+
+![Long chat drift vs. GraphTraj externalized memory](guides/assets/02-before-after-blueprint.svg)
+
+### 2. One Main coordinator, one child or parallel teams
+
+Your **Main Agent** runs in the interactive CLI or editor you already use,
+staying focused on user conversation, scope decisions, live task-graph updates
+and result acceptance rather than filling its context window with raw trial
+runs.
+
+For execution, a single child role (`1-Agent Team`) is enough to carry a
+multi-week research or engineering project steadily task by task—not every kind
+of work needs a multi-role coding or review pipeline. Whenever independent
+tasks become `ready` together, Main can dispatch them in parallel across
+isolated `.agent-worktrees/` within your concurrency and budget limits.
+
+![Main coordinates decisions while one child or parallel teams execute](guides/assets/07-solo-vs-parallel-blueprint.svg)
+
+### 3. Explicit acceptance and validated integration
+
+Finishing an Agent turn does not by itself complete a task:
+
+1. **Define the work.** Register tasks with completion criteria and
+   dependencies on the results they need.
+2. **Run ready tasks.** Configured Agents work in isolated Task Worktrees.
+   Independent tasks can run in parallel within the project's concurrency and
+   budget limits.
+3. **Assess the result.** An Agent submits a committed version and evidence
+   (`submit_result`), and its authorized parent accepts it or requests a
+   correction (`decide_result`).
+4. **Integrate.** Accepted results are merged and validated in `dev`
+   (`task_integrate`). Passing integration satisfies dependencies and unlocks
+   downstream work.
+
+![Task delivery lifecycle from submission through acceptance and dev integration](guides/assets/01-delivery-loop-blueprint.svg)
+
+## Long-horizon research scenarios
+
+Scientific research spans surveys, mathematical or reward design, exploratory
+code, diagnostic baselines, scaling or ablation studies, and paper synthesis.
+Along the way, two distinct kinds of negative outcomes must stay visible rather
+than disappearing into compacted chat history:
+
+- **Vetoed proposals (`cancelled`)** stopped during planning—spending zero
+  compute while recording why the approach was ruled out so a later session
+  does not propose it again.
+- **Empirically falsified baselines (`integrated` diagnostic evidence)** whose
+  run proves why a naive method fails. Retaining that baseline report and curve
+  in `dev` motivates the methodological pivot in the paper while triggering live
+  graph revision (`task_register`) to spawn the next tasks.
+
+### Computational physics: 2D U(1) Gauge–Higgs at θ = π
+
+Investigating the critical endpoint of the 2D `U(1)` Gauge–Higgs model at
+topological angle `θ = π`:
+
+1. **Task 1 (`integrated`)** surveys field vs. character-basis formulations of
+   the `θ`-term (`notes/u1-higgs.md`).
+2. **Task 2 (`cancelled`)** rules out analytic continuation from imaginary `θ`
+   (`θ² < 0`) before running jobs, recording that smooth continuation misses the
+   non-analytic endpoint singularity at `θ = π`.
+3. **Task 3 (`integrated` diagnostic baseline)** runs reweighted Monte Carlo,
+   confirming exponential phase decay `⟨exp(iθQ)⟩ ~ exp(−cV)` at `θ = π`, and
+   integrates the sign-decay report into `dev`.
+4. **Live pivot (`Tasks 4–6`)**: Main revises the task graph to register a
+   sign-problem-free **Character-Basis Tensor Renormalization Group (TRG)**
+   implementation validated against the exact pure-`U(1)` limit (**Task 4**),
+   **Ising finite-size scaling and bond-dimension `χ`-fit** (**Task 5**), and
+   **paper figures** (**Task 6**) consuming both Task 3's baseline failure and
+   Task 5's collapse data.
+
+![Long-horizon physics research DAG for 2D U(1) Gauge-Higgs at theta = pi](guides/assets/05-research-dag-blueprint.svg)
+
+### Multimodal LLM + RL: Grounded GRPO vs. shortcut learning
+
+Training a vision-language model with Group Relative Policy Optimization (GRPO)
+without collapsing visual grounding:
+
+1. **Task 1 (`integrated`)** audits reasoning failures and curates ground-truth
+   region boxes (`data/boxes.parquet`).
+2. **Task 2 (`cancelled`)** vetoes training a separate 7B step-level PRM before
+   allocating GPUs due to step-label cost and reward gaming.
+3. **Task 3 (`integrated` diagnostic baseline)** runs answer-only GRPO and
+   uncovers a shortcut divergence: final answer accuracy rises while bounding-box
+   IoU drops to `0.18`. Its learning curve and config merge to `baselines/` in
+   `dev` to serve as Figure 2's motivation without entering the main training
+   recipe.
+4. **Live pivot (`Tasks 4–6`)**: Main spawns a controlled single-variable pivot
+   adding a **continuous soft BBox-IoU bonus** (**Task 4**, lifting both answer
+   accuracy and grounding IoU to `0.74`), a **hyperparameter-aligned ablation on
+   MathVista** (**Task 5**), and **paper synthesis** (**Task 6**).
+
+![MLLM + RL research DAG catching shortcut learning and pivoting cleanly](guides/assets/08-mllm-rl-research-blueprint.svg)
 
 ## GraphTraj or Graftling alone
 
@@ -75,6 +215,8 @@ Main at a time, and any supported host can
 optional [GraphTraj Skill](skills/graphtraj/SKILL.md) introduces the workflow;
 installing the Skill alone does not register the tools.
 
+![Keep your Main host and configure single-role or multi-Runtime child teams](guides/assets/03-multi-runtime-blueprint.svg)
+
 Once the tools are registered, try asking your Agent:
 
 - Use GraphTraj to show which tasks are ready and which are still blocked.
@@ -117,24 +259,10 @@ Tasks belong to your local project under stable local IDs. Supply the accepted
 scope and completion criteria; a GitHub Issue URL works as a source reference,
 not as the task's identity.
 
-## How work progresses
-
-1. **Define the work.** Register tasks with completion criteria and
-   dependencies on the results they need.
-2. **Run ready tasks.** Configured Agents work in Task worktrees. Independent
-   tasks can run in parallel within the project's concurrency and budget limits.
-3. **Assess the result.** An Agent submits a committed version and evidence,
-   and its authorized parent accepts it or requests a correction. Finishing a
-   turn does not by itself complete a task.
-4. **Integrate.** Accepted results are merged and validated in `dev`. Passing
-   integration satisfies dependencies and makes downstream work ready.
+## Inspecting state from the CLI
 
 GraphTraj keeps the original inputs, reports, native Session records and
-project event history so you can inspect or continue work. Your
-project decides who validates and accepts results; not every kind of work
-needs a coding team or review pipeline.
-
-From the project root, these commands summarize current state:
+project event history so you can inspect or continue work from any terminal:
 
 ```sh
 graphtraj task graph      # Open work with folded history
@@ -142,6 +270,8 @@ graphtraj runtimes        # Probe local Runtimes and project host integration
 graphtraj worldline read  # Recorded project events
 graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
 ```
+
+![Host prompts alongside YAML and JSONL CLI state inspection](guides/assets/04-terminal-workflow-blueprint.svg)
 
 To inspect the Agent tree and current activity, use the `subagents` tool (or
 the `subagents` CLI). Pass `--view full` to `graphtraj task graph` to list every

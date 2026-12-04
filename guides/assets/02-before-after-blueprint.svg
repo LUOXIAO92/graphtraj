@@ -1,0 +1,660 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600">
+  <rect width="1040" height="600" fill="#F8FAFC"/>
+  <rect x="0.5" y="0.5" width="1039" height="599" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <g><line x1="80" y1="74" x2="80" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="160" y1="74" x2="160" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="240" y1="74" x2="240" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="320" y1="74" x2="320" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="400" y1="74" x2="400" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="480" y1="74" x2="480" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="560" y1="74" x2="560" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="640" y1="74" x2="640" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="720" y1="74" x2="720" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="800" y1="74" x2="800" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="880" y1="74" x2="880" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="960" y1="74" x2="960" y2="584" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="134" x2="1016" y2="134" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="214" x2="1016" y2="214" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="294" x2="1016" y2="294" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="374" x2="1016" y2="374" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="454" x2="1016" y2="454" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/><line x1="24" y1="534" x2="1016" y2="534" stroke="#DCE4EE" stroke-width="1" stroke-opacity="0.27"/></g>
+
+  <style>
+      @keyframes showBeat0 {
+        0%, 0% { opacity: 1; }
+        0.00%, 14.99% { opacity: 1; }
+        15.00%, 100% { opacity: 0; }
+      }
+      .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
+    
+
+      @keyframes showBeat1 {
+        0%, 14.99% { opacity: 0; }
+        15.00%, 30.99% { opacity: 1; }
+        31.00%, 100% { opacity: 0; }
+      }
+      .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
+    
+
+      @keyframes showBeat2 {
+        0%, 30.99% { opacity: 0; }
+        31.00%, 46.99% { opacity: 1; }
+        47.00%, 100% { opacity: 0; }
+      }
+      .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
+    
+
+      @keyframes showBeat3 {
+        0%, 46.99% { opacity: 0; }
+        47.00%, 60.99% { opacity: 1; }
+        61.00%, 100% { opacity: 0; }
+      }
+      .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
+    
+
+      @keyframes showBeat4 {
+        0%, 60.99% { opacity: 0; }
+        61.00%, 74.99% { opacity: 1; }
+        75.00%, 100% { opacity: 0; }
+      }
+      .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
+    
+
+      @keyframes showBeat5 {
+        0%, 74.99% { opacity: 0; }
+        75.00%, 99.99% { opacity: 1; }
+        100% { opacity: 1; }
+      }
+      .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
+    
+
+    @media (prefers-reduced-motion: reduce) {
+      .beat { animation: none !important; opacity: 0 !important; }
+      .b5 { opacity: 1 !important; }
+    }
+  </style>
+<g class="beat b0"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">Chat grows across dozens of turns...</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b1"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">Chat grows across dozens of turns...</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b2"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#EF4444"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">[compacted] -> Week 3: Agent proposes A again!</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b3"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#EF4444"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">[compacted] -> Week 3: Agent proposes A again!</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b4"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#EF4444"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">[compacted] -> Week 3: Agent proposes A again!</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+<g class="beat b5"><!-- Header -->
+  <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
+  <g transform="translate(850, 24)">
+    <rect x="0" y="0" width="154" height="32" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+    <circle cx="20" cy="16" r="4.5" fill="#1D4ED8"/>
+    <circle cx="34" cy="10" r="3.5" fill="#047857"/>
+    <circle cx="34" cy="22" r="3.5" fill="#B45309"/>
+    <path d="M 20 16 L 34 10 M 20 16 L 34 22" stroke="#64748B" stroke-width="1.4"/>
+    <text x="48" y="21" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="-0.2">GraphTraj</text>
+  </g>
+  <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
+
+  
+    <g>
+      <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
+      <g>
+    <circle cx="64.0" cy="126.0" r="9.0" fill="#B91C1C" fill-opacity="0.16" stroke="#B91C1C" stroke-width="1.5"/>
+    <path d="M 60.9 122.8 L 67.2 129.2 M 67.2 122.8 L 60.9 129.2" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+      <text x="84" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Raw Long-Running Agent Chat</text>
+
+      <!-- Card 1: Compaction Amnesia -->
+      <rect x="58" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#EF4444"/>
+      <text x="76" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Compaction Erases Past Dead Ends</text>
+      <text x="76" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Week 1: You vetoed approach A; trial B failed.</text>
+      <text x="76" y="236" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11.4" font-weight="600">[compacted] -> Week 3: Agent proposes A again!</text>
+      <text x="76" y="260" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Reasons live only in summarized chat text.</text>
+
+      <!-- Card 2: Unverified Turn End -->
+      <rect x="58" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#F59E0B"/>
+      <text x="76" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. "Turn Ended" Treated as Complete</text>
+      <text x="76" y="352" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12.5">"All done! Everything should pass now."</text>
+      <text x="76" y="380" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">Edits land directly on main without an acceptance</text>
+      <text x="76" y="398" fill="#B45309" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600">decision or validated dev integration.</text>
+
+      <!-- Card 3: Host Lock-In -->
+      <rect x="58" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="76" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Trapped in One Session Buffer</text>
+      <text x="76" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Hit model quota or switch to another CLI/IDE?</text>
+      <g opacity="1.00">
+    <rect x="76.0" y="502.0" width="266.0" height="28.0" rx="14.0" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.2"/>
+    <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
+  </g>
+    </g>
+  
+    <g>
+      <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
+      <g>
+    <circle cx="564.0" cy="126.0" r="9.0" fill="#047857" fill-opacity="0.16" stroke="#047857" stroke-width="1.5"/>
+    <path d="M 560.2 126.2 L 563.1 129.1 L 568.1 123.1" fill="none" stroke="#047857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+      <text x="584" y="132" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">GraphTraj Externalized Memory</text>
+
+      <!-- Card 1: Folded Task Graph + Recorded Dead Ends -->
+      <rect x="558" y="156" width="424" height="122" rx="10" fill="#F1F5F9" stroke="#3B82F6"/>
+      <text x="576" y="184" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">1. Revisable Task Graph + Folded History</text>
+      <text x="576" y="210" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13">Open tasks &amp; required inputs stay in focus;</text>
+      <text x="576" y="234" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="600">cancelled / baseline failures stay recorded</text>
+      <text x="576" y="258" fill="#475569" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12">Queryable anytime via graphtraj task graph.</text>
+
+      <!-- Card 2: Worktree + Acceptance + dev -->
+      <rect x="558" y="296" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="324" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">2. Isolated Worktrees &amp; Explicit Acceptance</text>
+      <g opacity="1.00">
+    <rect x="576.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="635.0" y="359.7" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">submit_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="708.0" y="342.0" width="118.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="767.0" y="359.7" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">decide_result</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="840.0" y="342.0" width="124.0" height="28.0" rx="14.0" fill="#D1FAE5" stroke="#10B981" stroke-width="1.2"/>
+    <text x="902.0" y="359.7" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.2" font-weight="700">task_integrate</text>
+  </g>
+      <text x="576" y="394" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.5">Validated in dev; primary checkout on main stays clean.</text>
+
+      <!-- Card 3: 4D Handoff -->
+      <rect x="558" y="430" width="424" height="116" rx="10" fill="#F1F5F9" stroke="#10B981"/>
+      <text x="576" y="458" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700">3. Seamless Continuation Across Hosts</text>
+      <text x="576" y="484" fill="#1E293B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="12.8">Memory lives in .graphtraj/ + .git/, not chat:</text>
+      <g opacity="1.00">
+    <rect x="574.0" y="502.0" width="82.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.2"/>
+    <text x="615.0" y="519.4" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Task Graph</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="662.0" y="502.0" width="76.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="700.0" y="519.4" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Worldline</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="744.0" y="502.0" width="146.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="1.2"/>
+    <text x="817.0" y="519.4" text-anchor="middle" fill="#6D28D9" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Unified Session Trace</text>
+  </g>
+      <g opacity="1.00">
+    <rect x="896.0" y="502.0" width="52.0" height="28.0" rx="14.0" fill="#FFFFFF" stroke="#10B981" stroke-width="1.2"/>
+    <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
+  </g>
+    </g>
+  
+</g>
+</svg>

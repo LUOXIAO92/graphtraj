@@ -10,7 +10,7 @@
         15.00%, 100% { opacity: 0; }
       }
       .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
-    
+
 
       @keyframes showBeat1 {
         0%, 14.99% { opacity: 0; }
@@ -18,7 +18,7 @@
         31.00%, 100% { opacity: 0; }
       }
       .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
-    
+
 
       @keyframes showBeat2 {
         0%, 30.99% { opacity: 0; }
@@ -26,7 +26,7 @@
         47.00%, 100% { opacity: 0; }
       }
       .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
-    
+
 
       @keyframes showBeat3 {
         0%, 46.99% { opacity: 0; }
@@ -34,7 +34,7 @@
         61.00%, 100% { opacity: 0; }
       }
       .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
-    
+
 
       @keyframes showBeat4 {
         0%, 60.99% { opacity: 0; }
@@ -42,7 +42,7 @@
         75.00%, 100% { opacity: 0; }
       }
       .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
-    
+
 
       @keyframes showBeat5 {
         0%, 74.99% { opacity: 0; }
@@ -50,7 +50,7 @@
         100% { opacity: 1; }
       }
       .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
-    
+
 
     @media (prefers-reduced-motion: reduce) {
       .beat { animation: none !important; opacity: 0 !important; }
@@ -69,7 +69,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -81,7 +81,7 @@
       <text x="54" y="236" opacity="0" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="0" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -99,7 +99,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -134,7 +134,7 @@
       <text x="898" y="254" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -147,7 +147,7 @@
       <text x="602" y="468" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">dev</text>
       <line x1="658" y1="464" x2="978" y2="464" stroke="#047857" stroke-width="2.4"/>
       <circle cx="684" cy="464" r="5.5" fill="#047857"/>
-      
+
 
       <g opacity="0.22">
         <path d="M 684 464 C 708 464, 714 510, 742 510 L 840 510 C 866 510, 874 464, 888 464" fill="none" stroke="#1D4ED8" stroke-width="1.8" />
@@ -155,9 +155,9 @@
         <text x="792" y="503" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/12-index</text>
         <text x="792" y="558" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/13-eval</text>
       </g>
-      
+
     </g>
-  
+
 </g>
 <g class="beat b1"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Host Prompts + CLI State Inspection (YAML &amp; JSONL)</text>
@@ -171,7 +171,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -183,7 +183,7 @@
       <text x="54" y="236" opacity="0" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="0" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -201,7 +201,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -236,7 +236,7 @@
       <text x="898" y="254" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -249,7 +249,7 @@
       <text x="602" y="468" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">dev</text>
       <line x1="658" y1="464" x2="978" y2="464" stroke="#047857" stroke-width="2.4"/>
       <circle cx="684" cy="464" r="5.5" fill="#047857"/>
-      
+
 
       <g opacity="1">
         <path d="M 684 464 C 708 464, 714 510, 742 510 L 840 510 C 866 510, 874 464, 888 464" fill="none" stroke="#1D4ED8" stroke-width="1.8" />
@@ -257,9 +257,9 @@
         <text x="792" y="503" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/12-index</text>
         <text x="792" y="558" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/13-eval</text>
       </g>
-      
+
     </g>
-  
+
 </g>
 <g class="beat b2"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Host Prompts + CLI State Inspection (YAML &amp; JSONL)</text>
@@ -273,7 +273,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -285,7 +285,7 @@
       <text x="54" y="236" opacity="0" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="0" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -303,7 +303,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -338,7 +338,7 @@
       <text x="898" y="254" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">pending</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -351,7 +351,7 @@
       <text x="602" y="468" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">dev</text>
       <line x1="658" y1="464" x2="978" y2="464" stroke="#047857" stroke-width="2.4"/>
       <circle cx="684" cy="464" r="5.5" fill="#047857"/>
-      
+
 
       <g opacity="1">
         <path d="M 684 464 C 708 464, 714 510, 742 510 L 840 510 C 866 510, 874 464, 888 464" fill="none" stroke="#1D4ED8" stroke-width="1.8" />
@@ -359,9 +359,9 @@
         <text x="792" y="503" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/12-index</text>
         <text x="792" y="558" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/13-eval</text>
       </g>
-      
+
     </g>
-  
+
 </g>
 <g class="beat b3"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Host Prompts + CLI State Inspection (YAML &amp; JSONL)</text>
@@ -375,7 +375,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -387,7 +387,7 @@
       <text x="54" y="236" opacity="1" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="0" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -405,7 +405,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -440,7 +440,7 @@
       <text x="898" y="254" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">ready</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -461,9 +461,9 @@
         <text x="792" y="503" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/12-index</text>
         <text x="792" y="558" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5">agent/13-eval</text>
       </g>
-      
+
     </g>
-  
+
 </g>
 <g class="beat b4"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Host Prompts + CLI State Inspection (YAML &amp; JSONL)</text>
@@ -477,7 +477,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -489,7 +489,7 @@
       <text x="54" y="236" opacity="1" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="1" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -507,7 +507,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -542,7 +542,7 @@
       <text x="898" y="254" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">ready</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -568,7 +568,7 @@
     <text x="929.0" y="523.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">tasks.cleanup</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b5"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Host Prompts + CLI State Inspection (YAML &amp; JSONL)</text>
@@ -582,7 +582,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="520" height="202" rx="14" fill="#0F172A" stroke="#3B82F6" stroke-width="1.6"/>
       <path d="M 36 108 Q 36 94 50 94 L 542 94 Q 556 94 556 108 L 556 128 L 36 128 Z" fill="#1E293B"/>
@@ -594,7 +594,7 @@
       <text x="54" y="236" opacity="1" fill="#34D399" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">• tasks.task_integrate -&gt; dev @ 9d20f4a (14 ready)</text>
       <text x="54" y="262" opacity="1" fill="#94A3B8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12">• tasks.cleanup -&gt; removed merged Task Worktrees</text>
     </g>
-  
+
     <g>
       <rect x="36" y="312" width="520" height="258" rx="14" fill="#0F172A" stroke="#64748B" stroke-width="1.5"/>
       <path d="M 36 326 Q 36 312 50 312 L 542 312 Q 556 312 556 326 L 556 346 L 36 346 Z" fill="#1E293B"/>
@@ -612,7 +612,7 @@
         <text x="54" y="517" fill="#38BDF8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10">{"event_id":"..","event":"task-dependency-unlocked","task_id":"14"}</text>
       </g>
     </g>
-  
+
     <g>
       <rect x="580" y="94" width="424" height="244" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="122" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Task Graph State</text>
@@ -647,7 +647,7 @@
       <text x="898" y="254" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">ready</text>
     </g>
     </g>
-  
+
     <g>
       <rect x="580" y="354" width="424" height="216" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="602" y="384" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Git Worktree Lifecycle</text>
@@ -673,6 +673,6 @@
     <text x="929.0" y="523.6" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10" font-weight="700">tasks.cleanup</text>
   </g>
     </g>
-  
+
 </g>
 </svg>

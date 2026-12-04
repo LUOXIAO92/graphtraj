@@ -10,7 +10,7 @@
         15.00%, 100% { opacity: 0; }
       }
       .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
-    
+
 
       @keyframes showBeat1 {
         0%, 14.99% { opacity: 0; }
@@ -18,7 +18,7 @@
         31.00%, 100% { opacity: 0; }
       }
       .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
-    
+
 
       @keyframes showBeat2 {
         0%, 30.99% { opacity: 0; }
@@ -26,7 +26,7 @@
         47.00%, 100% { opacity: 0; }
       }
       .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
-    
+
 
       @keyframes showBeat3 {
         0%, 46.99% { opacity: 0; }
@@ -34,7 +34,7 @@
         61.00%, 100% { opacity: 0; }
       }
       .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
-    
+
 
       @keyframes showBeat4 {
         0%, 60.99% { opacity: 0; }
@@ -42,7 +42,7 @@
         75.00%, 100% { opacity: 0; }
       }
       .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
-    
+
 
       @keyframes showBeat5 {
         0%, 74.99% { opacity: 0; }
@@ -50,7 +50,7 @@
         100% { opacity: 1; }
       }
       .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
-    
+
 
     @media (prefers-reduced-motion: reduce) {
       .beat { animation: none !important; opacity: 0 !important; }
@@ -69,7 +69,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
       <g>
@@ -101,7 +101,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -155,7 +155,7 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b1"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
@@ -169,7 +169,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
       <g>
@@ -201,7 +201,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -255,7 +255,7 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b2"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
@@ -269,7 +269,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
       <g>
@@ -301,7 +301,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -355,7 +355,7 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b3"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
@@ -369,7 +369,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
       <g>
@@ -401,7 +401,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -455,7 +455,7 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b4"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
@@ -469,7 +469,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
       <g>
@@ -501,7 +501,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -555,7 +555,7 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b5"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Why Externalize Memory: Long Chat Drift vs. GraphTraj</text>
@@ -569,7 +569,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.6"/>
       <g>
@@ -601,7 +601,7 @@
     <text x="209.0" y="520.0" text-anchor="middle" fill="#B91C1C" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="11" font-weight="700">Must re-explain the whole project</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="536" y="94" width="468" height="476" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.6"/>
       <g>
@@ -655,6 +655,6 @@
     <text x="922.0" y="519.4" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.4" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 </svg>

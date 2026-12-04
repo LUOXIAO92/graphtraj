@@ -10,7 +10,7 @@
         14.00%, 100% { opacity: 0; }
       }
       .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
-    
+
 
       @keyframes showBeat1 {
         0%, 13.99% { opacity: 0; }
@@ -18,7 +18,7 @@
         29.00%, 100% { opacity: 0; }
       }
       .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
-    
+
 
       @keyframes showBeat2 {
         0%, 28.99% { opacity: 0; }
@@ -26,7 +26,7 @@
         44.00%, 100% { opacity: 0; }
       }
       .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
-    
+
 
       @keyframes showBeat3 {
         0%, 43.99% { opacity: 0; }
@@ -34,7 +34,7 @@
         59.00%, 100% { opacity: 0; }
       }
       .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
-    
+
 
       @keyframes showBeat4 {
         0%, 58.99% { opacity: 0; }
@@ -42,7 +42,7 @@
         75.00%, 100% { opacity: 0; }
       }
       .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
-    
+
 
       @keyframes showBeat5 {
         0%, 74.99% { opacity: 0; }
@@ -50,7 +50,7 @@
         100% { opacity: 1; }
       }
       .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
-    
+
 
     @media (prefers-reduced-motion: reduce) {
       .beat { animation: none !important; opacity: 0 !important; }
@@ -69,7 +69,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -79,7 +79,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -110,7 +110,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -138,7 +138,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -160,7 +160,7 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b1"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
@@ -174,7 +174,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -184,7 +184,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -215,7 +215,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -243,7 +243,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -265,7 +265,7 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b2"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
@@ -279,7 +279,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -289,7 +289,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -320,7 +320,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -348,7 +348,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="0.0" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -370,7 +370,7 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b3"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
@@ -384,7 +384,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -394,7 +394,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -425,7 +425,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -453,7 +453,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="128.7" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -475,7 +475,7 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b4"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
@@ -489,7 +489,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -499,7 +499,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -530,7 +530,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -558,7 +558,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="383.9" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -580,7 +580,7 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 <g class="beat b5"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Main Coordinates — One Child or Parallel Teams Execute</text>
@@ -594,7 +594,7 @@
   </g>
   <line x1="36" y1="72" x2="1004" y2="72" stroke="#CBD5E1" stroke-width="1"/>
 
-  
+
     <g>
       <rect x="36" y="92" width="968" height="76" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
       <text x="58" y="124" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700">Main Agent — User Dialogue, Decisions &amp; Task Breakdown</text>
@@ -604,7 +604,7 @@
     <text x="888.0" y="132.8" text-anchor="middle" fill="#1D4ED8" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.5" font-weight="700">1 MAIN + CHILD AGENTS</text>
   </g>
     </g>
-  
+
     <g>
       <rect x="36" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
       <text x="58" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">1. Everyday Linear Flow (One Child Agent)</text>
@@ -635,7 +635,7 @@
   </g>
       </g>
     </g>
-  
+
     <g>
       <rect x="534" y="188" width="470" height="288" rx="14" fill="#FFFFFF" stroke="#10B981" stroke-width="1.4"/>
       <text x="556" y="220" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700">2. Parallel Burst When Independent Tasks Ready</text>
@@ -663,7 +663,7 @@
       <rect x="574" y="432" width="390" height="6" rx="3" fill="#E2E8F0"/>
       <rect x="574" y="432" width="390.0" height="6" rx="3" fill="#047857"/>
     </g>
-  
+
     <g>
       <rect x="36" y="496" width="968" height="74" rx="14" fill="#F1F5F9" stroke="#10B981" stroke-width="1.6"/>
       <text x="58" y="528" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="700">Same 4D Project Memory Underneath</text>
@@ -685,6 +685,6 @@
     <text x="955.0" y="536.5" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="9.6" font-weight="700">Git</text>
   </g>
     </g>
-  
+
 </g>
 </svg>

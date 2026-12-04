@@ -10,7 +10,7 @@
         15.00%, 100% { opacity: 0; }
       }
       .b0 { opacity: 1; animation: showBeat0 12s linear infinite; }
-    
+
 
       @keyframes showBeat1 {
         0%, 14.99% { opacity: 0; }
@@ -18,7 +18,7 @@
         31.00%, 100% { opacity: 0; }
       }
       .b1 { opacity: 0; animation: showBeat1 12s linear infinite; }
-    
+
 
       @keyframes showBeat2 {
         0%, 30.99% { opacity: 0; }
@@ -26,7 +26,7 @@
         47.00%, 100% { opacity: 0; }
       }
       .b2 { opacity: 0; animation: showBeat2 12s linear infinite; }
-    
+
 
       @keyframes showBeat3 {
         0%, 46.99% { opacity: 0; }
@@ -34,7 +34,7 @@
         61.00%, 100% { opacity: 0; }
       }
       .b3 { opacity: 0; animation: showBeat3 12s linear infinite; }
-    
+
 
       @keyframes showBeat4 {
         0%, 60.99% { opacity: 0; }
@@ -42,7 +42,7 @@
         75.00%, 100% { opacity: 0; }
       }
       .b4 { opacity: 0; animation: showBeat4 12s linear infinite; }
-    
+
 
       @keyframes showBeat5 {
         0%, 74.99% { opacity: 0; }
@@ -50,7 +50,7 @@
         100% { opacity: 1; }
       }
       .b5 { opacity: 0; animation: showBeat5 12s linear infinite; }
-    
+
 
     @media (prefers-reduced-motion: reduce) {
       .beat { animation: none !important; opacity: 0 !important; }
@@ -81,22 +81,22 @@
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
         <text x="520" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">plugin + sidecar</text>
-        
+
       </g><g>
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
         <text x="717" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">extension.mjs</text>
-        
+
       </g><g>
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
         <text x="914" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">main_entry patch</text>
-        
+
       </g>
     <line x1="126" y1="174" x2="520" y2="210" stroke="#1D4ED8" stroke-width="2.2"/>
     <rect x="76" y="210" width="888" height="132" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
@@ -117,7 +117,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -150,7 +150,7 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 <g class="beat b1"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Keep Your Main Host — Choose One Role or Multi-Runtime Teams</text>
@@ -176,22 +176,22 @@
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
         <text x="520" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">plugin + sidecar</text>
-        
+
       </g><g>
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
         <text x="717" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">extension.mjs</text>
-        
+
       </g><g>
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
         <text x="914" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">main_entry patch</text>
-        
+
       </g>
     <line x1="126" y1="174" x2="520" y2="210" stroke="#1D4ED8" stroke-width="2.2"/>
     <rect x="76" y="210" width="888" height="132" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
@@ -212,7 +212,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -245,7 +245,7 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 <g class="beat b2"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Keep Your Main Host — Choose One Role or Multi-Runtime Teams</text>
@@ -263,12 +263,12 @@
         <rect x="36" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="126" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Claude Code</text>
         <text x="126" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">.mcp.json + plugin</text>
-        
+
       </g><g>
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
@@ -281,12 +281,12 @@
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
         <text x="717" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">extension.mjs</text>
-        
+
       </g><g>
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
         <text x="914" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">main_entry patch</text>
-        
+
       </g>
     <line x1="520" y1="174" x2="520" y2="210" stroke="#1D4ED8" stroke-width="2.2"/>
     <rect x="76" y="210" width="888" height="132" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
@@ -307,7 +307,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -340,7 +340,7 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 <g class="beat b3"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Keep Your Main Host — Choose One Role or Multi-Runtime Teams</text>
@@ -358,12 +358,12 @@
         <rect x="36" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="126" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Claude Code</text>
         <text x="126" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">.mcp.json + plugin</text>
-        
+
       </g><g>
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
@@ -376,12 +376,12 @@
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
         <text x="717" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">extension.mjs</text>
-        
+
       </g><g>
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
         <text x="914" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">main_entry patch</text>
-        
+
       </g>
     <line x1="520" y1="174" x2="520" y2="210" stroke="#1D4ED8" stroke-width="2.2"/>
     <rect x="76" y="210" width="888" height="132" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
@@ -402,7 +402,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -435,7 +435,7 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 <g class="beat b4"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Keep Your Main Host — Choose One Role or Multi-Runtime Teams</text>
@@ -453,17 +453,17 @@
         <rect x="36" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="126" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Claude Code</text>
         <text x="126" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">.mcp.json + plugin</text>
-        
+
       </g><g>
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
         <text x="520" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">plugin + sidecar</text>
-        
+
       </g><g>
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
@@ -476,7 +476,7 @@
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
         <text x="914" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">main_entry patch</text>
-        
+
       </g>
     <line x1="717" y1="174" x2="520" y2="210" stroke="#1D4ED8" stroke-width="2.2"/>
     <rect x="76" y="210" width="888" height="132" rx="14" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.6"/>
@@ -497,7 +497,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -530,7 +530,7 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 <g class="beat b5"><!-- Header -->
   <text x="36" y="47" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.4">Keep Your Main Host — Choose One Role or Multi-Runtime Teams</text>
@@ -548,22 +548,22 @@
         <rect x="36" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="126" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Claude Code</text>
         <text x="126" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">.mcp.json + plugin</text>
-        
+
       </g><g>
         <rect x="233" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="323" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Codex</text>
         <text x="323" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">config.toml + events</text>
-        
+
       </g><g>
         <rect x="430" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="520" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Antigravity</text>
         <text x="520" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">plugin + sidecar</text>
-        
+
       </g><g>
         <rect x="627" y="104" width="180" height="70" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
         <text x="717" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">Pi</text>
         <text x="717" y="155" text-anchor="middle" fill="#475569" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">extension.mjs</text>
-        
+
       </g><g>
         <rect x="824" y="104" width="180" height="70" rx="10" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2"/>
         <text x="914" y="134" text-anchor="middle" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700">DSH</text>
@@ -592,7 +592,7 @@
   </g>
     <text x="700" y="281" fill="#0F172A" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700">Graftling Session Control</text>
     <text x="552" y="311" fill="#1E293B" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="10.8">create · send · reply · interrupt · resume</text>
-  
+
     <path d="M 520 342 L 520 366 M 264 366 L 764 366 M 264 366 L 264 392 M 764 366 L 764 392" fill="none" stroke="#64748B" stroke-width="2"/>
     <g opacity="1.00">
     <rect x="444.0" y="354.0" width="152.0" height="22.0" rx="11.0" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
@@ -625,6 +625,6 @@
     <text x="651" y="529" text-anchor="middle" fill="#047857" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">engineer (Antigravity)</text>
     <rect x="772" y="500" width="210" height="48" rx="8" fill="#F1F5F9" stroke="#F59E0B"/>
     <text x="877" y="529" text-anchor="middle" fill="#B45309" font-family="Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace" font-size="12" font-weight="700">reviewer (Pi / DSH)</text>
-  
+
 </g>
 </svg>

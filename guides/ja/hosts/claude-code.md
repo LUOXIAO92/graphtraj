@@ -15,7 +15,7 @@ python -m graphtraj.runtimes.claude.host configuration --write \
 以下のファイルが生成されます。
 
 - `.graphtraj/claude-host/config.json`：ホストを直接起動すべき Claude CLI バイナリを指すホスト設定。
-- `.mcp.json`：両方のツールを提供する単一の `graphtraj` サーバー（Claude Code 上では `mcp__graphtraj__subagents` および `mcp__graphtraj__tasks` として表示されます）。`--write` 指定時は、このホストを起動する古い `agents` サーバーエントリがあれば削除し、それ以外の `agents` エントリは保持します。
+- `.mcp.json`：両方のツールを提供する単一の `graphtraj` サーバー（Claude Code 上では `mcp__graphtraj__subagents` および `mcp__graphtraj__tasks` として表示されます）。`--write` 指定時は、このホストを起動する古い `mcpServers.agents` サーバーエントリがあれば削除し、それ以外の `mcpServers.agents` エントリは保持します。
 - `.claude/settings.local.json` の `env`：`GRAFTLING_CLAUDE_HOST_PYTHON` および `GRAFTLING_CLAUDE_HOST_CONFIG`。
 - セッション開始時に Claude Code が読み込むプラグイン `.claude/skills/graphtraj-claude-host/`：`.claude-plugin/plugin.json`、`hooks/hooks.json`（`{"modules": ["./host_context.mjs"]}`）、および `hooks/host_context.mjs`。
 

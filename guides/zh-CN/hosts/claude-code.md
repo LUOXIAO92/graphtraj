@@ -15,7 +15,7 @@ python -m graphtraj.runtimes.claude.host configuration --write \
 生成的产物包括：
 
 - `.graphtraj/claude-host/config.json`：宿主配置文件，记录必须直接拉起该宿主的 Claude CLI 可执行文件路径；
-- `.mcp.json`：单个同时提供两个工具的 `graphtraj` 服务器，在 Claude Code 中显示为 `mcp__graphtraj__subagents` 与 `mcp__graphtraj__tasks`。传入 `--write` 时会自动移除指向该宿主的旧版 `agents` 服务器条目，同时保留指向其他目标的 `agents` 条目；
+- `.mcp.json`：单个同时提供两个工具的 `graphtraj` 服务器，在 Claude Code 中显示为 `mcp__graphtraj__subagents` 与 `mcp__graphtraj__tasks`。传入 `--write` 时会自动移除指向该宿主的旧版 `mcpServers.agents` 服务器条目，同时保留指向其他目标的 `mcpServers.agents` 条目；
 - `.claude/settings.local.json` 中的 `env`：`GRAFTLING_CLAUDE_HOST_PYTHON` 与 `GRAFTLING_CLAUDE_HOST_CONFIG`；
 - 位于 `.claude/skills/graphtraj-claude-host/` 的插件目录（Claude Code 在会话启动时加载）：包含 `.claude-plugin/plugin.json`、`hooks/hooks.json`（`{"modules": ["./host_context.mjs"]}`）与 `hooks/host_context.mjs`。
 

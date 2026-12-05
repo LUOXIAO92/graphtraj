@@ -5,10 +5,22 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "graphtraj"
 version = "0.1.0"
-description = "GraphTraj, a task graph and trajectory delivery harness."
+description = "Externalized project memory, task-graph orchestration, and RL/OPD-ready Unified Session Traces for long-horizon Agent workflows."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+authors = [
+    { name = "LUOXIAO92", email = "89069722+LUOXIAO92@users.noreply.github.com" },
+]
+keywords = [
+    "multi-agent",
+    "task-graph",
+    "research-automation",
+    "mcp",
+    "session-trace",
+    "reinforcement-learning",
+    "distillation",
+]
 requires-python = ">=3.12"
 dependencies = [
     "graftling>=0.14.0,<0.15",
@@ -16,6 +28,12 @@ dependencies = [
     "PyYAML>=6,<7",
     "websockets>=15,<17",
 ]
+
+[project.urls]
+Homepage = "https://github.com/LUOXIAO92/graphtraj"
+Repository = "https://github.com/LUOXIAO92/graphtraj"
+Documentation = "https://github.com/LUOXIAO92/graphtraj#readme"
+Issues = "https://github.com/LUOXIAO92/graphtraj/issues"
 
 [project.scripts]
 graphtraj = "graphtraj.interfaces.cli.graphtraj:main"

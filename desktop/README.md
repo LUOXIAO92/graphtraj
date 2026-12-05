@@ -1,5 +1,7 @@
 # GraphTraj desktop
 
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
 The desktop app displays the project graph, recorded Agent activity, a usage
 dashboard, shared model connections and project team settings. It is strictly an
 optional monitoring and configuration tool: it has no task execution controls,

@@ -1,5 +1,7 @@
 # GraphTraj
 
+**English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
 GraphTraj coordinates Agent work in your own project. It tracks which tasks
 need which results, runs the Agents you configure, and keeps the submitted
 versions, decisions and execution history together.

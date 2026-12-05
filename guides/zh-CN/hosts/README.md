@@ -1,0 +1,51 @@
+# Main 宿主
+
+GraphTraj Main 是直接与你对话的主 Agent，也是单个项目的唯一中枢调度者。它运行在你自行启动的宿主进程内；GraphTraj 绝不会主动启动或恢复 Main 宿主进程。
+
+| 宿主 | 指南 |
+| --- | --- |
+| Codex | [codex.md](codex.md) |
+| Claude Code | [claude-code.md](claude-code.md) |
+| Google Antigravity | [antigravity.md](antigravity.md) |
+| Pi | [pi.md](pi.md) |
+| DSH | [dsh.md](dsh.md) |
+
+以下各页示例中的 `python` 均指你安装 GraphTraj 时所在环境的 Python——若通过 uv tool 安装，即为 `"$(uv tool dir)/graphtraj/bin/python"`。子 Agent 不必与 Main 宿主使用同一种 Runtime；详见[子 Agent Runtime](../runtimes.md)。
+
+仅靠 CLI 或裸 MCP 接入无法将后台事件推送或完结检查钩子挂载到活跃对话中；这些能力必须完成对应宿主页面所述的宿主集成。另见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)与[恢复机制](../../../manuals/task-delivery/references/recovery.md)。
+
+<a id="probe-installed-runtimes-and-host-integration"></a>
+## 探测已安装的 Runtime 与宿主集成状态
+
+要检查本机安装了哪些 Runtime、检视项目现有的宿主/钩子/MCP 配置文件（包括失效的旧解释器路径），并打印当前 GraphTraj 安装对应的精确初始化命令，请运行：
+
+```bash
+graphtraj runtimes --project /path/to/project
+```
+
+省略 `--project` 时默认探测当前工作目录；即便尚未执行 `graphtraj setup` 也可运行该命令。在已接入的宿主内部，只读的 `tasks` MCP 功能 `project_runtimes` 会返回相同的结构化结果（其可选参数 `project` 限定在服务器工作目录范围内）。探测过程严格只读：不写任何文件、不启动任何 Runtime 会话、不发起网络请求，也绝不读取凭据正文。
+
+<a id="continuing-main-from-any-runtime"></a>
+## 从任意 Runtime 接续 Main
+
+每个项目只维护一份统一的 Main 工作状态：归属 Main 的根 Agent 及其层级树、待处理通知与提交结果，以及当前的汇总任务范围。任何通过身份校验的外部 Main Session——无论是 Codex、Claude Code、Pi、DSH 还是 Google Antigravity——都会直接接管这份共享状态，因此默认的 `subagents` `status` 与 `tasks` 视图会直接列出已有成员，而非从空白状态重新开始。接续操作会向 `.graphtraj/runner/main-sessions/continuity.jsonl` 追加一条关联记录，同时保持原有的 Session 记录、成员身份与父子关系不变。原生子 Agent、GraphTraj 任务成员与完结检查器绝不会成为 Main。
+
+Main 在各宿主的原生入口处接管控制权：
+
+| 宿主 | 接管控制权的时机 |
+| --- | --- |
+| Codex | `SessionStart`（启动、恢复或清空会话） |
+| Pi | `session_start`（启动、新建或恢复会话） |
+| DSH | `agent/created` |
+| Claude Code | 每个宿主进程内的首次控制调用 |
+| Google Antigravity | 每个宿主进程内的首次控制调用 |
+
+上下文压缩（compaction）、Pi 的 `reload` 以及 `fork` 均不算入口事件，只读查询也绝不会抢占控制权。一旦另一个 Main 接续了该项目，先前的 Session 仍可读取状态，但其控制调用会以 `main-continued` 报错并指明当前活跃的 Main。若要在原宿主中重新夺回控制权，请通过其原生入口新建或恢复会话；Claude Code 与 Antigravity 需重新启动一个新的宿主进程。
+
+成员事件与提交结果按各宿主机制路由至当前活跃的 Main：
+
+- **Codex**：直接以宿主事件形式接收。
+- **Claude Code、Pi 与 DSH**：从项目的持久化通知队列读取；宿主进程运行期间由宿主集成将每条通知注入 Main Session，仅在成功投递后才确认消费（acknowledge）。
+- **Google Antigravity**：从同一持久化队列读取。一旦托管 Sidecar 或对话内的一次性握手将 `agentapi` 移交给宿主，宿主便会在所服务的对话空闲时通过 `agentapi send-message` 推送通知；否则通知会随下一次工具调用结果一并带回。
+
+具体细节请查阅各宿主专页。

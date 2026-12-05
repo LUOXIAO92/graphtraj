@@ -72,7 +72,7 @@ Categories=Development;
 `);
 await fs.mkdir(path.join(stage, 'DEBIAN'));
 await fs.writeFile(path.join(stage, 'DEBIAN/control'), `Package: graphtraj-desktop
-Version: 0.1.0
+Version: 0.14.0
 Architecture: amd64
 Maintainer: GraphTraj contributors
 Depends: python3 (>= 3.12), python3-venv, libgtk-3-0t64, libnss3, libasound2t64, libgbm1, libxss1, libxtst6, libatk-bridge2.0-0t64
@@ -94,7 +94,7 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
   rm -rf /opt/graphtraj-desktop/python
 fi
 `, { mode: 0o755 });
-const artifact = path.join(output, 'graphtraj-desktop_0.1.0_amd64.deb');
+const artifact = path.join(output, 'graphtraj-desktop_0.14.0_amd64.deb');
 run('dpkg-deb', ['--root-owner-group', '--build', stage, artifact]);
 const digest = createHash('sha256').update(await fs.readFile(artifact)).digest('hex');
 await fs.writeFile(path.join(output, 'SHA256SUMS'), `${digest}  ${path.basename(artifact)}\n`);

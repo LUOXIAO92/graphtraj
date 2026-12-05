@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from graftling import ConcurrentServer
 
 
-SERVER_INFO      = {"name": "graphtraj", "version": "0.1.0"}
+SERVER_INFO      = {"name": "graphtraj", "version": "0.14.0"}
 _SERVICE = {'executable': sys.executable, 'module': __file__,
             'sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             'configuration_sha256': hashlib.sha256(Path(project_configuration.__file__).read_bytes()).hexdigest()}

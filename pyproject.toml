@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphtraj"
-version = "0.1.0"
+version = "0.14.0"
 description = "Externalized project memory, task-graph orchestration, and RL/OPD-ready Unified Session Traces for long-horizon Agent workflows."
 readme = "README.md"
 license = "Apache-2.0"

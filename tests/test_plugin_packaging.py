@@ -28,7 +28,7 @@ def test_plugin_manifest_registers_exactly_the_thin_overview_skill() -> None:
 
     assert set(manifest) == {"name", "version", "description", "author", "skills", "interface"}
     assert manifest["name"] == "graphtraj"
-    assert manifest["version"] == "0.1.0"
+    assert manifest["version"] == "0.14.0"
     assert manifest["description"] == "Task graphs and execution traces for local projects."
     assert manifest["author"]["name"] == "LUOXIAO92"
     assert manifest["skills"] == "./skills/"

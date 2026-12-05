@@ -92,6 +92,23 @@ GraphTraj は、プロジェクトの記憶をディスク上の連動する 4 �
 
 Python 3.12 以上、Git、および [uv](https://docs.astral.sh/uv/getting-started/installation/) が必要です。少なくとも 1 つのコミットが存在し、プライマリワークツリーが `main` ブランチにある既存の Git リポジトリから開始してください。
 
+<a id="let-your-agent-set-it-up-for-you"></a>
+### エージェントに初期設定を任せる
+
+ホストごとのフラグや YAML フィールドを人間が暗記する必要はありません。GraphTraj は設定時にログイン情報や API キーを一切読み取らず、コピーも保存もしません（ロール内の `base_url` や `api_key_env` も任意のオーバーライド項目にすぎません）。あらかじめ Claude Code、Codex、Pi、DSH、または Antigravity 側でログインやプロバイダ追加だけ済ませておけば、普段使っているエージェントに次のプロンプトを渡すだけで、インストールから `graphtraj runtimes` による読み取り専用プローブ、`graphtraj setup`、ホスト接続、`.graphtraj/roles.yml` の作成まで一貫して任せられます。
+
+```text
+https://github.com/LUOXIAO92/graphtraj（README.md と manuals/setup-project/guide.md）を読み、
+uv で GraphTraj + Graftling をインストールし、`graphtraj runtimes` でこのマシンで利用可能なランタイムを確認し、
+`graphtraj setup` でこのリポジトリを初期化して現在のホストを接続し、サインイン済みのランタイムを使って
+`.graphtraj/roles.yml` を作成し、最後に `graphtraj doctor` で検証して私が手動で行う確認ステップだけ教えてください。
+```
+
+人間側で行うのは、各ランタイムへのサインインと、ホスト初回起動時のワークスペース信頼プロンプトの承認だけです。
+
+<a id="manual-cli-steps"></a>
+### 手動での CLI 手順
+
 GraphTraj と Graftling を 1 つの uv ツール環境へまとめてインストールします。
 
 ```sh
@@ -145,7 +162,7 @@ role_tree:
   researcher: {}
 ```
 
-すでに `.graphtraj/roles.yml` に他のロールがある場合はそこへマージし、`graphtraj doctor` を実行します。`role_tree` 直下に `researcher` を追加することでメインエージェントから直接ディスパッチできるようになり、`{}` はこのロールがさらに下位のロールをディスパッチできないことを表します。`instructions` に UTF-8 のロール指示ファイルを指定することも可能です。認証情報は各ランタイム本来の設定に保持するか、`api_key_env` で環境変数名を参照してください。プロジェクト間でモデル設定を共有するには [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects) を使用します。各ランタイムの前提条件については[子ランタイム](guides/ja/runtimes.md)を参照してください。
+すでに `.graphtraj/roles.yml` に他のロールがある場合はそこへマージし、`graphtraj doctor` を実行します。`role_tree` 直下に `researcher` を追加することでメインエージェントから直接ディスパッチできるようになり、`{}` はこのロールがさらに下位のロールをディスパッチできないことを表します。`instructions` に UTF-8 のロール指示ファイルを指定することも可能です。`base_url` や `api_key_env` は任意のオーバーライド項目であり、Claude Code、Codex、Pi、DSH、または Antigravity 側ですでにログインやプロバイダ設定を済ませていれば、`runtime` と `model` を指定するだけでそのまま呼び出せます（`.graphtraj/roles.yml` の作成や更新自体もエージェントに任せられます）。プロジェクト間でモデル設定を共有するには [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects) を使用します。各ランタイムの前提条件については[子ランタイム](guides/ja/runtimes.md)を参照してください。
 
 続いて、合意したタスクから実行を始めてみましょう。
 

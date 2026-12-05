@@ -92,6 +92,23 @@ Agent 结束单轮回复并不等于任务完成：
 
 需准备 Python 3.12+、Git 以及 [uv](https://docs.astral.sh/uv/getting-started/installation/)。请从一个至少包含一次提交、且主工作树位于 `main` 分支的现有 Git 仓库开始。
 
+<a id="let-your-agent-set-it-up-for-you"></a>
+### 让你的 Agent 帮你完成初始化与配置
+
+你无需手动背诵各宿主参数或 YAML 字段。GraphTraj 在配置全程绝不读取、复制或保存任何登录态与密钥——就连角色里的 `base_url` 和 `api_key_env` 也只是可选覆盖项。只要你先在 Claude Code、Codex、Pi、DSH 或 Antigravity 中完成日常登录或手动添好供应商，就可以直接把下面这段话发给你当前正在用的 Agent，让它代劳安装、`graphtraj runtimes` 只读环境探测、`graphtraj setup` 初始化、宿主挂载与 `.graphtraj/roles.yml` 编写：
+
+```text
+请阅读 https://github.com/LUOXIAO92/graphtraj（README.md 与 manuals/setup-project/guide.md），
+用 uv 安装 GraphTraj + Graftling，运行 `graphtraj runtimes` 探测我本机已安装的 Runtime，
+对当前仓库执行 `graphtraj setup` 初始化，挂载我当前使用的宿主，基于我已登录/配置好供应商的
+Runtime 生成 `.graphtraj/roles.yml`，最后运行 `graphtraj doctor` 验证并告诉我仅需我本人确认的步骤。
+```
+
+你本人只需负责各 Runtime 自身的登录，以及首次打开目录时的工作区信任确认。
+
+<a id="manual-cli-steps"></a>
+### 手动命令行步骤
+
 将 GraphTraj 与 Graftling 一并安装到同一个 uv 工具环境中：
 
 ```sh
@@ -145,7 +162,7 @@ role_tree:
   researcher: {}
 ```
 
-若 `.graphtraj/roles.yml` 中已有其他角色，请将上述配置合并进去，然后运行 `graphtraj doctor`。将 `researcher` 挂在 `role_tree` 顶层允许 Main Agent 直接派发该角色，而 `{}` 表示该角色不能继续向下派发其他角色。你也可以将 `instructions` 指向一个 UTF-8 编码的角色说明文件。凭据请保存在 Runtime 原生配置中，或通过 `api_key_env` 引用环境变量名。跨项目共享模型配置可使用 [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects)；各 Runtime 的前置条件详见[子 Agent Runtime](guides/zh-CN/runtimes.md)。
+若 `.graphtraj/roles.yml` 中已有其他角色，请将上述配置合并进去，然后运行 `graphtraj doctor`。将 `researcher` 挂在 `role_tree` 顶层允许 Main Agent 直接派发该角色，而 `{}` 表示该角色不能继续向下派发其他角色。你也可以将 `instructions` 指向一个 UTF-8 编码的角色说明文件。`base_url` 与 `api_key_env` 均为可选覆盖项：只要你已在 Claude Code、Codex、Pi、DSH 或 Antigravity 内部完成登录或添加好供应商，角色仅需填写 `runtime` 与 `model` 即可直接调用（也可直接让 Agent 帮你生成或调整 `.graphtraj/roles.yml`）。跨项目共享模型配置可使用 [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects)；各 Runtime 的前置条件详见[子 Agent Runtime](guides/zh-CN/runtimes.md)。
 
 接下来即可从已商定的任务出发，例如：
 

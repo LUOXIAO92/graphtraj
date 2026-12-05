@@ -168,6 +168,26 @@ You need Python 3.12+, Git, and [uv](https://docs.astral.sh/uv/getting-started/i
 Start with an existing Git repository that has at least one commit and whose
 primary worktree is on `main`.
 
+### Let your Agent set it up for you
+
+You do not need to memorize host flags or YAML fields by hand. GraphTraj never
+reads, copies, or stores logins or API keys—even `base_url` and `api_key_env` on
+roles are optional overrides. Once you have signed in or added providers inside
+Claude Code, Codex, Pi, DSH, or Antigravity yourself, your existing Agent can
+handle installation, read-only Runtime probing (`graphtraj runtimes`), project
+initialization, host wiring, and `.graphtraj/roles.yml` setup end to end:
+
+```text
+Read https://github.com/LUOXIAO92/graphtraj (README.md and manuals/setup-project/guide.md).
+Install GraphTraj + Graftling with uv, run `graphtraj runtimes` to see which Runtimes I already
+have available, initialize this repo with `graphtraj setup`, attach my current host, draft
+`.graphtraj/roles.yml` using my signed-in Runtimes, and verify with `graphtraj doctor`.
+```
+
+Only Runtime sign-in and your host's workspace-trust prompt stay in your hands.
+
+### Manual CLI steps
+
 Install GraphTraj and Graftling together into one uv tool environment:
 
 ```sh
@@ -245,9 +265,11 @@ role_tree:
 Merge this into `.graphtraj/roles.yml` if it already has roles, then run
 `graphtraj doctor`. Adding `researcher` under `role_tree` lets your main Agent
 dispatch it directly, while `{}` means this role cannot dispatch further
-roles. You can also set `instructions` to a UTF-8 role file. Keep credentials
-in the Runtime's native configuration or reference an environment variable via
-`api_key_env`. Share models across projects with
+roles. You can also set `instructions` to a UTF-8 role file. Fields like
+`base_url` and `api_key_env` are optional overrides: once you have signed in or
+added a provider inside Claude Code, Codex, Pi, DSH, or Antigravity, roles call
+it directly with just `runtime` and `model` (and your Agent can write or update
+`.graphtraj/roles.yml` for you). Share models across projects with
 [`graphtraj connections`](manuals/setup-project/guide.md#share-runtime-connections-across-projects);
 see [Child Runtimes](guides/runtimes.md) for each Runtime's prerequisites.
 

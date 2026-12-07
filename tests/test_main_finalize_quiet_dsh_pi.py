@@ -130,6 +130,9 @@ with open(os.environ['ENTRY_LOG'], 'a') as stream:
     stream.write(json.dumps(event) + '\\n')
 replies = json.load(open(os.environ['ENTRY_REPLIES']))
 name = event.get('event', '')
+if name == 'session_start' and any(entry.get('customType') == 'graphtraj:completion-checker'
+                                   for entry in event.get('entries') or []):
+    name = 'session_start:checker'
 if name == 'check_result' and replies.get(name) == 'parse':
     # Answer as the real native entry does: its own parser, errors as {'error': ...}.
     from graphtraj.execution.main_finalize import parse_check_result
@@ -140,6 +143,35 @@ if name == 'check_result' and replies.get(name) == 'parse':
     sys.exit(0)
 print(json.dumps(replies.get(name + (':delayed' if event.get('delayed') else ''), replies.get(name, {}))))
 '''
+
+# The task lookups a checker can make, standing in for the `graphtraj` CLI and the
+# graphtraj MCP server (a minimal stdio MCP server with one `tasks` tool). Each
+# answers Task 1's state, complete once probe-697.txt exists, and the Session
+# whose GraphTraj environment the call carried.
+LOOKUP = """import os
+def lookup(entry):
+    state = 'complete' if os.path.exists('probe-697.txt') else 'ready'
+    return f"Task 1 {state}; {entry} caller {os.environ.get('GRAFTLING_NATIVE_SESSION', 'none')}"
+"""
+CLI = LOOKUP + "print(lookup('cli'))\n"
+MCP = LOOKUP + """import json, sys
+for line in sys.stdin:
+    message = json.loads(line)
+    if message.get('id') is None:
+        continue
+    method = message.get('method')
+    if method == 'initialize':
+        result = {'protocolVersion': message['params']['protocolVersion'], 'capabilities': {'tools': {}},
+                  'serverInfo': {'name': 'graphtraj', 'version': '0'}}
+    elif method == 'tools/list':
+        result = {'tools': [{'name': 'tasks', 'description': 'GraphTraj Task features.',
+                             'inputSchema': {'type': 'object'}}]}
+    elif method == 'tools/call':
+        result = {'content': [{'type': 'text', 'text': lookup('mcp')}]}
+    else:
+        result = {}
+    print(json.dumps({'jsonrpc': '2.0', 'id': message['id'], 'result': result}), flush=True)
+"""
 
 # Drive tool.mjs as DSH would. Steps: stop (turn-stopping), idle, running,
 # claimed, disposed, cleanup (plugin effect), wait <ms>, until [<log prefix>, <max ms>].
@@ -229,10 +261,11 @@ process.exit(0);
 
 # Drive extension.mjs inside the installed Pi SDK: a real forked Session file, the
 # real SettingsManager, DefaultResourceLoader and createAgentSession, and pi-ai's
-# own offline faux provider as the model. Steps as PI, plus until <max ms>: wait
-# for the check's closing notice.
+# own offline faux provider as the model. Steps as PI, plus until <max ms> or
+# [<max ms>, <n>]: wait for the n-th check's closing notice, and touch <name>:
+# Main writes that file into the project.
 PI_SDK = '''
-import { realpathSync } from 'node:fs';
+import { realpathSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const [module, steps, pi_cli, pi_ai] = [process.argv[1], JSON.parse(process.argv[2]), process.argv[3], process.argv[4]];
 // The faux model's one reply: { text, stopReason, errorMessage }.
@@ -245,6 +278,21 @@ const ai = await import(pathToFileURL(pi_ai).href);
 const faux = ai.registerFauxProvider({ provider: 'faux', api: 'graphtraj-faux' });
 faux.setResponses([ai.fauxAssistantMessage(reply.text ?? '{"status": "scripted"}',
   { stopReason: reply.stopReason, errorMessage: reply.errorMessage })]);
+if (reply.calls) {
+  // Each checker makes the tool calls [name, arguments] in reply.calls, then answers
+  // what they returned: completed once a lookup reports Task 1 complete, else actionable.
+  const lookups = () => ai.fauxAssistantMessage(reply.calls.map(([name, args]) => ai.fauxToolCall(name, args)),
+    { stopReason: 'toolUse' });
+  const answer = context => {
+    const seen = context.messages.filter(item => item.role === 'toolResult').map(item =>
+      (item.isError ? 'ERROR ' : '') + item.content.map(block => block.text ?? '').join(''));
+    const status = seen.some(text => !text.startsWith('ERROR') && text.includes('Task 1 complete')) ? 'completed'
+      : 'actionable';
+    return ai.fauxAssistantMessage(JSON.stringify({ status, conclusion: 'Checked.', reason: seen.join(' | '),
+      nodes: status === 'actionable' ? ['1'] : [] }));
+  };
+  faux.setResponses([lookups, answer, lookups, answer]);
+}
 const cwd = process.cwd();
 const manager = sdk.SessionManager.create(cwd, cwd + '/sessions');
 manager.appendMessage({ role: 'user', content: 'Main work', timestamp: 1 });
@@ -266,7 +314,11 @@ const emit = async (name, event) => {
   for (const handler of handlers[name] ?? []) results.push(await handler(event, ctx));
   return results.filter(Boolean);
 };
-const closed = () => notes.some(note => /^Completion check (failed|actionable|completed|waiting|error)/.test(note));
+const closed = () => notes.filter(note => /^Completion check (failed|actionable|completed|waiting|error)/.test(note)).length;
+// A check ends after its checker's teardown (disposal); an actionable wake follows it.
+let disposed = 0;
+const dispose = sdk.AgentSession.prototype.dispose;
+sdk.AgentSession.prototype.dispose = function () { disposed++; return dispose.call(this); };
 for (const [step, value] of steps) {
   if (step === 'start') await emit('session_start', { type: 'session_start', reason: 'startup' });
   else if (step === 'settle') {
@@ -275,10 +327,13 @@ for (const [step, value] of steps) {
     returned.push(...await emit('agent_before_settle', { type: 'agent_before_settle', outcome: 'completed' }));
     ctx.signal = undefined;
   } else if (step === 'idle') idle = true;
+  else if (step === 'touch') writeFileSync(cwd + '/' + value, 'DONE-697\\n');
   else if (step === 'wait') await new Promise(done => setTimeout(done, value));
   else if (step === 'until') {
-    const end = Date.now() + value;
-    while (!closed() && Date.now() < end) await new Promise(done => setTimeout(done, 50));
+    // value: max ms, or [max ms, the number of checks that must have closed].
+    const [max, count] = Array.isArray(value) ? value : [value, 1];
+    const end = Date.now() + max;
+    while ((closed() < count || disposed < count) && Date.now() < end) await new Promise(done => setTimeout(done, 50));
   } else await emit(step, { type: step });
 }
 console.log(JSON.stringify({ notes, sent, returned, calls: faux.state.callCount }));
@@ -301,7 +356,8 @@ class Host:
         bin_directory.mkdir()
         entry = bin_directory / 'graphtraj-session'
         entry.write_text(f'#!{sys.executable}\n' + ENTRY)
-        shutil.copy2(entry, bin_directory / 'graphtraj-mcp')
+        (bin_directory / 'graphtraj').write_text(f'#!{sys.executable}\n' + CLI)
+        (bin_directory / 'graphtraj-mcp').write_text(f'#!{sys.executable}\n' + MCP)
         for path in bin_directory.iterdir():
             path.chmod(0o755)
         for name, source in STUBS.items():
@@ -504,9 +560,9 @@ def installed_pi(host: Host) -> list[str]:
 
 def sdk_replies(check_context: dict, status: str) -> dict:
     """Stand-in replies that make the extension fork a real checker answered with ``status``."""
-    return {'session_start': {'source': 'main'}, 'check_context': check_context,
-            'check_context:delayed': {'prompt': 'Check this Main.'}, 'checker_created': {},
-            'check_result': verdict(status)}
+    return {'session_start': {'source': 'main'}, 'session_start:checker': {'source': 'child'},
+            'check_context': check_context, 'check_context:delayed': {'prompt': 'Check this Main.'},
+            'checker_created': {}, 'check_result': verdict(status)}
 
 
 @pytest.mark.parametrize('status', ['actionable', 'completed'])
@@ -563,3 +619,39 @@ def test_pi_sdk_failed_model_run_names_its_cause(host: Host) -> None:
     failed = [note for note in result['notes'] if note.startswith('Completion check failed')]
     assert len(failed) == 1 and 'error: provider refused' in failed[0] and 'checker session' in failed[0], failed
     assert 'check_result' not in [event['event'] for event in host.checks()] and result['sent'] == []
+
+
+# The checker's two public task lookups: the `graphtraj` CLI through its bash tool and
+# the graphtraj MCP server's tasks tool.
+LOOKUPS = [['bash', {'command': 'graphtraj task graph'}], ['mcp__graphtraj__tasks', {}]]
+
+
+def test_pi_sdk_checker_reads_the_task_graph_and_a_finished_task_does_not_wake_again(host: Host) -> None:
+    """The checker queries Task state through GraphTraj's CLI and MCP entry as its own Session.
+
+    The first quiet check finds Task 1 open and wakes the idle Main; Main writes the
+    probe file and settles; the next quiet check finds Task 1 complete and wakes no one.
+    """
+    extra = installed_pi(host)
+    replies = {**sdk_replies(QUIET['check_context'], 'actionable'), 'check_result': 'parse'}
+    steps = [['start'], ['settle'], ['idle'], ['until', [60000, 1]],
+             ['agent_start'], ['touch', 'probe-697.txt'], ['settle'], ['idle'], ['until', [60000, 2]]]
+    result = host.run('pi-sdk', replies, steps, [*extra, json.dumps({'calls': LOOKUPS})])
+
+    events = [json.loads(line) for line in host.log.read_text().splitlines()]
+    main = events[0]['header']['id']
+    checkers = [event['session'] for event in events if event['event'] == 'checker_created']
+    closing = [note for note in result['notes'] if note.startswith('Completion check ')
+               and not note.endswith('started.')]
+    assert len(closing) == 2 and len(checkers) == 2 and main not in checkers, result['notes']
+    first, second = closing
+    assert first.startswith('Completion check actionable: ') and 'ERROR' not in first, first
+    assert f'Task 1 ready; cli caller {checkers[0]}' in first and f'Task 1 ready; mcp caller {checkers[0]}' in first
+    assert second.startswith('Completion check completed: ') and 'ERROR' not in second, second
+    assert f'Task 1 complete; cli caller {checkers[1]}' in second and f'mcp caller {checkers[1]}' in second
+    assert [message['type'] for message in result['sent']] == ['graphtraj:remaining-work']
+
+    # Each checker started its own GraphTraj entry as a fork carrying the checker marker.
+    started = [event for event in events if event['event'] == 'session_start']
+    assert [event['reason'] for event in started] == ['startup', 'fork', 'fork']
+    assert [event['header']['id'] for event in started[1:]] == checkers

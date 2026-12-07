@@ -276,6 +276,7 @@ export default function graphtraj(pi) {
    */
   async function completionCheck(ctx, environment, signal, delayed) {
     let checker;
+    let bound = false;
     const abort = () => { void checker?.abort(); };
     try {
       const prepared = await nativeEntry(ctx, environment, { event: 'check_context', delayed }, signal);
@@ -305,7 +306,10 @@ export default function graphtraj(pi) {
       const loader = new sdk.DefaultResourceLoader({
         cwd: ctx.cwd, agentDir: sdk.getAgentDir(), settingsManager: settings,
         additionalExtensionPaths: [fileURLToPath(import.meta.url), 'builtin:mcp'],
-        extensionFactories: [{ name: 'graphtraj:inherited-prompt', factory: api => {
+        // 'builtin:mcp' resolves only to a built-in factory the loader is given, as Pi's own CLI
+        // gives it; otherwise the checker has no MCP connection, GraphTraj's included.
+        extensionFactories: [{ name: 'mcp', factory: sdk.createMcpExtension(), replaceable: true, builtin: true },
+          { name: 'graphtraj:inherited-prompt', factory: api => {
           api.on('before_agent_start', event => {
             event.systemPromptOptions.forceSystemPrompt = systemPrompt;
           });
@@ -315,9 +319,16 @@ export default function graphtraj(pi) {
       ({ session: checker } = await sdk.createAgentSession({
         cwd: ctx.cwd, model: ctx.model, thinkingLevel: effort,
         settingsManager: settings, resourceLoader: loader, sessionManager: manager,
+        sessionStartEvent: { type: 'session_start', reason: 'fork', previousSessionFile: ctx.sessionManager.getSessionFile() },
       }));
       if (checker.model?.id !== ctx.model?.id || checker.model?.provider !== ctx.model?.provider ||
           checker.thinkingLevel !== effort) throw new Error('Pi changed the checker model or thinking level.');
+      // createAgentSession emits no session_start; Pi's modes do it by binding the extensions.
+      // Without it the checker's own GraphTraj entry has no Session (its bash is refused) and
+      // no MCP server connects, so the checker could not read the task graph. The native
+      // entry sees the checker marker and keeps the checker a child, never Main.
+      await checker.bindExtensions({});
+      bound = true;
       signal?.addEventListener('abort', abort, { once: true });
       if (signal?.aborted) return;
       await checker.prompt(prepared.prompt);
@@ -345,6 +356,8 @@ export default function graphtraj(pi) {
       signal?.removeEventListener('abort', abort);
       if (checker) {
         await checker.abort();
+        // As Pi's own dispose: end the checker's MCP connections and Session collection.
+        if (bound) await checker.extensionRunner.emit({ type: 'session_shutdown', reason: 'quit' });
         checker.dispose();
       }
     }

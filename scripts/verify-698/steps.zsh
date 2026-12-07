@@ -11,8 +11,8 @@
 # RUN-TIME VALUES (never committed, never printed): given once on the `values` command line, written to the
 # untracked mode-600 file <Harness>/tmp/698/run-values.env, read (never sourced) by every later step:
 #   V698_PI_ARGS       extra `pi` launch arguments (e.g. the model option); split into words; optional
-#   V698_PASS_ENV      NAMES of variables passed from Main's environment into the Pi process (default
-#       DEEPSEEK_API_KEY); e.g. the Pi provider's key name. Values are never written or printed.
+#   V698_PASS_ENV      NAMES of variables passed from Main's environment into the Pi process (default: none);
+#       e.g. the Pi provider's key name. Values are never written or printed.
 # UNATTENDED: `auto` drives Pi's real Main through `pi --mode rpc` with drive697.py and judges it with judge697.py;
 #   bound <= 16 min (probe 120 s + session 840 s). The summary line is `RESULT-697 pi PASS|FAIL` (the 697 judge).
 # Layout: ROOT=<Harness>/tmp/698/verify (venv, wheel, recording proxy ROOT/bin/pi, evidence ROOT/evidence),
@@ -49,9 +49,9 @@ OK=1
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 clean() { env -i HOME=$HOME USER=${USER:-} PATH=$ROOT/bin:${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
-# Host processes also get the variables NAMED in V698_PASS_ENV (default DEEPSEEK_API_KEY, the configured connection's
+# Host processes also get the variables NAMED in V698_PASS_ENV (default: none; e.g. the configured connection's
 # credential) from Main's environment; only names are ever printed.
-PASS_NAMES=(${=$(val V698_PASS_ENV)}); (( $#PASS_NAMES )) || PASS_NAMES=(DEEPSEEK_API_KEY)
+PASS_NAMES=(${=$(val V698_PASS_ENV)})
 hclean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n=${(P)n}"); done; clean $kv "$@"; }
 binding_any() { print -r -- $1/.graphtraj/runner/main-sessions/finalize_*/session.yml(N) $1/.graphtraj/core/runner/main-sessions/finalize_*/session.yml(N); }
 # Whether the host's own store already records trust for the project (read only; never written).

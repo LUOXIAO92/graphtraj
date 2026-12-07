@@ -99,12 +99,13 @@ positive delay:
 
 - The `Stop` hook never waits. A paused Main, a project without local Tasks
   and a turn end that a still-valid `completed` or `waiting` result covers are
-  handled at once, as before. Any other turn end records one pending check for
+  handled at once. Any other turn end records one pending check for
   that Main Session (a later turn end replaces it) and the hook returns.
 - The pending check is dropped, with no checker and no model request, when a
   new Main turn starts (your input, a delivered notice or tool work), Main is
   paused, another Main Session continues the project, the Main's host process
-  exits or Codex reports `SessionEnd`.
+  exits, or Codex or Claude Code reports `SessionEnd`. Antigravity has no
+  session-end hook, so there only the host process exit ends it.
 - After the full quiet period, a detached process confirms the same
   conditions again and runs one check, pending child requests and undecided
   results first. Its record goes to `checks/*/execution.yml` as usual, and
@@ -115,9 +116,11 @@ positive delay:
   thread; the notice queue that the Claude Code plugin or the Antigravity
   host pushes into the idle conversation). `completed`, `waiting` and errors
   are recorded only.
-- A Claude Code Main whose plugin is not pushing notices, and an Antigravity
-  Main whose host does not yet hold `agentapi`, cannot be woken later, so
-  their `Stop` hook checks at once instead, exactly as with `quiet_seconds: 0`.
+- A Claude Code Main for which no running host has registered the plugin's
+  notice push, and an Antigravity Main whose running host does not yet hold
+  `agentapi`, cannot be woken later, so their `Stop` hook checks at once
+  instead, exactly as with `quiet_seconds: 0`. A registered push counts for as
+  long as its host process runs, however long ago it last polled.
 
 DSH and Pi Main check at the turn end. The quiet delay has been exercised only
 with stand-in hosts in automated tests so far.

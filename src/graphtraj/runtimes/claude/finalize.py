@@ -81,29 +81,36 @@ def graphtraj_cli() -> str:
 
 
 def is_hook_entry(entry: object) -> bool:
-    """Whether one ``hooks.Stop`` matcher entry is this hook (any interpreter)."""
+    """Whether one ``hooks.Stop`` or ``hooks.SessionEnd`` matcher entry is this hook (any interpreter)."""
     return (isinstance(entry, dict) and isinstance(entry.get('hooks'), list)
             and any(isinstance(hook, dict) and isinstance(hook.get('command'), str)
                     and HOOK_MODULE in hook['command'] for hook in entry['hooks']))
 
 
 def hook(path: Path, binding: dict) -> dict:
-    """Return the settings ``hooks`` material without installing or trusting it."""
-    return {'hooks': {'Stop': [{'hooks': [{
-        'type': 'command', 'command': hook_command(),
-        'timeout': HOOK_TIMEOUT_SECONDS, 'statusMessage': STATUS_MESSAGE,
-    }]}]}}
+    """Return the settings ``hooks`` material without installing or trusting it.
+
+    ``Stop`` runs the check; ``SessionEnd`` drops a pending delayed check.
+    """
+    return {'hooks': {
+        'Stop': [{'hooks': [{
+            'type': 'command', 'command': hook_command(),
+            'timeout': HOOK_TIMEOUT_SECONDS, 'statusMessage': STATUS_MESSAGE,
+        }]}],
+        'SessionEnd': [{'hooks': [{'type': 'command', 'command': hook_command()}]}],
+    }}
 
 
 def settings_hooks(existing: object) -> dict:
     """Return ``hooks`` for ``.claude/settings.local.json`` keeping the user's other entries.
 
-    Every other event and every other Stop entry stays as it is; an earlier
-    copy of this hook is replaced, so a re-run adds exactly one.
+    Every other event and every other Stop or SessionEnd entry stays as it
+    is; an earlier copy of this hook is replaced, so a re-run adds exactly one.
     """
     hooks = dict(existing) if isinstance(existing, dict) else {}
-    stop = hooks.get('Stop') if isinstance(hooks.get('Stop'), list) else []
-    hooks['Stop'] = [entry for entry in stop if not is_hook_entry(entry)] + hook(Path(), {})['hooks']['Stop']
+    for event, ours in hook(Path(), {})['hooks'].items():
+        entries = hooks.get(event) if isinstance(hooks.get(event), list) else []
+        hooks[event] = [entry for entry in entries if not is_hook_entry(entry)] + ours
     return hooks
 
 

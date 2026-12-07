@@ -106,7 +106,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 两个键均为可选；`reasoning_effort` 用于设置 `agy` 的 `thought_level`。
 
-宿主持有 `agentapi` 期间，此处所述的检查默认在 Main 静默 600 秒后才由独立后台进程（而非 `Stop` 钩子）执行，`actionable` 结论以通知形式推送进空闲对话，而不是下方的 `continue` 应答；详见[完成检查静默延迟](README.md#完成检查静默延迟)。没有 `agentapi` 时，钩子当下立即检查并按下方方式应答。
+宿主持有 `agentapi` 期间，此处所述的检查默认在 Main 静默 600 秒后才由独立后台进程（而非 `Stop` 钩子）执行，`actionable` 结论以通知形式推送进空闲对话，而不是下方的 `continue` 应答；详见[完成检查静默延迟](README.md#完成检查静默延迟)。没有 `agentapi` 时，钩子当下立即检查并按下方方式应答。agy 的工作区钩子没有会话结束事件，因此对话结束而宿主仍在运行时，其待检会在静默期满后照常执行。
 
 检查裁定结果处理方式：
 

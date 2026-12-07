@@ -206,11 +206,11 @@ def new_input(context: dict) -> dict | None:
     return None
 
 
-def moved_on(context: dict, offset: int | None = None) -> bool:
-    """Whether a later Main turn started after this Stop's snapshot.
+def later_turn(context: dict) -> dict | None:
+    """Return the first step of a later Main turn after this Stop's snapshot, else None.
 
-    User input or a model step after the snapshot starts one; a pushed notice
-    is followed by the model's step. ``offset`` is not needed.
+    User input or a model step starts one; a notice the host pushed is
+    followed by the model's step.
     """
     with Path(context['transcript_path']).open('rb') as stream:
         stream.seek(context['offset'])
@@ -221,8 +221,14 @@ def moved_on(context: dict, offset: int | None = None) -> bool:
         except ValueError:
             continue
         if isinstance(step, dict) and (is_user_input(step) or step.get('type') == 'PLANNER_RESPONSE'):
-            return True
-    return False
+            return {'record': step.get('type'), 'step_index': step.get('step_index'),
+                    'created_at': step.get('created_at')}
+    return None
+
+
+def moved_on(context: dict, offset: int | None = None) -> bool:
+    """Whether a later Main turn started after this Stop's snapshot; ``offset`` is not needed."""
+    return later_turn(context) is not None
 
 
 def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
@@ -497,7 +503,13 @@ def check(
     from graphtraj.runtimes.claude.finalize import _terminate, decide_before_checker, pause_or_input
 
     directory = session_binding(Path(binding['cwd']), 'antigravity', binding['session']).parent
-    receipt   = pause_or_input(binding, directory, lambda: new_input(context))
+    from graphtraj.execution.main_finalize_quiet import delayed_check
+
+    # At the Stop, Main waits in this hook, so only user input makes the
+    # snapshot stale. A delayed check runs while Main is idle: any later turn,
+    # one a pushed notice started too, cancels it so that turn's Stop never waits.
+    later     = later_turn if delayed_check.get() else new_input
+    receipt   = pause_or_input(binding, directory, lambda: later(context))
     decided, early, boundary = decide_before_checker(binding, context, directory, receipt, completion_boundary)
     if decided:
         return early

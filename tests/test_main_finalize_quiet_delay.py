@@ -53,6 +53,45 @@ def final_outcome(binding: Path, timeout: float = 60) -> dict:
     raise AssertionError(f'No quiet-delay outcome: {outcomes(binding)}')
 
 
+def dropped(binding: Path, outcome: dict) -> bool:
+    """Whether the pending check ended as cancelled and no longer exists."""
+    return outcome['outcome'] == 'cancelled' and not (binding.parent / quiet.QUIET_FILE).exists()
+
+
+def armed(binding: Path) -> bool:
+    """Whether this Main has a pending delayed check now."""
+    return (binding.parent / quiet.QUIET_FILE).exists()
+
+
+def isolated_environment(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
+    """Run a hook in-process as a Main would: no member markers, the stand-in CLI first on PATH."""
+    import os
+
+    for key in [key for key in os.environ if key.upper().startswith(('GRAFTLING_', 'GRAPHTRAJ_', 'ANTIGRAVITY_'))]:
+        monkeypatch.delenv(key)
+    monkeypatch.setenv('PATH', str(path) + os.pathsep + os.environ.get('PATH', ''))
+
+
+def owned_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give Main a direct child awaiting its reply, as the zero-model shortcut reads it."""
+    from graphtraj.runtimes.codex import finalize as codex
+    from graphtraj.runtimes.runtime_adapter import CheckUsage
+
+    async def owned(binding: dict) -> dict:
+        return {'outcome': 'completed', 'decided_before_fork': True, 'usage': CheckUsage(0, 0, 0, 0, 0, 0),
+                'output': json.dumps({'status': 'actionable', 'conclusion': 'Main must continue this turn.',
+                                      'reason': 'member-1 awaits a reply.', 'nodes': ['236']})}
+
+    monkeypatch.setattr(codex, '_owned_request_result', owned)
+
+
+def recorded_spawns(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Record pending-check tokens instead of starting waiting processes."""
+    started: list[str] = []
+    monkeypatch.setattr(quiet, 'spawn', lambda binding_file, token, cwd: started.append(token))
+    return started
+
+
 # ---------------------------------------------------------------- configuration
 
 def test_quiet_seconds_defaults_to_ten_minutes_and_accepts_zero_and_fractions(tmp_path: Path) -> None:
@@ -164,7 +203,7 @@ def test_claude_new_input_and_pause_cancel_without_a_checker(claude) -> None:
     assert claude.stop() == {}
     claude.turn('One more question.', 'An answer.', tool=True)
     outcome = final_outcome(claude_binding(claude))
-    assert outcome['outcome'] == 'cancelled' and 'new Main turn' in outcome['reason']
+    assert dropped(claude_binding(claude), outcome)
 
     assert claude.stop() == {}
     from graphtraj.execution.main_finalize import bind_session
@@ -172,7 +211,7 @@ def test_claude_new_input_and_pause_cancel_without_a_checker(claude) -> None:
     binding = yaml.safe_load(claude_binding(claude).read_text())
     bind_session(binding['connection'], claude.root, paused=True)
     outcome = final_outcome(claude_binding(claude))
-    assert outcome['outcome'] == 'cancelled' and 'paused' in outcome['reason']
+    assert dropped(claude_binding(claude), outcome)
     assert claude.calls() == []
 
 
@@ -185,7 +224,7 @@ def test_claude_takeover_and_host_exit_cancel_without_a_checker(claude) -> None:
     claim_main(discover_runner_directory(claude.root), {'runtime': 'codex', 'session': 'later-main'},
                'codex:SessionStart:resume')
     outcome = final_outcome(claude_binding(claude))
-    assert outcome['outcome'] == 'cancelled' and 'Another Main' in outcome['reason']
+    assert dropped(claude_binding(claude), outcome)
 
     claim_main(discover_runner_directory(claude.root), {'runtime': 'claude', 'session': claude.session},
                'claude:test')
@@ -201,7 +240,7 @@ def test_claude_takeover_and_host_exit_cancel_without_a_checker(claude) -> None:
         env=clean_environment(FAKE_CLAUDE_ROOT=str(claude.fake)))
     assert json.loads(host.stdout) == {}
     outcome = final_outcome(claude_binding(claude))
-    assert outcome['outcome'] == 'cancelled' and 'host process ended' in outcome['reason']
+    assert dropped(claude_binding(claude), outcome)
     assert claude.calls() == []
 
 
@@ -281,7 +320,7 @@ def test_antigravity_completed_is_recorded_and_new_input_cancels(antigravity) ->
     assert antigravity.stop() == {}
     antigravity.user('Wait, one more thing.')
     outcome = final_outcome(antigravity_binding(antigravity))
-    assert outcome['outcome'] == 'cancelled' and 'new Main turn' in outcome['reason']
+    assert dropped(antigravity_binding(antigravity), outcome)
     assert len(antigravity.calls()) == 1
 
 
@@ -444,7 +483,7 @@ def test_codex_later_stop_new_turn_and_session_end_drop_the_pending_check(codex)
     quiet.arm(native_binding, yaml.safe_load(native_binding.read_text()), {'turn': 't', 'continued': False}, 600)
     native_hook(root, 'SessionEnd')
     assert not (native_binding.parent / quiet.QUIET_FILE).exists()
-    assert outcomes(native_binding)[-1]['reason'] == 'The Main Session ended.'
+    assert outcomes(native_binding)[-1]['outcome'] == 'cancelled'
 
 
 def test_codex_pause_arms_nothing(codex) -> None:
@@ -471,3 +510,173 @@ def test_codex_empty_graph_reports_at_the_stop(tmp_path: Path, monkeypatch: pyte
     result = stop(binding)
     assert 'Completion Check · completed' in result['systemMessage']
     assert started == [] and 'thread/fork' not in wire(root)
+
+
+# ---------------------------------------------------------------- Claude Code: channel, SessionEnd, owned requests
+
+def test_claude_live_registered_host_delays_after_a_long_gap(claude) -> None:
+    """A push registered by a still-running host counts however long ago it last polled."""
+    import os
+
+    mark = quiet.push_mark(discover_runner_directory(claude.root), 'claude', claude.session)
+    os.utime(mark, (time.time() - 3600, time.time() - 3600))
+    configure_quiet(claude.root, 600)
+    assert claude.stop() == {}
+    assert armed(claude_binding(claude)) and claude.calls() == []
+    quiet.cancel(claude_binding(claude), 'test end')
+
+
+def test_claude_push_of_an_ended_host_checks_at_the_stop(claude) -> None:
+    """A mark whose host process ended proves no channel: the Stop checks at once."""
+    ended = subprocess.Popen([sys.executable, '-c', 'pass'])
+    ended.wait()
+    mark = quiet.push_mark(discover_runner_directory(claude.root), 'claude', claude.session)
+    mark.write_text(json.dumps({'pid': ended.pid, 'executable': json.loads(mark.read_text())['executable']}))
+    response = claude.stop()
+    assert 'Completion Check · completed' in response['systemMessage']
+    assert len(claude.calls()) == 1 and not armed(claude_binding(claude))
+
+
+def test_claude_session_end_hook_drops_the_pending_check(claude) -> None:
+    """The configured SessionEnd hook cancels the pending check; no checker starts."""
+    from test_claude_main_finalize_655 import clean_environment
+
+    configure_quiet(claude.root, 3)
+    assert claude.stop() == {}
+    assert armed(claude_binding(claude))
+    settings = json.loads((claude.root / '.claude/settings.local.json').read_text())
+    command = settings['hooks']['SessionEnd'][-1]['hooks'][0]['command']
+    done = subprocess.run(command, shell=True, cwd=claude.root, capture_output=True, text=True, timeout=120,
+                          input=json.dumps({'hook_event_name': 'SessionEnd', 'session_id': claude.session,
+                                            'cwd': str(claude.root), 'reason': 'clear'}),
+                          env=clean_environment(FAKE_CLAUDE_ROOT=str(claude.fake)))
+    assert done.returncode == 0 and json.loads(done.stdout) == {}
+    assert dropped(claude_binding(claude), final_outcome(claude_binding(claude)))
+    assert claude.calls() == []
+
+
+def test_claude_owned_request_is_delayed_too(claude, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A direct child's pending request is actionable without a model, but only after the delay."""
+    from graphtraj.runtimes.claude import stop_hook
+
+    isolated_environment(monkeypatch, claude.fake)
+    owned_request(monkeypatch)
+    started = recorded_spawns(monkeypatch)
+    assert stop_hook.native_event(claude.event()) == {}
+    assert claude_notices(claude) == []
+    due_now(claude_binding(claude))
+    outcome = quiet.wait_and_check(claude_binding(claude), started[-1])
+    assert outcome['status'] == 'actionable' and outcome['delivered'] is True
+    [notice] = claude_notices(claude)
+    assert 'member-1 awaits a reply.' in notice['event']['message']
+    assert claude.calls() == []
+
+
+# ---------------------------------------------------------------- Antigravity: running check, pause, waiting, owned, 0
+
+def test_antigravity_notice_turn_cancels_a_running_delayed_check_and_the_next_stop_returns(antigravity) -> None:
+    """A later turn without user input (a pushed notice) cancels the running checker; the next Stop never waits."""
+    from test_antigravity_main_stop_check_681 import MAIN_MODEL, verdict
+
+    antigravity.options({'result': verdict(), 'hold': True})
+    assert antigravity.stop() == {}
+    deadline = time.monotonic() + 60
+    while not (antigravity.state / 'started').exists():
+        assert time.monotonic() < deadline
+        time.sleep(0.05)
+    antigravity.options({'result': verdict()})
+    antigravity.append({'source': 'MODEL', 'type': 'PLANNER_RESPONSE', 'model': MAIN_MODEL,
+                        'content': 'Handled the member notice.'})
+    began = time.monotonic()
+    assert antigravity.stop() == {}
+    assert time.monotonic() - began < 30
+    assert (antigravity.state / 'cancelled').exists()
+    assert [check['execution']['outcome'] for check in antigravity.checks()][:1] == ['cancelled']
+    final_outcome(antigravity_binding(antigravity))
+
+
+def test_antigravity_pause_cancels_without_a_checker(antigravity) -> None:
+    """A user pause during the quiet delay drops the pending check."""
+    from graphtraj.execution.main_finalize import bind_session
+
+    configure_quiet(antigravity.root, 3)
+    assert antigravity.stop() == {}
+    binding = yaml.safe_load(antigravity_binding(antigravity).read_text())
+    bind_session(binding['connection'], antigravity.root, paused=True)
+    assert dropped(antigravity_binding(antigravity), final_outcome(antigravity_binding(antigravity)))
+    assert antigravity.calls() == []
+
+
+def test_antigravity_waiting_never_wakes(antigravity) -> None:
+    """Waiting is recorded only."""
+    from graphtraj.runtimes.claude.host import claim_main_notices
+
+    assert antigravity.stop() == {}
+    outcome = final_outcome(antigravity_binding(antigravity))
+    assert outcome['status'] == 'waiting' and outcome['delivered'] is False
+    assert claim_main_notices(discover_runner_directory(antigravity.root), antigravity.conversation,
+                              'antigravity') == []
+
+
+def test_antigravity_owned_request_is_delayed_too(antigravity, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A direct child's pending request is actionable without agy, but only after the delay."""
+    from graphtraj.runtimes.antigravity import stop_hook
+    from graphtraj.runtimes.claude.host import claim_main_notices
+
+    isolated_environment(monkeypatch, antigravity.bin)
+    owned_request(monkeypatch)
+    started = recorded_spawns(monkeypatch)
+    assert stop_hook.answer(json.dumps(antigravity.event()), antigravity.root) == {}
+    due_now(antigravity_binding(antigravity))
+    outcome = quiet.wait_and_check(antigravity_binding(antigravity), started[-1])
+    assert outcome['status'] == 'actionable' and outcome['delivered'] is True
+    [notice] = claim_main_notices(discover_runner_directory(antigravity.root), antigravity.conversation,
+                                  'antigravity')
+    assert 'member-1 awaits a reply.' in notice['event']['message']
+    assert antigravity.calls() == []
+
+
+def test_antigravity_quiet_zero_checks_at_the_stop(antigravity) -> None:
+    """quiet_seconds 0 keeps the synchronous check even while the push holds agentapi."""
+    configure_quiet(antigravity.root, 0)
+    assert antigravity.stop() == {}
+    assert len(antigravity.calls()) == 1 and len(antigravity.messages()) == 1
+    assert outcomes(antigravity_binding(antigravity)) == []
+
+
+# ---------------------------------------------------------------- Codex: waiting-phase reset and takeover
+
+def codex_forks(root: Path) -> int:
+    """How many native forks the Codex peer received."""
+    path = root / 'wire.jsonl'
+    return [json.loads(line)['method'] for line in path.read_text().splitlines()].count('thread/fork') \
+        if path.exists() else 0
+
+
+def test_codex_new_turn_in_the_rollout_cancels_while_waiting(codex) -> None:
+    """A later turn recorded in the rollout drops the pending check before it is due."""
+    from test_main_finalize import rollout
+
+    root, binding, started, delivered = codex
+    rollout(root)
+    context = {'turn': 'main-turn', 'continued': False, 'model': 'actual-model',
+               'transcript_path': str(root / 'rollout.jsonl')}
+    token = quiet.arm(binding, yaml.safe_load(binding.read_text()), context, 600)
+    with (root / 'rollout.jsonl').open('a') as stream:
+        stream.write(json.dumps({'type': 'turn_context', 'payload': {'turn_id': 'later-turn'}}) + '\n')
+    forks = codex_forks(root)
+    assert dropped(binding, quiet.wait_and_check(binding, token))
+    assert codex_forks(root) == forks and delivered == []
+
+
+def test_codex_takeover_cancels_while_waiting(codex) -> None:
+    """Another Main Session continuing the project drops the pending check."""
+    from graphtraj.execution.main_continuity import claim_main
+    from test_main_finalize import stop
+
+    root, binding, started, delivered = codex
+    assert stop(binding) == {}
+    claim_main(discover_runner_directory(root), {'runtime': 'claude', 'session': 'later-main'}, 'claude:test')
+    forks = codex_forks(root)
+    assert dropped(binding, quiet.wait_and_check(binding, started[-1]))
+    assert codex_forks(root) == forks and delivered == []

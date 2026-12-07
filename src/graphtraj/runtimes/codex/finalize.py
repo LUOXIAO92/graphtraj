@@ -521,7 +521,8 @@ def check(
                                          if key != 'thread' and key in configuration},
             }
 
-            # Stop's turn is still in progress, so native lastTurnId is invalid.
+            # At the Stop its turn is still in progress, and a delayed check runs
+            # after it ended, so native lastTurnId is not used either way.
             # The fork itself fixes its history boundary. Reject a superseding
             # Main turn before starting any model request against that snapshot.
             if not await at_turn_end():
@@ -577,7 +578,8 @@ def check(
             failure = None
             result = {}
             try:
-                # Leave time for native cancellation before the default 600s hook deadline.
+                # Leave time for native cancellation before the default 600s hook
+                # deadline; a delayed check, outside any hook, keeps the same bound.
                 finished, _ = await asyncio.wait((stopped, checked, received), timeout=CHECK_WAIT_SECONDS,
                                                  return_when=asyncio.FIRST_COMPLETED)
                 if not finished:

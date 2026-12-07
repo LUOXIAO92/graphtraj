@@ -101,6 +101,14 @@ def stop_hook(entry: Entry) -> list[dict]:
                         'timeout': 600, 'statusMessage': 'GraphTraj: checking task completion'}]}]
 
 
+def session_end_hook(entry: Entry) -> dict:
+    """The SessionEnd hook entry the graphtraj host adds beside its Stop hook; graftling adds none."""
+    stop = stop_hook(entry)
+    if not stop:
+        return {}
+    return {'SessionEnd': [{'hooks': [{'type': 'command', 'command': stop[0]['hooks'][0]['command']}]}]}
+
+
 def read_json(path: Path) -> dict:
     """Read one written JSON file."""
     return json.loads(path.read_text(encoding='utf-8'))
@@ -157,7 +165,7 @@ def test_rerun_updates_only_what_the_command_owns(entry: Entry, project: Path, t
         'env': {'KEEP': '1', 'GRAFTLING_CLAUDE_HOST_PYTHON': sys.executable,
                 'GRAFTLING_CLAUDE_HOST_CONFIG': str(project / entry.config)},
         'permissions': {'allow': ['Bash(ls)']},
-        'hooks': {**mine, 'Stop': [*mine['Stop'], *(stop_hook(entry) or [stale])]},
+        'hooks': {**mine, 'Stop': [*mine['Stop'], *(stop_hook(entry) or [stale])], **session_end_hook(entry)},
     }
     assert read_json(project / entry.config) == {
         'root': str(data), 'cwd': str(project), 'claude': '/new/claude',
@@ -287,7 +295,8 @@ def test_first_install_content_is_unchanged(entry: Entry, project: Path) -> None
         '.claude/settings.local.json': json.dumps({'env': {
             'GRAFTLING_CLAUDE_HOST_PYTHON': sys.executable,
             'GRAFTLING_CLAUDE_HOST_CONFIG': str(config)},
-            **({'hooks': {'Stop': stop_hook(entry)}} if stop_hook(entry) else {})}, indent=2) + '\n',
+            **({'hooks': {'Stop': stop_hook(entry), **session_end_hook(entry)}} if stop_hook(entry) else {})},
+            indent=2) + '\n',
         f'{plugin}/.claude-plugin/plugin.json': json.dumps(
             {'name': entry.plugin, 'version': '1', 'description': entry.description}, indent=2) + '\n',
         f'{plugin}/hooks/hooks.json': json.dumps({'modules': ['./host_context.mjs']}, indent=2) + '\n',

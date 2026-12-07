@@ -61,10 +61,10 @@ main_finalize:
 
 `quiet_seconds` 为非负秒数；负数、布尔值或非数值在加载项目配置时即报配置错误。延迟大于 0 时：
 
-- `Stop` 钩子从不等待。Main 已暂停、项目没有本地 Task、或当前回合结束已被仍有效的 `completed` / `waiting` 结论覆盖时，照旧当下处理；其余回合结束为该 Main Session 记录一项待检（之后的回合结束会替换它）后立即返回。
-- 出现新的 Main 回合（你的输入、已投递的通知或工具调用）、Main 被暂停、另一个 Main Session 接续项目、Main 的宿主进程退出或 Codex 报告 `SessionEnd` 时，待检被丢弃，不启动 checker，也不发出模型请求。
+- `Stop` 钩子从不等待。Main 已暂停、项目没有本地 Task、或当前回合结束已被仍有效的 `completed` / `waiting` 结论覆盖时，当下处理；其余回合结束为该 Main Session 记录一项待检（之后的回合结束会替换它）后立即返回。
+- 出现新的 Main 回合（你的输入、已投递的通知或工具调用）、Main 被暂停、另一个 Main Session 接续项目、Main 的宿主进程退出，或 Codex、Claude Code 报告 `SessionEnd` 时，待检被丢弃，不启动 checker，也不发出模型请求。Antigravity 没有会话结束钩子，因此只有宿主进程退出才会结束它。
 - 静默期满后，由一个独立后台进程再次确认上述条件并执行一次检查（先看直属子 Agent 的待处理请求与未决结果）。检查记录照常写入 `checks/*/execution.yml`；每项待检的结局在 `.graphtraj/runner/main-sessions/` 下该 Main 绑定旁的 `quiet.jsonl` 中各记一行。
 - 只有 `actionable` 会唤醒 Main：它作为 `completion-check` 通知经宿主的空闲通道送达（Codex 为其自身线程上的宿主事件；Claude Code 插件或 Antigravity 宿主则从通知队列推送进空闲对话）。`completed`、`waiting` 与错误只做记录。
-- 插件未在推送通知的 Claude Code Main，以及宿主尚未持有 `agentapi` 的 Antigravity Main，之后无法被唤醒，因此其 `Stop` 钩子改为当下立即检查，与 `quiet_seconds: 0` 完全一致。
+- 没有任何运行中的宿主为其登记插件通知推送的 Claude Code Main，以及运行中的宿主尚未持有 `agentapi` 的 Antigravity Main，之后无法被唤醒，因此其 `Stop` 钩子改为当下立即检查，与 `quiet_seconds: 0` 完全一致。已登记的推送在其宿主进程运行期间一直有效，与上次轮询相隔多久无关。
 
 DSH 与 Pi Main 在回合结束时检查。静默延迟目前仅在自动化测试中以替身宿主验证过。

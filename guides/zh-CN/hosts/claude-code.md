@@ -44,7 +44,7 @@ graphtraj uninstall --project /path/to/project --yes  # apply
 
 发往该 Main 的成员通知会追加到 `.graphtraj/runner/main-sessions/inbox/` 下按 Session 隔离的持久化队列中。插件通过 Claude Code 的提示词提交通道将通知注入进行中的轮次或空闲 Session，且仅在投递成功后才确认消费；在确认消费之前，通知也会附带在下一次 `subagents` / `tasks` 工具调用结果中返回。当提示词提交通道不可用时，通知仅随下一次工具调用送达。由 Claude Code Main 创建的所有根 Agent 会在其宿主进程退出时一并停止。
 
-插件推送通知期间，完成检查会等待 Main 保持静默（默认 600 秒），并经同一推送通道投递 `actionable` 结论；详见[完成检查静默延迟](README.md#完成检查静默延迟)。
+插件推送通知期间，完成检查会等待 Main 保持静默（默认 600 秒），并经同一推送通道投递 `actionable` 结论；详见[完成检查静默延迟](README.md#完成检查静默延迟)。插件的 `SessionEnd` 钩子会在 Session 结束时丢弃待检。已知限制：在不支持提示词提交的 Claude Code 版本上，插件仍会登记其推送，因此第一个延迟的 `actionable` 结论不会唤醒空闲 Main，而是留在队列中，直到 Main 的下一次 `subagents` 或 `tasks` 结果。
 
 <a id="troubleshooting"></a>
 ## 故障排查

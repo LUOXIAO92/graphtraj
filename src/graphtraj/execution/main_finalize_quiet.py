@@ -20,7 +20,7 @@ one line in ``quiet.jsonl`` beside the binding.
 Only ``actionable`` wakes Main. Codex receives it as a host event on the
 Main's own ``app-server`` thread; Claude Code and Antigravity receive it
 through the Main notice queue their host pushes into the idle conversation.
-A host whose push is not known to be live at the ``Stop`` (see
+A Main for which no live host process has registered its push (see
 :func:`mark_idle_push`) is checked at the ``Stop`` itself instead.
 
 ``python -m graphtraj.execution.main_finalize_quiet <binding> <token>`` is the
@@ -49,8 +49,6 @@ QUIET_FILE   = 'quiet.yml'
 QUIET_LOG    = 'quiet.jsonl'
 # Seconds between the waiting process's looks at the Main and its pending check.
 POLL_SECONDS = 1.0
-# A host's idle-push mark older than this does not prove the push is live.
-PUSH_SECONDS = 60.0
 # Hosts whose Stop hook defers its check; others check at the Stop.
 RUNTIMES = frozenset({'codex', 'claude', 'antigravity'})
 # Process names that only carry a hook command; the host is above them.
@@ -68,16 +66,22 @@ def push_mark(runner: Path, runtime: str, session: str) -> Path:
 
 
 def mark_idle_push(runner: Path, runtime: str, session: str) -> None:
-    """Record that this host's idle push serves ``session`` now.
+    """Record that this host process's idle push serves ``session``.
 
-    The Claude Code host marks each poll of its mod's notice push; the
-    Antigravity host marks while its ``NoticePush`` holds ``agentapi``.
+    The Claude Code host marks when its mod polls the notice push; the
+    Antigravity host marks while its ``NoticePush`` holds ``agentapi``. The
+    mark names this process, so it counts for as long as this process runs.
     """
-    path = push_mark(runner, runtime, session)
+    from graphtraj.execution.runner_process import process_executable
+
+    path   = push_mark(runner, runtime, session)
+    record = {'pid': os.getpid(), 'executable': str(process_executable(os.getpid()))}
     try:
+        if path.is_file() and json.loads(path.read_text(encoding='utf-8')) == record:
+            return
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.touch()
-    except OSError:
+        path.write_text(json.dumps(record), encoding='utf-8')
+    except (OSError, ValueError):
         pass  # Without the mark the next Stop checks at once.
 
 
@@ -85,7 +89,8 @@ def wakeup_available(binding: dict) -> bool:
     """Whether a delayed ``actionable`` result can wake this idle Main later.
 
     Codex Main always has its ``app-server`` thread. Claude Code and
-    Antigravity need their host's idle push marked within ``PUSH_SECONDS``.
+    Antigravity need a host process that registered its idle push for this
+    Session (:func:`mark_idle_push`) and still runs.
     """
     from graphtraj.workspace.runner_project import discover_runner_directory
 
@@ -93,9 +98,10 @@ def wakeup_available(binding: dict) -> bool:
         return True
     path = push_mark(discover_runner_directory(Path(binding['cwd'])), binding['runtime'], binding['session'])
     try:
-        return time.time() - path.stat().st_mtime <= PUSH_SECONDS
-    except OSError:
+        host = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
         return False
+    return _host_alive(host)
 
 
 def _finalize(runtime: str) -> Any:
@@ -133,12 +139,17 @@ def _host_process() -> dict | None:
 
 
 def _host_alive(host: dict | None) -> bool:
-    """Whether the recorded host process still runs (unknown counts as alive)."""
+    """Whether the recorded host process still runs.
+
+    A host that could not be determined at the Stop counts as alive: its
+    exit then cancels nothing, and the other conditions still apply.
+    """
     from graphtraj.execution.runner_process import process_executable
 
     if host is None:
         return True
-    return str(process_executable(host['pid'])) == host['executable']
+    executable = process_executable(host['pid'])
+    return executable is not None and str(executable) == host['executable']
 
 
 def _read(directory: Path) -> dict | None:
@@ -182,8 +193,8 @@ def arm(binding_file: Path, binding: dict, context: dict, seconds: float) -> str
 
     Returns the pending check's token.
     """
-    directory = binding_file.parent
-    token     = uuid.uuid4().hex
+    directory  = binding_file.parent
+    token      = uuid.uuid4().hex
     transcript = context.get('transcript_path')
     try:
         offset = Path(transcript).stat().st_size if transcript else None
@@ -252,10 +263,11 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
         if state is None or state['token'] != token:
             return {'token': token, 'outcome': 'replaced'}
         if (reason := _stale_reason(binding_file, state)) is not None:
-            if _take(directory, token) is not None:
-                _log(directory, outcome := {'token': token, 'outcome': 'cancelled', 'reason': reason})
-                return outcome
-            return {'token': token, 'outcome': 'replaced'}
+            if _take(directory, token) is None:
+                return {'token': token, 'outcome': 'replaced'}
+            outcome = {'token': token, 'outcome': 'cancelled', 'reason': reason}
+            _log(directory, outcome)
+            return outcome
         remaining = state['due_at'] - time.time()
         if remaining <= 0:
             break
@@ -307,8 +319,8 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
                 except Exception as error:  # noqa: BLE001 - kept visible in the outcome record
                     outcome['error'] = f'{type(error).__name__}: {error}'
         else:
-            outcome['message'] = response(result, False).get('systemMessage') or response(result, False).get(
-                'stopReason')
+            shown = response(result, False)
+            outcome['message'] = shown.get('systemMessage') or shown.get('stopReason')
         _log(directory, outcome)
         return outcome
 
@@ -324,4 +336,8 @@ def main() -> None:
 
 
 if __name__ == '__main__':
-    main()
+    # Run the imported module, not this __main__ copy: the Runtime check reads
+    # that module's ``delayed_check``.
+    from graphtraj.execution import main_finalize_quiet
+
+    main_finalize_quiet.main()

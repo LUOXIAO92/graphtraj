@@ -267,7 +267,10 @@ Main has stayed quiet for 600 seconds by default, in a detached process rather
 than in the `Stop` hook, and an `actionable` result is pushed into the idle
 conversation as a notice instead of the `continue` answer below; see the
 [completion check quiet delay](README.md#completion-check-quiet-delay).
-Without `agentapi` the hook checks at once and answers as below.
+Without `agentapi` the hook checks at once and answers as below. agy's
+workspace hooks have no session-end event, so a conversation that ends while
+its host keeps running leaves its pending check to run once the quiet period
+ends.
 
 Results:
 

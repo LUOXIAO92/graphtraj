@@ -59,15 +59,27 @@ def _skip(runner: Path, session: object, reason: str) -> dict:
 
 
 def native_event(event: dict, project_root: Path | None = None) -> dict:
-    """Route one native Stop: skip every non-Main turn, check the verified Main's."""
+    """Route one native Stop: skip every non-Main turn, check the verified Main's.
+
+    A ``SessionEnd`` only drops that Session's pending delayed check.
+    """
     from graphtraj.execution.runner_status import launched_by_agents, process_caller_alias
     from graphtraj.workspace.runner_project import discover_project_root, discover_runner_directory
 
-    if event.get('hook_event_name') != 'Stop':
+    if event.get('hook_event_name') not in ('Stop', 'SessionEnd'):
         return {}
     root = discover_project_root(project_root if project_root is not None else Path(event['cwd']))
     runner = discover_runner_directory(root)
     session = event.get('session_id')
+    if event['hook_event_name'] == 'SessionEnd':
+        # The Session ended: its pending delayed check, if any, never runs.
+        if isinstance(session, str) and str(UUID(session)) == session:
+            from graphtraj.execution.main_finalize_quiet import cancel
+
+            binding = session_binding(root, 'claude', session)
+            if binding.is_file():
+                cancel(binding, 'The Main Session ended.')
+        return {}
     # Each test below can only withhold Main; none grants it.
     if os.environ.get(CHECKER_ENV):
         return _skip(runner, session, 'this Claude Code is a completion checker fork.')

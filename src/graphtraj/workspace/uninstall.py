@@ -582,28 +582,31 @@ def _plan_claude_settings(plan: _UninstallPlan, settings_file: Path, claude_dir:
         elif "env" in updated and removed_keys:
             del updated["env"]
 
-    hooks = updated.get("hooks")
-    if isinstance(hooks, dict) and isinstance(hooks.get("Stop"), list):
-        new_stop: list[Any] = []
-        stop_removed        = False
+    # The completion check writes a Stop hook and a SessionEnd hook.
+    for event in ("Stop", "SessionEnd"):
+        hooks = updated.get("hooks")
+        if not (isinstance(hooks, dict) and isinstance(hooks.get(event), list)):
+            continue
+        new_entries: list[Any] = []
+        removed = False
 
-        for entry in hooks["Stop"]:
+        for entry in hooks[event]:
             if isinstance(entry, dict) and isinstance(entry.get("hooks"), list):
                 kept_hooks = [item for item in entry["hooks"] if not _is_graphtraj_stop_hook(item)]
                 if len(kept_hooks) != len(entry["hooks"]):
-                    stop_removed = True
+                    removed = True
                     if kept_hooks:
-                        new_stop.append({**entry, "hooks": kept_hooks})
+                        new_entries.append({**entry, "hooks": kept_hooks})
                     continue
-            new_stop.append(entry)
+            new_entries.append(entry)
 
-        if stop_removed:
-            removed_keys.append("hooks.Stop[graphtraj]")
+        if removed:
+            removed_keys.append(f"hooks.{event}[graphtraj]")
             new_hooks = dict(hooks)
-            if new_stop:
-                new_hooks["Stop"] = new_stop
+            if new_entries:
+                new_hooks[event] = new_entries
             else:
-                del new_hooks["Stop"]
+                del new_hooks[event]
             if new_hooks:
                 updated["hooks"] = new_hooks
             else:

@@ -44,6 +44,8 @@ graphtraj uninstall --project /path/to/project --yes  # apply
 
 この Main 宛てのメンバー通知は、`.graphtraj/runner/main-sessions/inbox/` 配下のセッション別永続キューに追記されます。プラグインは Claude Code のプロンプト送信機構を通じてアクティブなターンまたはアイドル状態の Session へ通知を注入し、配信が成功した後にのみ各通知を確認応答（acknowledge）します。確認応答が完了するまでは、次の `subagents` / `tasks` ツール実行結果にも同じ通知が添付されます。プロンプト送信機構が利用できない環境では、次のツール呼び出し時にのみ通知が届きます。Claude Code Main が作成したすべてのルートエージェントは、ホスト終了時に停止します。
 
+プラグインが通知をプッシュしている間、完了チェックは Main が静かな状態を保つのを待ち（既定 600 秒）、`actionable` の結論を同じプッシュ経路で届けます。[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
+
 <a id="troubleshooting"></a>
 ## トラブルシューティング
 

@@ -35,6 +35,8 @@ Codex Main 向けのホストイベントは、`codex app-server proxy` を経�
 
 アクティブな Main に対して `graphtraj bind-finalize --summary-issue <reference>` を実行すると、`python -m graphtraj.runtimes.codex.stop_hook` を指す `SessionStart`・`Stop`・`SessionEnd` フック定義が出力されます。出力内容を確認し、Codex 自身のフック設定と信頼設定を通じて取り込んでください（GraphTraj が自動的にフックをインストールしたり信頼したりすることはありません）。すでに実行中の Codex Main であっても、信頼済みの `Stop` フックが発火すれば再起動なしで不足していた関連付けを確立できます。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)を参照してください。
 
+既定では、Main のターン終了後に 600 秒静かな状態が続いてからチェックを実行し、`actionable` の結論は同じスレッドで新しいターンを開始します。[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
+
 <a id="troubleshooting"></a>
 ## トラブルシューティング
 

@@ -70,6 +70,9 @@ def native_event(event: dict, project_root: Path | None = None) -> dict:
         saved = yaml.safe_load(binding.read_text(encoding='utf-8'))
         if saved.get('connection') != connection:
             raise ValueError('Native SessionEnd association is stale.')
+        from graphtraj.execution.main_finalize_quiet import cancel
+
+        cancel(binding, 'The Main Session ended.')
         _archive(root, session, event['transcript_path'])
         return {}
     if name == 'SessionStart':

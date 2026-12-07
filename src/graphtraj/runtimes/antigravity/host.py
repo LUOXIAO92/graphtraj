@@ -248,6 +248,7 @@ def notice_push(
         the queue or an attempt already running finishes on its own.
     """
     from graphtraj.execution.main_continuity import inbox_path, pending_notices, requeue_notices
+    from graphtraj.execution.main_finalize_quiet import mark_idle_push
 
     # Notices a failed push gave back; their requeue alone is not news.
     returned: set[str] = set()
@@ -269,6 +270,9 @@ def notice_push(
             session = calls.served
             if session is None:
                 continue
+            if push.ready():
+                # A delayed completion check can wake this conversation only through the push.
+                mark_idle_push(runner, RUNTIME, session)
             try:
                 status    = inbox_path(runner, RUNTIME, session).stat()
                 signature = (session, status.st_size, status.st_mtime_ns)

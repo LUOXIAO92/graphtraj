@@ -35,6 +35,8 @@ cwd = "/absolute/path/to/your-project"
 
 为当前活跃的 Main 运行 `graphtraj bind-finalize --summary-issue <reference>`，会打印指向 `python -m graphtraj.runtimes.codex.stop_hook` 的 `SessionStart`、`Stop` 与 `SessionEnd` 钩子定义。请审阅输出内容并通过 Codex 自身的钩子配置与信任设置启用；GraphTraj 不会自动安装或信任钩子。对于已在运行中的 Codex Main，触发一次已受信任的 `Stop` 钩子即可在不重启会话的情况下补建缺失的绑定关联。详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)。
 
+默认情况下，检查会在 Main 回合结束并静默 600 秒后才执行，`actionable` 结论随后在同一线程上开启新回合；详见[完成检查静默延迟](README.md#完成检查静默延迟)。
+
 <a id="troubleshooting"></a>
 ## 故障排查
 

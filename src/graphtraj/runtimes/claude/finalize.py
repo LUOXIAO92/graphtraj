@@ -290,6 +290,15 @@ def new_input(context: dict) -> dict | None:
     return None
 
 
+def moved_on(context: dict, offset: int | None = None) -> bool:
+    """Whether a later Main turn started after this Stop's snapshot.
+
+    Input Claude Code accepted (typed, queued or a pushed notice) starts every
+    later turn, so it alone shows one; ``offset`` is not needed.
+    """
+    return new_input(context) is not None
+
+
 def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
     """Fingerprint the snapshot and the facts supporting a release conclusion.
 

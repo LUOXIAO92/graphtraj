@@ -106,6 +106,8 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 どちらのキーも任意で、`reasoning_effort` は `agy` の `thought_level` を設定します。
 
+ホストが `agentapi` を保持している間、ここで説明するチェックは既定で Main が 600 秒静かな状態を保った後に、`Stop` フックではなく独立したバックグラウンドプロセスで実行され、`actionable` の結論は下記の `continue` 応答ではなく通知としてアイドル中の会話へプッシュされます。[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。`agentapi` がない場合、フックはその場でチェックし、下記のとおり応答します。
+
 判定結果に応じた動作は以下のとおりです。
 
 - **actionable**：フックが `{"decision": "continue", "reason": <message>}` を返し、同じ Main が指摘された残作業を続行します。

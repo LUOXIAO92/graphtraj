@@ -1,0 +1,327 @@
+"""The quiet delay before a Main completion check (``main_finalize.quiet_seconds``).
+
+With a positive delay, the Codex, Claude Code and Antigravity ``Stop`` hooks
+never wait: a turn end that still needs a check records one pending check for
+its Main Session and returns at once. A detached process started here then
+waits until the Main has stayed quiet for the whole delay and runs that one
+check::
+
+    Stop -> pending check (due_at = now + quiet_seconds) -> Stop returns
+         -> quiet for the whole delay? -> check under the Main's check lock
+         -> actionable? -> deliver through the host's idle wakeup channel
+
+Each Main Session has at most one pending check (``quiet.yml`` beside its
+binding); a later Stop replaces it. It is dropped, without any checker, when
+a new Main turn starts after its snapshot (user input, a delivered notice or
+tool work), the user pauses Main, another Main Session takes control, the
+Main's host process ends, or Codex reports ``SessionEnd``. Every outcome is
+one line in ``quiet.jsonl`` beside the binding.
+
+Only ``actionable`` wakes Main. Codex receives it as a host event on the
+Main's own ``app-server`` thread; Claude Code and Antigravity receive it
+through the Main notice queue their host pushes into the idle conversation.
+A host whose push is not known to be live at the ``Stop`` (see
+:func:`mark_idle_push`) is checked at the ``Stop`` itself instead.
+
+``python -m graphtraj.execution.main_finalize_quiet <binding> <token>`` is the
+detached process.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from contextvars import ContextVar
+from importlib import import_module
+from pathlib import Path
+import subprocess
+import sys
+import time
+import uuid
+from typing import Any
+
+import yaml
+
+from graphtraj import file_lock
+from graphtraj.execution.runner_io import write_yaml_durably
+
+QUIET_FILE   = 'quiet.yml'
+QUIET_LOG    = 'quiet.jsonl'
+# Seconds between the waiting process's looks at the Main and its pending check.
+POLL_SECONDS = 1.0
+# A host's idle-push mark older than this does not prove the push is live.
+PUSH_SECONDS = 60.0
+# Hosts whose Stop hook defers its check; others check at the Stop.
+RUNTIMES = frozenset({'codex', 'claude', 'antigravity'})
+# Process names that only carry a hook command; the host is above them.
+SHELLS = frozenset({'sh', 'bash', 'zsh', 'dash', 'fish', 'ksh', 'cmd', 'powershell', 'pwsh'})
+# The notice alias and event an actionable delayed check is delivered as.
+NOTICE_ALIAS = 'completion-check'
+
+# Set while the waiting process runs its check: the Main's turn has already ended.
+delayed_check: ContextVar[bool] = ContextVar('delayed_check', default=False)
+
+
+def push_mark(runner: Path, runtime: str, session: str) -> Path:
+    """Return the file a host touches while its idle push serves ``session``."""
+    return runner / 'main-sessions' / 'idle-push' / f'{runtime}-{session}'
+
+
+def mark_idle_push(runner: Path, runtime: str, session: str) -> None:
+    """Record that this host's idle push serves ``session`` now.
+
+    The Claude Code host marks each poll of its mod's notice push; the
+    Antigravity host marks while its ``NoticePush`` holds ``agentapi``.
+    """
+    path = push_mark(runner, runtime, session)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    except OSError:
+        pass  # Without the mark the next Stop checks at once.
+
+
+def wakeup_available(binding: dict) -> bool:
+    """Whether a delayed ``actionable`` result can wake this idle Main later.
+
+    Codex Main always has its ``app-server`` thread. Claude Code and
+    Antigravity need their host's idle push marked within ``PUSH_SECONDS``.
+    """
+    from graphtraj.workspace.runner_project import discover_runner_directory
+
+    if binding['runtime'] == 'codex':
+        return True
+    path = push_mark(discover_runner_directory(Path(binding['cwd'])), binding['runtime'], binding['session'])
+    try:
+        return time.time() - path.stat().st_mtime <= PUSH_SECONDS
+    except OSError:
+        return False
+
+
+def _finalize(runtime: str) -> Any:
+    """Return the Runtime's completion check module."""
+    return import_module(f'graphtraj.runtimes.{runtime}.finalize')
+
+
+def settled(binding_file: Path, binding: dict, context: dict) -> bool:
+    """Whether a still-valid completed or waiting result already covers this turn end.
+
+    A direct child's pending request or undecided result outranks reuse, as in
+    the check itself, so it leaves the turn end unsettled.
+    """
+    import asyncio
+    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
+
+    if asyncio.run(_owned_request_result(binding)) is not None:
+        return False
+    boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
+    reused   = previous_result(binding_file.parent, boundary)
+    return reused is not None and reused['status'] in ('completed', 'waiting')
+
+
+def _host_process() -> dict | None:
+    """Return the nearest ancestor that is not a shell: the host that ran this hook."""
+    from graphtraj.execution.runner_process import process_ancestors, process_executable
+
+    for pid in process_ancestors(os.getpid())[1:]:
+        executable = process_executable(pid)
+        if executable is None:
+            return None
+        if Path(executable).stem.lower() not in SHELLS:
+            return {'pid': pid, 'executable': str(executable)}
+    return None
+
+
+def _host_alive(host: dict | None) -> bool:
+    """Whether the recorded host process still runs (unknown counts as alive)."""
+    from graphtraj.execution.runner_process import process_executable
+
+    if host is None:
+        return True
+    return str(process_executable(host['pid'])) == host['executable']
+
+
+def _read(directory: Path) -> dict | None:
+    """Return the pending check, or None."""
+    try:
+        return yaml.safe_load((directory / QUIET_FILE).read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        return None
+
+
+def _log(directory: Path, document: dict) -> None:
+    """Append one outcome line; a failed write never changes the outcome."""
+    try:
+        with (directory / QUIET_LOG).open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps({'at': time.time(), 'pid': os.getpid(), **document},
+                                    sort_keys=True, ensure_ascii=False) + '\n')
+    except OSError:
+        pass
+
+
+def _take(directory: Path, token: str | None) -> dict | None:
+    """Remove the pending check (only ``token``'s, unless None) and return it."""
+    with (directory / 'quiet.lock').open('a+b') as lock:
+        file_lock.flock(lock, file_lock.LOCK_EX)
+        state = _read(directory)
+        if state is None or (token is not None and state['token'] != token):
+            return None
+        (directory / QUIET_FILE).unlink()
+        return state
+
+
+def cancel(binding_file: Path, reason: str) -> None:
+    """Drop this Main's pending check, if any, without running a checker."""
+    state = _take(binding_file.parent, None)
+    if state is not None:
+        _log(binding_file.parent, {'token': state['token'], 'outcome': 'cancelled', 'reason': reason})
+
+
+def arm(binding_file: Path, binding: dict, context: dict, seconds: float) -> str:
+    """Record or replace this Main's one pending check and start its waiting process.
+
+    Returns the pending check's token.
+    """
+    directory = binding_file.parent
+    token     = uuid.uuid4().hex
+    transcript = context.get('transcript_path')
+    try:
+        offset = Path(transcript).stat().st_size if transcript else None
+    except OSError:
+        offset = None
+    now = time.time()
+    with (directory / 'quiet.lock').open('a+b') as lock:
+        file_lock.flock(lock, file_lock.LOCK_EX)
+        previous = _read(directory)
+        write_yaml_durably(directory / QUIET_FILE, {
+            'token': token, 'armed_at': now, 'due_at': now + seconds,
+            # Kept verbatim: the check fingerprints its context.
+            'context': json.dumps(context, sort_keys=True),
+            'transcript_offset': offset, 'host': _host_process(),
+        })
+    if previous is not None:
+        _log(directory, {'token': previous['token'], 'outcome': 'replaced', 'by': token})
+    _log(directory, {'token': token, 'outcome': 'armed', 'due_at': now + seconds})
+    spawn(binding_file, token, Path(binding['cwd']))
+    return token
+
+
+def spawn(binding_file: Path, token: str, cwd: Path) -> None:
+    """Start the detached waiting process; it never holds the hook's output open."""
+    log = binding_file.parent / 'quiet-worker.log'
+    options: dict[str, Any] = (
+        {'creationflags': subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS}
+        if os.name == 'nt' else {'start_new_session': True})
+    with log.open('ab') as stream:
+        subprocess.Popen([sys.executable, '-m', __name__, str(binding_file), token], cwd=cwd,
+                         stdin=subprocess.DEVNULL, stdout=stream, stderr=stream, close_fds=True, **options)
+
+
+def _stale_reason(binding_file: Path, state: dict) -> str | None:
+    """Why a pending check no longer applies, or None while the Main stays quiet at its turn end."""
+    from graphtraj.execution.main_continuity import current_main
+    from graphtraj.workspace.runner_project import discover_runner_directory
+
+    binding = yaml.safe_load(binding_file.read_text(encoding='utf-8'))
+    if binding.get('user_pause', {}).get('paused') is True:
+        return 'The user paused Main.'
+    current = current_main(discover_runner_directory(Path(binding['cwd'])))
+    if current is not None and (current['runtime'], current['session']) != (binding['runtime'], binding['session']):
+        return 'Another Main Session continues the project.'
+    if not _host_alive(state.get('host')):
+        return "The Main's host process ended."
+    if _finalize(binding['runtime']).moved_on(json.loads(state['context']), state.get('transcript_offset')):
+        return 'A new Main turn started after the snapshot.'
+    return None
+
+
+def wait_and_check(binding_file: Path, token: str) -> dict:
+    """Wait out the quiet delay, then run this pending check once; return its logged outcome.
+
+    Waiting only reads local files. The check runs under the Main's check
+    lock after the same conditions are confirmed again; only an
+    ``actionable`` result is delivered, once more confirmed quiet first.
+    """
+    from graphtraj.execution.main_finalize import no_task_result, run_check
+    from graphtraj.runtimes.codex.finalize import response
+    from graphtraj.runtimes.runtime_adapter import select_runtime_adapter
+
+    directory = binding_file.parent
+    while True:
+        state = _read(directory)
+        if state is None or state['token'] != token:
+            return {'token': token, 'outcome': 'replaced'}
+        if (reason := _stale_reason(binding_file, state)) is not None:
+            if _take(directory, token) is not None:
+                _log(directory, outcome := {'token': token, 'outcome': 'cancelled', 'reason': reason})
+                return outcome
+            return {'token': token, 'outcome': 'replaced'}
+        remaining = state['due_at'] - time.time()
+        if remaining <= 0:
+            break
+        time.sleep(min(POLL_SECONDS, remaining))
+
+    with (directory / 'check.lock').open('a+b') as lock:
+        file_lock.flock(lock, file_lock.LOCK_EX)
+        state = _take(directory, token)
+        if state is None:
+            return {'token': token, 'outcome': 'replaced'}
+        outcome: dict[str, Any] = {'token': token, 'outcome': 'cancelled'}
+        if (reason := _stale_reason(binding_file, state)) is not None:
+            outcome['reason'] = reason
+            _log(directory, outcome)
+            return outcome
+        binding = yaml.safe_load(binding_file.read_text(encoding='utf-8'))
+        context = json.loads(state['context'])
+        if no_task_result(binding) is not None:
+            outcome['reason'] = 'The project has no local Task.'
+            _log(directory, outcome)
+            return outcome
+        if settled(binding_file, binding, context):
+            outcome['reason'] = 'A valid earlier result covers this turn end.'
+            _log(directory, outcome)
+            return outcome
+        adapter = select_runtime_adapter(binding['runtime'])
+        marker  = delayed_check.set(True)
+        try:
+            result = run_check(binding_file, binding, adapter, context)
+        finally:
+            delayed_check.reset(marker)
+        if result is None or result.get('outcome') == 'cancelled':
+            outcome['reason'] = 'The check ended without a verdict.'
+            _log(directory, outcome)
+            return outcome
+        outcome = {'token': token, 'outcome': 'checked', 'status': result['status'], 'delivered': False}
+        if result['status'] == 'actionable':
+            # The verdict wakes Main only while it still stays quiet at that turn end.
+            if (reason := _stale_reason(binding_file, state)) is not None:
+                outcome['reason'] = reason
+            else:
+                message = response(result, False)['reason']
+                try:
+                    adapter.send_host_event(binding['connection'], {
+                        'source': 'graphtraj', 'alias': NOTICE_ALIAS, 'event': NOTICE_ALIAS,
+                        'message': message, 'execution': token,
+                    })
+                    outcome['delivered'] = True
+                except Exception as error:  # noqa: BLE001 - kept visible in the outcome record
+                    outcome['error'] = f'{type(error).__name__}: {error}'
+        else:
+            outcome['message'] = response(result, False).get('systemMessage') or response(result, False).get(
+                'stopReason')
+        _log(directory, outcome)
+        return outcome
+
+
+def main() -> None:
+    """Run one detached waiting process: ``<binding file> <token>``."""
+    binding_file, token = Path(sys.argv[1]), sys.argv[2]
+    try:
+        wait_and_check(binding_file, token)
+    except Exception as error:  # noqa: BLE001 - the process is detached; its record is the outcome
+        _log(binding_file.parent, {'token': token, 'outcome': 'error', 'error': f'{type(error).__name__}: {error}'})
+        raise
+
+
+if __name__ == '__main__':
+    main()

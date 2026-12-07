@@ -67,9 +67,14 @@ class NativeCalls(NativeCallsBase):
         authenticated mod of this same Claude process reaches this.
         """
         from graphtraj.execution.main_continuity import requeue_notices
+        from graphtraj.execution.main_finalize_quiet import mark_idle_push
 
-        return notice_operation(document, self.runner is not None,
-                                lambda session: claim_main_notices(self.runner, session),
+        def claim(session: str) -> list[dict]:
+            """Claim for the mod's push, which shows the push serves this idle Main."""
+            mark_idle_push(self.runner, 'claude', session)
+            return claim_main_notices(self.runner, session)
+
+        return notice_operation(document, self.runner is not None, claim,
                                 lambda session, ids: requeue_notices(self.runner, 'claude', session, ids))
 
 

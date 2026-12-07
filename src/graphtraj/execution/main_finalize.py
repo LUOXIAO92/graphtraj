@@ -322,17 +322,53 @@ def check_main_finalize(binding_file: Path, event: dict[str, Any]) -> dict[str, 
 
 
 def _check_main_finalize(binding_file: Path, event: dict[str, Any]) -> dict[str, Any]:
-    """Check and record one host event while holding its Main's execution lock."""
+    """Check and record one host event while holding its Main's execution lock.
+
+    With a positive ``main_finalize.quiet_seconds`` a Codex, Claude Code or
+    Antigravity Stop that still needs a check only records it for later
+    (``main_finalize_quiet``) and returns at once; a pause, an empty task
+    graph or a still-valid completed/waiting result returns at once without
+    one. A host whose idle wakeup is unavailable is checked here.
+    """
+    from graphtraj.execution import main_finalize_quiet as quiet
+
     binding = yaml.safe_load(binding_file.read_text(encoding='utf-8'))
     adapter = select_runtime_adapter(binding['runtime'])
     context = adapter.finalize_event(binding, event)
     if context is None:
         return adapter.finalize_response(None, False)
 
+    seconds = (load_project_configuration(Path(binding['cwd'])).quiet_seconds
+               if binding['runtime'] in quiet.RUNTIMES else 0)
+    if seconds > 0:
+        # This turn end replaces any check still pending for an earlier one.
+        quiet.cancel(binding_file, 'A later Main turn ended.')
+
     # Nothing to check: report briefly without a checker, usage line or wakeup.
     if (empty := no_task_result(binding)) is not None:
         return adapter.finalize_response(empty, context['continued'])
 
+    if seconds > 0:
+        if (binding.get('user_pause', {}).get('paused') is True
+                or quiet.settled(binding_file, binding, context)):
+            return adapter.finalize_response(None, False)
+        if quiet.wakeup_available(binding):
+            quiet.arm(binding_file, binding, context, seconds)
+            return adapter.finalize_response(None, False)
+
+    result = run_check(binding_file, binding, adapter, context)
+    if result is None or result.get('outcome') == 'cancelled':
+        return adapter.finalize_response(result, False)
+    return adapter.finalize_response(result, context['continued'])
+
+
+def run_check(binding_file: Path, binding: dict, adapter: Any, context: dict) -> dict[str, Any] | None:
+    """Run one completion check for ``context`` and record its execution.
+
+    The caller holds the Main's check lock. Returns the check result to show,
+    ``{'outcome': 'cancelled'}`` for a silently cancelled check, or None when
+    nothing is shown (a pause, or an earlier result already consumed).
+    """
     usage = adapter.finalize_usage()
     recovery_failure = None
     try:
@@ -354,7 +390,7 @@ def _check_main_finalize(binding_file: Path, event: dict[str, Any]) -> dict[str,
 
         native = adapter.check_main_finalize(binding, context, prompt, created)
         if native is None:  # The host stopped, or an earlier release was already consumed.
-            return adapter.finalize_response(None, False)
+            return None
         usage = adapter.finalize_usage(native)
         # Only the Adapter's explicit pre-fork decision has no child; every
         # other result must belong to the one bound child.
@@ -365,7 +401,7 @@ def _check_main_finalize(binding_file: Path, event: dict[str, Any]) -> dict[str,
             write_yaml_durably(child_binding[1] / 'execution.yml', {**native, 'usage': usage.document()})
             release_liveness(child_binding[1])
         if native.get('outcome') == 'cancelled':
-            return adapter.finalize_response({'outcome': 'cancelled'}, False)
+            return {'outcome': 'cancelled'}
         if native.get('outcome') == 'error':
             raise ValueError(native['error'])
         result = parse_check_result(native['output'])
@@ -375,4 +411,4 @@ def _check_main_finalize(binding_file: Path, event: dict[str, Any]) -> dict[str,
     if recovery_failure is not None:
         result['reason'] = (str(result.get('reason') or '')
                             + f' Recovering an earlier unrecorded check failed: {recovery_failure}').strip()
-    return adapter.finalize_response(result, context['continued'])
+    return result

@@ -262,6 +262,13 @@ checkout and kept by `configuration --write`:
 
 Both keys are optional; `reasoning_effort` sets agy's `thought_level`.
 
+While the host holds `agentapi`, the check described here runs only after
+Main has stayed quiet for 600 seconds by default, in a detached process rather
+than in the `Stop` hook, and an `actionable` result is pushed into the idle
+conversation as a notice instead of the `continue` answer below; see the
+[completion check quiet delay](README.md#completion-check-quiet-delay).
+Without `agentapi` the hook checks at once and answers as below.
+
 Results:
 
 - **actionable**: the hook answers `{"decision": "continue", "reason":

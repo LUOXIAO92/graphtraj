@@ -26,6 +26,10 @@ from graftling.sessions.archive import JsonlSessionStore, archive_path
 from graphtraj.interfaces.agents import swarm_root
 
 
+# A project configuration that checks at the turn end itself.
+QUIET_OFF = 'main_finalize:\n  quiet_seconds: 0\n'
+
+
 def test_binding_description_delivers_manual(tmp_path: Path) -> None:
     """Describe the binding without Main authority or executing a native hook."""
     from graphtraj.interfaces.gateway import delivered_manuals_root
@@ -229,7 +233,8 @@ def bound_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, task: bool) -
     """Bind an actual native-peer connection through the shared local tool."""
     configuration = tmp_path / '.graphtraj/config.yml'
     configuration.parent.mkdir()
-    configuration.write_text(default_configuration_content(tmp_path, tmp_path))
+    # These checks run at the Stop itself; the quiet delay has its own tests.
+    configuration.write_text(default_configuration_content(tmp_path, tmp_path) + QUIET_OFF)
     if task:
         register_goal_task(tmp_path)
     peer = tmp_path / 'peer.py'
@@ -445,7 +450,8 @@ def test_other_adapter_uses_opaque_host_event(
     """Common Runner binding/checking does not require Codex fields or models."""
     configuration = tmp_path / '.graphtraj/config.yml'
     configuration.parent.mkdir()
-    configuration.write_text(default_configuration_content(tmp_path, tmp_path))
+    # These checks run at the Stop itself; the quiet delay has its own tests.
+    configuration.write_text(default_configuration_content(tmp_path, tmp_path) + QUIET_OFF)
     register_goal_task(tmp_path)
     calls = []
 

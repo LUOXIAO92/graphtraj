@@ -90,6 +90,11 @@ notices are also attached to the next `subagents`/`tasks` tool result. When
 prompt submission is unavailable, notices arrive only on that next tool call.
 Any root Agents a Claude Code Main creates stop when its host exits.
 
+While the plugin pushes notices, the completion check waits for Main to stay
+quiet (600 seconds by default) and delivers an `actionable` result through this
+same push; see the
+[completion check quiet delay](README.md#completion-check-quiet-delay).
+
 ## Troubleshooting
 
 If started in a subdirectory or passed this project's `.mcp.json` explicitly

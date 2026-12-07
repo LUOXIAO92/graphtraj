@@ -49,3 +49,22 @@ Main 在各宿主的原生入口处接管控制权：
 - **Google Antigravity**：从同一持久化队列读取。一旦托管 Sidecar 或对话内的一次性握手将 `agentapi` 移交给宿主，宿主便会在所服务的对话空闲时通过 `agentapi send-message` 推送通知；否则通知会随下一次工具调用结果一并带回。
 
 具体细节请查阅各宿主专页。
+
+## 完成检查静默延迟
+
+对于 Codex、Claude Code 与 Google Antigravity Main，完成检查会等 Main 在回合结束后保持一段时间的静默再执行，避免连续对话时反复启动又被打断的付费检查。延迟时长在项目的 `.graphtraj/config.yml` 中配置：
+
+```yaml
+main_finalize:
+  quiet_seconds: 600   # 省略时的默认值；0 表示在回合结束当下立即检查
+```
+
+`quiet_seconds` 为非负秒数；负数、布尔值或非数值在加载项目配置时即报配置错误。延迟大于 0 时：
+
+- `Stop` 钩子从不等待。Main 已暂停、项目没有本地 Task、或当前回合结束已被仍有效的 `completed` / `waiting` 结论覆盖时，照旧当下处理；其余回合结束为该 Main Session 记录一项待检（之后的回合结束会替换它）后立即返回。
+- 出现新的 Main 回合（你的输入、已投递的通知或工具调用）、Main 被暂停、另一个 Main Session 接续项目、Main 的宿主进程退出或 Codex 报告 `SessionEnd` 时，待检被丢弃，不启动 checker，也不发出模型请求。
+- 静默期满后，由一个独立后台进程再次确认上述条件并执行一次检查（先看直属子 Agent 的待处理请求与未决结果）。检查记录照常写入 `checks/*/execution.yml`；每项待检的结局在 `.graphtraj/runner/main-sessions/` 下该 Main 绑定旁的 `quiet.jsonl` 中各记一行。
+- 只有 `actionable` 会唤醒 Main：它作为 `completion-check` 通知经宿主的空闲通道送达（Codex 为其自身线程上的宿主事件；Claude Code 插件或 Antigravity 宿主则从通知队列推送进空闲对话）。`completed`、`waiting` 与错误只做记录。
+- 插件未在推送通知的 Claude Code Main，以及宿主尚未持有 `agentapi` 的 Antigravity Main，之后无法被唤醒，因此其 `Stop` 钩子改为当下立即检查，与 `quiet_seconds: 0` 完全一致。
+
+DSH 与 Pi Main 在回合结束时检查。静默延迟目前仅在自动化测试中以替身宿主验证过。

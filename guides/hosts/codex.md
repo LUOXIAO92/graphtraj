@@ -57,6 +57,11 @@ a trusted `Stop` hook can establish a missing association without a restart.
 See [Main completion checking](../../manuals/task-delivery/guide.md#main-completion-checking)
 for details.
 
+By default the check runs only after Main has stayed quiet for 600 seconds
+after its turn ends, and an `actionable` result then starts a new turn on the
+same thread; see the
+[completion check quiet delay](README.md#completion-check-quiet-delay).
+
 ## Troubleshooting
 
 - **No `graphtraj` tools.** Verify that the MCP entry is in your user or

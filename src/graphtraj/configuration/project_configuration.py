@@ -28,6 +28,10 @@ agent_runner:
 """
 
 
+# Seconds a Main stays quiet after its turn ends before its completion check.
+DEFAULT_QUIET_SECONDS = 600
+
+
 class ProjectConfigurationError(Exception):
     """A GraphTraj project configuration is missing or invalid."""
 
@@ -42,6 +46,9 @@ class ProjectConfiguration:
     ``exempt_tasks`` names the standing independent Tasks, from
     ``task_graph.exempt_tasks``, that Task Graph changes may leave without
     upstream inputs or a connection to the rest of the graph.
+    ``quiet_seconds`` (``main_finalize.quiet_seconds``) is how long, in
+    seconds, a Main stays quiet after its turn ends before its completion
+    check runs; ``0`` checks at the turn end itself.
     """
 
     harness_root: Path
@@ -53,6 +60,7 @@ class ProjectConfiguration:
     codex: Mapping[str, Any] | None = None
     stop_instruction: str | None = None
     exempt_tasks: frozenset[str] = frozenset()
+    quiet_seconds: float = DEFAULT_QUIET_SECONDS
 
     @property
     def integration_worktree(self) -> Path:
@@ -159,7 +167,7 @@ def _configuration_from_document(
     document: Any,
 ) -> ProjectConfiguration:
     invalid = "GraphTraj Config is invalid."
-    if not isinstance(document, dict) or set(document) - {"codex", "task_graph"} != {
+    if not isinstance(document, dict) or set(document) - {"codex", "task_graph", "main_finalize"} != {
         "version",
         "paths",
         "agent_runner",
@@ -200,6 +208,21 @@ def _configuration_from_document(
     ):
         raise ProjectConfigurationError(invalid)
 
+    # Omitted, the default quiet delay applies; 0 checks at the turn end.
+    main_finalize = document.get("main_finalize", {})
+    quiet_seconds = (main_finalize.get("quiet_seconds", DEFAULT_QUIET_SECONDS)
+                     if isinstance(main_finalize, dict) else None)
+    if (
+        not isinstance(main_finalize, dict)
+        or set(main_finalize) - {"quiet_seconds"}
+        or isinstance(quiet_seconds, bool)
+        or not isinstance(quiet_seconds, (int, float))
+        or not 0 <= quiet_seconds < float("inf")
+    ):
+        raise ProjectConfigurationError(
+            "GraphTraj Config main_finalize.quiet_seconds must be a non-negative number of seconds."
+        )
+
     try:
         project_root = _resolve_configured_path(
             harness_root, paths["project_root"]
@@ -234,6 +257,7 @@ def _configuration_from_document(
         codex=document.get("codex"),
         stop_instruction=stop_instruction,
         exempt_tasks=frozenset(exempt_tasks),
+        quiet_seconds=quiet_seconds,
     )
 
 

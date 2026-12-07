@@ -248,6 +248,34 @@ def _member_notice(payload: dict) -> bool:
             and notice['source'] == 'graphtraj')
 
 
+def moved_on(context: dict, offset: int | None) -> bool:
+    """Whether a later Main turn started in the rollout after ``offset``.
+
+    ``offset`` is the rollout size when the Stop returned; Codex records a
+    ``turn_context`` (or a task start or user message event) for each later
+    turn, including one a host event starts. Without a rollout this is
+    False: the delayed check itself still confirms the latest native turn.
+    """
+    transcript = context.get('transcript_path')
+    if not transcript or offset is None:
+        return False
+    with Path(transcript).open('rb') as stream:
+        stream.seek(offset)
+        data = stream.read()
+    for line in data[:data.rfind(b'\n') + 1].splitlines():
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        if (record.get('type') == 'turn_context'
+                or (record.get('type') == 'event_msg'
+                    and record.get('payload', {}).get('type') in ('task_started', 'user_message'))):
+            return True
+    return False
+
+
 def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
     """Fingerprint exact context and the facts supporting a release conclusion.
 
@@ -380,9 +408,20 @@ def check(
                         'text': 'Project native tools were removed; use the tasks MCP entry or CLI.'}]}
             raise RuntimeAdapterError('authority-denied', 'The checker cannot approve or control work.')
 
+        from graphtraj.execution.main_finalize_quiet import delayed_check
+
+        delayed = delayed_check.get()
+
         async with proxy(binding['connection'], handle) as client:
+            async def at_turn_end() -> bool:
+                """Whether Main is still at this Stop's turn: in progress at the Stop, ended and latest when delayed."""
+                if not delayed:
+                    return await client.is_current_turn(binding['session'], context['turn'])
+                states = await client.turn_states(binding['session'])
+                return bool(states) and states[0][0] == context['turn'] and states[0][1] != 'inProgress'
+
             parent = await client.read_thread(binding['session'])
-            if not await client.is_current_turn(binding['session'], context['turn']):
+            if not await at_turn_end():
                 return None
             configuration = await client.subscribe_host(binding['session'])
             # Hook model is the active turn's slug; Thread.model is configuration,
@@ -433,7 +472,7 @@ def check(
             gated = await _owned_request_result(binding)
             if gated:
                 # A verdict for a superseded Main turn is never returned.
-                if (not await client.is_current_turn(binding['session'], context['turn'])
+                if (not await at_turn_end()
                         or receipt() is not None):
                     return {'outcome': 'cancelled', 'decided_before_fork': True,
                             'usage': CheckUsage(0, 0, 0, 0, 0, 0)}
@@ -441,7 +480,7 @@ def check(
             boundary = completion_boundary(binding, context) if gated is None else None
             reused = previous_result(directory, boundary)
             if reused is not None:
-                if (not await client.is_current_turn(binding['session'], context['turn'])
+                if (not await at_turn_end()
                         or receipt() is not None
                         or completion_boundary(binding, context) != boundary):
                     return {'outcome': 'cancelled', 'decided_before_fork': True,
@@ -485,7 +524,7 @@ def check(
             # Stop's turn is still in progress, so native lastTurnId is invalid.
             # The fork itself fixes its history boundary. Reject a superseding
             # Main turn before starting any model request against that snapshot.
-            if not await client.is_current_turn(binding['session'], context['turn']):
+            if not await at_turn_end():
                 return {**evidence, 'outcome': 'cancelled', 'usage': usage.finish('')}
             if (accepted := receipt()) is not None:
                 return {**evidence, 'outcome': 'cancelled', 'cancellation': accepted,
@@ -576,7 +615,7 @@ def check(
                     usage.observe(notice)
                     resolve(notice)
             try:
-                if (not await client.is_current_turn(binding['session'], context['turn'])
+                if (not await at_turn_end()
                         and outcome != 'error'):
                     outcome = 'cancelled'
                 if outcome != 'error' and (accepted := receipt()) is not None:

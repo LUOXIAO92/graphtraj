@@ -206,6 +206,25 @@ def new_input(context: dict) -> dict | None:
     return None
 
 
+def moved_on(context: dict, offset: int | None = None) -> bool:
+    """Whether a later Main turn started after this Stop's snapshot.
+
+    User input or a model step after the snapshot starts one; a pushed notice
+    is followed by the model's step. ``offset`` is not needed.
+    """
+    with Path(context['transcript_path']).open('rb') as stream:
+        stream.seek(context['offset'])
+        data = stream.read()
+    for line in data[:data.rfind(b'\n') + 1].splitlines():
+        try:
+            step = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(step, dict) and (is_user_input(step) or step.get('type') == 'PLANNER_RESPONSE'):
+            return True
+    return False
+
+
 def completion_boundary(binding: dict, context: dict) -> dict[str, str] | None:
     """Fingerprint the snapshot and the facts a release conclusion rests on.
 

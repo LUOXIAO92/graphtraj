@@ -115,9 +115,13 @@ def test_native_root_owner_outlives_historical_checker_membership(
     from graphtraj.runtimes import runtime_adapter
     from graphtraj.runtimes.codex import finalize
     from graphtraj.runtimes.codex.app_server import CodexAppServer, CodexServerRequest
-    from test_main_finalize import PEER, native_hook, rollout
+    from graphtraj.configuration.project_configuration import configuration_file
+    from test_main_finalize import PEER, QUIET_OFF, native_hook, rollout
 
     root, _, _, executable = managed_project
+    # This Stop is checked at the turn end itself; the quiet delay has its own tests.
+    with configuration_file(root).open('a') as stream:
+        stream.write(QUIET_OFF)
     monkeypatch.setenv('PATH', str(executable.parent) + os.pathsep + os.environ['PATH'])
     monkeypatch.setenv('MANAGED_NATIVE_ROOT', str(executable.parent.parent / 'native'))
     monkeypatch.setenv('CODEX_HOME', str(root))

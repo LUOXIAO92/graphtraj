@@ -80,3 +80,44 @@ Member events and results route to the active Main according to the host:
   next tool result.
 
 See each host page for details.
+
+## Completion check quiet delay
+
+For a Codex, Claude Code or Google Antigravity Main, the completion check waits
+until Main has stayed quiet for a while after its turn ends, so continuing a
+conversation does not start and then interrupt paid checks. The delay is set
+in the project's `.graphtraj/config.yml`:
+
+```yaml
+main_finalize:
+  quiet_seconds: 600   # the default when omitted; 0 checks at the turn end itself
+```
+
+`quiet_seconds` is a non-negative number of seconds; a negative, boolean or
+non-numeric value is a configuration error when the project loads. With a
+positive delay:
+
+- The `Stop` hook never waits. A paused Main, a project without local Tasks
+  and a turn end that a still-valid `completed` or `waiting` result covers are
+  handled at once, as before. Any other turn end records one pending check for
+  that Main Session (a later turn end replaces it) and the hook returns.
+- The pending check is dropped, with no checker and no model request, when a
+  new Main turn starts (your input, a delivered notice or tool work), Main is
+  paused, another Main Session continues the project, the Main's host process
+  exits or Codex reports `SessionEnd`.
+- After the full quiet period, a detached process confirms the same
+  conditions again and runs one check, pending child requests and undecided
+  results first. Its record goes to `checks/*/execution.yml` as usual, and
+  every pending check's outcome is one line in `quiet.jsonl` beside the Main
+  binding under `.graphtraj/runner/main-sessions/`.
+- Only `actionable` wakes Main: it is delivered as a `completion-check`
+  notice through the host's idle channel (a host event on Codex's own
+  thread; the notice queue that the Claude Code plugin or the Antigravity
+  host pushes into the idle conversation). `completed`, `waiting` and errors
+  are recorded only.
+- A Claude Code Main whose plugin is not pushing notices, and an Antigravity
+  Main whose host does not yet hold `agentapi`, cannot be woken later, so
+  their `Stop` hook checks at once instead, exactly as with `quiet_seconds: 0`.
+
+DSH and Pi Main check at the turn end. The quiet delay has been exercised only
+with stand-in hosts in automated tests so far.

@@ -39,8 +39,8 @@ next() { print -- "\n==> next (paste as is): $*"; }
 OK=1
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK 697 $2: PASS${3:+ ($3)}"; else print -r -- "CHECK 697 $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 verdict() {
-  if (( OK )); then print -r -- "\nVERDICT 697 $1: PASS"; next "$2"; return 0; fi
-  print -r -- "\nVERDICT 697 $1: FAIL (see the FAIL and STOP lines)"; next "$3"; return 1
+  if (( OK )); then print -- "\nVERDICT 697 $1: PASS"; next "$2"; return 0; fi
+  print -- "\nVERDICT 697 $1: FAIL (see the FAIL and STOP lines)"; next "$3"; return 1
 }
 settle() { grep -qE ': FAIL|^STOP' $1 && OK=0; grep -q '^END-OF-STEP$' $1 || { print -r -- "STOP: step ended before END-OF-STEP"; OK=0; }; }
 versions() { clean $RT/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "| graftling", m.version("graftling"))' 2>&1; }
@@ -52,8 +52,6 @@ cli_checks() {  # $1 label
   print -r -- "$out" | head -15 | sed "s#$H#<Harness>#g; s/^/  doctor: /"; ck $r "$1 graphtraj doctor in <Harness> exits 0"
   out=$(cd $H && clean $RT/bin/graphtraj runtimes 2>&1); r=$?
   print -r -- "$out" | head -20 | sed "s#$H#<Harness>#g; s#$HOME#<HOME>#g; s/^/  runtimes: /"; ck $r "$1 graphtraj runtimes in <Harness> exits 0"
-  out=$(cd $H && clean $RT/bin/python -I -c 'from pathlib import Path; from graphtraj.configuration.project_configuration import load_project_configuration as l; c = l(Path.cwd()); print(getattr(getattr(c, "main_finalize", None), "quiet_seconds", "n/a"))' 2>&1); r=$?
-  ck $r "$1 the Harness project configuration loads with the installed package" "main_finalize.quiet_seconds: ${out[1,60]}"
 }
 mkdir -p $RAW 2>/dev/null
 

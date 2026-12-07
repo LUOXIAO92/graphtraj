@@ -18,6 +18,22 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 
 执行 `dsh --profile headless --patch .graphtraj/dsh-main.patch.yml --dump-config` 可打印合并该条目后的完整 profile 并直接退出，不会启动会话。`headless` profile 已在真实宿主机上实跑验证；其余 profile（`tui`、`web`、`acp`、`sdk`）加载同一补丁的方式完全一致，但尚未在真机上实跑。
 
+<a id="completion-checking"></a>
+### 完成检查
+
+生成的补丁默认不启用 Main 完成检查。如需启用，请在 `graphtraj-main` 记录的 `config` 中加入 `finishCheck: true`：
+
+```yaml
+- insert:
+  - id: graphtraj-main
+    name: /path/to/graphtraj-venv/lib/python3.X/site-packages/graphtraj/runtimes/dsh/tool.mjs
+    config:
+      python: /path/to/graphtraj-venv/bin/python
+      finishCheck: true
+```
+
+重新生成补丁时写出的记录不含 `finishCheck`，生成后请重新加入。启用后，回合结束时检查会先等待项目的静默延迟；详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)与[完成检查静默延迟](README.md#完成检查静默延迟)。
+
 <a id="start-it"></a>
 ## 启动
 

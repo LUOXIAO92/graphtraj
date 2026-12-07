@@ -301,8 +301,9 @@ export default function graphtraj(pi) {
       const settings = sdk.SettingsManager.inMemory(pi.getSettings(), { projectTrusted: ctx.isProjectTrusted() });
       const effort = ctx.thinkingLevel ?? pi.getThinkingLevel();
       const systemPrompt = ctx.getSystemPrompt();
+      // The running Pi's agent directory; the loader requires it and resolves no default.
       const loader = new sdk.DefaultResourceLoader({
-        cwd: ctx.cwd, settingsManager: settings,
+        cwd: ctx.cwd, agentDir: sdk.getAgentDir(), settingsManager: settings,
         additionalExtensionPaths: [fileURLToPath(import.meta.url), 'builtin:mcp'],
         extensionFactories: [{ name: 'graphtraj:inherited-prompt', factory: api => {
           api.on('before_agent_start', event => {

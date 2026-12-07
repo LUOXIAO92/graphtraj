@@ -219,6 +219,62 @@ process.exit(0);
 '''
 
 
+# Drive extension.mjs inside the installed Pi SDK: a real forked Session file, the
+# real SettingsManager, DefaultResourceLoader and createAgentSession, and pi-ai's
+# own offline faux provider as the model. Steps as PI, plus until <max ms>: wait
+# for the check's closing notice.
+PI_SDK = '''
+import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const [module, steps, pi_cli, pi_ai] = [process.argv[1], JSON.parse(process.argv[2]), process.argv[3], process.argv[4]];
+// loadHostSdk finds the owning Pi from the running CLI, as inside `pi`.
+process.argv[1] = realpathSync(pi_cli);
+const { default: graphtraj, loadHostSdk } = await import(pathToFileURL(module).href);
+const sdk = await loadHostSdk();
+const ai = await import(pathToFileURL(pi_ai).href);
+const faux = ai.registerFauxProvider({ provider: 'faux', api: 'graphtraj-faux' });
+faux.setResponses([ai.fauxAssistantMessage('{"status": "scripted"}')]);
+const cwd = process.cwd();
+const manager = sdk.SessionManager.create(cwd, cwd + '/sessions');
+manager.appendMessage({ role: 'user', content: 'Main work', timestamp: 1 });
+manager.appendMessage({ role: 'assistant', content: [{ type: 'text', text: 'done' }], model: 'faux-1',
+  provider: 'faux', api: 'graphtraj-faux', timestamp: 2, stopReason: 'stop',
+  usage: { input: 1, output: 1, cacheRead: 0, cacheWrite: 0, totalTokens: 2 } });
+const handlers = {}, notes = [], sent = [], returned = [];
+const base = { on: (name, handler) => { (handlers[name] ??= []).push(handler); },
+  getFlag: name => name === 'graphtraj-finish-check', getSettings: () => ({}), getThinkingLevel: () => 'off',
+  sendMessage: (message, options) => sent.push({ type: message.customType, text: message.content, ...options }) };
+const pi = new Proxy(base, { get: (target, key) => key in target ? target[key] : () => {} });
+graphtraj(pi);
+let idle = false;
+const ctx = { cwd, hasUI: false, ui: { notify: message => notes.push(message) }, signal: undefined,
+  sessionManager: manager, model: faux.getModel(), thinkingLevel: 'off', getSystemPrompt: () => 'Main prompt',
+  isProjectTrusted: () => false, isIdle: () => idle, hasPendingMessages: () => false };
+const emit = async (name, event) => {
+  const results = [];
+  for (const handler of handlers[name] ?? []) results.push(await handler(event, ctx));
+  return results.filter(Boolean);
+};
+const closed = () => notes.some(note => /^Completion check (failed|actionable|completed|waiting|error)/.test(note));
+for (const [step, value] of steps) {
+  if (step === 'start') await emit('session_start', { type: 'session_start', reason: 'startup' });
+  else if (step === 'settle') {
+    idle = false;
+    ctx.signal = new AbortController().signal;
+    returned.push(...await emit('agent_before_settle', { type: 'agent_before_settle', outcome: 'completed' }));
+    ctx.signal = undefined;
+  } else if (step === 'idle') idle = true;
+  else if (step === 'wait') await new Promise(done => setTimeout(done, value));
+  else if (step === 'until') {
+    const end = Date.now() + value;
+    while (!closed() && Date.now() < end) await new Promise(done => setTimeout(done, 50));
+  } else await emit(step, { type: step });
+}
+console.log(JSON.stringify({ notes, sent, returned, calls: faux.state.callCount }));
+process.exit(0);
+'''
+
+
 class Host:
     """Run one shipped extension in Node against a scripted stand-in native entry."""
 
@@ -252,15 +308,23 @@ class Host:
             'GRAPHTRAJ_DSH_TOOL': str(entry), 'ENTRY_LOG': str(self.log), 'ENTRY_REPLIES': str(self.replies),
         }
 
-    def run(self, runtime: str, replies: dict, steps: list) -> dict:
-        """Run ``steps`` against ``replies``; return what the host recorded."""
+    def run(self, runtime: str, replies: dict, steps: list, extra: list[str] | None = None) -> dict:
+        """Run ``steps`` against ``replies``; return what the host recorded.
+
+        ``runtime`` is ``dsh``, ``pi`` or ``pi-sdk`` (the installed Pi SDK; ``extra``
+        then names the Pi CLI and its pi-ai compat module).
+        """
         self.replies.write_text(json.dumps(replies))
         self.log.unlink(missing_ok=True)
-        script, module = ((DSH, 'src/graphtraj/runtimes/dsh/tool.mjs') if runtime == 'dsh'
-                          else (PI, 'src/graphtraj/runtimes/pi/extension.mjs'))
-        result = subprocess.run([self.node, '--input-type=module', '-e', script, str(ROOT / module), json.dumps(steps)],
-                                cwd=self.root, env=self.environment, capture_output=True, text=True,
-                                timeout=60, check=False)
+        script, module = {
+            'dsh':    (DSH, 'src/graphtraj/runtimes/dsh/tool.mjs'),
+            'pi':     (PI, 'src/graphtraj/runtimes/pi/extension.mjs'),
+            'pi-sdk': (PI_SDK, 'src/graphtraj/runtimes/pi/extension.mjs'),
+        }[runtime]
+        command = [self.node, '--input-type=module', '-e', script, str(ROOT / module), json.dumps(steps),
+                   *(extra or [])]
+        result = subprocess.run(command, cwd=self.root, env=self.environment, capture_output=True, text=True,
+                                timeout=90, check=False)
         assert result.returncode == 0, result.stdout + result.stderr
         return json.loads(result.stdout.splitlines()[-1])
 
@@ -394,5 +458,72 @@ def test_pi_quiet_zero_continues_the_same_run(host: Host) -> None:
     result = host.run('pi', pi_replies({}, {'check_context': {'result': verdict('actionable')}}),
                       [['start'], ['settle'], ['idle'], ['wait', 600]])
     assert result['sent'] == [] and delayed(host) == []
+    returned, = result['returned']
+    assert returned['continue'] is True and returned['entries'][0]['content'] == 'Task 236 has work left.\n236'
+
+
+# ---------------------------------------------------------------- the installed Pi SDK
+
+def installed_pi(host: Host) -> list[str]:
+    """Point ``host`` at the installed Pi SDK with an offline faux model; return its run arguments.
+
+    The faux provider is pi-ai's own scripted model; a private agent directory
+    gives it a key, so neither Home settings nor a network model are used.
+    """
+    cli = shutil.which('pi')
+    if cli is None:
+        pytest.skip('The installed Pi CLI is required')
+    package = Path(os.path.realpath(cli)).parent
+    while package != package.parent and not (
+            (package / 'package.json').exists() and
+            json.loads((package / 'package.json').read_text()).get('name') == '@earendil-works/pi-coding-agent'):
+        package = package.parent
+    compat = package / 'node_modules/@earendil-works/pi-ai/dist/compat.js'
+    if not compat.exists():
+        pytest.skip('The installed Pi SDK has no pi-ai faux provider')
+
+    agent = host.root / 'pi-agent'
+    agent.mkdir()
+    (agent / 'models.json').write_text(json.dumps({'providers': {'faux': {
+        'baseUrl': 'http://127.0.0.1:9', 'api': 'graphtraj-faux', 'apiKey': 'offline', 'models': [{'id': 'faux-1'}],
+    }}}))
+    host.environment['PI_CODING_AGENT_DIR'] = str(agent)
+    return [cli, str(compat)]
+
+
+def sdk_replies(check_context: dict, status: str) -> dict:
+    """Stand-in replies that make the extension fork a real checker answered with ``status``."""
+    return {'session_start': {'source': 'main'}, 'check_context': check_context,
+            'check_context:delayed': {'prompt': 'Check this Main.'}, 'checker_created': {},
+            'check_result': verdict(status)}
+
+
+@pytest.mark.parametrize('status', ['actionable', 'completed'])
+def test_pi_sdk_delayed_checker_runs_and_only_actionable_wakes(host: Host, status: str) -> None:
+    """After the quiet delay the installed Pi SDK forks and runs the checker; only actionable wakes Main."""
+    extra = installed_pi(host)
+    result = host.run('pi-sdk', sdk_replies(QUIET['check_context'], status),
+                      [['start'], ['settle'], ['idle'], ['wait', 400], ['until', 60000]], extra)
+
+    assert not any(note.startswith('Completion check failed') for note in result['notes']), result['notes']
+    assert result['returned'] == [] and result['calls'] == 1
+    assert f'Completion check {status}: Task 236 has work left.' in result['notes']
+    events = [event['event'] for event in host.checks()]
+    assert events == ['check_context', 'check_context', 'checker_created', 'check_result']
+    answer = host.checks()[-1]
+    assert (answer['output'], answer['model'], answer['provider']) == ('{"status": "scripted"}', 'faux-1', 'faux')
+    assert [message['type'] for message in result['sent']] == (
+        ['graphtraj:remaining-work'] if status == 'actionable' else [])
+
+
+def test_pi_sdk_quiet_zero_checker_continues_the_run(host: Host) -> None:
+    """quiet_seconds 0: the settle itself runs the real SDK checker and an actionable verdict continues."""
+    extra = installed_pi(host)
+    result = host.run('pi-sdk', sdk_replies({'prompt': 'Check this Main.'}, 'actionable'),
+                      [['start'], ['settle'], ['idle'], ['wait', 300]], extra)
+
+    assert not any(note.startswith('Completion check failed') for note in result['notes']), result['notes']
+    assert result['calls'] == 1 and result['sent'] == []
+    assert [event['event'] for event in host.checks()] == ['check_context', 'checker_created', 'check_result']
     returned, = result['returned']
     assert returned['continue'] is True and returned['entries'][0]['content'] == 'Task 236 has work left.\n236'

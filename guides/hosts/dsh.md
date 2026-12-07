@@ -30,6 +30,26 @@ session. The `headless` profile has been run on a real host; other profiles
 (`tui`, `web`, `acp`, `sdk`) load the same patch identically, though they have
 not yet been run on a real host.
 
+### Completion checking
+
+The generated patch leaves Main completion checking off. To turn it on, add
+`finishCheck: true` to the `config` of the `graphtraj-main` row:
+
+```yaml
+- insert:
+  - id: graphtraj-main
+    name: /path/to/graphtraj-venv/lib/python3.X/site-packages/graphtraj/runtimes/dsh/tool.mjs
+    config:
+      python: /path/to/graphtraj-venv/bin/python
+      finishCheck: true
+```
+
+Regenerating the patch writes the row without `finishCheck`, so add it again
+afterwards. With it on, the check waits for the project's quiet delay after a
+turn ends; see
+[Main completion checking](../../manuals/task-delivery/guide.md#main-completion-checking)
+and [Completion check quiet delay](README.md#completion-check-quiet-delay).
+
 ## Start it
 
 At `agent/created`, the plugin:

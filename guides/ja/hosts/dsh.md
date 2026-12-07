@@ -18,6 +18,22 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 
 `dsh --profile headless --patch .graphtraj/dsh-main.patch.yml --dump-config` を実行すると、この行が合成されたプロファイルを表示してセッションを起動せずに終了します。`headless` プロファイルは実機ホストで動作確認済みです。他のプロファイル（`tui`、`web`、`acp`、`sdk`）も同じパッチを同一の仕組みで読み込みますが、実機ホストでの実行はまだ行われていません。
 
+<a id="completion-checking"></a>
+### 完了チェック
+
+生成されたパッチでは Main の完了チェックは無効です。有効にするには、`graphtraj-main` 行の `config` に `finishCheck: true` を追加します。
+
+```yaml
+- insert:
+  - id: graphtraj-main
+    name: /path/to/graphtraj-venv/lib/python3.X/site-packages/graphtraj/runtimes/dsh/tool.mjs
+    config:
+      python: /path/to/graphtraj-venv/bin/python
+      finishCheck: true
+```
+
+パッチを再生成すると `finishCheck` のない行が書き出されるため、再生成後に改めて追加してください。有効にすると、チェックはターン終了後にプロジェクトの静粛待機を待ってから行われます。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)と[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
+
 <a id="start-it"></a>
 ## 起動方法
 

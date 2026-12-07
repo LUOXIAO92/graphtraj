@@ -163,7 +163,7 @@ preflight)
 
 setup)
   preflight; (( OK )) || { verdict setup "" "fix the preflight FAIL lines; nothing was changed"; exit 1; }
-  say "setup (Main). Dialog: none. Network: none. ~1 min. Builds the venv and the isolated projects; writes no host's user configuration except agy's Sidecar entry (configuration --write; removed by cleanup)."
+  say "setup (Main). Dialog: none. Network: none. ~1 min. Builds the venv and the isolated projects; writes no host's user configuration (Pi only)."
   mark $ROOT; rm -rf $ROOT/src $ROOT/wheels $VENV $ROOT/bin; mkdir -p $ROOT/src $ROOT/wheels $ROOT/bin $EVR
   T=$(gg -C $WT rev-parse HEAD); print -r -- $T > $ROOT/COMMIT
   BUILD=$(clean $RT/bin/python -I -c 'import sys; print(sys._base_executable)')
@@ -241,7 +241,7 @@ Path(".codex/hooks.json").write_text(json.dumps(hook(Path("."), {}), indent=2) +
     esac
     v=$(cd $P && clean $VENV/bin/graphtraj doctor 2>&1); ck $? setup-doctor "$h: ${${v//$'\n'/ | }[1,200]}"
   done
-  verdict setup "zsh $THIS probe" "report this output to the team" ;;
+  verdict setup "zsh $THIS auto    (unattended, <= 16 min; it probes Pi first)" "report this output to the team" ;;
 
 probe)
   say "probe (Main). Dialog: none. Network: one model reply per host. Each host answers one line in ${PE:t} (no GraphTraj), launched through its recording proxy with its run-time arguments and the V698_PASS_ENV variables; bounded to 120 s each. Only READY present/absent, the exit code and a cause class are printed."
@@ -378,7 +378,7 @@ cleanup)
   if [[ -f $P/$MARK && -x $PY ]]; then (cd $P && clean $PY -m graphtraj.runtimes.antigravity.host uninstall --project $P $GEM >/dev/null 2>&1); ck $? cleanup-agy-sidecar "antigravity.host uninstall --project ${P:t}"; fi
   for v in ${ALL_HOSTS/(#m)*/$(proj $MATCH)} $PE $ROOT; do if [[ -f $v/$MARK ]]; then rm -rf $v; ck $? cleanup "$v removed"; else print -r -- "  $v: no mark or absent, left alone"; fi; done
   print -r -- "  kept: $VALS (delete it yourself when the Task is done) and <Harness>/tmp/698/backup and every older tmp/*/backup (production rollback, never touched here)"
-  verdict cleanup "none: report the judge outputs to the team" "report this output to the team" ;;
+  verdict cleanup "zsh $WT/scripts/adopt-698/steps.zsh C    (after adoption is verified; report the auto output to the team)" "report this output to the team" ;;
 
 *) print -r -- "usage: zsh $THIS values|preflight|setup|probe|trust <host>|launch <host>|user <host>|dsh-pause|judge <host>|cleanup   (hosts: ${ALL_HOSTS[*]})"; exit 2 ;;
 esac

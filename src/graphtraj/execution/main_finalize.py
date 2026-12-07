@@ -137,7 +137,15 @@ def session_binding(cwd: Path, runtime: str, session: str) -> Path:
 
 
 def parse_check_result(text: str) -> dict[str, Any]:
-    """Validate the checker result without interpreting or persisting task truth."""
+    """Validate the checker result without interpreting or persisting task truth.
+
+    ``text`` is the checker's JSON object, optionally inside one Markdown code
+    fence (```json ... ```), as models without an output schema often answer.
+    """
+    text = text.strip()
+    # Unwrap exactly one surrounding fence; anything else stays as given.
+    if text.startswith('```') and text.endswith('```') and '\n' in text:
+        text = text[text.index('\n') + 1:-3]
     result = json.loads(text)
     if not isinstance(result, dict) or set(result) != {'status', 'reason', 'nodes', 'conclusion'}:
         raise ValueError('The completion checker must return status, conclusion, reason and nodes.')

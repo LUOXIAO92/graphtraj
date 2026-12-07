@@ -323,12 +323,20 @@ export default function graphtraj(pi) {
       await checker.prompt(prepared.prompt);
       if (signal?.aborted) return;
       const message = checker.messages.findLast(item => item.role === 'assistant');
-      const output = message?.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
+      // A failed or aborted model run has no answer text; name Pi's own reason instead.
+      if (!message || ['error', 'aborted'].includes(message.stopReason)) {
+        throw new Error(`the Pi checker model run ended without an answer (${message?.stopReason ?? 'no reply'}` +
+          `${message?.errorMessage ? ': ' + message.errorMessage : ''}); checker session ${manager.getSessionFile()}`);
+      }
+      const output = message.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
       const result = await nativeEntry(ctx, environment, {
         event: 'check_result', session: manager.getSessionId(), output,
         model: checker.model.id, provider: checker.model.provider, effort: checker.thinkingLevel,
       }, signal);
-      if (result.error) throw new Error(result.error);
+      if (result.error) {
+        throw new Error(`${result.error}; checker answer began ${JSON.stringify(output.slice(0, 160))}; ` +
+          `checker session ${manager.getSessionFile()}`);
+      }
       ctx.ui.notify(`Completion check ${result.status}: ${result.reason}`, result.status === 'error' ? 'error' : 'info');
       return result;
     } catch (error) {

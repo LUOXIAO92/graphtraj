@@ -130,6 +130,14 @@ with open(os.environ['ENTRY_LOG'], 'a') as stream:
     stream.write(json.dumps(event) + '\\n')
 replies = json.load(open(os.environ['ENTRY_REPLIES']))
 name = event.get('event', '')
+if name == 'check_result' and replies.get(name) == 'parse':
+    # Answer as the real native entry does: its own parser, errors as {'error': ...}.
+    from graphtraj.execution.main_finalize import parse_check_result
+    try:
+        print(json.dumps(parse_check_result(event['output'])))
+    except Exception as error:
+        print(json.dumps({'error': str(error)}))
+    sys.exit(0)
 print(json.dumps(replies.get(name + (':delayed' if event.get('delayed') else ''), replies.get(name, {}))))
 '''
 
@@ -227,13 +235,16 @@ PI_SDK = '''
 import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const [module, steps, pi_cli, pi_ai] = [process.argv[1], JSON.parse(process.argv[2]), process.argv[3], process.argv[4]];
+// The faux model's one reply: { text, stopReason, errorMessage }.
+const reply = JSON.parse(process.argv[5] ?? '{}');
 // loadHostSdk finds the owning Pi from the running CLI, as inside `pi`.
 process.argv[1] = realpathSync(pi_cli);
 const { default: graphtraj, loadHostSdk } = await import(pathToFileURL(module).href);
 const sdk = await loadHostSdk();
 const ai = await import(pathToFileURL(pi_ai).href);
 const faux = ai.registerFauxProvider({ provider: 'faux', api: 'graphtraj-faux' });
-faux.setResponses([ai.fauxAssistantMessage('{"status": "scripted"}')]);
+faux.setResponses([ai.fauxAssistantMessage(reply.text ?? '{"status": "scripted"}',
+  { stopReason: reply.stopReason, errorMessage: reply.errorMessage })]);
 const cwd = process.cwd();
 const manager = sdk.SessionManager.create(cwd, cwd + '/sessions');
 manager.appendMessage({ role: 'user', content: 'Main work', timestamp: 1 });
@@ -527,3 +538,28 @@ def test_pi_sdk_quiet_zero_checker_continues_the_run(host: Host) -> None:
     assert [event['event'] for event in host.checks()] == ['check_context', 'checker_created', 'check_result']
     returned, = result['returned']
     assert returned['continue'] is True and returned['entries'][0]['content'] == 'Task 236 has work left.\n236'
+
+
+def test_pi_sdk_fenced_real_model_answer_is_recorded(host: Host) -> None:
+    """A real model's JSON verdict inside a code fence reaches the native parser and wakes Main."""
+    extra = installed_pi(host)
+    answer = '```json\n' + json.dumps(verdict('actionable')) + '\n```'
+    replies = {**sdk_replies(QUIET['check_context'], 'actionable'), 'check_result': 'parse'}
+    result = host.run('pi-sdk', replies, [['start'], ['settle'], ['idle'], ['wait', 400], ['until', 60000]],
+                      [*extra, json.dumps({'text': answer})])
+
+    assert not any(note.startswith('Completion check failed') for note in result['notes']), result['notes']
+    assert 'Completion check actionable: Task 236 has work left.' in result['notes']
+    assert [message['type'] for message in result['sent']] == ['graphtraj:remaining-work']
+
+
+def test_pi_sdk_failed_model_run_names_its_cause(host: Host) -> None:
+    """A checker run that ends in a model error sends no empty answer and names Pi's reason."""
+    extra = installed_pi(host)
+    replies = {**sdk_replies(QUIET['check_context'], 'actionable'), 'check_result': 'parse'}
+    result = host.run('pi-sdk', replies, [['start'], ['settle'], ['idle'], ['wait', 400], ['until', 60000]],
+                      [*extra, json.dumps({'text': [], 'stopReason': 'error', 'errorMessage': 'provider refused'})])
+
+    failed = [note for note in result['notes'] if note.startswith('Completion check failed')]
+    assert len(failed) == 1 and 'error: provider refused' in failed[0] and 'checker session' in failed[0], failed
+    assert 'check_result' not in [event['event'] for event in host.checks()] and result['sent'] == []

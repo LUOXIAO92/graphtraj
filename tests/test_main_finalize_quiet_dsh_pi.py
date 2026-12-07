@@ -17,7 +17,8 @@ import pytest
 import yaml
 
 from graphtraj.execution import main_finalize
-from graphtraj.execution.main_finalize import bind_main_finalize, bind_session, session_binding
+from graphtraj.execution.main_finalize import bind_main_finalize, session_binding
+from graphtraj.execution.runner_models import RunnerError
 from test_external_session_entry import dsh_session, native, pi_session, project  # noqa: F401
 from test_main_finalize import register_goal_task
 from test_main_finalize_quiet_delay import configure_quiet, owned_request
@@ -56,18 +57,31 @@ def test_turn_end_defers_and_the_timer_end_gets_the_check(
 def test_pause_skips_both_at_the_turn_end_and_at_the_timer_end(
     project: Path, monkeypatch: pytest.MonkeyPatch, runtime: str,  # noqa: F811
 ) -> None:
-    """A recorded Pi or DSH pause makes neither decision check."""
+    """A Pi or DSH Main pauses through bind_main_finalize; neither decision then checks."""
     binding = start_main(project, monkeypatch, runtime)
-    connection = yaml.safe_load(binding.read_text())['connection']
     if runtime == 'pi':
+        connection = yaml.safe_load(binding.read_text())['connection']
         monkeypatch.setattr(main_finalize, 'current_host_connection', lambda: dict(connection))
-        assert bind_main_finalize('236', project, paused=True)['user_pause']['paused'] is True
-    else:
-        # DSH verifies Main only with its agent/created header, which the plugin supplies.
-        header = {'version': 4, 'id': 'main', 'isSeeded': False}
-        assert bind_session({**connection, 'native_header': header}, project, paused=True)['user_pause']['paused']
+    # DSH: the Main's own tool connection, verified against its agent/created association.
+    assert bind_main_finalize('236', project, paused=True)['user_pause']['paused'] is True
     assert set(native(runtime, {'event': 'check_context'})) == {'skip'}
     assert set(native(runtime, {'event': 'check_context', 'delayed': True})) == {'skip'}
+    assert bind_main_finalize('236', project, paused=False)['user_pause']['paused'] is False
+    assert native(runtime, {'event': 'check_context'}) == {'quiet_seconds': 600}
+
+
+@pytest.mark.parametrize('session, source', [('child', 'child'), ('never-started', 'main')])
+def test_dsh_child_or_unassociated_session_cannot_bind(
+    project: Path, monkeypatch: pytest.MonkeyPatch, session: str, source: str,  # noqa: F811
+) -> None:
+    """Only the DSH Main its plugin associated may bind; a native child or unknown Session is refused."""
+    start_main(project, monkeypatch, 'dsh')
+    dsh_session(monkeypatch, session, source)
+    with pytest.raises(RunnerError):
+        bind_main_finalize('236', project, paused=True)
+    assert not session_binding(project, 'dsh', session).exists()
+    dsh_session(monkeypatch, 'main')
+    assert native('dsh', {'event': 'check_context'}) == {'quiet_seconds': 600}
 
 
 def test_takeover_skips_the_delayed_check(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
@@ -120,12 +134,12 @@ print(json.dumps(replies.get(name + (':delayed' if event.get('delayed') else '')
 '''
 
 # Drive tool.mjs as DSH would. Steps: stop (turn-stopping), idle, running,
-# claimed, disposed, cleanup (plugin effect), wait <ms>.
+# claimed, disposed, cleanup (plugin effect), wait <ms>, until [<log prefix>, <max ms>].
 DSH = '''
 import { pathToFileURL } from 'node:url';
 const [module, steps] = [process.argv[1], JSON.parse(process.argv[2])];
 const plugin = await import(pathToFileURL(module).href);
-const handlers = {}, logs = [], cleanups = [], created = [], sent = [], steered = [], stops = [];
+const handlers = {}, logs = [], cleanups = [], created = [], sent = [], steered = [];
 const ctx = { shellEnv: { register() {} }, effect: fn => cleanups.push(fn()),
   logger: { info: m => logs.push(m), error: m => logs.push('error: ' + m) },
   on: (name, handler) => { (handlers[name] ??= []).push(handler); } };
@@ -145,9 +159,7 @@ const agent = { status: 'running',
   } } } };
 for (const [step, value] of steps) {
   if (step === 'stop') {
-    const begun = Date.now();
     await emit('agent/turn-stopping', { agent, turn: 1, signal: new AbortController().signal });
-    stops.push(Date.now() - begun);
   } else if (step === 'idle' || step === 'running') {
     agent.status = step;
     await emit('agent/status', { agent, status: step });
@@ -155,8 +167,15 @@ for (const [step, value] of steps) {
   else if (step === 'disposed') await emit('session/disposed', { id: header.id });
   else if (step === 'cleanup') cleanups.forEach(fn => fn?.());
   else if (step === 'wait') await new Promise(done => setTimeout(done, value));
+  else if (step === 'until') {
+    // Poll for a log line starting with value[0], for at most value[1] ms.
+    const end = Date.now() + value[1];
+    while (!logs.some(line => line.startsWith(value[0])) && Date.now() < end) {
+      await new Promise(done => setTimeout(done, 50));
+    }
+  }
 }
-console.log(JSON.stringify({ created: created.length, sent, steered, logs, stops }));
+console.log(JSON.stringify({ created: created.length, sent, steered, logs }));
 process.exit(0);
 '''
 
@@ -166,7 +185,7 @@ PI = '''
 import { pathToFileURL } from 'node:url';
 const [module, steps] = [process.argv[1], JSON.parse(process.argv[2])];
 const { default: graphtraj } = await import(pathToFileURL(module).href);
-const handlers = {}, notes = [], sent = [], settles = [], returned = [];
+const handlers = {}, notes = [], sent = [], returned = [];
 const base = { on: (name, handler) => { (handlers[name] ??= []).push(handler); },
   getFlag: name => name === 'graphtraj-finish-check',
   sendMessage: (message, options) => sent.push({ type: message.customType, text: message.content, ...options }) };
@@ -188,16 +207,14 @@ for (const [step, value] of steps) {
   else if (step === 'settle') {
     idle = false;
     ctx.signal = new AbortController().signal;
-    const begun = Date.now();
     returned.push(...await emit('agent_before_settle', { type: 'agent_before_settle', outcome: 'completed' }));
-    settles.push(Date.now() - begun);
     ctx.signal = undefined;
   } else if (step === 'idle') idle = true;
   else if (step === 'busy') idle = false;
   else if (step === 'wait') await new Promise(done => setTimeout(done, value));
   else await emit(step, { type: step });
 }
-console.log(JSON.stringify({ notes, sent, settles, returned }));
+console.log(JSON.stringify({ notes, sent, returned }));
 process.exit(0);
 '''
 
@@ -292,7 +309,7 @@ def test_dsh_fork_checker_waits_and_completed_does_not_wake(host: Host) -> None:
     """The native checker starts only after the delay; a completed verdict is logged, not sent."""
     replies = {**QUIET, 'check_context:delayed': {'prompt': 'check'},
                'checker_created': {'session': 'checker-1'}, 'check_result': verdict('completed')}
-    result = host.run('dsh', replies, [['stop'], ['idle'], ['wait', 1000]])
+    result = host.run('dsh', replies, [['stop'], ['idle'], ['until', ['Completion check completed', 20000]]])
     assert result['created'] == 1 and result['sent'] == [] and result['steered'] == []
     assert any(line.startswith('Completion check completed') for line in result['logs'])
     assert [event['event'] for event in host.checks()] == ['check_context', 'check_context',

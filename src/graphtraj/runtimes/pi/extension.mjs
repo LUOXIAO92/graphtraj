@@ -119,7 +119,7 @@ export async function deliverNotices(pi, ctx, environment) {
 }
 
 /** The layered message a delayed actionable verdict wakes the idle Main with. */
-export function actionableMessage(result) {
+function actionableMessage(result) {
   return ['Completion Check · actionable', `Conclusion · ${result.conclusion}`, `Reason · ${result.reason}`,
     ...(result.nodes.length ? [`Related · ${result.nodes.join(', ')}`] : [])].join('\n');
 }
@@ -170,7 +170,6 @@ export default function graphtraj(pi) {
         if (!ctx.isIdle() || ctx.hasPendingMessages()) return;
         const result = await completionCheck(ctx, environment, controller.signal, true);
         if (result?.status !== 'actionable' || controller.signal.aborted || !ctx.isIdle()) return;
-        quietCheck = undefined;
         // Pi's own idle custom message starts the run; it is not user input.
         pi.sendMessage({ customType: 'graphtraj:remaining-work', content: actionableMessage(result), display: true },
           { triggerTurn: true, deliverAs: 'followUp' });

@@ -45,8 +45,18 @@ def current_connection() -> dict | None:
 
 
 def verify_main(connection: dict) -> str:
-    """Verify the actual agent/created header before retaining a Main association."""
+    """Verify the actual agent/created header before retaining a Main association.
+
+    A tool call of that Main (``bind_main_finalize``) carries no header; it is
+    verified against the association its plugin's agent/created already
+    recorded, as :func:`caller_identity` does. Children stay refused.
+    """
+    from graphtraj.workspace.runner_project import discover_runner_directory
+
     header = connection.pop('native_header', None)
+    if header is None and connection.get('source') == 'main':
+        if caller_identity(discover_runner_directory(Path.cwd()), connection) is None:
+            return connection['session']
     if (not isinstance(header, dict) or header.get('id') != connection['session']
             or session_source(header) != 'main' or connection.get('source') != 'main'):
         raise RunnerError('authority-denied', 'A child or unknown DSH source cannot associate Main.')

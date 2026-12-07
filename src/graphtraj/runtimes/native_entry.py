@@ -60,8 +60,8 @@ def check_context(binding: dict, delayed: bool) -> dict:
 
     if delayed:
         current = current_main(discover_runner_directory(Path(binding['cwd'])))
-        if current is not None and (current['runtime'], current['session']) != (binding['runtime'],
-                                                                                 binding['session']):
+        main    = (binding['runtime'], binding['session'])
+        if current is not None and (current['runtime'], current['session']) != main:
             return {'skip': 'Another Main Session continues the project.'}
     else:
         seconds = load_project_configuration(Path(binding['cwd'])).quiet_seconds

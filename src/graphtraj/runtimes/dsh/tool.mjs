@@ -140,7 +140,6 @@ export function apply(ctx, config = { finishCheck: false }) {
         const { check, actionableMessage } = await import('./finalize.mjs');
         const result = await check(ctx, agent, controller.signal, entry, true);
         if (result?.status !== 'actionable' || controller.signal.aborted || agent.status !== 'idle') return;
-        quietChecks.delete(id);
         // Woken like a member notice: a relay into the idle Main's next turn, not user input.
         agent.send(createUserMessage({
           content: [{ type: 'text', text: actionableMessage(result) }],

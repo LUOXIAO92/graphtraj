@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import hashlib
 import os
@@ -19,6 +20,60 @@ from graphtraj.execution.runner_status import launched_by_agents, process_caller
 from graphtraj.workspace.runner_project import discover_runner_directory
 
 
+def check_context(binding: dict, delayed: bool) -> dict:
+    """Decide what a Pi or DSH Main turn end needs before any checker starts.
+
+    Parameters
+    ----------
+    binding : dict
+        The Main's verified Session binding.
+    delayed : bool
+        False at the turn end itself; True when the extension's quiet timer
+        has run out and the Main stayed idle for the whole delay.
+
+    Returns
+    -------
+    dict
+        Exactly one of:
+
+        - ``{'result': ...}``: a result found without a checker (no local
+          Task, or a direct child's pending request or undecided result).
+        - ``{'skip': reason}``: nothing to check (paused Main, or, for a
+          delayed check, another Main Session now continues the project).
+        - ``{'quiet_seconds': n}``: the turn end only starts the extension's
+          quiet timer of ``n`` seconds (``main_finalize.quiet_seconds``).
+        - ``{'prompt': ...}``: start the native checker with this prompt.
+
+    Pi and DSH checks record no completion boundary, so no earlier result is
+    reused here.
+    """
+    from graphtraj.configuration.project_configuration import load_project_configuration
+    from graphtraj.execution.main_continuity import current_main
+    from graphtraj.runtimes.codex.finalize import _owned_request_result
+
+    if binding.get('user_pause', {}).get('paused') is True:
+        return {'skip': 'The user paused Main.'}
+
+    # A project without a local Task is answered here; the plugin starts no checker.
+    if (empty := no_task_result(binding)) is not None:
+        return {'result': empty}
+
+    if delayed:
+        current = current_main(discover_runner_directory(Path(binding['cwd'])))
+        if current is not None and (current['runtime'], current['session']) != (binding['runtime'],
+                                                                                 binding['session']):
+            return {'skip': 'Another Main Session continues the project.'}
+    else:
+        seconds = load_project_configuration(Path(binding['cwd'])).quiet_seconds
+        if seconds > 0:
+            return {'quiet_seconds': seconds}
+
+    # A direct child waiting on Main needs no checker; unreadable evidence ({}) does.
+    if owned := asyncio.run(_owned_request_result(binding)):
+        return {'result': parse_check_result(owned['output'])}
+    return {'prompt': check_prompt(binding)}
+
+
 def check_event(event: dict, cwd: Path, connection: dict) -> dict:
     """Keep Adapter-owned checking on the existing bound Session and check records."""
     path = session_binding(cwd, connection['runtime'], connection['session'])
@@ -26,10 +81,7 @@ def check_event(event: dict, cwd: Path, connection: dict) -> dict:
     if binding['connection'] != connection:
         raise ValueError('Native Session association is stale.')
     if event.get('event') == 'check_context':
-        # A project without a local Task is answered here; the plugin starts no checker.
-        if (empty := no_task_result(binding)) is not None:
-            return {'result': empty}
-        return {'prompt': check_prompt(binding)}
+        return check_context(binding, event.get('delayed') is True)
     child = event.get('session')
     if not isinstance(child, str) or not child or child == binding['session']:
         raise ValueError('The checker must have a distinct native Session.')

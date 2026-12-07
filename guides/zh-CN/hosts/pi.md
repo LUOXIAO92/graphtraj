@@ -22,7 +22,7 @@ pi -e "$GT_PI_EXTENSION"
 
 在 `session_start`（启动、新建或恢复会话）时，扩展会为当前项目接续 Main 身份并打印 `GraphTraj Main Session associated.`，随后在会话目录下注册 `graphtraj` MCP 服务器（运行 `graphtraj-mcp`），在该 Main 身份下提供 `subagents` 与 `tasks` 工具，并像其他 Main 钩子一样归档当前 Session。Pi 的 `reload` 与 `fork` 操作不会接管控制权。
 
-传入 `--graphtraj-finish-check` 可针对当前原生 Session 启用 Main 完结检查；详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)。
+传入 `--graphtraj-finish-check` 可针对当前原生 Session 启用 Main 完结检查；详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)。运行结束后，检查会等待项目的静默延迟，见[完成检查静默延迟](README.md#完成检查静默延迟)。
 
 <a id="notices"></a>
 ## 通知

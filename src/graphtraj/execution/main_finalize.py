@@ -44,9 +44,10 @@ def bind_main_finalize(summary_issue: str, cwd: Path, paused: bool | None = None
             connection = dict(host)
     if connection is None:
         raise RunnerError('unsupported-operation', 'The current native Main host is unavailable.')
-    if paused is not None and connection['runtime'] not in ('codex', 'claude', 'antigravity'):
+    if paused is not None and connection['runtime'] not in ('codex', 'claude', 'antigravity', 'pi', 'dsh'):
         raise RunnerError('unsupported-operation',
-                          'Explicit user pause is supported by the Codex, Claude Code and Antigravity Stop hooks.')
+                          'Explicit user pause is supported by the Codex, Claude Code, Antigravity, '
+                          'Pi and DSH completion checks.')
     return bind_session(connection, cwd, summary_issue, paused=paused)
 
 

@@ -22,7 +22,7 @@ GraphTraj の拡張機能がすでに `subagents` を提供するため、GraphT
 
 `session_start`（起動、新規作成、または再開時）のタイミングで、拡張機能はプロジェクトの Main を引き継ぎ、`GraphTraj Main Session associated.` と表示します。続いて `graphtraj` MCP サーバー（セッションのディレクトリ内で `graphtraj-mcp`）を登録し、その Main ID のもとで `subagents` と `tasks` を Session に提供するとともに、他の Main フックと同様に Session をアーカイブします。Pi の `reload` および `fork` では制御権を取得しません。
 
-現在のネイティブ Session に対して Main の完了チェックを実行するには、`--graphtraj-finish-check` を渡します。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)を参照してください。
+現在のネイティブ Session に対して Main の完了チェックを実行するには、`--graphtraj-finish-check` を渡します。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)を参照してください。チェックは実行の終了後、プロジェクトの静粛待機を待ってから行われます。[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
 
 <a id="notices"></a>
 ## 通知

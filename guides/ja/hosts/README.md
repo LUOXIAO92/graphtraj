@@ -52,7 +52,7 @@ Main が制御権を取得するタイミングは、各ホストのネイティ
 
 ## 完了チェックの静粛待機
 
-Codex、Claude Code、Google Antigravity の Main では、ターン終了後に Main が一定時間静かな状態を保ってから完了チェックを実行します。会話を続けている間に有料のチェックが起動しては中断される事態を避けるためです。待機時間はプロジェクトの `.graphtraj/config.yml` で設定します。
+すべての Main ホスト（Codex、Claude Code、Google Antigravity、DSH、Pi）では、ターン終了後に Main が一定時間静かな状態を保ってから完了チェックを実行します。会話を続けている間に有料のチェックが起動しては中断される事態を避けるためです。待機時間はプロジェクトの `.graphtraj/config.yml` で設定します。
 
 ```yaml
 main_finalize:
@@ -67,4 +67,11 @@ main_finalize:
 - Main を起こすのは `actionable` だけです。これは `completion-check` 通知としてホストのアイドル経路で届けられます（Codex では Main 自身のスレッドへのホストイベント、Claude Code プラグインや Antigravity ホストでは通知キューからアイドル中の会話へのプッシュ）。`completed`、`waiting`、エラーは記録のみです。
 - 実行中のホストがプラグインの通知プッシュを登録していない Claude Code Main と、実行中のホストがまだ `agentapi` を保持していない Antigravity Main は後から起こせないため、その `Stop` フックは `quiet_seconds: 0` と同じくその場でチェックします。登録済みのプッシュは、最後のポーリングからどれだけ経っていても、そのホストプロセスが動いている間は有効です。
 
-DSH と Pi の Main はターン終了時にチェックします。静粛待機はこれまで自動テストの代替ホストでのみ検証されています。
+DSH と Pi の Main は、保留チェックのファイルや別の待機プロセスを使わず、それぞれのプロセス内で同じ待機に従います。
+
+- DSH の `agent/turn-stopping` と Pi の `agent_before_settle` は待機しません。Main が一時停止中、またはプロジェクトにローカル Task がない場合はその場で処理し、それ以外のターン終了ではその Main の静粛タイマーを 1 つ開始して（後のターン終了で再始動）ターンを終えます。
+- Main が再び動いたとき（あなたの入力、届いた通知、ツール実行）、DSH が Session を破棄したりプラグインをアンロードしたとき、Pi が終了したり別の Session を開始したときは、checker を起動せずにタイマーを破棄します。
+- タイマー満了時に Main がまだアイドルならチェックを 1 回実行します。Main が一時停止中、または別の Main Session がプロジェクトを引き継いでいればスキップし、直下の子 Agent の保留リクエストと未判定の結果を先に確認し、それ以外はターン終了時と同じくネイティブ checker を起動します。`completed`、`waiting`、エラーは DSH のログまたは Pi の通知に表示されるだけです。`actionable` はアイドルの Main を起こします。DSH には次のターンへの `completion-check` リレーとして、Pi にはターンを開始する `graphtraj:remaining-work` メッセージとして届きます。
+- DSH と Pi は再利用できる完了境界を記録しないため、タイマーが満了するたびに改めてチェックします。
+
+静粛待機はこれまで自動テストの代替ホストでのみ検証されています。

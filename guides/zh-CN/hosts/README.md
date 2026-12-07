@@ -52,7 +52,7 @@ Main 在各宿主的原生入口处接管控制权：
 
 ## 完成检查静默延迟
 
-对于 Codex、Claude Code 与 Google Antigravity Main，完成检查会等 Main 在回合结束后保持一段时间的静默再执行，避免连续对话时反复启动又被打断的付费检查。延迟时长在项目的 `.graphtraj/config.yml` 中配置：
+对于所有 Main 宿主（Codex、Claude Code、Google Antigravity、DSH 与 Pi），完成检查会等 Main 在回合结束后保持一段时间的静默再执行，避免连续对话时反复启动又被打断的付费检查。延迟时长在项目的 `.graphtraj/config.yml` 中配置：
 
 ```yaml
 main_finalize:
@@ -67,4 +67,11 @@ main_finalize:
 - 只有 `actionable` 会唤醒 Main：它作为 `completion-check` 通知经宿主的空闲通道送达（Codex 为其自身线程上的宿主事件；Claude Code 插件或 Antigravity 宿主则从通知队列推送进空闲对话）。`completed`、`waiting` 与错误只做记录。
 - 没有任何运行中的宿主为其登记插件通知推送的 Claude Code Main，以及运行中的宿主尚未持有 `agentapi` 的 Antigravity Main，之后无法被唤醒，因此其 `Stop` 钩子改为当下立即检查，与 `quiet_seconds: 0` 完全一致。已登记的推送在其宿主进程运行期间一直有效，与上次轮询相隔多久无关。
 
-DSH 与 Pi Main 在回合结束时检查。静默延迟目前仅在自动化测试中以替身宿主验证过。
+DSH 与 Pi Main 在各自进程内遵循同样的延迟，不写待检文件，也不另起等待进程：
+
+- DSH 的 `agent/turn-stopping` 与 Pi 的 `agent_before_settle` 从不等待。Main 已暂停或项目没有本地 Task 时当下处理；其余回合结束为该 Main 启动一个静默计时器（之后的回合结束会重新计时），本回合随即结束。
+- Main 再次运行（你的输入、送达的通知或工具调用）、DSH 销毁该 Session 或卸载插件、Pi 关闭或开始另一个 Session 时，计时器被丢弃，不启动任何 checker。
+- 计时结束且 Main 仍空闲时执行一次检查：Main 已暂停或另一个 Main Session 已接续项目时跳过；先看直属子 Agent 的待处理请求与未决结果，否则照回合结束时的方式启动原生 checker。`completed`、`waiting` 与错误只出现在 DSH 日志或 Pi 通知中。`actionable` 唤醒空闲的 Main：DSH 以 `completion-check` 转递消息进入其下一回合，Pi 以开启回合的 `graphtraj:remaining-work` 消息送达。
+- DSH 与 Pi 不记录可复用的完成边界，因此每次计时结束都会重新检查。
+
+静默延迟目前仅在自动化测试中以替身宿主验证过。

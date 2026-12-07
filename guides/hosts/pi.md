@@ -37,6 +37,8 @@ Session like other Main hooks. Pi `reload` and `fork` do not take control.
 Pass `--graphtraj-finish-check` to run Main completion checking against the
 current native Session; see
 [Main completion checking](../../manuals/task-delivery/guide.md#main-completion-checking).
+The check waits for the project's quiet delay after a run settles; see
+[Completion check quiet delay](README.md#completion-check-quiet-delay).
 
 ## Notices
 

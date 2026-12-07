@@ -118,8 +118,51 @@ export function apply(ctx, config = { finishCheck: false }) {
     noticeLoops.set(id, undefined);
     return pull();
   };
-  ctx.on('session/disposed', session => stopNotices(session.id));
-  ctx.effect(() => () => { for (const id of [...noticeLoops.keys()]) stopNotices(id); });
+  // At most one quiet timer per Main Session (main_finalize.quiet_seconds): armed at a
+  // turn end, it runs the completion check once the Main has stayed idle for the whole
+  // delay. Any later activity of that Main, or its disposal, drops it with no checker.
+  const quietChecks = new Map();
+  const stopQuiet = id => {
+    const pending = quietChecks.get(id);
+    if (!pending) return;
+    quietChecks.delete(id);
+    clearTimeout(pending.timer);
+    pending.controller.abort();
+  };
+  const armQuiet = (agent, seconds) => {
+    const id = agent.session.id;
+    stopQuiet(id);
+    const controller = new AbortController();
+    const pending = { controller };
+    pending.timer = setTimeout(async () => {
+      try {
+        if (agent.status !== 'idle') return;
+        const { check, actionableMessage } = await import('./finalize.mjs');
+        const result = await check(ctx, agent, controller.signal, entry, true);
+        if (result?.status !== 'actionable' || controller.signal.aborted || agent.status !== 'idle') return;
+        quietChecks.delete(id);
+        // Woken like a member notice: a relay into the idle Main's next turn, not user input.
+        agent.send(createUserMessage({
+          content: [{ type: 'text', text: actionableMessage(result) }],
+          source: { kind: 'agent-message', form: 'relay', senderSessionId: 'completion-check',
+            senderAgentId: 'completion-check', recipientAgentId: id,
+            communicationId: `graphtraj-completion-check:${id}:${Date.now()}` },
+        }), 'next-turn', true);
+      } finally {
+        if (quietChecks.get(id) === pending) quietChecks.delete(id);
+      }
+    }, seconds * 1000);
+    pending.timer.unref?.();
+    quietChecks.set(id, pending);
+  };
+  ctx.on('agent/status', ({ agent, status }) => { if (status === 'running') stopQuiet(agent.session.id); });
+  ctx.on('agent/inbox/claimed', ({ agent }) => stopQuiet(agent.session.id));
+  ctx.on('agent/disposed', ({ agent }) => stopQuiet(agent.session.id));
+  ctx.on('session/disposed', session => { stopNotices(session.id); stopQuiet(session.id); });
+  ctx.effect(() => () => {
+    for (const id of [...noticeLoops.keys()]) stopNotices(id);
+    for (const id of [...quietChecks.keys()]) stopQuiet(id);
+  });
   ctx.on('agent/created', async ({ agent, source, signal }) => {
     if (!agentsOnly && !process.env.GRAPHTRAJ_ROLE) {
       const result = await entry(agent, { event: 'agent/created', source, header: agent.session.header }, signal);
@@ -135,7 +178,10 @@ export function apply(ctx, config = { finishCheck: false }) {
   ctx.on('agent/turn-stopping', async ({ agent, signal }) => {
     if (agentsOnly || !config.finishCheck || process.env.GRAPHTRAJ_ROLE ||
         sessionEnvironment(agent).DSH_GRAPHTRAJ_SOURCE !== 'main' || signal.aborted) return;
+    stopQuiet(agent.session.id);
     const { check } = await import('./finalize.mjs');
-    await check(ctx, agent, signal, entry);
+    const outcome = await check(ctx, agent, signal, entry);
+    // Settle this turn now; the check waits for the quiet delay instead.
+    if (outcome?.quiet && !signal.aborted) armQuiet(agent, outcome.quiet);
   });
 }

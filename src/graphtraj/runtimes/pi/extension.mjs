@@ -11,6 +11,9 @@ const { childServer, loadHostSdk, registerAgents, registerAgentDisplay, register
 export { loadHostSdk, registerAgentDisplay, sessionEnvironment, startAgentHost };
 // The custom message type of a GraphTraj Main notice.
 const NOTICE_TYPE = 'graphtraj:main-notice';
+// Pi events of a running Main that drop its pending quiet timer (as do input, user_bash,
+// session_start and session_shutdown).
+const MAIN_ACTIVITY = new Set(['agent_start', 'turn_start', 'tool_execution_start']);
 
 // This installation's scripts: <prefix>/lib/pythonX.Y/site-packages/graphtraj/runtimes/pi
 // -> <prefix>/bin, as in a venv, a `pip install --user` or a framework Python.
@@ -115,6 +118,12 @@ export async function deliverNotices(pi, ctx, environment) {
   return pending.notices;
 }
 
+/** The layered message a delayed actionable verdict wakes the idle Main with. */
+export function actionableMessage(result) {
+  return ['Completion Check · actionable', `Conclusion · ${result.conclusion}`, `Reason · ${result.reason}`,
+    ...(result.nodes.length ? [`Related · ${result.nodes.join(', ')}`] : [])].join('\n');
+}
+
 /** Quote an environment value for the existing POSIX bash tool backend. */
 function quote(value) {
   return "'" + value.replaceAll("'", "'\\''") + "'";
@@ -142,10 +151,41 @@ export default function graphtraj(pi) {
     }, 5000);
     timer.unref?.();
   };
+  // At most one quiet timer (main_finalize.quiet_seconds) for the Main this Pi runs:
+  // armed at a settle, it runs the completion check once Pi has stayed idle for the whole
+  // delay. Input, a new run or turn, tool work, a session switch or shutdown drops it.
+  let quietCheck;
+  const stopQuiet = () => {
+    if (!quietCheck) return;
+    clearTimeout(quietCheck.timer);
+    quietCheck.controller.abort();
+    quietCheck = undefined;
+  };
+  const armQuiet = (ctx, environment, seconds) => {
+    stopQuiet();
+    const controller = new AbortController();
+    const pending = { controller };
+    pending.timer = setTimeout(async () => {
+      try {
+        if (!ctx.isIdle() || ctx.hasPendingMessages()) return;
+        const result = await completionCheck(ctx, environment, controller.signal, true);
+        if (result?.status !== 'actionable' || controller.signal.aborted || !ctx.isIdle()) return;
+        quietCheck = undefined;
+        // Pi's own idle custom message starts the run; it is not user input.
+        pi.sendMessage({ customType: 'graphtraj:remaining-work', content: actionableMessage(result), display: true },
+          { triggerTurn: true, deliverAs: 'followUp' });
+      } finally {
+        if (quietCheck === pending) quietCheck = undefined;
+      }
+    }, seconds * 1000);
+    pending.timer.unref?.();
+    quietCheck = pending;
+  };
   pi.registerFlag('graphtraj-finish-check', { type: 'boolean', default: false,
     description: 'Check Main completion using the current native Session context.' });
   pi.on('session_start', async (event, ctx) => {
     noticeLoop++;
+    stopQuiet();
     await collectors.get(ctx.sessionManager)?.close();
     collectors.delete(ctx.sessionManager);
     // A GraphTraj-bound Session keeps its GraphTraj owner: it adopts neither
@@ -201,6 +241,7 @@ export default function graphtraj(pi) {
     'message_end', 'tool_execution_start', 'tool_execution_update', 'tool_execution_end',
     'turn_end', 'agent_end', 'session_tree', 'session_compact']) {
     pi.on(kind, async (event, ctx) => {
+      if (MAIN_ACTIVITY.has(kind)) stopQuiet();
       const piNative = ['turn_end', 'agent_end', 'session_tree', 'session_compact'].includes(kind)
         ? {entries: ctx.sessionManager.getEntries(), leafId: ctx.sessionManager.getLeafId()} : undefined;
       await collectors.get(ctx.sessionManager)?.write(piNative ? {...event, piNative} : event);
@@ -208,6 +249,7 @@ export default function graphtraj(pi) {
   }
   pi.on('session_shutdown', async (_event, ctx) => {
     noticeLoop++;
+    stopQuiet();
     await agents.close();
     await collectors.get(ctx.sessionManager)?.write({type: 'session_shutdown', piNative: {
       entries: ctx.sessionManager.getEntries(), leafId: ctx.sessionManager.getLeafId(),
@@ -215,6 +257,7 @@ export default function graphtraj(pi) {
     await collectors.get(ctx.sessionManager)?.close();
     collectors.delete(ctx.sessionManager);
   });
+  for (const kind of ['input', 'user_bash']) pi.on(kind, () => { stopQuiet(); });
   pi.on('tool_call', async (event, ctx) => {
     await collectors.get(ctx.sessionManager)?.write(event);
     if (event.toolName !== 'bash') return;
@@ -226,25 +269,25 @@ export default function graphtraj(pi) {
     const exports = Object.entries(environment).map(([key, value]) => `${key}=${quote(value)}`).join(' ');
     event.input.command = `export ${exports}\n${event.input.command}`;
   });
-  pi.on('agent_before_settle', async (event, ctx) => {
-    const environment = sessions.get(ctx.sessionManager);
-    if (!pi.getFlag('graphtraj-finish-check') || !environment || event.outcome !== 'completed') return;
-    const markers = ctx.sessionManager.getEntries();
-    if (environment.PI_SUBAGENT_CHILD === '1' || Number(environment.PI_SUBAGENT_DEPTH) > 0 ||
-        markers.some(entry => entry.type === 'custom' && (
-          entry.customType === 'graphtraj:completion-checker' && entry.data?.session === environment.GRAFTLING_NATIVE_SESSION ||
-          entry.customType === 'pi-subagent:delegation' && entry.data?.childSessionId === environment.GRAFTLING_NATIVE_SESSION
-        ))) return;
-    ctx.ui.notify('GraphTraj completion check started.', 'info');
+
+  /**
+   * Run one completion check for this Main. At a settle (`delayed` false) a
+   * positive quiet delay returns `{ quiet: seconds }` instead; otherwise the
+   * verdict is returned, or nothing when skipped or aborted.
+   */
+  async function completionCheck(ctx, environment, signal, delayed) {
     let checker;
     const abort = () => { void checker?.abort(); };
     try {
-      const prepared = await nativeEntry(ctx, environment, { event: 'check_context' }, ctx.signal);
+      const prepared = await nativeEntry(ctx, environment, { event: 'check_context', delayed }, signal);
       if (prepared.error) throw new Error(prepared.error);
-      // Answered without a checker (no local Task): show it and fork nothing.
+      if (prepared.quiet_seconds) return { quiet: prepared.quiet_seconds };
+      if (prepared.skip) return;
+      ctx.ui.notify('GraphTraj completion check started.', 'info');
+      // Answered without a checker (no local Task, or a child awaits Main): fork nothing.
       if (prepared.result) {
         ctx.ui.notify(`Completion check ${prepared.result.status}: ${prepared.result.reason}`, 'info');
-        return;
+        return prepared.result;
       }
       // Load the SDK belonging to the running Pi, rather than a second installation.
       const sdk = await loadHostSdk();
@@ -254,7 +297,7 @@ export default function graphtraj(pi) {
       });
       const created = await nativeEntry(ctx, environment, {
         event: 'checker_created', session: manager.getSessionId(),
-      }, ctx.signal);
+      }, signal);
       if (created.error) throw new Error(created.error);
       const settings = sdk.SettingsManager.inMemory(pi.getSettings(), { projectTrusted: ctx.isProjectTrusted() });
       const effort = ctx.thinkingLevel ?? pi.getThinkingLevel();
@@ -275,30 +318,49 @@ export default function graphtraj(pi) {
       }));
       if (checker.model?.id !== ctx.model?.id || checker.model?.provider !== ctx.model?.provider ||
           checker.thinkingLevel !== effort) throw new Error('Pi changed the checker model or thinking level.');
-      ctx.signal?.addEventListener('abort', abort, { once: true });
-      if (ctx.signal?.aborted) return;
+      signal?.addEventListener('abort', abort, { once: true });
+      if (signal?.aborted) return;
       await checker.prompt(prepared.prompt);
-      if (ctx.signal?.aborted) return;
+      if (signal?.aborted) return;
       const message = checker.messages.findLast(item => item.role === 'assistant');
       const output = message?.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
       const result = await nativeEntry(ctx, environment, {
         event: 'check_result', session: manager.getSessionId(), output,
         model: checker.model.id, provider: checker.model.provider, effort: checker.thinkingLevel,
-      }, ctx.signal);
+      }, signal);
       if (result.error) throw new Error(result.error);
       ctx.ui.notify(`Completion check ${result.status}: ${result.reason}`, result.status === 'error' ? 'error' : 'info');
-      if (result.status === 'actionable') return { continue: true, entries: [{
-        type: 'custom_message', customType: 'graphtraj:remaining-work',
-        content: [result.reason, ...result.nodes].join('\n'), display: true,
-      }] };
+      return result;
     } catch (error) {
-      if (!ctx.signal?.aborted) ctx.ui.notify(`Completion check failed: ${error.message}`, 'error');
+      if (!signal?.aborted) ctx.ui.notify(`Completion check failed: ${error.message}`, 'error');
     } finally {
-      ctx.signal?.removeEventListener('abort', abort);
+      signal?.removeEventListener('abort', abort);
       if (checker) {
         await checker.abort();
         checker.dispose();
       }
     }
+  }
+
+  pi.on('agent_before_settle', async (event, ctx) => {
+    const environment = sessions.get(ctx.sessionManager);
+    if (!pi.getFlag('graphtraj-finish-check') || !environment || event.outcome !== 'completed') return;
+    const markers = ctx.sessionManager.getEntries();
+    if (environment.PI_SUBAGENT_CHILD === '1' || Number(environment.PI_SUBAGENT_DEPTH) > 0 ||
+        markers.some(entry => entry.type === 'custom' && (
+          entry.customType === 'graphtraj:completion-checker' && entry.data?.session === environment.GRAFTLING_NATIVE_SESSION ||
+          entry.customType === 'pi-subagent:delegation' && entry.data?.childSessionId === environment.GRAFTLING_NATIVE_SESSION
+        ))) return;
+    stopQuiet();
+    const outcome = await completionCheck(ctx, environment, ctx.signal, false);
+    // Settle this run now; the check waits for the quiet delay instead.
+    if (outcome?.quiet) {
+      if (!ctx.signal?.aborted) armQuiet(ctx, environment, outcome.quiet);
+      return;
+    }
+    if (outcome?.status === 'actionable' && !ctx.signal?.aborted) return { continue: true, entries: [{
+      type: 'custom_message', customType: 'graphtraj:remaining-work',
+      content: [outcome.reason, ...outcome.nodes].join('\n'), display: true,
+    }] };
   });
 }

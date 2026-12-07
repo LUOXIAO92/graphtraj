@@ -7,8 +7,46 @@ import { pathToFileURL } from 'node:url';
 const require = createRequire(process.env.GRAPHTRAJ_DSH_PACKAGE || realpathSync(process.argv[1]));
 const load = name => import(pathToFileURL(require.resolve(name)).href);
 
-/** Keep the open source turn intact; DSH closes only the copied fork tail. */
-export async function check(ctx, parent, signal, entry) {
+/** The layered message a delayed actionable verdict wakes the idle Main with. */
+export function actionableMessage(result) {
+  return ['Completion Check · actionable', `Conclusion · ${result.conclusion}`, `Reason · ${result.reason}`,
+    ...(result.nodes.length ? [`Related · ${result.nodes.join(', ')}`] : [])].join('\n');
+}
+
+/**
+ * Check whether the DSH Main may stop; DSH closes only the copied fork tail.
+ *
+ * At a turn end (`delayed` false) a positive `main_finalize.quiet_seconds`
+ * returns `{ quiet: seconds }` without checking, and an actionable verdict
+ * steers the same turn. A delayed check (its quiet timer ran out) steers
+ * nothing: it returns the verdict for the caller to deliver.
+ */
+export async function check(ctx, parent, signal, entry, delayed = false) {
+  const { createUserMessage } = await load('@deepseek-ai/dsh-llm');
+  try {
+    const prepared = await entry(parent, { event: 'check_context', delayed }, signal);
+    if (prepared.error) throw new Error(prepared.error);
+    if (prepared.quiet_seconds) return { quiet: prepared.quiet_seconds };
+    if (prepared.skip) return;
+    ctx.logger.info('GraphTraj completion check started.');
+    // Answered without a checker (no local Task, or a child awaits Main): fork nothing.
+    const result = prepared.result ?? await fork(parent, signal, entry, prepared.prompt);
+    if (!result) return;
+    ctx.logger.info(`Completion check ${result.status}: ${result.reason}`);
+    if (result.status === 'actionable' && !delayed && !signal.aborted) {
+      parent.steer(createUserMessage({
+        content: [{ type: 'text', text: [result.reason, ...result.nodes].join('\n') }],
+        source: { kind: 'user' },
+      }));
+    }
+    return result;
+  } catch (error) {
+    if (!signal.aborted) ctx.logger.error(`Completion check failed: ${error.message}`);
+  }
+}
+
+/** Fork one native checker from `parent`, run `prompt`; return its recorded verdict, or nothing if aborted. */
+async function fork(parent, signal, entry, prompt) {
   const { buildForkSeed, SessionLogOffset } = await load('@deepseek-ai/dsh-session');
   const { foldConsumedWork } = await load('@deepseek-ai/dsh-agent');
   const { createUserMessage } = await load('@deepseek-ai/dsh-llm');
@@ -16,15 +54,7 @@ export async function check(ctx, parent, signal, entry) {
     resolveChildDepth, finalAssistantOutput } = await load('@deepseek-ai/dsh-subagent');
   let handle;
   const abort = () => handle?.agent.cancel({ kind: 'parent' });
-  ctx.logger.info('GraphTraj completion check started.');
   try {
-    const prepared = await entry(parent, { event: 'check_context' }, signal);
-    if (prepared.error) throw new Error(prepared.error);
-    // Answered without a checker (no local Task): show it and fork nothing.
-    if (prepared.result) {
-      ctx.logger.info(`Completion check ${prepared.result.status}: ${prepared.result.reason}`);
-      return;
-    }
     const source = parent.session.snapshotEvents();
     const seed = source.length ? buildForkSeed(source, source.at(-1).seq) : [];
     const depth = resolveChildDepth(parent, undefined);
@@ -44,7 +74,7 @@ export async function check(ctx, parent, signal, entry) {
     if (signal.aborted) return;
     const boundary = SessionLogOffset(child.session.snapshotEvents().length);
     child.followup(createUserMessage({
-      content: [{ type: 'text', text: prepared.prompt }], source: { kind: 'user' },
+      content: [{ type: 'text', text: prompt }], source: { kind: 'user' },
     }));
     await child.whenIdle();
     if (signal.aborted) return;
@@ -65,15 +95,7 @@ export async function check(ctx, parent, signal, entry) {
       model: effective.model, provider: effective.provider, effort: effective.reasoningEffort,
     }, signal);
     if (result.error) throw new Error(result.error);
-    ctx.logger.info(`Completion check ${result.status}: ${result.reason}`);
-    if (result.status === 'actionable' && !signal.aborted) {
-      parent.steer(createUserMessage({
-        content: [{ type: 'text', text: [result.reason, ...result.nodes].join('\n') }],
-        source: { kind: 'user' },
-      }));
-    }
-  } catch (error) {
-    if (!signal.aborted) ctx.logger.error(`Completion check failed: ${error.message}`);
+    return result;
   } finally {
     signal.removeEventListener('abort', abort);
     if (handle) await handle.dispose();

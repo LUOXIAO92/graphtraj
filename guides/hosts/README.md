@@ -83,9 +83,10 @@ See each host page for details.
 
 ## Completion check quiet delay
 
-For a Codex, Claude Code or Google Antigravity Main, the completion check waits
-until Main has stayed quiet for a while after its turn ends, so continuing a
-conversation does not start and then interrupt paid checks. The delay is set
+For every Main host (Codex, Claude Code, Google Antigravity, DSH and Pi), the
+completion check waits until Main has stayed quiet for a while after its turn
+ends, so continuing a conversation does not start and then interrupt paid
+checks. The delay is set
 in the project's `.graphtraj/config.yml`:
 
 ```yaml
@@ -122,5 +123,25 @@ positive delay:
   instead, exactly as with `quiet_seconds: 0`. A registered push counts for as
   long as its host process runs, however long ago it last polled.
 
-DSH and Pi Main check at the turn end. The quiet delay has been exercised only
-with stand-in hosts in automated tests so far.
+A DSH or Pi Main follows the same delay inside its own process, without a
+pending-check file or a separate waiting process:
+
+- DSH `agent/turn-stopping` and Pi `agent_before_settle` never wait. A paused
+  Main or a project without local Tasks is handled at once; any other turn end
+  starts one quiet timer for that Main (a later turn end restarts it) and the
+  turn ends.
+- The timer is dropped, with no checker, when Main runs again (your input, a
+  delivered notice or tool work), when DSH disposes the Session or unloads the
+  plugin, or when Pi shuts down or starts another Session.
+- When the timer ends with Main still idle, the check runs once: it is skipped
+  if Main was paused or another Main Session continues the project, pending
+  child requests and undecided results come first, and otherwise the native
+  checker runs as at the turn end. `completed`, `waiting` and errors appear
+  only in the DSH log or as a Pi notification. `actionable` wakes the idle
+  Main: DSH receives it as a `completion-check` relay into its next turn, Pi
+  as a `graphtraj:remaining-work` message that starts a turn.
+- DSH and Pi record no reusable completion boundary, so every timer that runs
+  out checks again.
+
+The quiet delay has been exercised only with stand-in hosts in automated tests
+so far.

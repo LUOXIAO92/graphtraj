@@ -14,6 +14,10 @@
 #       (e.g. the model option); split into words; optional
 #   V697_DSH_PROFILE   the long-lived DSH profile for the interactive Main (default tui)
 #   V697_HOSTS         the hosts to run (default: codex claude agy dsh pi)
+#   V697_PASS_ENV      NAMES of variables passed from Main's environment into host processes (default
+#       DEEPSEEK_API_KEY); e.g. the Pi provider's key name. Values are never written or printed.
+# UNATTENDED: `auto [host]` drives each host's real Main (PTY; Pi through `pi --mode rpc`) with drive697.py and judges
+#   it; bound <= 19 min per host, <= 95 min for all five. Order: auto -> cleanup -> scripts/adopt-697 C.
 # Layout: ROOT=<Harness>/tmp/697/verify (venv, wheel, recording proxies ROOT/bin/<host>, evidence ROOT/evidence),
 # projects /tmp/graphtraj-697-<host> (probe Task 1 ready, main_finalize.quiet_seconds = QUIET) and
 # /tmp/graphtraj-697-empty (no GraphTraj; the probe step's one-line prompts). Each carries this script's mark;
@@ -38,7 +42,7 @@ PE=$TMPP/graphtraj-697-empty
 RT=${V697_RT:-$H/.venv-runtime}
 MARK=.made-by-verify-697
 VALS=${V697_VALUES:-$H/tmp/697/run-values.env}
-VALUE_NAMES=(V697_CODEX_ARGS V697_CLAUDE_ARGS V697_AGY_ARGS V697_DSH_ARGS V697_PI_ARGS V697_DSH_PROFILE V697_HOSTS)
+VALUE_NAMES=(V697_CODEX_ARGS V697_CLAUDE_ARGS V697_AGY_ARGS V697_DSH_ARGS V697_PI_ARGS V697_DSH_PROFILE V697_HOSTS V697_PASS_ENV)
 ALL_HOSTS=(codex claude agy dsh pi)
 read_values() { local line k; [[ -f $VALS ]] || return 0; while IFS= read -r line; do k=${line%%=*}; (( ${VALUE_NAMES[(Ie)$k]} )) && typeset -g "RV_$k=${line#*=}"; done < $VALS; }
 read_values
@@ -49,6 +53,54 @@ OK=1
 next() { print -- "\n==> next (paste as is): $*"; }
 say()  { print -- "\n### $*"; }
 clean() { env -i HOME=$HOME USER=${USER:-} PATH=$ROOT/bin:${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
+# Host processes also get the variables NAMED in V697_PASS_ENV (default DEEPSEEK_API_KEY, the configured connection's
+# credential) from Main's environment; only names are ever printed.
+PASS_NAMES=(${=$(val V697_PASS_ENV)}); (( $#PASS_NAMES )) || PASS_NAMES=(DEEPSEEK_API_KEY)
+hclean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n=${(P)n}"); done; clean $kv "$@"; }
+binding_any() { print -r -- $1/.graphtraj/runner/main-sessions/finalize_*/session.yml(N) $1/.graphtraj/core/runner/main-sessions/finalize_*/session.yml(N); }
+# Whether the host's own store already records trust for the project (read only; never written).
+trust_recorded() {
+  clean $PY -I - $1 $2 <<'EOF'
+import json, os, sys, tomllib
+host, project = sys.argv[1], sys.argv[2]
+paths = {project, os.path.realpath(project)}
+ancestors = {os.path.dirname(p) for p in paths} | paths
+home = os.path.expanduser('~')
+try:
+    if host == 'codex':
+        projects = tomllib.load(open(os.path.join(os.environ.get('CODEX_HOME', home + '/.codex'), 'config.toml'), 'rb')).get('projects', {})
+        print('recorded' if any(projects.get(p, {}).get('trust_level') == 'trusted' for p in paths) else 'not recorded (no trusted entry in Codex config.toml)')
+    elif host == 'claude':
+        projects = json.load(open(home + '/.claude.json')).get('projects', {})
+        print('recorded' if any(projects.get(p, {}).get('hasTrustDialogAccepted') for p in ancestors) else 'not recorded (no accepted trust in ~/.claude.json)')
+    elif host == 'agy':
+        print('unknown store; the driver ends the run if agy shows a trust dialog')
+    elif host == 'pi':
+        print('not needed (--no-approve ignores trust-gated project files; the project has none)')
+    else:
+        print('not needed (DSH has no folder trust)')
+except (OSError, ValueError) as error:
+    print(f'not recorded (store unreadable: {type(error).__name__})')
+EOF
+}
+probe_one() {  # $1 host; sets PROBE_OK and PROBE_LINE
+  local h=$1 r cause A C ASK="Reply with exactly one line: READY-697 and the model id you are running. Use no tool."
+  PROBE_OK=0
+  if [[ ! -x $ROOT/bin/$h ]]; then PROBE_LINE="NOT RUNNABLE (program not found on PATH)"; print -r -- "FACT 697 probe $h: $PROBE_LINE"; return; fi
+  A=(${(z)$(args_of $h)}); A=(${(Q)A})
+  case $h in
+    codex)  C=(codex exec --skip-git-repo-check --sandbox read-only $A $ASK);;
+    claude) C=(claude -p $A $ASK);;
+    agy)    C=(agy -p $A $ASK);;
+    dsh)    C=(dsh --profile headless --permission-mode read-only $A $ASK);;
+    pi)     C=(pi --print --no-tools --no-approve $A $ASK);;
+  esac
+  (cd $PE && hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 180 $C < /dev/null > $EVR/probe-$h.txt 2>&1); r=$?
+  cause=$(grep -o -i -E 'MISSING_CREDENTIAL|log ?in|logged out|auth[a-z]*|quota|rate.?limit|credit|extra usage|usage limit|sandbox|not permitted|unknown (option|argument)' $EVR/probe-$h.txt | head -1)
+  if grep -q READY-697 $EVR/probe-$h.txt; then PROBE_OK=1 PROBE_LINE="RUNNABLE (exit $r, READY-697 present)"
+  else PROBE_LINE="NOT RUNNABLE (exit $r$([[ $r == 142 ]] && print ', 180 s timeout'), READY-697 absent, cause class: ${cause:-unclassified; see $EVR/probe-$h.txt})"; fi
+  print -r -- "FACT 697 probe $h: $PROBE_LINE"
+}
 gg() { clean GIT_TERMINAL_PROMPT=0 git "$@"; }
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK $TASK $2: PASS${3:+ ($3)}"; else print -r -- "CHECK $TASK $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 verdict() {
@@ -195,24 +247,45 @@ Path(".codex/hooks.json").write_text(json.dumps(hook(Path("."), {}), indent=2) +
   verdict setup "zsh $THIS probe" "report this output to the team" ;;
 
 probe)
-  say "probe (Main). Dialog: none. Network: one model reply per host. Each host answers one line in ${PE:t} (no GraphTraj), launched through its recording proxy with its run-time arguments; bounded to 180 s each. Only READY present/absent, the exit code and a cause class are printed."
-  ASK="Reply with exactly one line: READY-697 and the model id you are running. Use no tool."
-  for h in $HOSTS; do
-    [[ -x $ROOT/bin/$h ]] || { print -r -- "FACT 697 probe $h: NOT RUNNABLE (program not found on PATH)"; continue; }
+  say "probe (Main). Dialog: none. Network: one model reply per host. Each host answers one line in ${PE:t} (no GraphTraj), launched through its recording proxy with its run-time arguments and the V697_PASS_ENV variables; bounded to 180 s each. Only READY present/absent, the exit code and a cause class are printed."
+  for h in $HOSTS; do probe_one $h; done
+  verdict probe "zsh $THIS auto" "report this output to the team" ;;
+
+auto)
+  # Bound: per host at most 180 s probe + 960 s session (driver bound 900 s) + judge; all five hosts <= 95 min.
+  HS=($HOSTS); [[ -n $HOST ]] && { need_host; HS=($HOST); }
+  say "auto (Main, UNATTENDED, background). Dialog: none (a trust dialog ends that host as UNEXECUTED; nothing is answered or edited). Network: model turns per host. Bound: <= 19 min per host, <= 95 min for ${HS[*]}."
+  print -r -- "  passing variable names into host processes: ${PASS_NAMES[*]:-none} (values never printed)"
+  SUMMARY=()
+  for h in $HS; do
+    say "auto $h"
+    P=$(proj $h) E=$EVR/$h
+    [[ -f $P/$MARK ]] || { SUMMARY+="$h UNEXECUTED: no project (run setup)"; continue; }
+    if [[ -n $(binding_any $P) && -z ${V697_FORCE:-} ]]; then SUMMARY+="$h UNEXECUTED: ${P:t} already has a Main binding from an earlier run (run setup again first)"; continue; fi
+    probe_one $h; (( PROBE_OK )) || { SUMMARY+="$h UNEXECUTED: $PROBE_LINE"; continue; }
+    tr=$(trust_recorded $h $P); print -r -- "FACT 697 auto $h trust: $tr"
+    [[ $tr == "not recorded"* ]] && { SUMMARY+="$h UNEXECUTED: folder trust for ${P:t} is not recorded in $h's own store; automation does not grant it"; continue; }
+    N=$(LC_ALL=C tr -dc 'a-z0-9' < /dev/urandom | head -c 6); print -r -- $N > $E/nonce; date +%s > $E/launch.since
     A=(${(z)$(args_of $h)}); A=(${(Q)A})
     case $h in
-      codex)  C=(codex exec --skip-git-repo-check --sandbox read-only $A $ASK);;
-      claude) C=(claude -p $A $ASK);;
-      agy)    C=(agy -p $A $ASK);;
-      dsh)    C=(dsh --profile headless --permission-mode read-only $A $ASK);;
-      pi)     C=(pi --print --no-tools $A $ASK);;
+      codex)  C=(codex -s workspace-write -a never $A);;
+      claude) C=(claude --permission-mode acceptEdits $A);;
+      agy)    C=(agy $A);;
+      dsh)    C=(dsh --profile ${$(val V697_DSH_PROFILE):-tui} --patch $P/.graphtraj/dsh-main.patch.yml $A);;
+      pi)     C=(pi --mode rpc --no-approve -e $(cat $ROOT/pi-extension.path) --graphtraj-finish-check $A);;
     esac
-    (cd $PE && clean /usr/bin/perl -e 'alarm shift; exec @ARGV' 180 $C < /dev/null > $EVR/probe-$h.txt 2>&1); r=$?
-    cause=$(grep -o -i -E 'log ?in|logged out|auth[a-z]*|quota|rate.?limit|credit|usage limit|sandbox|not permitted|unknown (option|argument)' $EVR/probe-$h.txt | head -1)
-    if grep -q READY-697 $EVR/probe-$h.txt; then print -r -- "FACT 697 probe $h: RUNNABLE (exit $r, READY-697 present)"
-    else print -r -- "FACT 697 probe $h: NOT RUNNABLE (exit $r$([[ $r == 142 ]] && print ', 180 s timeout'), READY-697 absent, cause class: ${cause:-unclassified; see $EVR/probe-$h.txt})"; fi
+    print -r -- "  $h session: ${C[1]} with its launch flags and the run-time arguments (not shown); driver bound 900 s"
+    hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 960 $PY -I $SD/drive697.py $h $P $E $QUIET $N 900 -- $C; r=$?
+    print -r -- "  driver exit $r"
+    if [[ ! -f $E/timeline.json ]]; then SUMMARY+="$h FAIL: no driver timeline (exit $r)"; continue; fi
+    o=$(clean $PY -I -c 'import json, sys; t = json.load(open(sys.argv[1])); print(t["outcome"], t.get("reason") or "")' $E/timeline.json)
+    if [[ $o == UNEXECUTED* ]]; then SUMMARY+="$h $o"; continue; fi
+    clean $PY -I $SD/judge697.py $h $P $E $QUIET $N $(cat $E/launch.since) | tee $E/judge.txt
+    SUMMARY+="$h $(grep -o '^RESULT .*' $E/judge.txt | cut -d' ' -f3) (driver: $o)"
   done
-  verdict probe "zsh $THIS trust ${HOSTS[1]}" "report this output to the team" ;;
+  say "auto summary"
+  for s in $SUMMARY; do print -r -- "RESULT-697 $s"; [[ $s == *" PASS "* ]] || OK=0; done
+  verdict auto "zsh $THIS cleanup    then: zsh $WT/scripts/adopt-697/steps.zsh C" "report this output to the team; then zsh $THIS cleanup and zsh $WT/scripts/adopt-697/steps.zsh C" ;;
 
 trust)
   need_host; P=$(proj $HOST)

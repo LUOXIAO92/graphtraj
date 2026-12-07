@@ -2,8 +2,8 @@
 
 Reads only records: the project's Main binding (main-sessions/finalize_*/session.yml), its checker records
 (checks/*/session.yml, execution.yml), quiet.jsonl (Codex, Claude Code, Antigravity), the probe file, the recording
-proxy's starts.jsonl, and the times of the user's marker prompts in the host's own Session file. A Session file is
-read only when it was modified after <since> and contains this run's <nonce>; only times are printed, never text.
+proxy's starts.jsonl, and <evidence>/timeline.json, in which the unattended driver (drive697.py, the one typing)
+recorded when it sent each prompt and when that turn ended. No host Session file is read; no text is printed.
 
 Prints CHECK/FACT lines and RESULT <host> PASS|FAIL|WAIT. WAIT means the session is still inside a window that must
 be over before a criterion can be decided (nothing is judged then).
@@ -92,72 +92,11 @@ for entry in quiet_log:
     fact('quiet.jsonl ' + ' '.join(f'{k}={entry[k] if k != "at" and k != "due_at" else rel(entry[k])}'
                                     for k in ('at', 'outcome', 'status', 'delivered', 'reason', 'due_at') if k in entry))
 
-# --- Marker times from the host's own Session file -----------------------------------------------------------
-markers = {}
-# Only this host's own Session folder (and the project); files are read only when newer than <since> and holding
-# this run's nonce.
-home = Path.home()
-roots = {'codex': [home / '.codex/sessions'],
-         'claude': [home / '.claude/projects' / str(project.resolve()).replace('/', '-').replace('.', '-')],
-         'agy': [home / '.gemini/antigravity'],
-         'dsh': [home / '.dsh', home / '.local/share/dsh'],
-         'pi': [home / '.pi/agent/sessions']}[host] + [project]
-files = 0
-
-
-def stamp(value):
-    if isinstance(value, (int, float)):
-        return value / 1000 if value > 1e12 else float(value)
-    if isinstance(value, str):
-        try:
-            return datetime.fromisoformat(value.replace('Z', '+00:00')).timestamp()
-        except ValueError:
-            return None
-    return None
-
-
-def first_time(node):
-    if isinstance(node, dict):
-        for key in ('timestamp', 'time', 'ts', 'created_at', 'createdAt'):
-            if key in node and (t := stamp(node[key])) is not None:
-                return t
-        for value in node.values():
-            if isinstance(value, (dict, list)) and (t := first_time(value)) is not None:
-                return t
-    if isinstance(node, list):
-        for value in node:
-            if (t := first_time(value)) is not None:
-                return t
-    return None
-
-
-for root in roots:
-    for base, dirs, names in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in ('node_modules', '.git')]
-        for name in names:
-            path = Path(base) / name
-            try:
-                if path.stat().st_mtime < since or path.stat().st_size > 50_000_000 or not name.endswith(('.jsonl', '.json')):
-                    continue
-                text = path.read_text(encoding='utf-8', errors='replace')
-            except OSError:
-                continue
-            if nonce not in text:
-                continue
-            files += 1
-            for line in text.splitlines():
-                if nonce not in line:
-                    continue
-                try:
-                    t = first_time(json.loads(line))
-                except ValueError:
-                    continue
-                if t is None or t < since:
-                    continue
-                for label in ('R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'PAUSE', 'STILL'):
-                    if f'{label}-{nonce}' in line:
-                        markers[label] = min(markers.get(label, t), t)
-fact(f'Session files holding this run\'s nonce: {files}; marker times: ' + (', '.join(f'{k} {rel(v)}' for k, v in sorted(markers.items(), key=lambda kv: kv[1])) or 'none found'))
+# --- Prompt times recorded by the unattended driver (it is the one typing) --------------------------------------
+timeline = json.loads((evidence / 'timeline.json').read_text())
+markers = {s['label']: s['sent'] for s in timeline['sends']}
+ends = {s['label']: s['ended'] for s in timeline['sends']}
+fact(f"driver outcome {timeline.get('outcome')} {timeline.get('reason') or ''}; prompts sent: " + (', '.join(f'{k} {rel(v)} (turn end {rel(ends[k])})' for k, v in markers.items()) or 'none'))
 
 resets = sorted(v for k, v in markers.items() if k.startswith('R'))
 pause_at = markers.get('PAUSE')

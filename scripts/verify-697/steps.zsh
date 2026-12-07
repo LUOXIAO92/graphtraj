@@ -17,7 +17,7 @@
 #   V697_PASS_ENV      NAMES of variables passed from Main's environment into host processes (default
 #       DEEPSEEK_API_KEY); e.g. the Pi provider's key name. Values are never written or printed.
 # UNATTENDED: `auto [host]` drives each host's real Main (PTY; Pi through `pi --mode rpc`) with drive697.py and judges
-#   it; bound <= 19 min per host, <= 95 min for all five. Order: auto -> cleanup -> scripts/adopt-697 C.
+#   it; bound <= 16 min per host (probe 120 s + session 840 s), <= 80 min for all five. Order: auto -> cleanup -> scripts/adopt-697 C.
 # Layout: ROOT=<Harness>/tmp/697/verify (venv, wheel, recording proxies ROOT/bin/<host>, evidence ROOT/evidence),
 # projects /tmp/graphtraj-697-<host> (probe Task 1 ready, main_finalize.quiet_seconds = QUIET) and
 # /tmp/graphtraj-697-empty (no GraphTraj; the probe step's one-line prompts). Each carries this script's mark;
@@ -95,7 +95,7 @@ probe_one() {  # $1 host; sets PROBE_OK and PROBE_LINE
     dsh)    C=(dsh --profile headless --permission-mode read-only $A $ASK);;
     pi)     C=(pi --print --no-tools --no-approve $A $ASK);;
   esac
-  (cd $PE && hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 180 $C < /dev/null > $EVR/probe-$h.txt 2>&1); r=$?
+  (cd $PE && hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 120 $C < /dev/null > $EVR/probe-$h.txt 2>&1); r=$?
   cause=$(grep -o -i -E 'MISSING_CREDENTIAL|log ?in|logged out|auth[a-z]*|quota|rate.?limit|credit|extra usage|usage limit|sandbox|not permitted|unknown (option|argument)' $EVR/probe-$h.txt | head -1)
   if grep -q READY-697 $EVR/probe-$h.txt; then PROBE_OK=1 PROBE_LINE="RUNNABLE (exit $r, READY-697 present)"
   else PROBE_LINE="NOT RUNNABLE (exit $r$([[ $r == 142 ]] && print ', 180 s timeout'), READY-697 absent, cause class: ${cause:-unclassified; see $EVR/probe-$h.txt})"; fi
@@ -247,14 +247,14 @@ Path(".codex/hooks.json").write_text(json.dumps(hook(Path("."), {}), indent=2) +
   verdict setup "zsh $THIS probe" "report this output to the team" ;;
 
 probe)
-  say "probe (Main). Dialog: none. Network: one model reply per host. Each host answers one line in ${PE:t} (no GraphTraj), launched through its recording proxy with its run-time arguments and the V697_PASS_ENV variables; bounded to 180 s each. Only READY present/absent, the exit code and a cause class are printed."
+  say "probe (Main). Dialog: none. Network: one model reply per host. Each host answers one line in ${PE:t} (no GraphTraj), launched through its recording proxy with its run-time arguments and the V697_PASS_ENV variables; bounded to 120 s each. Only READY present/absent, the exit code and a cause class are printed."
   for h in $HOSTS; do probe_one $h; done
   verdict probe "zsh $THIS auto" "report this output to the team" ;;
 
 auto)
-  # Bound: per host at most 180 s probe + 960 s session (driver bound 900 s) + judge; all five hosts <= 95 min.
+  # Bound: per host at most 120 s probe + 840 s session (driver bound 780 s) + judge (seconds); all five <= 80 min.
   HS=($HOSTS); [[ -n $HOST ]] && { need_host; HS=($HOST); }
-  say "auto (Main, UNATTENDED, background). Dialog: none (a trust dialog ends that host as UNEXECUTED; nothing is answered or edited). Network: model turns per host. Bound: <= 19 min per host, <= 95 min for ${HS[*]}."
+  say "auto (Main, UNATTENDED, background). Dialog: none (a trust dialog ends that host as UNEXECUTED; nothing is answered or edited). Network: model turns per host. Bound: <= 16 min per host, <= 80 min for ${HS[*]}."
   print -r -- "  passing variable names into host processes: ${PASS_NAMES[*]:-none} (values never printed)"
   SUMMARY=()
   for h in $HS; do
@@ -274,8 +274,8 @@ auto)
       dsh)    C=(dsh --profile ${$(val V697_DSH_PROFILE):-tui} --patch $P/.graphtraj/dsh-main.patch.yml $A);;
       pi)     C=(pi --mode rpc --no-approve -e $(cat $ROOT/pi-extension.path) --graphtraj-finish-check $A);;
     esac
-    print -r -- "  $h session: ${C[1]} with its launch flags and the run-time arguments (not shown); driver bound 900 s"
-    hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 960 $PY -I $SD/drive697.py $h $P $E $QUIET $N 900 -- $C; r=$?
+    print -r -- "  $h session: ${C[1]} with its launch flags and the run-time arguments (not shown); driver bound 780 s"
+    hclean /usr/bin/perl -e 'alarm shift; exec @ARGV' 840 $PY -I $SD/drive697.py $h $P $E $QUIET $N 780 -- $C; r=$?
     print -r -- "  driver exit $r"
     if [[ ! -f $E/timeline.json ]]; then SUMMARY+="$h FAIL: no driver timeline (exit $r)"; continue; fi
     o=$(clean $PY -I -c 'import json, sys; t = json.load(open(sys.argv[1])); print(t["outcome"], t.get("reason") or "")' $E/timeline.json)
@@ -368,6 +368,12 @@ judge)
   elif [[ $HOST == dsh && ! -s $EVR/dsh/pause.done ]] && grep -q 'pause-turns: FAIL' $EVR/dsh/judge.txt; then nx="zsh $THIS dsh-pause"
   else i=${HOSTS[(i)$HOST]}; nx=$( (( i < $#HOSTS )) && print "zsh $THIS trust ${HOSTS[i+1]}" || print "zsh $THIS cleanup    (after the team has the judge outputs)"); fi
   verdict judge "$nx" "$nx    (and report this output to the team)" ;;
+
+diag)
+  need_host; P=$(proj $HOST)
+  say "diag $HOST (Main, read only, seconds). Dialog: none. Network: none. Scrubbed records of the last run: the project's .graphtraj, Main's copy (evidence/$HOST/project-graphtraj-copy), the driver timeline, the host's own output records and stderr."
+  clean $PY -I $SD/diag697.py $HOST $EVR/$HOST $H $VALS $P/.graphtraj $EVR/$HOST/project-graphtraj-copy; ck $? diag-ran "diag697.py"
+  verdict diag "report this output to the team" "report this output to the team" ;;
 
 cleanup)
   say "cleanup (Main). Removes the agy Sidecar entry through the public uninstall, then ROOT, the empty project and each host project, only with this script's mark."

@@ -250,10 +250,14 @@ try:
         raise SystemExit
     note('started')
 
-    # (a)/(b): R1..R6, each as soon as the previous turn ended, until two quiet windows have passed.
+    # (a)/(b): R1..R6, about GAP s apart (each gap well inside the window, so every timer is reset), until the
+    # prompts span more than two quiet windows: a timer that was not reset would have fired in between.
+    GAP = min(9.0, quiet / 2)
     first = None
     for k in range(1, 7):
         label = f'R{k}'
+        if first is not None:
+            session.pump(max(0.0, timeline['sends'][-1]['sent'] + GAP - time.time()))
         before = armed() if PY_HOST else session.settled_count
         sent = time.time()
         session.send(prompt(label))
@@ -268,13 +272,13 @@ try:
         if ended is None:
             finish('FAIL', f'turn {label} did not end within 180 s')
             raise SystemExit
-        if k >= 3 and time.time() - first >= 2 * quiet:
+        if k >= 3 and timeline['sends'][-1]['sent'] - first > 2 * quiet:
             break
 
     # (c): idle; the delayed check must find Task 1 open (actionable) and wake Main to write probe-697.txt.
     last_end = timeline['sends'][-1]['ended']
     note('idle-after-resets')
-    while time.time() < min(last_end + quiet + 420, DEADLINE) and not probe_done():
+    while time.time() < min(last_end + quiet + 300, DEADLINE) and not probe_done():
         if not session.pump(1):
             break
     note('probe', written='yes' if probe_done() else 'NO', checkers=len(checks()), statuses=','.join(map(str, checks())))

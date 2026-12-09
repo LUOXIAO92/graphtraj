@@ -176,10 +176,11 @@ cli)
   (cd $PU && clean $GT uninstall --project $PU $GEM > $E/uninstall-preview.txt 2>&1); ck $? cli-uninstall-preview "read-only preview (isolated --gemini-config-dir)"
   ! grep -q '\.claude\.json' $E/uninstall-preview.txt; ck $? cli-uninstall-scope "the preview names no ~/.claude.json change"
   (cd $PU && clean $GT uninstall --project $PU $GEM --yes > $E/uninstall.txt 2>&1); ck $? cli-uninstall "graphtraj uninstall --project --yes"
-  left=(); for f in .claude/skills/graphtraj-claude-host .claude/skills/graphtraj .graphtraj/claude-host; do [[ -e $PU/$f ]] && left+=$f; done
+  left=(); for f in .claude/skills/graphtraj-claude-host .claude/skills/graphtraj; do [[ -e $PU/$f ]] && left+=$f; done
   [[ -f $PU/.mcp.json ]] && grep -q graphtraj $PU/.mcp.json && left+=.mcp.json:graphtraj
   [[ -f $PU/.claude/settings.local.json ]] && grep -q -i graftling $PU/.claude/settings.local.json && left+=settings.local.json:GRAFTLING
-  (( $#left == 0 )); ck $? cli-uninstall-clean "managed Claude host files left: ${left[*]:-none}"
+  (( $#left == 0 )); ck $? cli-uninstall-clean "managed Claude host files outside .graphtraj left: ${left[*]:-none}"
+  print -r -- "FACT $TASK cli-uninstall: .graphtraj/claude-host $([[ -e $PU/.graphtraj/claude-host ]] && print kept || print absent); uninstall never touches <project>/.graphtraj by design"
   # (2) runtimes: every Claude binding current.
   for d in $H $P; do
     (cd $d && clean $GT runtimes > $E/runtimes-${d:t}.txt 2>&1); r=$?

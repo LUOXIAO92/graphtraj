@@ -10,7 +10,7 @@ import yaml
 
 from conftest import runner_operation, app_server_peer, FakeCodex, InstalledCommands, run_process, wait_for_file
 from runner_fixtures import configure_harness
-from test_task_graph import FIXTURE_BUDGET
+from test_task_graph import FIXTURE_BUDGET, _artifacts
 
 
 def _register_ready_task(
@@ -30,6 +30,7 @@ def _register_ready_task(
                 "title": "Session alias control",
                 "body": body,
                 "dependencies": dependencies or [],
+                "dependency_artifacts": _artifacts(dependencies or []),
             },
             sort_keys=False,
         ),

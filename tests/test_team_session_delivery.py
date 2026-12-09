@@ -30,7 +30,7 @@ def ready_team(root: Path, body: str, *, mark_ready: bool = True) -> Path:
     directory = register_task(state, root, {
         "task_id": "114", "task_name": "small-team",
         "source": "https://github.com/example/project/issues/114", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
-        "title": "Deliver a greeting", "dependencies": [],
+        "title": "Deliver a greeting", "dependencies": [], "dependency_artifacts": {},
         "body": body if body.startswith("---") else FIXTURE_BUDGET + body,
     })
     if mark_ready:
@@ -164,12 +164,13 @@ def test_a_ready_task_with_an_unmet_dependency_is_neither_shown_nor_dispatched_a
     register_task(state, root, {
         "task_id": "113", "task_name": "foundation",
         "source": "https://github.com/example/project/issues/113", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
-        "title": "Foundation", "body": FIXTURE_BUDGET + "Deliver the foundation.", "dependencies": [],
+        "title": "Foundation", "body": FIXTURE_BUDGET + "Deliver the foundation.", "dependencies": [], "dependency_artifacts": {},
     })
     register_task(state, root, {
         "task_id": "114", "task_name": "small-team",
         "source": "https://github.com/example/project/issues/114", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
         "title": "Deliver a greeting", "body": FIXTURE_BUDGET + "Deliver one complete Team Round.", "dependencies": ["113"],
+        "dependency_artifacts": {"113": "foundation module and its tests"},
     })
     (root / "readiness.md").write_text("Marked ready by hand before this change.\n")
     update_task_state(state, root, {

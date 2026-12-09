@@ -11,18 +11,20 @@ from graphtraj.configuration.project_configuration import (
     ProjectConfigurationError, load_project_configuration,
 )
 from graphtraj.graph.task_graph import complete_task, read_graph, register_task, revise_tasks
+from test_task_graph import _artifacts
 from test_task_node_protocol import PublicProject
 
 
 def _task(task_id: str, parent: str | None = None, *dependencies: str, **changes: object) -> dict:
     """Build one active Task definition with explicit upstream inputs."""
-    return {
+    definition = {
         "schema_version": 2, "task_id": task_id, "task_name": f"task-{task_id}",
         "source": f"local:requirement-{task_id}", "title": f"Outcome {task_id}",
         "body": f"Accept outcome {task_id}.\n", "parent_id": parent,
         "dependencies": list(dependencies), "disposition": "active",
         "replaced_by": [], "retirement_reason": None, **changes,
     }
+    return {"dependency_artifacts": _artifacts(definition["dependencies"]), **definition}
 
 
 def _configure(root: Path, task_graph: object = None) -> Path:

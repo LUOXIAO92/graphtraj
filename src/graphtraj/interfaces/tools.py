@@ -743,6 +743,7 @@ register_tool(
             "title":        "Summarize the first paper",
             "body":         "Read the paper and deliver a cited summary with links to related papers.",
             "dependencies": [],
+            "dependency_artifacts": {},
         },
     ),
     check=lambda arguments: definition_errors(arguments, "arguments"),

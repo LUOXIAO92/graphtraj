@@ -20,7 +20,8 @@ from graphtraj import file_lock
 
 
 _INDEX          = "task-index.json"
-_SCHEMA_VERSION = 2
+# 3 added dependency_artifacts; an older stored index is rebuilt on read.
+_SCHEMA_VERSION = 3
 _DELIVERY_EVENTS = frozenset(
     {"task-integrated", "task-integration-conflict-resolved", "task-completed"}
 )
@@ -30,8 +31,8 @@ _DELIVERY_FIELDS = (
 )
 _NODE_FIELDS = (
     "task_id", "task_name", "title", "parent_id", "status", "disposition",
-    "active", "dependencies", "replaced_by", "current_definition",
-    "current_candidate",
+    "active", "dependencies", "dependency_artifacts", "replaced_by",
+    "current_definition", "current_candidate",
 )
 
 

@@ -206,6 +206,9 @@ def register_task(state: Path, harness_root: Path, issue: dict[str, Any]) -> Pat
     The snapshot, current state and causal Worldline event are committed together.
     """
     _validate_issue(issue)
+    artifact_errors = protocol.dependency_artifact_errors(issue)
+    if artifact_errors:
+        raise ValueError("; ".join("{0} {1}".format(*error) for error in artifact_errors))
     _require_planned_roles(harness_root, issue["body"])
     exempt = _exempt_tasks(harness_root)
     tasks  = state / "tasks"
@@ -487,7 +490,8 @@ def read_graph(
         into their nearest visible ancestor. Unfinished top-level Tasks stay
         full entries. A finished (completed, cancelled or superseded)
         top-level Task that the expanded work reaches is a coarse node with
-        only ``task_id``, ``title``, ``status`` and ``outcome``, unless it is
+        only ``task_id``, ``title``, ``status``, ``outcome`` and
+        ``dependency_artifacts``, unless it is
         the scope; every other finished top-level Task is counted only in
         ``history``.
     task_id : str or None
@@ -500,7 +504,8 @@ def read_graph(
     -------
     dict
         ``tasks`` with readiness, progress, delivery and ``outcome``; the
-        ``current`` view adds ``edges`` between visible endpoints, each full
+        ``current`` view adds ``edges`` between visible endpoints (a
+        dependency edge names the deliverables it carries in ``artifact``), each full
         entry's ``folded`` outcome counts and ``history``: the number and
         outcomes of the finished top-level Tasks it leaves out.
     """
@@ -525,7 +530,8 @@ def read_graph(
     for key in sorted(visible, key=int):
         if key in coarse:
             rendered.append({"task_id": key, "title": records[key]["title"],
-                             "status": records[key]["status"], "outcome": _outcome(records[key])})
+                             "status": records[key]["status"], "outcome": _outcome(records[key]),
+                             "dependency_artifacts": records[key]["dependency_artifacts"]})
             continue
         record = {field: value for field, value in records[key].items() if field != "stamp"}
         record.update(
@@ -628,6 +634,10 @@ def _fold(
     summary disappear, as do those with an endpoint counted only in
     ``history``. Only full entries carry ``folded`` counts. Native
     relationships are not changed.
+
+    A dependency edge carries ``artifact``: the recorded deliverables of the
+    real dependencies it shows, ordered by source and target ID, without
+    duplicates and joined by ``" · "``; None when none is recorded.
     """
     def shown(key: str | None) -> str | None:
         while key is not None and key not in visible:
@@ -642,13 +652,21 @@ def _fold(
             (key, fact["task_id"], "acceptance") for fact in delivery[key]
             if fact["event"] == "task-completed" and fact["task_id"] != key
         ]
-    edges = {
-        (shown(source), shown(target), kind) for source, target, kind in relations
-        if None not in (shown(source), shown(target)) and shown(source) != shown(target)
-    }
+
+    # Each visible edge collects the artifacts of the real relations it shows.
+    edges: dict[tuple[str, str, str], list[str]] = {}
+    for source, target, kind in sorted(relations, key=lambda edge: (int(edge[0]), int(edge[1]))):
+        if None in (shown(source), shown(target)) or shown(source) == shown(target):
+            continue
+        artifacts = edges.setdefault((shown(source), shown(target), kind), [])
+        artifact  = records[target]["dependency_artifacts"].get(source) if kind == "dependency" else None
+        if artifact and artifact not in artifacts:
+            artifacts.append(artifact)
     graph["edges"] = [
-        {"source": source, "target": target, "kind": kind}
-        for source, target, kind in sorted(edges, key=lambda edge: (int(edge[0]), int(edge[1]), edge[2]))
+        {"source": source, "target": target, "kind": kind,
+         **({"artifact": " · ".join(artifacts) or None} if kind == "dependency" else {})}
+        for (source, target, kind), artifacts
+        in sorted(edges.items(), key=lambda edge: (int(edge[0][0]), int(edge[0][1]), edge[0][2]))
     ]
 
     folded: dict[str, dict[str, int]] = {}
@@ -1089,7 +1107,8 @@ def _validate_completed_input_corrections(
             or not old["active"] or not record["active"]
             or not added or not set(old["dependencies"]) <= set(record["dependencies"])
             or any(old.get(field) != record.get(field)
-                   for field in protocol.TASK_PROPERTIES if field not in {"body", "dependencies"})
+                   for field in protocol.TASK_PROPERTIES
+                   if field not in {"body", "dependencies", "dependency_artifacts"})
             or read_execution_budget(old["body"]) != read_execution_budget(record["body"])
             or any(dependency not in before or not _result_complete(before, dependency)
                    or not _result_complete(records, dependency) for dependency in added)

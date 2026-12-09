@@ -23,6 +23,7 @@ ISSUE = {
     "title":       "Probe Task",
     "body":        "Deliver probe.",
     "dependencies": [],
+    "dependency_artifacts": {},
 }
 
 

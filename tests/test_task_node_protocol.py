@@ -9,18 +9,19 @@ import pytest
 import yaml
 
 from conftest import InstalledCommands, run_process
-from test_task_graph import _configure
+from test_task_graph import _artifacts, _configure
 
 
 def task(task_id: str, parent: str | None = None, **changes: object) -> dict:
     """Build an explicit new-format task with a source independent of its ID."""
-    return {
+    definition = {
         "schema_version": 2, "task_id": task_id, "task_name": f"task-{task_id}",
         "source": f"local:requirement-{task_id}", "title": f"Outcome {task_id}",
         "body": f"Accept outcome {task_id}.\nPart of #999 is only prose.\n",
         "parent_id": parent, "dependencies": [], "disposition": "active",
         "replaced_by": [], "retirement_reason": None, **changes,
     }
+    return {"dependency_artifacts": _artifacts(definition["dependencies"]), **definition}
 
 
 # The completed start whose result the other Tasks of a test consume.

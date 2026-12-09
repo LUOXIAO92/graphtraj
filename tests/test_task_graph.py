@@ -54,6 +54,39 @@ FIXTURE_BUDGET = (
 )
 
 
+def _artifacts(dependencies: list[str]) -> dict[str, str]:
+    """Name one consumed deliverable for each dependency."""
+    return {key: f"delivered module of Task {key}" for key in dependencies}
+
+
+def _strip_dependency_artifacts(state: Path, legacy: dict[str, object] | None = None) -> None:
+    """Rewrite stored Tasks as written before ``dependency_artifacts`` existed.
+
+    Each current definition loses the field, or gets ``legacy[task_id]`` in
+    its place, and the stored index returns to its earlier schema without it.
+    """
+    for record_path in sorted((state / "tasks").glob("*/task.yml")):
+        record = yaml.safe_load(record_path.read_text(encoding="utf-8"))
+        path   = record_path.parent / record["current_definition"]
+        _, metadata, body = path.read_text(encoding="utf-8").split("---\n", 2)
+        task = yaml.safe_load(metadata)["task"]
+        del task["dependency_artifacts"]
+        if legacy is not None and record["task_id"] in legacy:
+            task["dependency_artifacts"] = legacy[record["task_id"]]
+        path.chmod(0o644)
+        path.write_text("---\n" + yaml.safe_dump({"task": task}, sort_keys=False, allow_unicode=True)
+                        + "---\n" + body, encoding="utf-8")
+        path.chmod(0o444)
+
+    index = state / "task-index.json"
+    if index.is_file():
+        stored = json.loads(index.read_text(encoding="utf-8"))
+        stored["schema_version"] = 2
+        for node in stored["tasks"].values():
+            node.pop("dependency_artifacts", None)
+        index.write_text(json.dumps(stored), encoding="utf-8")
+
+
 def _task(
     task_id: str,
     name: str,
@@ -69,6 +102,7 @@ def _task(
         "title":             name.replace("-", " ").title(),
         "body":              (FIXTURE_BUDGET if budget else "") + f"Deliver {name}.",
         "dependencies":      dependencies or [],
+        "dependency_artifacts": _artifacts(dependencies or []),
         "schema_version":    2,
         "parent_id":         None,
         "disposition":       "active",
@@ -82,7 +116,12 @@ def _revised(
     observed: str | None,
     **facts: object,
 ) -> dict[str, object]:
-    """Return one revision entry based on the observed current definition."""
+    """Return one revision entry based on the observed current definition.
+
+    Changed ``dependencies`` bring matching artifacts unless supplied.
+    """
+    if "dependencies" in facts:
+        facts = {"dependency_artifacts": _artifacts(facts["dependencies"]), **facts}
     return {**task, **facts, "current_definition": observed}
 
 

@@ -88,6 +88,9 @@ Execute MCP `task_register` with:
   has a Task, every new Task, including a summary and the starting child
   inside it, lists the Tasks whose results it consumes and stays connected to
   the existing graph; see [Causal inputs and connection](#causal-inputs-and-connection).
+- `dependency_artifacts`: required object mapping each ID in `dependencies` to
+  the concrete deliverable consumed from it; `{}` when `dependencies` is empty.
+  See [Dependency artifacts](#dependency-artifacts).
 - `schema_version: 2`, `parent_id`, `disposition`, `replaced_by`, and
   `retirement_reason`: explicit task relationships and retirement facts.
   `parent_id: null` means a confirmed project root. Active tasks use
@@ -99,11 +102,15 @@ Describe MCP `task_graph` for the common task projection schema.
 The default graph expands open work in the caller's Task, or the whole project
 for Main, with its necessary inputs, and folds completed history into summaries.
 Open top-level Tasks stay listed. A finished top-level Task that this work
-reaches is a coarse node with only `task_id`, `title`, `status` and `outcome`;
+reaches is a coarse node with only `task_id`, `title`, `status`, `outcome` and
+`dependency_artifacts`;
 the other finished top-level Tasks are only counted, by outcome, in
 `history`. Use `--view full` to list
 all Tasks, `--task-id <id>` to select another scope, or `--details <id>` to include
-full definitions and execution facts.
+full definitions and execution facts. Each dependency edge of the default graph
+has `artifact`: the recorded deliverable, or for an edge folded from several
+dependencies their distinct deliverables in Task ID order joined by ` · `;
+`null` when none is recorded.
 Children, progress and `active` are derived. Existing Tasks use their
 `current_definition`. Every definition version, including the initial text, is
 a read-only file `definitions/<event_id>.md` in the Task directory, named by the
@@ -236,6 +243,34 @@ task_graph:
 
 `exempt_tasks` is a list of distinct Task IDs; any other shape makes the
 configuration invalid. Tool arguments offer no exemption.
+
+### Dependency artifacts
+
+Every Task definition that `task_register` or `task_revise` writes, including
+`dry_run`, carries `dependency_artifacts`. The change is refused before any
+file or Worldline event is written, with an `invalid-input` error at each
+`dependency_artifacts.<id>` path, when:
+
+- a key is missing for an ID in `dependencies`, or a key is not in
+  `dependencies`;
+- a value contains a line break or another control character, or has fewer
+  than 4 or more than 80 characters after trimming surrounding spaces;
+- a value has no letter or ideograph; or
+- a value, ignoring case and surrounding spaces, is a placeholder (`none`,
+  `null`, `n/a`, `na`, `nil`, `tbd`, `todo`, `temp`, `placeholder`, `artifact`,
+  `dependency`, `output`, `result`, `无`, `空`, `待定`, `无产物`, `依赖产物`), a bare
+  Task reference such as `#12` or `task 12`, or only an ordering or
+  conflict-avoidance reason such as `run after …`, `wait first`,
+  `avoid merge conflicts`, `顺序执行` or `避免冲突`.
+
+Name what is consumed: a file or module, a function or protocol interface, a
+release package or tag, a standalone report or an environment state.
+
+Tasks stored before this field existed read with `{}`, or with only their
+recorded text entries, and stay usable unchanged for the graph, state updates,
+result submission and decisions, completion, integration, cleanup and backup.
+Revising such a Task writes a new definition, so it must then supply every
+artifact.
 
 ## Complete a task without a file result
 
@@ -428,6 +463,8 @@ was lost. The Issue holds the Task title, explicit definition and state fields
 only, and is closed when the Task is integrated, superseded or cancelled. A Task
 with children also shows integrated / required child counts and a dependency
 diagram with a legend; a child kept in another repository shows `owner/name#N`.
+The `Dependencies` row shows each recorded dependency artifact in parentheses,
+and the diagram labels each arrow that has one.
 
 The result `outcome` is `created`, `recreated`, `updated`, `unchanged`, `conflict`
 or `failed`. `recreated` means GitHub answered that the mapped Issue was deleted

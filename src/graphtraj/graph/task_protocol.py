@@ -26,6 +26,14 @@ TASK_PROPERTIES = {
     "title": {"type": "string"},
     "body": {"type": "string"},
     "dependencies": {"type": "array", "items": {"type": "string"}},
+    "dependency_artifacts": {
+        "type": "object", "additionalProperties": {"type": "string"},
+        "description": "Each dependency Task ID mapped to the concrete deliverable this Task "
+                       "consumes from it: a file or module, function or protocol interface, "
+                       "release package or tag, standalone report or environment state, in "
+                       "one line of 4-80 characters. Keys equal dependencies; {} without "
+                       "dependencies.",
+    },
     "schema_version": {"const": 2},
     "parent_id": {"type": ["string", "null"]},
     "disposition": {"enum": ["active", "superseded", "cancelled"]},
@@ -111,12 +119,96 @@ def render_definition(definition: dict[str, Any]) -> str:
 
 
 def read_definition(snapshot: str) -> dict[str, Any]:
-    """Read the v2 definition, preserving the body's exact bytes as text."""
+    """Read the v2 definition, preserving the body's exact bytes as text.
+
+    Definitions written before ``dependency_artifacts`` existed read with
+    their string entries only, or ``{}`` when the field is absent or null.
+    """
     split = split_execution_budget_front_matter(snapshot)
     metadata = yaml.safe_load(split[1]) if split is not None else None
     if not isinstance(metadata, dict) or not isinstance(metadata.get("task"), dict):
         raise ValueError("Task definition is invalid")
-    return {**metadata["task"], "body": split[2]}
+
+    artifacts = metadata["task"].get("dependency_artifacts")
+    artifacts = {
+        key: value for key, value in (artifacts.items() if isinstance(artifacts, dict) else ())
+        if isinstance(key, str) and isinstance(value, str)
+    }
+    return {**metadata["task"], "dependency_artifacts": artifacts, "body": split[2]}
+
+
+# Values that name no deliverable: placeholders, bare Task references and
+# pure ordering or conflict-avoidance excuses. Compared case-insensitively
+# after stripping surrounding whitespace.
+_PLACEHOLDER_ARTIFACTS = frozenset({
+    "none", "null", "n/a", "na", "nil", "tbd", "todo", "temp", "placeholder",
+    "artifact", "dependency", "output", "result",
+    "无", "空", "待定", "无产物", "依赖产物",
+})
+_NOT_ARTIFACTS = (
+    re.compile(r"#?(?:task\s*)?\d+", re.IGNORECASE),
+    re.compile(r"(?:run|execute|finish|complete|wait)\s+(?:after|before|first)\b.*", re.IGNORECASE),
+    re.compile(r"avoid\s+(?:merge\s+)?conflicts?\b.*", re.IGNORECASE),
+    re.compile(r"(?:顺序执行|先后顺序|按序执行|等待前置完成|避免(?:合并)?冲突|防冲突)"),
+)
+_ARTIFACT_GUIDANCE = (
+    "name the concrete deliverable consumed from Task {0}: a file or module, function or "
+    "protocol interface, release package or tag, standalone report or environment state, "
+    "in one line of 4-80 characters"
+)
+
+
+def dependency_artifact_errors(issue: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return ``(field, reason)`` for every invalid dependency artifact of a written definition.
+
+    Applies only to definitions being registered or revised; stored
+    definitions keep whatever they recorded. ``dependencies`` must already be
+    a list of Task IDs. Keys must equal ``dependencies`` exactly, and each
+    value must be one line whose stripped text has 4 to 80 characters, at
+    least one letter or ideograph, and is not a placeholder, a bare Task
+    reference or an ordering excuse.
+
+    Examples
+    --------
+    >>> dependency_artifact_errors({"dependencies": ["7"],
+    ...                             "dependency_artifacts": {"7": "task_graph edge projection"}})
+    []
+    >>> dependency_artifact_errors({"dependencies": [], "dependency_artifacts": {"7": "x"}})[0][0]
+    'dependency_artifacts.7'
+    """
+    artifacts    = issue["dependency_artifacts"]
+    dependencies = issue["dependencies"]
+    if not isinstance(artifacts, dict):
+        return [("dependency_artifacts", "must map each dependency to its consumed deliverable")]
+
+    errors = []
+    for key in dependencies:
+        if key not in artifacts:
+            errors.append(("dependency_artifacts.{0}".format(key),
+                           "is missing: " + _ARTIFACT_GUIDANCE.format(key)))
+    for key, value in artifacts.items():
+        field = "dependency_artifacts.{0}".format(key)
+        if key not in dependencies:
+            errors.append((field, "is not a dependency: dependency_artifacts keys must equal dependencies"))
+            continue
+        if not isinstance(value, str):
+            errors.append((field, "must be text: " + _ARTIFACT_GUIDANCE.format(key)))
+            continue
+
+        text = value.strip()
+        if any(ord(character) < 32 for character in value):
+            problem = "contains a line break or control character"
+        elif not 4 <= len(text) <= 80:
+            problem = "has {0} characters".format(len(text))
+        elif not any(character.isalpha() for character in text):
+            problem = "has no letter or ideograph"
+        elif (text.casefold() in _PLACEHOLDER_ARTIFACTS
+              or any(pattern.fullmatch(text) for pattern in _NOT_ARTIFACTS)):
+            problem = "is a placeholder, a bare Task reference or an ordering excuse"
+        else:
+            continue
+        errors.append((field, "{0}; {1}".format(problem, _ARTIFACT_GUIDANCE.format(key))))
+    return errors
 
 
 TASK_SCHEMA = object_schema({
@@ -180,6 +272,9 @@ def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
             bad("dependencies", "must be a list of unique Task IDs")
         elif task_id in dependencies:
             bad("dependencies", "must not include the Task itself")
+        elif "dependency_artifacts" in issue:
+            for field, reason in dependency_artifact_errors(issue):
+                bad(field, reason)
     if "schema_version" in issue and type(issue["schema_version"]) is not int:
         bad("schema_version", "must be an integer")
     parent = issue.get("parent_id")
@@ -211,7 +306,12 @@ def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
 
 
 def validate_definition(issue: Any) -> None:
-    """Validate one complete Task definition; the source is any nonempty text."""
+    """Validate one complete Task definition; the source is any nonempty text.
+
+    Dependency artifacts need only map text to text here, so stored legacy
+    definitions stay readable; new definitions also pass
+    ``dependency_artifact_errors``.
+    """
     if not isinstance(issue, dict) or set(issue) != set(TASK_PROPERTIES):
         raise ValueError("accepted Task definition is invalid")
     task_id = issue["task_id"]
@@ -220,6 +320,13 @@ def validate_definition(issue: Any) -> None:
     title = issue["title"]
     body = issue["body"]
     dependencies = issue["dependencies"]
+    artifacts = issue["dependency_artifacts"]
+    if (
+        not isinstance(artifacts, dict)
+        or any(not isinstance(key, str) or not isinstance(value, str)
+               for key, value in artifacts.items())
+    ):
+        raise ValueError("accepted Task definition is invalid")
     if (
         not isinstance(task_id, str)
         or TASK_ID.fullmatch(task_id) is None

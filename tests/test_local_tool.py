@@ -13,6 +13,7 @@ import pytest
 
 from graphtraj.configuration.project_configuration import default_configuration_content
 from graphtraj.interfaces import gateway, local_tool, tools
+from test_task_graph import FIXTURE_BUDGET
 
 
 ISSUE = {
@@ -25,7 +26,7 @@ ISSUE = {
 }
 
 
-@pytest.mark.parametrize("body", [ISSUE["body"], "---\ntask_type: research\n---\n\nA research task."])
+@pytest.mark.parametrize("body", [ISSUE["body"], FIXTURE_BUDGET + "A research task."])
 def test_graph_monitor_reads_title_without_changing_delivery(project: Path, body: str) -> None:
     """The desktop's public read seam returns authored labels and delivery facts."""
     call = local_tool.bind(cwd=project)

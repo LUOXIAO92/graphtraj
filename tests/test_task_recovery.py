@@ -621,7 +621,7 @@ def test_task_continuation_requires_active_ready_task_before_first_session(
     if cancelled:
         _complete(installed_commands, root, '159')
     definition = _task('160', 'first-session', dependencies=['159'])
-    definition['body'] = BODY + definition['body']
+    definition['body'] = BODY.replace('researcher: 1', 'team-leader: 1') + definition['body']
     _register(installed_commands, root, definition)
     task = root / '.graphtraj/state/tasks/160-first-session'
     monitor = budgets.execution_budget_monitor(task, '160', 'first-session')

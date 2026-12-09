@@ -10,13 +10,14 @@ import yaml
 
 from conftest import runner_operation, app_server_peer, FakeCodex, InstalledCommands, run_process, wait_for_file
 from runner_fixtures import configure_harness
+from test_task_graph import FIXTURE_BUDGET
 
 
 def _register_ready_task(
     installed_commands: InstalledCommands,
     harness_root: Path,
     *,
-    body: str = "Deliver the accepted Session transport behavior.",
+    body: str = FIXTURE_BUDGET + "Deliver the accepted Session transport behavior.",
     dependencies: list[str] | None = None,
 ) -> None:
     task = harness_root / "task.yml"

@@ -314,7 +314,7 @@ def test_parent_consumes_notices_and_replies_while_driver_waits(
     )
     _controlled_peers(fake_codex)
     from test_task_budget_control import BODY
-    _register_ready_task(installed_commands, root, body=BODY)
+    _register_ready_task(installed_commands, root, body=BODY.replace('researcher: 1', 'team-leader: 1'))
     child_batch = root / "child-batch.yml"
     child_batch.write_text(yaml.safe_dump({"tasks": [{
         "task_id": "76", "task_name": "session-alias-control",

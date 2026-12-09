@@ -111,9 +111,10 @@ def retained_state(path: Path) -> bytes | str:
 @contextlib.contextmanager
 def engineer_probe(commands, harness, fake_codex, environment, *, body="Probe the Adapter.", executable=None):
     """Dispatch a real Team Leader with only the Engineer's Runtime substituted."""
-    from test_task_graph import _change_status, _register, _task
+    from test_task_graph import FIXTURE_BUDGET, _change_status, _register, _task
 
-    _register(commands, harness, {**_task("82", "adapter-probe"), "body": body})
+    _register(commands, harness, {**_task("82", "adapter-probe"),
+                                 "body": body if body.startswith("---") else FIXTURE_BUDGET + body})
     _change_status(commands, harness, "82", "ready")
     driver = fake_codex.executable.with_name("controlled-codex")
     shutil.copyfile(fake_codex.executable, driver)

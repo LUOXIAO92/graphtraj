@@ -21,7 +21,7 @@ import yaml
 from conftest import FakeCodex, InstalledCommands, current_definition, run_process, runner_command
 from graphtraj.interfaces import gateway, tools
 from runner_fixtures import configure_harness
-from test_task_graph import _configure, _task, _write
+from test_task_graph import FIXTURE_BUDGET, _configure, _task, _write
 
 
 # The original gateway remains alongside the two public function names.
@@ -400,7 +400,7 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
         "evidence_refs":       ["evidence.md"],
         "tasks":             [
             # Each project observes its own current definition before revising.
-            {**dependent, "body": "Deliver the revised second graph.", "current_definition": None}
+            {**dependent, "body": FIXTURE_BUDGET + "Deliver the revised second graph.", "current_definition": None}
         ],
     }
     change = {

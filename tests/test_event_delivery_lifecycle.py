@@ -255,7 +255,7 @@ def test_send_returned_before_result_parent_consumes_and_acts(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     lifecycle_peer(fake_codex)
-    _register_ready_task(installed_commands, root, body=BODY)
+    _register_ready_task(installed_commands, root, body=BODY.replace('researcher: 1', 'team-leader: 1'))
     batch = root / 'child.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{
         'task_id': '76', 'task_name': 'session-alias-control',
@@ -379,7 +379,7 @@ def test_original_driver_keeps_its_result_when_parent_starts_successor(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     lifecycle_peer(fake_codex)
-    _register_ready_task(installed_commands, root, body=BODY)
+    _register_ready_task(installed_commands, root, body=BODY.replace('researcher: 1', 'team-leader: 1'))
     child_batch = root / 'child.yml'
     child_batch.write_text(yaml.safe_dump({'tasks': [{
         'task_id': '76', 'role': 'coding-team.engineer', 'instruction': 'initial',

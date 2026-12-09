@@ -33,7 +33,7 @@ def test_installed_cli_json_event_list_on_unallocated_task(
     )
     definition = _task('160', 'cli-event-list')
     definition['title'] = r'中文数组与字面 \u4e2d、\n'
-    definition['body'] = BODY + definition['body']
+    definition['body'] = BODY.replace('researcher: 1', 'team-leader: 1') + definition['body']
     _register(installed_commands, root, definition)
     _change_status(installed_commands, root, '160', 'ready')
     causes = [event['event_id'] for event in events(root)][-2:]

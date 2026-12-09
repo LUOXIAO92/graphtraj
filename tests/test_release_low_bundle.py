@@ -26,6 +26,7 @@ from agents_helpers import RecordingDriver, catalog, configured, create  # noqa:
 from test_member_child_workspace import RecordingTurn, claimed_main, harness, request  # noqa: F401
 from test_pi_generic_execution import generic
 from test_pi_runtime import pi_environment  # noqa: F401
+from test_task_graph import FIXTURE_BUDGET
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -219,7 +220,7 @@ def test_a_running_team_is_told_where_a_later_revision_of_its_definition_is(
     revision = root / 'revision.yml'
     revision.write_text(yaml.safe_dump({
         'product_preserving': True, 'caused_by_event_ids': [], 'evidence_refs': ['readiness.md'],
-        'tasks': [{**definition, 'body': 'Revised after dispatch.', 'current_definition': initial}]}))
+        'tasks': [{**definition, 'body': FIXTURE_BUDGET + 'Revised after dispatch.', 'current_definition': initial}]}))
     revised = run_process([str(installed_commands.product), 'task', 'revise', '--revision-file', str(revision)],
                           cwd=root)
     assert revised.returncode == 0, revised.stderr

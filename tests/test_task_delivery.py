@@ -9,7 +9,7 @@ import yaml
 
 from conftest import app_server_peer, current_definition, run_process, runner_command
 from test_project_setup import install_user_skills, run_setup, setup_environment
-from test_task_graph import _change_status, _register, _revised, _task
+from test_task_graph import FIXTURE_BUDGET, _change_status, _register, _revised, _task
 
 
 # Controlled Team decisions at the installed Runtime boundary. Main's decisions
@@ -114,9 +114,9 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
         assert result.returncode == 0, result.stderr
         return [json.loads(line) for line in result.stdout.splitlines()]
 
-    first = {**_task("1", "renderer"), "body": "Deliver render.py importing greeting from settings. Defer settings.py to Task 2."}
-    second = {**_task("2", "settings", dependencies=["1"]), "body": "Deliver settings.py with greeting hello."}
-    dependent = {**_task("3", "cli", dependencies=["1", "2"]), "body": "Deliver cli.py printing hello world using render()."}
+    first = {**_task("1", "renderer"), "body": FIXTURE_BUDGET + "Deliver render.py importing greeting from settings. Defer settings.py to Task 2."}
+    second = {**_task("2", "settings", dependencies=["1"]), "body": FIXTURE_BUDGET + "Deliver settings.py with greeting hello."}
+    dependent = {**_task("3", "cli", dependencies=["1", "2"]), "body": FIXTURE_BUDGET + "Deliver cli.py printing hello world using render()."}
     for task in (first, second, dependent):
         task["source"] = f"local:task/{task['task_id']}"
         _register(installed_commands, root, task)
@@ -156,7 +156,7 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
         "evidence_refs": [str((first_round / "validation.md").relative_to(root)), str((first_round / "engineer.md").relative_to(root))],
         "tasks": [
             _revised(first, current_definition(state, "1"),
-                     body="Deliver render.py and settings.py together; render() returns hello."),
+                     body=FIXTURE_BUDGET + "Deliver render.py and settings.py together; render() returns hello."),
             _revised(second, current_definition(state, "2"), disposition="superseded", replaced_by=["1"],
                      retirement_reason="Settings must be delivered together with the renderer."),
             _revised(dependent, current_definition(state, "3"), dependencies=["1"]),

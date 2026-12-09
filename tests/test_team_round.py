@@ -11,7 +11,7 @@ import pytest
 
 from conftest import wait_for_file, FakeCodex, InstalledCommands, run_process, wait_for_file
 from runner_fixtures import configure_harness, retained_state, wait_for_task_status
-from test_task_graph import _change_status, _register, _task
+from test_task_graph import FIXTURE_BUDGET, _change_status, _register, _task
 
 
 def _register_ready_inline_task(harness_root: Path, product: Path) -> None:
@@ -23,7 +23,7 @@ def _register_ready_inline_task(harness_root: Path, product: Path) -> None:
                 "task_name": "inline-specialist",
                 "source": "https://github.com/example/project/issues/75", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
                 "title": "Run an inline specialist",
-                "body": "Investigate the accepted Task.",
+                "body": FIXTURE_BUDGET + "Investigate the accepted Task.",
                 "dependencies": [],
             },
             sort_keys=False,

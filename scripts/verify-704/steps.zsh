@@ -322,7 +322,8 @@ live)
   E=$ROOT/live; mkdir -p $E
   if [[ -n $NOCLAUDE ]]; then skip live-claude; verdict live "zsh $THIS cleanup" "report this output to the team"; exit; fi
   ASK='Call the MCP tool mcp__graphtraj__tasks exactly once with {"action": "execute", "feature": "task_graph", "arguments": {}}. Then reply with exactly one line: DONE-704 followed by the number of tasks in its result. Use no other tool.'
-  (cd $P && bounded 240 hclean claude -p --output-format stream-json --verbose --mcp-config $P/.mcp.json --strict-mcp-config --allowedTools mcp__graphtraj__tasks "$ASK" < /dev/null > $E/stream.jsonl 2> $E/stderr.txt); r=$?
+  # The prompt goes directly after -p: --mcp-config and --allowedTools take several values and would swallow it.
+  (cd $P && bounded 240 hclean claude -p "$ASK" --output-format stream-json --verbose --mcp-config $P/.mcp.json --strict-mcp-config --allowedTools mcp__graphtraj__tasks < /dev/null > $E/stream.jsonl 2> $E/stderr.txt); r=$?
   clean $PY -I - $E/stream.jsonl $r > $E/judge.txt 2>&1 <<'EOF'
 import json, sys
 events = []
@@ -342,14 +343,18 @@ for b in results: print(f'FACT 704 live tool_result (is_error {b.get("is_error")
 ok = any(u.get('name') == 'mcp__graphtraj__tasks' for u in uses) and results and not any(b.get('is_error') for b in results) \
      and all('"tasks"' in text(b) or 'tasks:' in text(b) for b in results)
 defect = any('No matching' in text(b) for b in results)
+if not init:  # no system/init event: a launch or argument error, never a boundary
+    print('RESULT-704 live: FAIL (Claude Code did not start a session; see stderr)'); sys.exit(3)
 print('RESULT-704 live: ' + ('ROUNDTRIP (tool.run prepared the call; the host served it to this Session)' if ok else
       'FAIL (the host refused an unprepared call: tool.run association did not reach it)' if defect else
       'BOUNDARY (no served tasks call; see the FACT lines for where Claude Code stopped: trust, MCP approval, login or plugin load)'))
 sys.exit(0 if ok else 2 if not defect else 1)
 EOF
   r=$?; san < $E/judge.txt; print -r -- "  stderr (first lines):"; head -5 $E/stderr.txt | san | sed 's/^/    /'
+  (( r != 3 )); ck $? live-session-started "Claude Code emitted its system/init event"
   (( r != 1 )); ck $? live-no-association-defect "no 'No matching' refusal"
-  [[ $r == 0 ]] && print -r -- "FACT $TASK live: real Claude Code round trip observed" || print -r -- "FACT $TASK live: boundary recorded (not a product FAIL); report it with $(print -r -- $E | san)"
+  [[ $r == 0 ]] && print -r -- "FACT $TASK live: real Claude Code round trip observed"
+  [[ $r == 2 ]] && print -r -- "FACT $TASK live: boundary recorded (not a product FAIL); report it with $(print -r -- $E | san)"
   verdict live "zsh $THIS cleanup" "report this output and $E to the team" ;;
 
 cleanup)

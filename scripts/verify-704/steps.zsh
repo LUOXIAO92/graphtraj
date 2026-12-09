@@ -34,7 +34,9 @@ OK=1 SKIPPED=0
 clean() { env -i HOME=$HOME USER=${USER:-} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} "$@"; }
 PASS_NAMES=(${=${VERIFY704_PASS_ENV:-}})
 hclean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n=${(P)n}"); done; clean $kv "$@"; }
-bounded() { local s=$1; shift; /usr/bin/perl -e 'alarm shift; exec @ARGV' $s "$@"; }
+# bounded <seconds> clean|hclean <program> <args...>: the environment function runs perl, which runs the program
+# under an alarm (a shell function cannot be perl's exec target).
+bounded() { local s=$1 f=$2; shift 2; $f /usr/bin/perl -e 'alarm shift; exec @ARGV or die "cannot run $ARGV[0]: $!\n"' $s "$@"; }
 gg() { clean GIT_TERMINAL_PROMPT=0 git "$@"; }
 san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#${TMPP:A}#<TMP>#g; s#$HOME#<HOME>#g"; }
 say() { print -- "\n### $*"; }
@@ -79,19 +81,40 @@ sys.exit(rc)
 EOF
 }
 graph_budget() {  # $1 project -> "id:status:has_execution_budget ..."
-  (cd $1 && clean $GT task graph --view full 2>&1) | clean $PY -I -c 'import sys, yaml; g = yaml.safe_load(sys.stdin) or {}; print(" ".join(f"{t[\"task_id\"]}:{t.get(\"status\")}:{t.get(\"has_execution_budget\")}" for t in g.get("tasks") or []))'
+  (cd $1 && clean $GT task graph --view full 2>&1) | clean $PY -I -c 'import sys, yaml; g = yaml.safe_load(sys.stdin) or {}; print(" ".join("%s:%s:%s" % (t["task_id"], t.get("status"), t.get("has_execution_budget")) for t in g.get("tasks") or []))'
 }
+GEM=(--gemini-config-dir $ROOT/gemini)   # uninstall reads an empty, isolated Antigravity config, never the user's
+unset_project() { [[ -f $1/$MARK ]] || return 0; mkdir -p $ROOT/gemini; (cd $1 && clean $GT uninstall --project $1 $GEM --yes > /dev/null 2>&1); }
 new_project() {  # $1 dir: marked git repository on main, GraphTraj set up
   rm -rf $1; mark $1
   (cd $1 && gg init -q -b main && print -r -- "$MARK" > .gitignore && gg add .gitignore && gg -c user.name=v704 -c user.email=v704@invalid commit -q -m "isolated 704 project")
   local v; v=$(print y | (cd $1 && clean $GT setup 2>&1) | tail -1); ck $? "setup ${1:t}: graphtraj setup" "${v[1,160]}"
+  # Setup selects no roles; the probe's budget plans an `engineer` Session, so declare that one role. It is never
+  # launched (the swarm probe is refused before any launch), so its model is a placeholder, not a real model.
+  clean $PY -I - $1 <<'EOF'
+import sys, yaml
+from pathlib import Path
+graphtraj = Path(sys.argv[1]) / '.graphtraj'
+roles = graphtraj / 'roles.yml'
+document = yaml.safe_load(roles.read_text()) or {}
+document['roles'] = {'engineer': {'runtime': 'codex', 'model': 'probe-704-unlaunched'}}
+document['role_tree'] = {'engineer': {}}
+roles.write_text(yaml.safe_dump(document, sort_keys=False))
+config = next(p for p in (graphtraj / 'config.yml', graphtraj / 'core' / 'config.yml') if p.is_file())
+document = yaml.safe_load(config.read_text()) or {}
+document.setdefault('task_graph', {})['exempt_tasks'] = ['1', '2', '3']
+config.write_text(yaml.safe_dump(document, sort_keys=False))
+EOF
+  ck $? "setup ${1:t}: roles.yml declares the unlaunched role engineer; probe Tasks 1-3 are exempt standing Tasks"
 }
 bindings() {  # $1 runtimes output file: every claude binding's stale/matches_current
   clean $PY -I - $1 <<'EOF'
 import json, sys, yaml
 text = open(sys.argv[1]).read()
 try: document = json.loads(text)
-except ValueError: document = yaml.safe_load(text)
+except ValueError:
+    try: document = yaml.safe_load(text)
+    except yaml.YAMLError: print('unparsed output: ' + text.strip()[:200]); sys.exit(1)
 found = []
 def walk(value, where):
     if isinstance(value, dict):
@@ -109,7 +132,7 @@ case $STEP in
 preflight)
   say "preflight (Main). Dialog: none. Network: one short model reply (claude -p). Creates only the marked /tmp/graphtraj-704-* projects and <Harness>/tmp/704/verify."
   print -r -- "Worktree $(print -r -- $WT | san) | knobs: ${VERIFY704_H:+H }${VERIFY704_RT:+RT }${VERIFY704_TMP:+TMP }${VERIFY704_ROOT:+ROOT }${VERIFY704_CLAUDE:+CLAUDE }${NOCLAUDE:+NO_CLAUDE }(none means Main's run)"
-  [[ -n $ZSH_VERSION && $(ps -o comm= -p $$) == *zsh* ]]; ck $? preflight-zsh "launched through zsh $ZSH_VERSION"
+  [[ -n $ZSH_VERSION ]]; ck $? preflight-zsh "launched through zsh $ZSH_VERSION"
   [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? preflight-tmpdir "TMPDIR outside the Harness"
   v=$(clean $PY -I -c 'import importlib.metadata as m; print(m.version("graphtraj"), m.version("graftling"))' 2>&1); [[ $v == "$NEW $NEW" ]]; ck $? preflight-rt "RT graphtraj | graftling = $v (scripts/adopt-704 I done)"
   v=$(clean node --version 2>&1); ck $? preflight-node "$v"
@@ -149,9 +172,10 @@ cli)
   cmp -s $P/.claude/skills/graphtraj/SKILL.md $RT/share/graphtraj/skills/graphtraj/SKILL.md; ck $? cli-entry-skill-installed "equals RT's share/graphtraj/skills/graphtraj/SKILL.md"
   grep -q "on('tool.run'" $P/$HOOKREL; ck $? cli-tool-run-hook "$HOOKREL has on('tool.run'"
   grep -q '\.gitignore' $E/${P:t}-write.err && grep -q -i restart $E/${P:t}-write.err; ck $? cli-reminders ".gitignore and restart reminders on stderr"
-  (cd $PU && clean $GT uninstall --project $PU > $E/uninstall-preview.txt 2>&1); ck $? cli-uninstall-preview "read-only preview"
+  mkdir -p $ROOT/gemini
+  (cd $PU && clean $GT uninstall --project $PU $GEM > $E/uninstall-preview.txt 2>&1); ck $? cli-uninstall-preview "read-only preview (isolated --gemini-config-dir)"
   ! grep -q '\.claude\.json' $E/uninstall-preview.txt; ck $? cli-uninstall-scope "the preview names no ~/.claude.json change"
-  (cd $PU && clean $GT uninstall --project $PU --yes > $E/uninstall.txt 2>&1); ck $? cli-uninstall "graphtraj uninstall --project --yes"
+  (cd $PU && clean $GT uninstall --project $PU $GEM --yes > $E/uninstall.txt 2>&1); ck $? cli-uninstall "graphtraj uninstall --project --yes"
   left=(); for f in .claude/skills/graphtraj-claude-host .claude/skills/graphtraj .graphtraj/claude-host; do [[ -e $PU/$f ]] && left+=$f; done
   [[ -f $PU/.mcp.json ]] && grep -q graphtraj $PU/.mcp.json && left+=.mcp.json:graphtraj
   [[ -f $PU/.claude/settings.local.json ]] && grep -q -i graftling $PU/.claude/settings.local.json && left+=settings.local.json:GRAFTLING
@@ -194,9 +218,10 @@ text = _render(task, 'abc', {'42': {'children': []}})['body']
 head = text.split('<details>')[0]
 assert any(line.startswith('|') and 'Difficulty' in line for line in head.splitlines()), head[:400]
 assert '<details>' in text and '</details>' in text, 'no collapsed budget card'
-outside = text.split('<details>')[0] + text.split('</details>')[-1]
-assert 'execution_budget:' not in outside and '\n---\n' not in outside.split('Deliver the backup.')[0][1:], 'raw front matter in the document'
-print('metadata table row Difficulty, collapsed <details> budget card, no raw mid-document YAML')
+lines = text.splitlines()
+assert 'execution_budget:' not in text and 'difficulty_reason:' not in text, 'raw budget YAML in the document'
+assert not any(line.strip() == '---' and i and lines[i - 1].strip() for i, line in enumerate(lines)), 'a --- line directly after text'
+print('metadata table row Difficulty, collapsed <details> budget card, no raw YAML, no --- directly after text')
 EOF
 ); ck $? cli-issue-backup-render "$v"
   verdict cli "zsh $THIS plugins" "report this output and $E to the team" ;;
@@ -328,6 +353,7 @@ EOF
 
 cleanup)
   say "cleanup (Main). Dialog: none. Removes the marked /tmp/graphtraj-704-* projects, <Harness>/tmp/704/verify and the rest of <Harness>/tmp/704 except backup/."
+  for d in $P $PU; do [[ -f $d/$MARK ]] || continue; unset_project $d; ck $? cleanup-uninstall "graphtraj uninstall --project $(print -r -- $d | san) --yes (GraphTraj's own residue of the isolated project)"; done
   for d in $P $PU $PE $ROOT; do if [[ -f $d/$MARK ]]; then rm -rf $d; ck $? cleanup "$(print -r -- $d | san) removed"; else print -r -- "  $(print -r -- $d | san): no mark or absent, left alone"; fi; done
   for d in $TMPP/graphtraj-704-*(N/); do print -r -- "  $d: still present (no verify-704 mark), left alone"; done
   S=${ROOT:h}

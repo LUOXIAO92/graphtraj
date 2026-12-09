@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -110,7 +111,9 @@ def _integration_warnings(configuration: ProjectConfiguration) -> Tuple[str, ...
         "{0} has {1} commit(s) not in {2}; the dev Integration Worktree and new Task "
         "Worktrees do not see them. Fast-forward or merge them into {2}: "
         "git -C {3} merge --ff-only {0} (or git -C {3} merge {0} when the branches "
-        "have diverged).".format(branch, ahead, INTEGRATION_BRANCH, integration),
+        "have diverged).".format(
+            shlex.quote(branch), ahead, INTEGRATION_BRANCH, shlex.quote(str(integration)),
+        ),
     )
 
 

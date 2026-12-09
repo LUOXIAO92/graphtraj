@@ -320,8 +320,9 @@ def _check_claude_binding(value: object, discovered: list[Path]) -> dict[str, An
             slot  = next(
                 (other for other in discovered if roots & _desktop_slots_roots(other)), None,
             )
-            entry["matches_current"] = (exists and _safe_resolve(str(path)) in found) or slot is not None
-            if slot is not None and not (exists and _safe_resolve(str(path)) in found):
+            same_file = exists and _safe_resolve(str(path)) in found
+            entry["matches_current"] = same_file or slot is not None
+            if slot is not None and not same_file:
                 entry["current_slot"] = str(slot)
         entries.append(entry)
     exists  = any(entry["exists"] for entry in entries)

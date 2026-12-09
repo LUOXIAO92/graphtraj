@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -190,8 +191,12 @@ def test_doctor_warns_while_main_has_commits_dev_does_not_contain(
     fake_codex: FakeCodex,
     tmp_path: Path,
 ) -> None:
-    """A main commit made after setup is a non-blocking warning until dev contains it."""
-    root      = temporary_git_repository
+    """A main commit made after setup is a non-blocking warning until dev contains it.
+
+    The project path contains a space, so the printed command must be quoted to
+    work when pasted into a shell.
+    """
+    root      = temporary_git_repository.rename(tmp_path / "target project")
     user_home = tmp_path / "operator-home"
     user_home.mkdir()
     setup = run_setup(
@@ -221,9 +226,10 @@ def test_doctor_warns_while_main_has_commits_dev_does_not_contain(
     lines = behind.stdout.splitlines()
     assert lines[0] == "roles: OK"
     assert len(lines) == 2 and lines[1].startswith("warning: ")
-    assert "main" in lines[1] and "merge --ff-only main" in lines[1] and str(dev) in lines[1]
+    command = "git -C {0} merge --ff-only main".format(shlex.quote(str(dev)))
+    assert command in lines[1]
 
-    run_process(["git", "merge", "--ff-only", "main"], cwd=dev).check_returncode()
+    subprocess.run(command, shell=True, check=True, capture_output=True)
     caught_up = doctor()
     assert caught_up.returncode == 0, caught_up.stdout + caught_up.stderr
     assert caught_up.stdout.splitlines() == ["roles: OK"]

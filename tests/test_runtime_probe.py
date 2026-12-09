@@ -398,10 +398,10 @@ def test_probe_accepts_desktop_app_and_several_claude_executables(
     binding: str,
 ) -> None:
     """A host configuration naming found Desktop App or CLI+Desktop executables is current."""
-    project = tmp_path / "claude-project"
+    project  = tmp_path / "claude-project"
     project.mkdir()
-    cli     = _make_executable(isolated_probe_environment["bin"] / "claude")
-    desktop = _desktop_claude(isolated_probe_environment["home"], "2.1.0")
+    cli      = _make_executable(isolated_probe_environment["bin"] / "claude")
+    desktop  = _desktop_claude(isolated_probe_environment["home"], "2.1.0")
     recorded = [desktop] if binding == "desktop" else [cli, desktop]
     write_adoption(claude_host.adoption_material(project, recorded))
 

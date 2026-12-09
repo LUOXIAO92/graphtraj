@@ -133,7 +133,7 @@ Main Agent 直接运行在你现有的宿主中。仅 Codex 通过普通 `grapht
 | 宿主 | 如何接入为 GraphTraj Main | 指南 |
 | --- | --- | --- |
 | Codex | 在 Codex 的 `config.toml` 中注册 `graphtraj` MCP 服务器；运行在 Codex 共享后台服务上的交互式 `codex` 以宿主事件接收通知 | [Codex](guides/zh-CN/hosts/codex.md) |
-| Claude Code | 运行 `python -m graphtraj.runtimes.claude.host configuration --write` 生成 `.mcp.json` 与项目插件 | [Claude Code](guides/zh-CN/hosts/claude-code.md) |
+| Claude Code | 运行 `graphtraj claude-host --write` 生成 `.mcp.json`、项目插件与入口 Skill | [Claude Code](guides/zh-CN/hosts/claude-code.md) |
 | Google Antigravity | 运行 `python -m graphtraj.runtimes.antigravity.host configuration --write`，在 `.agents/plugins/graphtraj/` 下写入工作区插件，并在未指定 `--no-sidecar` 时向 Antigravity 配置目录（默认 `~/.gemini/config`）写入 GraphTraj Sidecar | [Antigravity](guides/zh-CN/hosts/antigravity.md) |
 | Pi | 加载 GraphTraj 的 Pi 扩展，例如 `pi -e <extension.mjs>` | [Pi](guides/zh-CN/hosts/pi.md) |
 | DSH | 运行 `python -m graphtraj.runtimes.dsh.main_entry patch --write ...`，随后以 `dsh --patch` 启动 | [DSH](guides/zh-CN/hosts/dsh.md) |

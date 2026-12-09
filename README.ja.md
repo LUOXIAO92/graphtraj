@@ -133,7 +133,7 @@ graphtraj task graph
 | ホスト | GraphTraj Main にする方法 | ガイド |
 | --- | --- | --- |
 | Codex | Codex の `config.toml` に `graphtraj` MCP サーバーを設定。Codex の共有バックグラウンドサーバー上で動く対話型 `codex` がホストイベントとして通知を受信 | [Codex](guides/ja/hosts/codex.md) |
-| Claude Code | `python -m graphtraj.runtimes.claude.host configuration --write` で `.mcp.json` とプロジェクトプラグインを生成 | [Claude Code](guides/ja/hosts/claude-code.md) |
+| Claude Code | `graphtraj claude-host --write` で `.mcp.json`、プロジェクトプラグイン、エントリ Skill を生成 | [Claude Code](guides/ja/hosts/claude-code.md) |
 | Google Antigravity | `python -m graphtraj.runtimes.antigravity.host configuration --write` で `.agents/plugins/graphtraj/` 配下のワークスペースプラグインと、`--no-sidecar` を指定しない限り Antigravity の設定ディレクトリ（デフォルト `~/.gemini/config`）内の GraphTraj Sidecar を生成 | [Antigravity](guides/ja/hosts/antigravity.md) |
 | Pi | GraphTraj の Pi 拡張機能を読み込む（例：`pi -e <extension.mjs>`） | [Pi](guides/ja/hosts/pi.md) |
 | DSH | `python -m graphtraj.runtimes.dsh.main_entry patch --write ...` を実行後、`dsh --patch` で起動 | [DSH](guides/ja/hosts/dsh.md) |

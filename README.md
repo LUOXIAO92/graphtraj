@@ -226,7 +226,7 @@ described in their guides.
 | Host | How it becomes GraphTraj Main | Guide |
 | --- | --- | --- |
 | Codex | `graphtraj` MCP server in Codex's `config.toml`; an interactive `codex` on Codex's shared background server receives notices as host events | [Codex](guides/hosts/codex.md) |
-| Claude Code | `python -m graphtraj.runtimes.claude.host configuration --write` writes `.mcp.json` and a project plugin | [Claude Code](guides/hosts/claude-code.md) |
+| Claude Code | `graphtraj claude-host --write` writes `.mcp.json`, a project plugin and the entry Skill | [Claude Code](guides/hosts/claude-code.md) |
 | Google Antigravity | `python -m graphtraj.runtimes.antigravity.host configuration --write` writes the workspace plugin under `.agents/plugins/graphtraj/` and, unless `--no-sidecar`, GraphTraj's Sidecar in Antigravity's config directory (default `~/.gemini/config`) | [Antigravity](guides/hosts/antigravity.md) |
 | Pi | Load GraphTraj's Pi extension, for example `pi -e <extension.mjs>` | [Pi](guides/hosts/pi.md) |
 | DSH | `python -m graphtraj.runtimes.dsh.main_entry patch --write ...`, then `dsh --patch` | [DSH](guides/hosts/dsh.md) |

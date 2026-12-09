@@ -28,7 +28,7 @@ def test_plugin_manifest_registers_exactly_the_thin_overview_skill() -> None:
 
     assert set(manifest) == {"name", "version", "description", "author", "skills", "interface"}
     assert manifest["name"] == "graphtraj"
-    assert manifest["version"] == "0.14.0"
+    assert manifest["version"] == "0.14.1"
     assert manifest["description"] == "Task graphs and execution traces for local projects."
     assert manifest["author"]["name"] == "LUOXIAO92"
     assert manifest["skills"] == "./skills/"
@@ -46,6 +46,20 @@ def test_plugin_manifest_registers_exactly_the_thin_overview_skill() -> None:
     ).read_bytes()
     assert not (PLUGIN_ROOT / "skills/graphtraj/manuals").exists()
     assert not list(PLUGIN_ROOT.rglob("guide.md"))
+
+
+def test_every_version_is_the_package_version() -> None:
+    """pyproject, the package, MCP serverInfo and the plugin repeat one version; graftling is 0.14.1+."""
+    import tomllib
+
+    from graphtraj import __version__
+    from graphtraj.interfaces.mcp import SERVER_INFO
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+
+    assert __version__ == "0.14.1"
+    assert project["version"] == SERVER_INFO["version"] == plugin_manifest()["version"] == __version__
+    assert "graftling>=0.14.1,<0.15" in project["dependencies"]
 
 
 def test_plugin_interface_text_reuses_main_authored_sentences() -> None:

@@ -129,17 +129,18 @@ def test_call_queued_behind_a_running_call_keeps_its_own_association(tmp_path: P
 def test_native_host_does_not_trust_session_environment(tmp_path: Path, monkeypatch) -> None:
     """A shell-launched client with invented native env is not a Claude parent."""
     monkeypatch.setenv('CLAUDE_CODE_SESSION_ID', str(uuid4()))
-    with pytest.raises(AgentsError, match='directly'):
+    with pytest.raises(AgentsError, match='accepts only a direct parent'):
         native_parent(tmp_path / 'not-claude')
 
 
 def test_context_uses_owner_executable_when_launcher_updates(tmp_path: Path, monkeypatch, capsys) -> None:
     """The public context entry keeps the same native parent after a symlink update."""
     import os
+    from graftling import process_executable
     from graphtraj.runtimes.claude import host
 
-    original, updated = tmp_path / '2.1.299', tmp_path / '2.1.302'
-    original.touch()
+    # The running parent is the "Claude Code" the launcher first selected.
+    original, updated = process_executable(os.getppid()).resolve(), tmp_path / '2.1.302'
     updated.touch()
     launcher = tmp_path / 'claude'
     launcher.symlink_to(original)
@@ -147,7 +148,6 @@ def test_context_uses_owner_executable_when_launcher_updates(tmp_path: Path, mon
     config = tmp_path / 'host.json'
     config.write_text(json.dumps({'root': str(tmp_path), 'cwd': str(tmp_path),
                                  'claude': str(launcher), 'channel_file': str(endpoint)}))
-    monkeypatch.setattr(host, 'process_executable', lambda pid: original)
     monkeypatch.setattr('graftling.claude.host.host_alive', lambda address: True)
     parent = host.native_parent(launcher)
     endpoint.write_text(json.dumps({'parent': parent, 'executable': str(launcher.resolve()),
@@ -156,7 +156,7 @@ def test_context_uses_owner_executable_when_launcher_updates(tmp_path: Path, mon
     launcher.symlink_to(updated)
     # This is exactly the old per-helper comparison: it rejects the still-live
     # original process when the installer changes the launcher's target.
-    with pytest.raises(AgentsError, match='expected_executable.*2.1.302'):
+    with pytest.raises(AgentsError, match='accepts only a direct parent'):
         host.native_parent(launcher, stage='context')
     received = []
 
@@ -173,11 +173,11 @@ def test_context_uses_owner_executable_when_launcher_updates(tmp_path: Path, mon
     assert received == [('owned-channel', {'operation': 'end'}, True)]
     assert parent == os.getppid()
 
-    # An unrelated direct parent still fails, even though the launcher now
-    # selects its executable. No arbitrary ancestor or new version is allowed.
-    monkeypatch.setattr(host, 'process_executable', lambda pid: updated)
+    # A host that pinned the new version refuses this parent, although the
+    # launcher now selects it. No arbitrary ancestor or new version is allowed.
+    endpoint.write_text(json.dumps({'parent': parent, 'executable': str(updated), 'address': 'owned-channel'}))
     monkeypatch.setattr('sys.stdin', StringIO('{"operation":"end"}'))
-    with pytest.raises(AgentsError, match='observed_executable.*2.1.302'):
+    with pytest.raises(AgentsError, match='allowed_executables.*2.1.302'):
         host.main()
     assert len(received) == 1
 
@@ -261,10 +261,13 @@ def test_generated_hook_context_accepts_the_project_host_configuration(
 
 def test_configured_launcher_survives_a_claude_update(tmp_path: Path, monkeypatch) -> None:
     """The stored launcher is resolved at check time; other parents stay refused."""
+    from graftling import process_executable
     from graphtraj.runtimes.claude import host
 
-    old, new, other = tmp_path / '2.1.306', tmp_path / '2.1.307', tmp_path / 'other-cli'
-    for path in (old, new, other):
+    # The running parent plays the updated Claude Code.
+    old, other = tmp_path / '2.1.306', tmp_path / 'other-cli'
+    new = process_executable(os.getppid()).resolve()
+    for path in (old, other):
         path.touch()
     launcher = tmp_path / 'claude'
     launcher.symlink_to(old)
@@ -273,10 +276,10 @@ def test_configured_launcher_survives_a_claude_update(tmp_path: Path, monkeypatc
 
     launcher.unlink()
     launcher.symlink_to(new)  # Claude Code updated itself after configuration.
-    monkeypatch.setattr(host, 'process_executable', lambda pid: new)
     assert host.native_parent(stored) > 1
-    monkeypatch.setattr(host, 'process_executable', lambda pid: other)
-    with pytest.raises(AgentsError, match='observed_executable.*other-cli'):
+    launcher.unlink()
+    launcher.symlink_to(other)
+    with pytest.raises(AgentsError, match='accepts only a direct parent'):
         host.native_parent(stored)
 
 
@@ -847,7 +850,7 @@ def test_context_from_the_wrong_executable_is_still_denied(
                                    'address': str(control)}))
     denied = parent.context()
     assert denied['code'] != 0 and denied['out'] == ''
-    assert 'authority-denied' in denied['err'] and 'must be launched directly' in denied['err'], denied
+    assert 'authority-denied' in denied['err'] and 'accepts only a direct parent' in denied['err'], denied
     assert 'other-cli' in denied['err'] and denied['seconds'] < 5
     assert list(control.iterdir()) == []
 

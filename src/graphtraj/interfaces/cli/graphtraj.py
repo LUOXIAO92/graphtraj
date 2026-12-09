@@ -3,8 +3,10 @@
 from pathlib import Path
 
 import click
+import graftling
 import yaml
 
+from graphtraj import __version__
 from graphtraj.execution.runner_models import RunnerError
 from graphtraj.interfaces.cli.projection import (
     OperationCommand,
@@ -21,6 +23,8 @@ from graphtraj.interfaces.cli.mcp_adoption import refresh_mcp_command
 
 
 @click.group(cls=OperationGroup)
+@click.version_option(__version__, prog_name="graphtraj",
+                      message=f"%(prog)s %(version)s\ngraftling {graftling.__version__}")
 def main() -> None:
     """Set up GraphTraj and manage Task, Team, and Project Worldline evidence.
 
@@ -62,6 +66,39 @@ main.add_command(roles)
 
 main.add_command(bind_command)
 main.add_command(refresh_mcp_command)
+
+
+@main.command("claude-host")
+@click.option(
+    "--project",
+    type=click.Path(path_type=Path, file_okay=False),
+    default=Path("."),
+    show_default="current directory",
+    help="Project whose Claude Code Main this host serves.",
+)
+@click.option(
+    "--claude",
+    multiple=True,
+    type=click.Path(path_type=Path, dir_okay=False),
+    help="A Claude Code executable the host accepts as its parent; repeat for several. "
+         "Without it, every Claude Code CLI and Claude Desktop App binary found on this machine.",
+)
+@click.option("--write", is_flag=True, help="Write the files. Without --write, only print them.")
+def claude_host_command(project: Path, claude: tuple[Path, ...], write: bool) -> None:
+    """Preview or write the files that host Claude Code Main in a project.
+
+    The same operation as ``python -m graphtraj.runtimes.claude.host configuration``.
+    """
+    from graftling.claude import claude_executables
+    from graphtraj.runtimes.claude.host import NO_CLAUDE, configure_project
+
+    executables = list(claude) or claude_executables()
+    if not executables:
+        raise click.UsageError(NO_CLAUDE)
+    try:
+        configure_project(project, executables, write)
+    except (OSError, ValueError) as error:
+        raise click.ClickException(str(error)) from error
 
 
 @main.command("uninstall")

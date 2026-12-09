@@ -54,7 +54,8 @@ def test_a_standalone_plugin_associates_and_lists_only_agents(tmp_path: Path) ->
     assert text == (GRAFTLING / 'claude/host_context.mjs').read_text()
     run_module(tmp_path, text, r'''
 assert.deepEqual([...handlers.keys()].filter(key => key.startsWith('tool.')).sort(),
-                 ['tool.call:mcp__graftling__subagents', 'tool.check:mcp__graftling__subagents']);
+                 ['tool.call:mcp__graftling__subagents', 'tool.check:mcp__graftling__subagents',
+                  'tool.run:mcp__graftling__subagents']);
 await handlers.get('command.run')(host);
 assert.deepEqual(log.filter(line => line.startsWith('MCP ')), ['MCP subagents registered']);
 ''')
@@ -66,7 +67,11 @@ def test_a_declared_tool_gets_association_and_cleanup_without_an_exchange(tmp_pa
     assert 'tasks' not in text
     run_module(tmp_path, text, r'''
 const request = {action: 'execute', feature: 'note', arguments: {message: 'hidden'}};
-await handlers.get('tool.check:mcp__graftling__notes')(host, {input: request}, async () => ({decision: 'allow'}));
+// The permission check starts no process; the allowed call is associated at tool.run.
+assert.equal((await handlers.get('tool.check:mcp__graftling__notes')(host, {input: request},
+  async () => ({decision: 'allow'}))).decision, 'allow');
+assert.deepEqual(contexts, []);
+await handlers.get('tool.run:mcp__graftling__notes')(host, {...request}, async () => ({}));
 assert.deepEqual(contexts.at(-1), {operation: 'prepare', tool: 'notes', session: 'first', cwd: '/work', agent: null, request});
 const denied = await handlers.get('tool.check:mcp__graftling__notes')(host, {agentId: 'native', input: request}, async () => ({decision: 'allow'}));
 assert.equal(denied.decision, 'deny');

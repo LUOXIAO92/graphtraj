@@ -42,6 +42,9 @@ DELIVERED_METHOD_GUIDES = {
 }
 
 
+DELIVERED_ENTRY_SKILL = "skills/graphtraj/SKILL.md"
+
+
 def wheel_guide_assets(built_wheel: Path) -> dict:
     """Return each delivered method guide as text, keyed by its manual reference."""
 
@@ -261,10 +264,14 @@ def test_upgrading_the_installation_preserves_existing_project_records(
 def test_built_wheel_carries_method_guides_outside_skill_discovery(
     built_wheel: Path,
 ) -> None:
-    """Guides ship as prefix data and never as package or Skill files."""
+    """Guides ship as prefix data and never as package or Skill files.
+
+    Beside them the prefix data holds only the thin entry Skill, which
+    Claude Host configuration copies into a project.
+    """
 
     guides = wheel_guide_assets(built_wheel)
-    assert set(guides) == DELIVERED_METHOD_GUIDES
+    assert set(guides) == DELIVERED_METHOD_GUIDES | {DELIVERED_ENTRY_SKILL}
     root = Path(__file__).resolve().parents[1]
     for name, text in guides.items():
         assert text == (root / name).read_text(encoding="utf-8"), name
@@ -273,6 +280,31 @@ def test_built_wheel_carries_method_guides_outside_skill_discovery(
         names = archive.namelist()
     assert not [name for name in names if name.startswith("graphtraj/manuals/")]
     assert not [name for name in names if name.startswith("graphtraj/resources/")]
+
+
+def test_installed_claude_host_writes_the_delivered_entry_skill(
+    installed_commands: InstalledCommands,
+    tmp_path: Path,
+) -> None:
+    """The installed command reports its version and copies its own entry Skill into a project."""
+
+    product = str(installed_commands.product)
+    version = run_process([product, "--version"], cwd=tmp_path)
+    assert version.returncode == 0, version.stderr
+    assert version.stdout.splitlines()[0] == "graphtraj 0.14.1"
+    assert version.stdout.splitlines()[1].startswith("graftling ")
+
+    project = tmp_path / "project"
+    project.mkdir()
+    written = run_process(
+        [product, "claude-host", "--claude", str(tmp_path / "claude"), "--write"], cwd=project
+    )
+    assert written.returncode == 0, written.stderr
+    root = Path(__file__).resolve().parents[1]
+    assert (project / ".claude/skills/graphtraj/SKILL.md").read_bytes() == (
+        root / DELIVERED_ENTRY_SKILL
+    ).read_bytes()
+    assert ".gitignore" in written.stderr
 
 
 def test_installed_tool_reads_the_delivered_guide_from_another_directory(

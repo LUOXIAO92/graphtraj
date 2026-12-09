@@ -33,7 +33,12 @@ from graphtraj.configuration.project_configuration import runner_directory
 from graphtraj.execution.runner_heartbeat import any_ownership_held
 from graphtraj.runtimes.antigravity.host import CONFIG as ANTIGRAVITY_CONFIG, PLUGIN as ANTIGRAVITY_PLUGIN
 from graphtraj.runtimes.claude.finalize import HOOK_MODULE as CLAUDE_STOP_HOOK_MODULE
-from graphtraj.runtimes.claude.host import OLD_SERVER as CLAUDE_OLD_SERVER
+from graphtraj.runtimes.claude.host import (
+    ENTRY_MARKER as CLAUDE_ENTRY_MARKER,
+    ENTRY_SKILL as CLAUDE_ENTRY_SKILL,
+    OLD_SERVER as CLAUDE_OLD_SERVER,
+    managed_entry_skill,
+)
 from graphtraj.runtimes.claude.mcp import SERVER as CLAUDE_SERVER
 from graphtraj.runtimes.codex.codex_project import CodexProjectFiles
 
@@ -536,7 +541,7 @@ def _plan_antigravity_plugin(plan: _UninstallPlan, project: Path) -> None:
 
 
 def _plan_claude_host(plan: _UninstallPlan, project: Path) -> None:
-    """Queue removal of GraphTraj's Claude Code plugin, settings keys, and MCP entry."""
+    """Queue removal of GraphTraj's Claude Code plugin, entry Skill, settings keys, and MCP entry."""
     claude_dir = project / ".claude"
 
     # 1. Plugin directory under .claude/skills/graphtraj-claude-host/
@@ -544,6 +549,18 @@ def _plan_claude_host(plan: _UninstallPlan, project: Path) -> None:
     if os.path.lexists(plugin_dir):
         plan.delete_paths.append(plugin_dir)
         plan.prune_dirs.extend([plugin_dir.parent, claude_dir])
+
+    # The entry Skill configuration copied, only while it is the text GraphTraj
+    # wrote; other files in its directory stay, and so does a user's edit.
+    skill_dir = project / CLAUDE_ENTRY_SKILL
+    if managed_entry_skill(skill_dir):
+        plan.delete_paths.extend([skill_dir / "SKILL.md", skill_dir / CLAUDE_ENTRY_MARKER])
+        plan.prune_dirs.extend([skill_dir, skill_dir.parent, claude_dir])
+    elif (skill_dir / CLAUDE_ENTRY_MARKER).is_file():
+        plan.reminders.append({
+            "path": str(skill_dir / "SKILL.md"),
+            "reason": "Entry Skill changed after GraphTraj wrote it; kept—remove it manually if desired.",
+        })
 
     # 2. .claude/settings.local.json (GraphTraj env vars and Stop hook only)
     settings_file = claude_dir / "settings.local.json"

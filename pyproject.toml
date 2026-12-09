@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphtraj"
-version = "0.14.0"
+version = "0.14.1"
 description = "Externalized project memory, task-graph orchestration, and RL/OPD-ready Unified Session Traces for long-horizon Agent workflows."
 readme = "README.md"
 license = "Apache-2.0"
@@ -23,7 +23,7 @@ keywords = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "graftling>=0.14.0,<0.15",
+    "graftling>=0.14.1,<0.15",
     "click>=8.1,<9",
     "PyYAML>=6,<7",
     "websockets>=15,<17",
@@ -81,6 +81,8 @@ graphtraj = [
     "manuals/task-delivery/references/command-inputs.md",
     "manuals/task-delivery/references/recovery.md",
 ]
+# The thin entry Skill, which Claude Host configuration copies into a project.
+"share/graphtraj/skills/graphtraj" = ["skills/graphtraj/SKILL.md"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

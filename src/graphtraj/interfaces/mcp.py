@@ -30,6 +30,7 @@ import yaml
 
 from graftling import mcp_error_response as _error_response, mcp_result_response as _result_response
 
+from graphtraj import __version__
 from graphtraj.configuration.project_configuration import ProjectConfigurationError
 from graphtraj.configuration import project_configuration
 from graphtraj.execution.execution_budget import budget_notice_output, caller_notice_fd
@@ -42,7 +43,7 @@ if TYPE_CHECKING:
     from graftling import ConcurrentServer
 
 
-SERVER_INFO      = {"name": "graphtraj", "version": "0.14.0"}
+SERVER_INFO      = {"name": "graphtraj", "version": __version__}
 _SERVICE = {'executable': sys.executable, 'module': __file__,
             'sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             'configuration_sha256': hashlib.sha256(Path(project_configuration.__file__).read_bytes()).hexdigest()}

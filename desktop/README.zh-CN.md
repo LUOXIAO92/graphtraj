@@ -11,7 +11,7 @@
 
 **Windows x64**：先安装 Git，解压归档包后在 PowerShell 中进入该目录运行 `.\Install-GraphTraj.ps1`，随后从开始菜单打开 GraphTraj 并添加现有项目。安装脚本会将应用连同内置的 Python 与 Electron 一并复制到 `%LOCALAPPDATA%\Programs\GraphTraj`，安装完成后即可删除解压目录。桌面端支持 Windows 并不会为原本不支持 Windows 执行的 Agent Runtime 增加执行能力。
 
-**Ubuntu 24.04 amd64**：执行 `sudo apt install ./graphtraj-desktop_0.14.0_amd64.deb` 安装软件包，随后运行 `graphtraj-desktop`。应用本体及配套 Python 环境均安装在 `/opt/graphtraj-desktop` 下。
+**Ubuntu 24.04 amd64**：执行 `sudo apt install ./graphtraj-desktop_0.14.1_amd64.deb` 安装软件包，随后运行 `graphtraj-desktop`。应用本体及配套 Python 环境均安装在 `/opt/graphtraj-desktop` 下。
 
 <a id="run-from-source"></a>
 ## 从源码运行

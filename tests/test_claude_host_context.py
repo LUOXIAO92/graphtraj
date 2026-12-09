@@ -52,15 +52,19 @@ for (session of ['first', 'after-clear', 'resumed']) {
  for (const decision of ['allow', 'ask', 'deny']) {
   const native = {decision, reason: 'native reason', ceiling: 'ask'};
   const before = contexts.length;
+  // The permission check keeps the native decision and starts no process.
   const result = await handlers.get('tool.check:mcp__graphtraj__subagents')(host, {tool: 'mcp__graphtraj__subagents', input}, async () => native);
   assert.equal(result, native);
-  if (decision === 'deny') assert.equal(contexts.length, before);
-  else assert.deepEqual(contexts.at(-1), {operation: 'prepare', tool: 'subagents', session, cwd: '/native/current', agent: null, request: input});
+  assert.equal(contexts.length, before);
  }
+ // The allowed call is associated at tool.run, before its MCP request.
+ const ran = await handlers.get('tool.run:mcp__graphtraj__subagents')(host, {tool: 'mcp__graphtraj__subagents', ...input}, async () => 'sent');
+ assert.equal(ran, 'sent');
+ assert.deepEqual(contexts.at(-1), {operation: 'prepare', tool: 'subagents', session, cwd: '/native/current', agent: null, request: input});
 }
 // tasks uses the same per-call association, naming its own entry.
 const task = {action: 'execute', feature: 'task_graph', arguments: {}};
-await handlers.get('tool.check:mcp__graphtraj__tasks')(host, {tool: 'mcp__graphtraj__tasks', input: task}, async () => ({decision: 'allow'}));
+await handlers.get('tool.run:mcp__graphtraj__tasks')(host, {tool: 'mcp__graphtraj__tasks', ...task}, async () => 'sent');
 assert.deepEqual(contexts.at(-1), {operation: 'prepare', tool: 'tasks', session, cwd: '/native/current', agent: null, request: task});
 const taskChild = await handlers.get('tool.check:mcp__graphtraj__tasks')(host, {agentId: 'native-child', input: task}, async () => ({decision: 'allow'}));
 assert.equal(taskChild.decision, 'deny');
@@ -69,8 +73,8 @@ const child = await handlers.get('tool.check:mcp__graphtraj__subagents')(host, {
 assert.equal(child.decision, 'deny');
 assert.equal(contexts.length, count);
 fail = true;
-const broken = await handlers.get('tool.check:mcp__graphtraj__subagents')(host, {input}, async () => ({decision: 'ask'}));
-assert.equal(broken.decision, 'deny');
+const broken = await handlers.get('tool.run:mcp__graphtraj__subagents')(host, {...input}, async () => 'sent');
+assert.ok(typeof broken.deny === 'string');
 fail = false;
 const event = {tool: 'mcp__graphtraj__subagents', ...input};
 const document = {agent: 'agent-child', execution: 'execution-one', result: {last_result: {id: 'execution-one', last_message: 'hello parent'}}};

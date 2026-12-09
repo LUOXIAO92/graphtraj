@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,6 +17,7 @@ from graphtraj.execution.runner_status import caller_alias, read_alias_mapping, 
 from graphtraj.graph.delivery_state import RESULT_DECISION_EVENTS, current_result_rework_cause, read_team
 from graphtraj.graph.delivery_worldline import append_project_worldline_event, read_worldline
 from graphtraj.graph.task_graph import _load_task_state
+from graphtraj.workspace.git_repository import is_full_commit_oid, repository_object_format
 from graphtraj.workspace.runner_project import discover_project_root, discover_runner_directory, run_git
 
 
@@ -142,7 +142,8 @@ def submit_session_result(
     require_task_authority(configuration.state, runner, mapping['task_id'], alias, 'submit')
     if _load_task_state(configuration.state / 'tasks', mapping['task_id'])[1]['status'] not in RESULT_STATUSES:
         raise ValueError('This task is not accepting result submissions.')
-    if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
+    worktree = Path(mapping['worktree_path'])
+    if not is_full_commit_oid(commit, object_format=repository_object_format(worktree)):
         raise ValueError('A result requires a full Git commit.')
     if not isinstance(completion, str) or not completion.strip():
         raise ValueError('A result requires a completion description.')
@@ -153,7 +154,6 @@ def submit_session_result(
         raise ValueError('A result requires distinct committed file references.')
     if len(set(evidence_refs)) != len(evidence_refs):
         raise ValueError('Evidence references must be distinct.')
-    worktree = Path(mapping['worktree_path'])
     directory, task = _load_task_state(configuration.state / 'tasks', mapping['task_id'])
     if task['status'] == 'resolving-integration' and worktree != configuration.integration_worktree:
         raise RunnerError('authority-denied', 'Integration results must belong to the assigned Integration Worktree.')

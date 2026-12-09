@@ -23,6 +23,7 @@ from graphtraj.configuration.project_roles import (
 from graphtraj.execution.execution_budget import (
     read_execution_budget, unplanned_session_roles,
 )
+from graphtraj.workspace.git_repository import is_full_commit_oid
 
 
 _TASK_ID = protocol.TASK_ID
@@ -30,7 +31,6 @@ _TASK_NAME = protocol.TASK_NAME
 _EVENT_DEFINITION = re.compile(
     r"\d{8}T\d{6}\.\d{6}[+-]\d{4}(?:-[1-9]\d*)?\.md\Z"
 )
-_COMMIT = re.compile(r"[0-9a-f]{40}\Z")
 _STATUSES = frozenset(protocol.STATUSES)
 _STATE_CHANGE_FIELDS = frozenset(protocol.STATE_CHANGE_SCHEMA["properties"])
 _TRANSITIONS = {
@@ -140,10 +140,7 @@ def _validate_state_change(change: Any) -> None:
         )
         or (
             change["current_candidate"] is not None
-            and (
-                not isinstance(change["current_candidate"], str)
-                or _COMMIT.fullmatch(change["current_candidate"]) is None
-            )
+            and not is_full_commit_oid(change["current_candidate"])
         )
     ):
         raise ValueError("Task state change is invalid")
@@ -186,8 +183,8 @@ def state_change_errors(change: Any, path: str) -> list[dict[str, str]]:
         if value is not None and (not isinstance(value, str) or not value):
             errors.append({"path": f"{path}.{field}", "reason": "must be nonempty text or null"})
     candidate = change.get("current_candidate")
-    if candidate is not None and (not isinstance(candidate, str) or _COMMIT.fullmatch(candidate) is None):
-        errors.append({"path": f"{path}.current_candidate", "reason": "must be a full 40-character commit or null"})
+    if candidate is not None and not is_full_commit_oid(candidate):
+        errors.append({"path": f"{path}.current_candidate", "reason": "must be a full commit or null"})
     return errors
 
 
@@ -990,10 +987,7 @@ def _load_state(path: Path) -> tuple[str, dict[str, Any]]:
         )
         or (
             record["current_candidate"] is not None
-            and (
-                not isinstance(record["current_candidate"], str)
-                or _COMMIT.fullmatch(record["current_candidate"]) is None
-            )
+            and not is_full_commit_oid(record["current_candidate"])
         )
     ):
         raise ValueError("Task state is invalid")

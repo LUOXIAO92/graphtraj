@@ -20,6 +20,7 @@ from graphtraj.graph.delivery_worldline import (
 from graphtraj.execution.runner_io import write_yaml_durably, _sync_directory
 from graphtraj.execution.runner_models import RunnerError
 from graphtraj.execution.runner_status import caller_alias, read_alias_mapping, require_task_authority
+from graphtraj.workspace.git_repository import is_full_commit_oid, repository_object_format
 from graphtraj.workspace.runner_project import discover_runner_directory, run_git
 from graphtraj.graph.task_graph import _TRANSITIONS, UnknownTask, _load_task_state
 from graphtraj.graph.task_protocol import execution_record
@@ -547,7 +548,8 @@ def _validate_result_decision(
 
         if worktree != load_project_configuration(harness).integration_worktree:
             raise ValueError("Integration decisions require an Integration Worktree result")
-    if (run_git(worktree, "rev-parse", "HEAD") != candidate
+    if (not is_full_commit_oid(candidate, object_format=repository_object_format(worktree))
+            or run_git(worktree, "rev-parse", "HEAD") != candidate
             or run_git(worktree, "diff", "--name-only")
             or run_git(worktree, "diff", "--cached", "--name-only")):
         raise ValueError("The submitted version differs from the current Worktree")
@@ -629,11 +631,7 @@ def _validate_worktree(harness_root: Path, value: Any) -> str:
 
 
 def _validate_candidate(value: Any) -> str:
-    if (
-        not isinstance(value, str)
-        or len(value) != 40
-        or any(character not in "0123456789abcdef" for character in value)
-    ):
+    if not is_full_commit_oid(value):
         raise ValueError("Delivery State request has an invalid candidate")
     return value
 

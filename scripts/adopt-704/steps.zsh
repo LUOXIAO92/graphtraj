@@ -28,8 +28,8 @@ emulate -L zsh
 setopt pipe_fail no_unset extended_glob
 THIS=${0:A} SD=${0:A:h} STEP=${1:-}
 if [[ -f $SD/HARNESS ]]; then H0=$(<$SD/HARNESS) WT0=$(<$SD/WORKTREE) RT0=$(<$SD/RT) SCR0=${SD:h:h}
-else WT0=$(/usr/bin/env -i PATH=/usr/bin:/bin git -C $SD rev-parse --show-toplevel 2>/dev/null); H0=${WT0:h:h:h:h}; RT0=$H0/.venv-runtime; SCR0=$H0/tmp/704; fi
-H=${ADOPT704_H:-$H0} WT=$WT0 RT=${ADOPT704_RT:-$RT0} SCR=${ADOPT704_SCR:-$SCR0}
+else WT0=$(/usr/bin/env -i PATH=/usr/bin:/bin git -C $SD rev-parse --show-toplevel 2>/dev/null); H0=${WT0:h:h:h:h}; RT0=$H0/.venv-runtime; SCR0=; fi
+H=${ADOPT704_H:-$H0} WT=$WT0 RT=${ADOPT704_RT:-$RT0}; SCR=${ADOPT704_SCR:-${SCR0:-$H/tmp/704}}
 G=${ADOPT704_G:-$H/graftling}
 TMPP=${ADOPT704_TMP:-/tmp}
 RAW=$SCR/raw BK=$SCR/backup WHEELS=$SCR/wheels

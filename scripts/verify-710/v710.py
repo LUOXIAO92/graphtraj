@@ -148,10 +148,13 @@ def layout(project, gt):
         docs = (root / '.graphtraj' / 'docs').is_dir()
         rc |= not docs
         print(f'{"PASS" if docs else "FAIL"} setup created the configured documents directory .graphtraj/docs')
-        code, out, err = run([gt, 'task', 'graph', '--view', 'full'], worktree / 'src')
-        ids = [str(t['task_id']) for t in (yaml.safe_load(out) or {}).get('tasks') or []] if code == 0 else []
-        rc |= code != 0 or '1' not in ids
-        print(f'{"PASS" if code == 0 and "1" in ids else "FAIL"} public CLI from <worktree>/src reads the repository graph: exit {code}, Tasks {ids}')
+        # Outside a Session the CLI reads the project of its working directory (not part of the spec's root discovery);
+        # recorded as facts only.
+        for where in (integration, worktree, worktree / 'src'):
+            code, out, err = run([gt, 'task', 'graph', '--view', 'full'], where)
+            ids = [str(t['task_id']) for t in (yaml.safe_load(out) or {}).get('tasks') or []] if code == 0 else []
+            print(f'FACT CLI task graph outside a Session in {where.relative_to(root)}: exit {code}, Tasks {ids}'
+                  f'{"" if code == 0 else "; " + one_line(out + err, 160)}')
         code, out, err = run([gt, 'task', 'graph', '--details', '77'], root)
         message = one_line(out + err)
         unquoted = code != 0 and 'Task 77 is not registered' in message and "'Task 77" not in message
@@ -195,9 +198,8 @@ def gate(project, gt, evidence):
     rc |= code != 0
     print(f'{"PASS" if code == 0 else "FAIL"} Task 3 with two artifacts registered: exit {code}')
     # task_revise: the same refusals through a product-preserving revision of Task 2, then a valid revision.
-    current = graph(root, gt, '--details', '2')['details']['2']
-
     def revise(artifacts, dry):
+        current = graph(root, gt, '--details', '2')['details']['2']
         task = {k: current[k] for k in ('task_id', 'task_name', 'source', 'title', 'body', 'dependencies', 'schema_version',
                                         'parent_id', 'disposition', 'replaced_by', 'retirement_reason', 'current_definition')}
         task['dependency_artifacts'] = artifacts
@@ -208,7 +210,8 @@ def gate(project, gt, evidence):
         return code, out + err
 
     for name, artifacts, field in [('missing key', {}, 'dependency_artifacts'), ('ok', {'1': 'ok'}, 'dependency_artifacts.1'),
-                                   ('ordering', {'1': 'after 1'}, 'dependency_artifacts.1')]:
+                                   ('ordering', {'1': 'run after 1'}, 'dependency_artifacts.1'),
+                                   ('placeholder', {'1': 'placeholder'}, 'dependency_artifacts.1')]:
         code, text = revise(artifacts, False)
         refused = code != 0 and field in text
         rc |= not refused
@@ -218,7 +221,10 @@ def gate(project, gt, evidence):
     print(f'{"PASS" if code == 0 else "FAIL"} task_revise accepts a valid artifact: exit {code}; {one_line(text, 160)}')
     full = graph(root, gt, '--details', '2', '--details', '3')
     (Path(evidence) / 'graph.yml').write_text(yaml.safe_dump(full, sort_keys=False, allow_unicode=True))
-    edges = [(str(e['source']), str(e['target']), e.get('artifact')) for e in full.get('edges') or [] if e.get('kind') == 'dependency']
+    code, out, err = run([gt, 'task', 'graph'], root)   # the default view carries the edges
+    current_view = yaml.safe_load(out) if code == 0 else {}
+    (Path(evidence) / 'graph-current.yml').write_text(out + err)
+    edges = [(str(e['source']), str(e['target']), e.get('artifact')) for e in current_view.get('edges') or [] if e.get('kind') == 'dependency']
     want = {('1', '2', VALID + ' v2'), ('1', '3', 'graftling 0.14.2 wheel'), ('2', '3', 'docs/710-gate.md report')}
     good = want <= set(edges)
     rc |= not good

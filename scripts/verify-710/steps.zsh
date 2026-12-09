@@ -39,7 +39,7 @@ clean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n
 # bounded <seconds> <program> <args...>: perl runs the program in the clean environment under an alarm.
 bounded() { local s=$1; shift; clean /usr/bin/perl -e 'alarm shift; exec @ARGV or die "cannot run $ARGV[0]: $!\n"' $s "$@"; }
 helper() { bounded 1500 $PY -I $SD/v710.py "$@"; }
-san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#${TMPP:A}#<TMP>#g; s#$HOME#<HOME>#g"; }
+san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#${TMPP:A}/graphtraj-710#<TMP>/graphtraj-710#g; s#$TMPP/graphtraj-710#<TMP>/graphtraj-710#g; s#$HOME#<HOME>#g"; }
 say() { print -- "\n### $*"; }
 next() { print -- "\n==> next (paste as is): $*"; }
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK $TASK $2: PASS${3:+ ($3)}"; else print -r -- "CHECK $TASK $2: FAIL${3:+ ($3)}"; OK=0; fi; }

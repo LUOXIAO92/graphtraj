@@ -13,15 +13,24 @@ export type Size = { width: number; height: number };
 export type Bounds = Size & { x: number; y: number };
 export type MonitorNode = Size & { id: string; task: Task; x: number; y: number;
   children: string[]; expanded: boolean; frame?: Bounds };
-export type TaskRelation = { source: string; target: string; kind: 'dependency' | 'replacement' | 'acceptance'; event_id?: string };
+export type TaskRelation = { source: string; target: string; kind: 'dependency' | 'replacement' | 'acceptance'; event_id?: string; artifact?: string };
 export type MonitorEdge = TaskRelation & { id: string;
   relations: TaskRelation[]; kinds: TaskRelation['kind'][]; projected: boolean; vertices: { x: number; y: number }[] };
+
+/** The non-empty artifact a Task records for one dependency; legacy Tasks have none. */
+export function dependencyArtifact(task: Task, source: string): string | undefined {
+  const artifact = task.dependency_artifacts?.[source];
+  return typeof artifact === 'string' && artifact.trim() ? artifact.trim() : undefined;
+}
 
 /** Preserve direct native relationships, including each step of replacement chains. */
 export function taskRelations(graph: Graph): TaskRelation[] {
   const ids = new Set(graph.tasks.map(task => task.task_id));
   return graph.tasks.flatMap(task => [
-    ...task.dependencies.filter(id => ids.has(id)).map(source => ({ source, target: task.task_id, kind: 'dependency' as const })),
+    ...task.dependencies.filter(id => ids.has(id)).map(source => {
+      const artifact = dependencyArtifact(task, source);
+      return { source, target: task.task_id, kind: 'dependency' as const, ...(artifact ? { artifact } : {}) };
+    }),
     ...(task.delivery ?? []).filter(fact => fact.event === 'task-completed' && fact.task_id !== task.task_id && ids.has(fact.task_id))
       .map(fact => ({ source: task.task_id, target: fact.task_id, kind: 'acceptance' as const, event_id: fact.event_id })),
     ...task.replaced_by.filter(id => ids.has(id)).map(target => ({ source: task.task_id, target, kind: 'replacement' as const })),
@@ -118,7 +127,8 @@ export function monitorGraph(graph: Graph, expanded: ReadonlySet<string>, sizes:
     const source = endpoints.get(edge.source)!, target = endpoints.get(edge.target)!;
     const id = JSON.stringify([source, target]);
     const existing = pairs.get(id);
-    const relation: TaskRelation = { source: edge.source, target: edge.target, kind: edge.kind, ...(edge.event_id ? { event_id: edge.event_id } : {}) };
+    const relation: TaskRelation = { source: edge.source, target: edge.target, kind: edge.kind,
+      ...(edge.event_id ? { event_id: edge.event_id } : {}), ...(edge.artifact ? { artifact: edge.artifact } : {}) };
     if (existing) {
       existing.relations.push(relation);
       if (!existing.kinds.includes(edge.kind)) existing.kinds.push(edge.kind);
@@ -133,6 +143,33 @@ export function monitorGraph(graph: Graph, expanded: ReadonlySet<string>, sizes:
   }
   const edges = [...pairs.values()];
   return { nodes, edges, endpoints };
+}
+
+/** The canvas pill stays short enough for dense routing channels; hover shows the full text. */
+export const EDGE_LABEL_LIMIT = 36;
+const kindNames = { dependency: 'Dependency', acceptance: 'Accepted delivery', replacement: 'Replacement' } as const;
+const order = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+
+/** Distinct non-empty dependency artifacts of one visible edge, ordered by source then target id. */
+export function edgeArtifacts(relations: TaskRelation[]): string[] {
+  return [...new Set(relations.filter(item => item.kind === 'dependency' && item.artifact)
+    .sort((a, b) => order(a.source, b.source) || order(a.target, b.target)).map(item => item.artifact!))];
+}
+
+/** Pill text for an arrowed edge: compound kinds and/or consumed artifacts, or null for a plain edge. */
+export function edgeLabel(edge: Pick<MonitorEdge, 'kinds' | 'relations'>, limit = EDGE_LABEL_LIMIT): string | null {
+  const text = [edge.kinds.length > 1 ? edge.kinds.map(kind => kindNames[kind]).join(' + ') : '',
+    edgeArtifacts(edge.relations).join(' · ')].filter(Boolean).join(' · ');
+  if (!text) return null;
+  const characters = [...text];
+  return characters.length > limit ? `${characters.slice(0, limit - 1).join('').trimEnd()}…` : text;
+}
+
+/** Full, untruncated text of one native relation, as shown in the hover path label. */
+export function relationText(relation: TaskRelation, title: (id: string) => string): string {
+  const link = relation.kind === 'replacement' ? 'replaced by' : relation.kind === 'acceptance' ? 'accepted into'
+    : relation.artifact ? `—[${relation.artifact}]→` : '→';
+  return `#${relation.source} ${title(relation.source)} ${link} #${relation.target} ${title(relation.target)}${relation.event_id ? ` · ${relation.event_id}` : ''}`;
 }
 
 /** Trace native input and replacement paths, including selected summary internals. */

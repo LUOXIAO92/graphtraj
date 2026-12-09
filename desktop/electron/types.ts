@@ -17,6 +17,8 @@ export type Task = {
   active: boolean;
   ready: boolean;
   dependencies: string[];
+  /** The artifact each dependency edge consumes, keyed by source Task id; legacy Tasks omit it. */
+  dependency_artifacts?: Record<string, string>;
   replaced_by: string[];
   delivery?: Delivery[];
 };

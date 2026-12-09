@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { Graph as X6, Shape, NodeView, type Cell } from '@antv/x6';
 import type { Graph, Task } from '../electron/types';
-import { taskFocus, taskRouterOptions, monitorGraph, taskChildren, taskStatus, taskPaths, projectBounds, type Size, type MonitorEdge } from './monitor-graph';
+import { taskFocus, taskRouterOptions, monitorGraph, taskChildren, taskStatus, taskPaths, projectBounds, edgeLabel, relationText, type Size, type MonitorEdge } from './monitor-graph';
 import './task-canvas.css';
 import { TaskMiniMap } from './task-minimap';
 import { Icon } from './ui';
@@ -227,7 +227,7 @@ export const TaskCanvas = forwardRef<TaskCanvasHandle, Props>(function TaskCanva
     graph.on('edge:mouseenter', ({ edge }) => {
       const data = edge.getData<MonitorEdge>();
       const title = (id: string) => current.current.graph.tasks.find(task => task.task_id === id)?.title ?? '';
-      if (pathLabel.current) pathLabel.current.textContent = data.relations.map(item => `#${item.source} ${title(item.source)} ${item.kind === 'replacement' ? 'replaced by' : item.kind === 'acceptance' ? 'accepted into' : '→'} #${item.target} ${title(item.target)}${item.event_id ? ` · ${item.event_id}` : ''}`).join(' · ');
+      if (pathLabel.current) pathLabel.current.textContent = data.relations.map(item => relationText(item, title)).join(' · ');
     });
     graph.on('edge:mouseleave', () => { if (pathLabel.current) pathLabel.current.textContent = ''; });
     graph.on('scale', ({ sx }) => setZoom(sx));
@@ -312,6 +312,8 @@ export const TaskCanvas = forwardRef<TaskCanvasHandle, Props>(function TaskCanva
     }
     for (const path of drawing.paths) {
       const edge = path.data;
+      // Pills carry compound kinds and consumed artifacts; plain legacy dependencies stay unlabelled.
+      const label = path.arrow ? edgeLabel(edge) : null;
       // Shared receipt segments are drawn once; only the final entry has an arrow.
       cells.push(graph.createEdge({ id: path.id,
       source: path.source, target: path.target,
@@ -320,9 +322,9 @@ export const TaskCanvas = forwardRef<TaskCanvasHandle, Props>(function TaskCanva
         router: { name: 'metro', args: { ...taskRouterOptions,
           startDirections: ['right'], endDirections: ['left', 'right', 'top', 'bottom'] } },
       } : {}),
-      ...(path.arrow && edge.kinds.length > 1 ? { labels: [{ position: .5, attrs: {
-        label: { text: edge.kinds.map(kind => kind === 'dependency' ? 'Dependency' : kind === 'acceptance' ? 'Accepted delivery' : 'Replacement').join(' + '), fontSize: 11, fill: colors.accentInk },
-        body: { fill: colors.surface, stroke: colors.borderStrong, rx: 3, ry: 3 },
+      ...(label ? { labels: [{ position: .5, attrs: {
+        label: { text: label, fontSize: 11, fill: colors.accentInk },
+        body: { fill: colors.surface, stroke: colors.borderStrong, rx: 8, ry: 8 },
       } }] } : {}),
       attrs: { line: { stroke: edgeColor(edge.kind, colors),
         strokeDasharray: edge.kind === 'replacement' ? '8 5' : edge.kind === 'acceptance' ? '3 3' : '', strokeWidth: 1.6,
@@ -373,6 +375,9 @@ export const TaskCanvas = forwardRef<TaskCanvasHandle, Props>(function TaskCanva
       edge.attr('line/stroke', data.kind !== 'replacement' && data.kind !== 'acceptance' && props.selected && related ? colors.accent : edgeColor(data.kind, colors));
       edge.attr('line/strokeWidth', props.selected && related ? 3 : 1.6);
       edge.attr('line/opacity', visible ? 1 : .15);
+      // The pill follows its line's focus, search and filter emphasis.
+      if (edge.getLabels().length) edge.setLabels(edge.getLabels().map(label => ({ ...label, attrs: { ...label.attrs,
+        label: { ...label.attrs?.label, opacity: visible ? 1 : .15 }, body: { ...label.attrs?.body, opacity: visible ? 1 : .15 } } })));
     }
   }, [topology, props.selected, props.matches]);
 

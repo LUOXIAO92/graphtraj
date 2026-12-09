@@ -67,6 +67,7 @@
 .d-inspector-facts dd { margin: 0; overflow-wrap: anywhere; }
 .d-inspector-link { color: var(--accent-ink); font-weight: var(--fw-medium); }
 .d-inspector-link:hover { text-decoration: underline; }
+.d-inspector-artifact { color: var(--muted); }
 .d-inspector-sections > details { margin: 0; max-height: none; overflow: visible; border: 1px solid var(--border-ui); border-radius: var(--r-md); color: var(--muted); font-size: var(--fs-sm); }
 .d-inspector-sections > details + details { margin-top: 6px; }
 .d-inspector-sections > details > summary { padding: var(--sp-2) 10px; color: var(--ink); font-weight: var(--fw-medium); }

@@ -155,7 +155,7 @@ def test_file_content_uses_same_nested_schema_as_gateway(
     monkeypatch.setitem(tools.TOOLS, "task_register", replace(original, input_schema=schema, handler=handler,
                                                               check=None))
     document = {"task_id": 210, "task_name": "fixture", "source": "source", "title": "title",
-                "body": "body", "dependencies": [], "disposition": "active",
+                "body": "body", "dependencies": [], "dependency_artifacts": {}, "disposition": "active",
                 "schema_version": 2, "parent_id": None, "replaced_by": [], "retirement_reason": None}
     path = tmp_path / "task.yml"
     for value in ("210", 211, 210):

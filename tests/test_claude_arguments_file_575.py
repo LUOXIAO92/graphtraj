@@ -20,7 +20,7 @@ from graphtraj.runtimes.claude.host import NativeCalls, main_calls
 DEFINITION = {
     'schema_version': 2, 'task_id': '901', 'parent_id': None, 'disposition': 'active',
     'replaced_by': [], 'retirement_reason': None, 'task_name': 'probe-575', 'source': 'test 575',
-    'title': 'Probe 575', 'body': 'Registered from an arguments file.', 'dependencies': [],
+    'title': 'Probe 575', 'body': 'Registered from an arguments file.', 'dependencies': [], 'dependency_artifacts': {},
 }
 
 

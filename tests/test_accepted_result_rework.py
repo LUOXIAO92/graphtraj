@@ -209,7 +209,8 @@ def test_explicit_reopening_of_integrated_file_task_requires_new_result_acceptan
     # caebb99: graph nodes are a light index; the full Task definition is a requested detail.
     task_id = tools.read_current_graph({}, cwd=tmp_path).document['tasks'][0]['task_id']
     old = tools.read_current_graph({'details': [task_id]}, cwd=tmp_path).document['details'][task_id]
-    definition = {key: old[key] for key in ('task_id', 'task_name', 'source', 'title', 'body', 'dependencies')}
+    definition = {key: old[key] for key in ('task_id', 'task_name', 'source', 'title', 'body', 'dependencies',
+                                                  'dependency_artifacts')}
     definition.update(schema_version=2, parent_id=None, disposition='active', replaced_by=[], retirement_reason=None,
                       current_definition=old['current_definition'])
     revision = {'product_preserving': True, 'caused_by_event_ids': [], 'evidence_refs': ['evidence.md'],

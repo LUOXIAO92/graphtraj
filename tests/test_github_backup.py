@@ -14,6 +14,7 @@ from click.testing import CliRunner
 from graphtraj.graph.github_backup import _progress, _render
 from graphtraj.interfaces import gateway
 from graphtraj.interfaces.cli import graphtraj
+from test_task_graph import _artifacts
 
 # A stand-in for ``gh api`` that keeps Issues of several repositories in a JSON file.
 # Issues without a ``repository`` belong to owner/repo; numbers repeat across
@@ -146,12 +147,13 @@ def project(temporary_git_repository: Path, monkeypatch: pytest.MonkeyPatch) -> 
 
 def _task(**facts: Any) -> dict[str, Any]:
     """Return local Task 42's complete definition."""
-    return {
+    definition = {
         "task_id": "42", "task_name": "backup-this-task", "source": "local:42",
         "title": "Backup this task", "body": "Deliver the backup.\n", "dependencies": [],
         "schema_version": 2, "parent_id": None, "disposition": "active",
         "replaced_by": [], "retirement_reason": None, **facts,
     }
+    return {"dependency_artifacts": _artifacts(definition["dependencies"]), **definition}
 
 
 def _operate(feature: str, arguments: dict[str, Any]) -> dict[str, Any]:
@@ -361,7 +363,8 @@ def test_sub_issues_follow_mappings_not_local_ids_and_repeat_without_writes(
 
     # The summary body follows local progress: cancelling 3 leaves one required child.
     body = _issues(remote)[44]["body"]
-    assert "Integrated required children: 0 / 2" in body and "  T2 --> T3" in body
+    assert "Integrated required children: 0 / 2" in body
+    assert '  T2 -->|"delivered module of Task 2"| T3' in body
     assert "Legend:" in body and "#43" not in body
     _operate("task_revise", {
         "product_preserving": True, "caused_by_event_ids": [], "evidence_refs": ["README.md"],
@@ -537,7 +540,8 @@ def test_cross_repository_sub_issues_link_once_and_mark_the_summary(
     body = _issue(remote, "owner/other", 1)["body"]
     assert 'T2["⏳ 2 First<br/>pending<br/>owner/repo#43"]' in body
     assert 'T3["⏳ 3 Second<br/>pending<br/>owner/repo#44"]' in body
-    assert "Integrated required children: 0 / 2" in body and "  T2 --> T3" in body
+    assert "Integrated required children: 0 / 2" in body
+    assert '  T2 -->|"delivered module of Task 2"| T3' in body
 
     writes = len(_hierarchy_writes(remote))
     again  = _backup_task("1", repository="owner/other")
@@ -780,14 +784,17 @@ def test_other_errors_on_the_mapped_issue_still_fail_without_creating(
 def test_progress_counts_only_active_children_and_marks_each_state() -> None:
     """Completed children count even when a current view would fold them; inputs are context only."""
     def record(title: str, status: str, disposition: str = "active",
-               dependencies: tuple[str, ...] = ()) -> dict[str, Any]:
+               dependencies: tuple[str, ...] = (), artifacts: dict[str, str] | None = None,
+               ) -> dict[str, Any]:
         return {"title": title, "status": status, "disposition": disposition,
-                "dependencies": list(dependencies)}
+                "dependencies": list(dependencies), "dependency_artifacts": artifacts or {}}
 
+    # Task 7 records what it consumes from 5 only, as a legacy Task may.
     records = {
         "5": record("done", "integrated"), "6": record("old", "implementing", "superseded"),
-        "7": record('new "x"', "reviewing", dependencies=("5", "99")), "8": record("wait", "ready"),
-        "99": record("base", "integrated"),
+        "7": record('new "x"', "reviewing", dependencies=("5", "99"),
+                    artifacts={"5": 'api.py "load" | <T> [v2] #1 `x`'}),
+        "8": record("wait", "ready"), "99": record("base", "integrated"),
     }
     lines = _progress(records, ["5", "6", "7", "8"])
     assert "Integrated required children: 1 / 3" in lines
@@ -795,9 +802,34 @@ def test_progress_counts_only_active_children_and_marks_each_state() -> None:
         '  T99["✅ 99 base<br/>integrated"]',
         '  T5["✅ 5 done<br/>integrated"]', '  T6["➖ 6 old<br/>superseded"]',
         '  T7["🔄 7 new #quot;x#quot;<br/>reviewing"]', '  T8["⏳ 8 wait<br/>ready"]',
-        "  T5 --> T7", "  T99 --> T7",
+        '  T5 -->|"api.py #quot;load#quot; #124; #lt;T#gt; #91;v2#93; #35;1 #96;x#96;"| T7',
+        "  T99 --> T7",
     ]
     assert _progress(records, []) == []
+
+
+def test_dependencies_row_and_progress_edges_name_recorded_artifacts(project: Path, remote: Path) -> None:
+    """Recorded artifacts follow their dependency; Tasks stored without them back up as before."""
+    from test_task_graph import _strip_dependency_artifacts
+
+    _register_summary()
+    _operate("task_register", _task(task_id="4", task_name="third", title="Third", parent_id="1",
+                                    dependencies=["2", "3"], dependency_artifacts={
+                                        "2": 'first.py "load" | <T> [v2]', "3": "second.md report"}))
+    numbers = {task_id: _backup_task(task_id)["backup"]["issue"]["number"] for task_id in "14"}
+    summary, third = _issues(remote)[numbers["1"]]["body"], _issues(remote)[numbers["4"]]["body"]
+    assert '| Dependencies | `2` (first.py "load" \\| <T> [v2]), `3` (second.md report) |' in third
+    assert '  T2 -->|"first.py #quot;load#quot; #124; #lt;T#gt; #91;v2#93;"| T4' in summary
+    assert '  T3 -->|"second.md report"| T4' in summary
+
+    # Task 4 kept one artifact when stored; the others recorded none.
+    _strip_dependency_artifacts(Path(".graphtraj/state").resolve(), {"4": {"3": "second.md report"}})
+    assert [_backup_task(task_id)["outcome"] for task_id in "14"] == ["updated", "updated"]
+    summary, third = _issues(remote)[numbers["1"]]["body"], _issues(remote)[numbers["4"]]["body"]
+    assert "| Dependencies | `2`, `3` (second.md report) |" in third
+    assert "  T2 --> T3" in summary and "  T2 --> T4" in summary
+    assert '  T3 -->|"second.md report"| T4' in summary
+    assert "| Dependencies | `42` |" in _issues(remote)[numbers["1"]]["body"]
 
 
 _BUDGETED_BODY = (

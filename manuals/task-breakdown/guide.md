@@ -152,6 +152,34 @@ and task 169 needs both 167's fix and 163's independent report, retain
 itself establish that a separate report was included. Never apply automatic
 transitive reduction as a substitute for checking the required artifacts.
 
+### Name the artifact each edge carries
+
+Every Task written with `task_register` or `task_revise` carries
+`dependency_artifacts`: an object mapping each ID in `dependencies` to the
+concrete deliverable the Task consumes from it. Its keys must equal
+`dependencies` exactly, and a Task without dependencies writes `{}`. Each value
+is one line of 4–80 characters naming a file or module, a function or protocol
+interface, a release package or tag, a standalone report or an environment
+state. Placeholders such as `none`, `TBD` or `output`, bare Task references
+such as `#12`, and pure ordering or conflict-avoidance reasons such as
+`run after …` or `avoid merge conflicts` are refused before anything is
+written, each at its own `dependency_artifacts.<id>` path. If you cannot name
+what crosses an edge, the edge is probably not a required input.
+
+```yaml
+# A new child built on the current integrated frontier and on a sibling.
+dependencies: ["40", "41"]
+dependency_artifacts:
+  "40": "dev with the 0.14 protocol and its tests merged"
+  "41": "task_graph edge projection with artifact field"
+```
+
+The first entry is a frontier-baseline edge: it names the integrated state the
+new work starts from. The second is a sibling edge: it names the exact
+interface consumed. The task graph shows each value on its dependency edge
+(`artifact`), and remote Issue backups label the summary diagram's arrows
+with it.
+
 ### Every added Task consumes an existing result
 
 Edges carry results, so a Task without inputs would produce its result from
@@ -180,9 +208,10 @@ project, the first chain of children under it while no other Task exists, and
 a direct replacement of such a starting Task. The tools never guess or add a
 missing edge; name the real inputs.
 
-Older Tasks without inputs stay readable and can still be completed or
-integrated while they are left unchanged. Revising one requires adding its real
-inputs; for an integrated Task, add already-completed inputs with
+Older Tasks without inputs, or stored without `dependency_artifacts`, stay
+readable and can still be completed or integrated while they are left
+unchanged; their edges show no artifact. Revising one requires adding its real
+inputs and their artifacts; for an integrated Task, add already-completed inputs with
 `completed_input_corrections`. A standing independent list, such as a ledger of
 occasional low-priority test failures, is declared in the project
 configuration, not in a tool call:
@@ -203,8 +232,9 @@ and connect its consumers. Keep genuinely independent work available in parallel
 Trace every accepted requirement to completion criteria. Check cycles, missing
 inputs, duplicated results and supposedly parallel nodes with incompatible
 assumptions. Resolve a known prerequisite gap before dispatching its consumers.
-Reuse the existing graph format and evidence records; a new edge schema or
-artifact ledger is unnecessary to explain a required input.
+Check that each `dependency_artifacts` value names what the consumer actually
+uses. Reuse the existing graph format and evidence records; a separate
+artifact ledger is unnecessary.
 
 When delivery evidence changes a boundary, revise affected nodes and edges while
 preserving useful results, stable identities and original inputs elsewhere.

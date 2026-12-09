@@ -193,7 +193,8 @@ def test_current_view_expands_scope_and_folds_history(tmp_path: Path) -> None:
     assert nodes["7"]["outcome"] == "blocked" and nodes["4"]["outcome"] == "pending"
     assert nodes["4"]["folded"] == {"completed": 1, "cancelled": 1, "superseded": 1}
     # Finished root 1 is only context for input 2: a coarse node (Task 661).
-    assert nodes["1"] == {"task_id": "1", "title": "Task 1", "status": "integrated", "outcome": "completed"}
+    assert nodes["1"] == {"task_id": "1", "title": "Task 1", "status": "integrated", "outcome": "completed",
+                          "dependency_artifacts": {}}
     assert scoped["history"]["tasks"] == 0
     edges = {(edge["source"], edge["target"], edge["kind"]) for edge in scoped["edges"]}
     assert ("2", "6", "dependency") in edges and ("4", "11", "replacement") in edges
@@ -248,7 +249,7 @@ def test_current_view_keeps_reached_finished_roots_coarse_and_counts_the_rest(tm
     assert set(nodes) == {"1", "2", "4", "5", "6", "8", "9", "10", "13", "14"}
     coarse = {"1": "completed", "4": "completed", "8": "cancelled", "9": "superseded"}
     for task_id, outcome in coarse.items():
-        assert set(nodes[task_id]) == {"task_id", "title", "status", "outcome"}
+        assert set(nodes[task_id]) == {"task_id", "title", "status", "outcome", "dependency_artifacts"}
         assert nodes[task_id]["outcome"] == outcome
     # Stored status alone never makes a retired root look open or completed.
     assert nodes["8"]["status"] == "pending"

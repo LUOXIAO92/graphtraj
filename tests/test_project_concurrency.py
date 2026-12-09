@@ -28,6 +28,7 @@ def ready_batch(commands, root, ids, name):
             "task_id": task_id, "task_name": "parallel",
             "source": "https://github.com/example/project/issues/" + task_id, "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
             "title": "Parallel delivery", "body": FIXTURE_BUDGET + "Deliver this Task.", "dependencies": ["1"],
+            "dependency_artifacts": {"1": "foundation module of the project"},
         }))
         run_process([str(commands.product), "task", "register", "--task-file", str(source)], cwd=root).check_returncode()
         source.write_text(yaml.safe_dump({

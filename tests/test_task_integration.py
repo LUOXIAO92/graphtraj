@@ -16,7 +16,7 @@ from conftest import FakeCodex, InstalledCommands, current_definition, run_proce
 from graphtraj.configuration.project_configuration import configuration_file
 from test_existing_repository_setup import run_setup
 from runner_fixtures import configure_harness, retained_state
-from test_task_graph import _change_status, _register, _task
+from test_task_graph import _change_status, _register, _strip_dependency_artifacts, _task
 
 
 @pytest.fixture
@@ -39,11 +39,15 @@ def accepted_task(
     _register(installed_commands, root, definition)
     for identifier, dependencies in (("84", ["83"]), ("85", ["83"]), ("86", ["83", "84"])):
         _register(installed_commands, root, _task(identifier, "dependent", dependencies=dependencies))
+    if getattr(request, "param", None) == "legacy":
+        # Every Task as stored before dependency artifacts; 85 kept a null and 86 one entry.
+        _strip_dependency_artifacts(root / ".graphtraj/state",
+                                    {"85": None, "86": {"84": "dependent module of 84", "83": 7}})
     _change_status(installed_commands, root, "83", "ready")
     batch = root / "batch.yml"
     batch.write_text(yaml.safe_dump({"tasks": [{"task_id": "83", "task_name": "integration", "role": "coding-team.team-leader"}]}))
     selected_axes = getattr(request, "param", None)
-    if selected_axes == "v2":
+    if selected_axes in {"v2", "legacy"}:
         selected_axes = ""
     environment.update(
         FAKE_CODEX_LIFECYCLE_ACTION="complete-team-round",
@@ -108,6 +112,32 @@ def test_main_integrates_an_accepted_candidate_and_unlocks_only_satisfied_depend
     assert {event["task_id"] for event in unlocked} == {"84", "85"}
     assert all(event["caused_by_event_ids"] == [integrated["event_id"]] for event in unlocked)
     assert not any(path.name in {"task-map.yml", "dag.md", "ledger.yml"} for path in state.rglob("*"))
+
+
+@pytest.mark.parametrize("accepted_task", ["legacy"], indirect=True)
+def test_tasks_stored_without_dependency_artifacts_are_delivered_and_integrated(
+    installed_commands, accepted_task,
+):
+    """Tasks stored before dependency artifacts run, submit, accept, integrate, clean up and unlock unchanged."""
+    root, worktrees, state, candidate = accepted_task
+    result = run_process([str(installed_commands.product), "task", "integrate", "--task-id", "83", "--",
+                          sys.executable, "-c", "print('checked')"], cwd=root)
+    assert result.returncode == 0, result.stderr
+    assert yaml.safe_load(result.stdout)["status"] == "integrated"
+
+    cleaned = run_process([*installed_commands.delivery, "cleanup", "--task-id", "83"], cwd=root)
+    assert cleaned.returncode == 0, cleaned.stdout + cleaned.stderr
+    assert not (worktrees / "83-integration").exists()
+
+    # The graph still reads after cleanup.
+    graph = yaml.safe_load(run_process([str(installed_commands.product), "task", "graph"], cwd=root).stdout)
+    tasks = {item["task_id"]: item for item in graph["tasks"]}
+    assert [key for key, item in tasks.items() if item.get("ready")] == ["84", "85"]
+    assert {key: item["dependency_artifacts"] for key, item in tasks.items()} == {
+        "83": {}, "84": {}, "85": {}, "86": {"84": "dependent module of 84"}}
+    assert {(edge["source"], edge["target"]): edge["artifact"] for edge in graph["edges"]} == {
+        ("83", "84"): None, ("83", "85"): None, ("83", "86"): None,
+        ("84", "86"): "dependent module of 84"}
 
 
 @pytest.mark.parametrize("accepted_task", [""], indirect=True)

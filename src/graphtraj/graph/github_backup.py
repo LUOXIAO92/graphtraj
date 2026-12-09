@@ -432,7 +432,10 @@ def _render(
         ("Status",       "{0} `{1}`".format(mark, status)),
         ("Disposition",  "`{0}`".format(task["disposition"])),
         ("Parent",       _ids([task["parent_id"]] if task["parent_id"] else [])),
-        ("Dependencies", _ids(task["dependencies"])),
+        ("Dependencies", ", ".join(
+            "`{0}` ({1})".format(key, task["dependency_artifacts"][key])
+            if task["dependency_artifacts"].get(key) else "`{0}`".format(key)
+            for key in task["dependencies"]) or "none"),
     ]
     if budget is not None:
         definition = budget["execution_budget"]
@@ -558,14 +561,36 @@ def _progress(
         where  = "<br/>" + elsewhere[key] if elsewhere and key in elsewhere else ""
         lines.append('  T{0}["{1} {0} {2}<br/>{3}{4}"]'.format(
             key, mark, record["title"].replace('"', "#quot;"), state, where))
-    lines += ["  T{0} --> T{1}".format(source, key)
-              for key in children for source in records[key]["dependencies"]]
+    # A recorded dependency artifact labels its edge; legacy edges stay bare.
+    for key in children:
+        for source in records[key]["dependencies"]:
+            artifact = records[key]["dependency_artifacts"].get(source)
+            label    = '|"{0}"|'.format(_mermaid_text(artifact)) if artifact else ""
+            lines.append("  T{0} -->{1} T{2}".format(source, label, key))
     return lines + [
         "```", "",
         "Legend: ✅ integrated · 🔄 in progress (implementing, reviewing, reworking or "
         "integrating) · ⏳ pending or ready · ⛔ blocked or escalated · ➖ not required "
-        "(superseded or cancelled). An arrow points from a dependency to the Task that needs it.",
+        "(superseded or cancelled). An arrow points from a dependency to the Task that needs it; "
+        "its label names the deliverable consumed.",
     ]
+
+
+def _mermaid_text(text: str) -> str:
+    """Return text safe inside a quoted Mermaid label on GitHub and GitLab.
+
+    Characters that end a label, open a shape or start HTML become Mermaid
+    entity codes; ``#`` goes first so existing text cannot form a code.
+
+    Examples
+    --------
+    >>> _mermaid_text('a "b" | <c> [d]')
+    'a #quot;b#quot; #124; #lt;c#gt; #91;d#93;'
+    """
+    for character, code in (("#", "#35;"), ('"', "#quot;"), ("|", "#124;"), ("<", "#lt;"),
+                            (">", "#gt;"), ("[", "#91;"), ("]", "#93;"), ("`", "#96;")):
+        text = text.replace(character, code)
+    return text
 
 
 def _marker_line(mapping: dict[str, Any]) -> str:

@@ -181,6 +181,7 @@ def test_task_definition_and_state_change_fields_are_reported_one_by_one(project
         'schema_version': 2, 'task_id': 'not an id', 'parent_id': None, 'disposition': 'active',
         'replaced_by': [], 'retirement_reason': 'should be null', 'task_name': 'Bad Name',
         'source': ' ', 'title': 'Title', 'body': 'Body', 'dependencies': ['1', '1'],
+        'dependency_artifacts': {},
     }
     registered = call('tasks', {'action': 'execute', 'feature': 'task_register', 'arguments': definition})
     assert paths(registered) == ['arguments.task_id', 'arguments.task_name', 'arguments.source',

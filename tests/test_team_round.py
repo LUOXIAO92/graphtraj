@@ -25,6 +25,7 @@ def _register_ready_inline_task(harness_root: Path, product: Path) -> None:
                 "title": "Run an inline specialist",
                 "body": FIXTURE_BUDGET + "Investigate the accepted Task.",
                 "dependencies": [],
+                "dependency_artifacts": {},
             },
             sort_keys=False,
         )

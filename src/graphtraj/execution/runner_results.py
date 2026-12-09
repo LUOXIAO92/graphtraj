@@ -10,6 +10,8 @@ import subprocess
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+import yaml
+
 from graphtraj.configuration.project_configuration import load_project_configuration
 from graphtraj.configuration.project_roles import configured_role_name
 from graphtraj.execution.runner_models import RunnerError
@@ -356,7 +358,42 @@ def decide_session_result(
         "decision": decision, "reason": reason,
         "caused_by_event_ids": [submission_id], "evidence_refs": list(evidence_refs),
     }
-    return apply_delivery_state_request(configuration.state, configuration.harness_root, request, request)
+    decided = apply_delivery_state_request(configuration.state, configuration.harness_root, request, request)
+
+    # Only a newly recorded rejection opens a correction round; a decision
+    # this call returned from the Worldline was counted when it was recorded.
+    if (decided["event"] == "team-round-implementation-rejected"
+            and decided["event_id"] not in {event["event_id"] for event in events}):
+        _record_correction(configuration.state, configuration.harness_root, submission)
+    return decided
+
+
+def _record_correction(state: Path, harness_root: Path, submission: Mapping[str, Any]) -> None:
+    """Count one rejected result against its Task's ``correction_rounds``.
+
+    The rejected author's role is charged. A Task without an execution budget
+    records nothing. A ``correction_rounds`` notice the count crosses is
+    observed by the author's Session and delivered once to that Session's
+    direct parent: the Team Leader of a Team, or Main for a Worker it
+    dispatched directly. An undelivered notice stays retained for the
+    observer's next delivery.
+    """
+    from graphtraj.execution.execution_budget import execution_budget_monitor
+
+    directory, task = _load_task_state(state / 'tasks', submission['task_id'])
+    monitor = execution_budget_monitor(directory, submission['task_id'], task['task_name'])
+    if monitor is None:
+        return
+    monitor.observer = submission['alias']
+    monitor.record_correction(submission['role'])
+
+    session_directory = discover_runner_directory(harness_root) / 'sessions' / submission['alias']
+    if not session_directory.is_dir():
+        return
+    try:
+        monitor.deliver_parent_notices(session_directory)
+    except (RunnerError, OSError, ValueError, yaml.YAMLError):
+        pass  # Still pending; the observer's next delivery retries.
 
 
 def retain_submission_evidence(

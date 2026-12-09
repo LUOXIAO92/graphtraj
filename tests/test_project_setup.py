@@ -431,7 +431,10 @@ def test_same_root_setup_reuses_primary_documents_when_dev_is_older(
     integration = repository / ".graphtraj" / ".agent-worktrees" / "dev"
     assert result.returncode == 0, result.stdout + result.stderr
     assert (integration / "CONTEXT.md").resolve() == context
-    assert (integration / "docs").resolve() == documents.parent
+    # The single-repository documents directory is .graphtraj/docs; the
+    # repository's own docs/ is never replaced by a link in the dev Worktree.
+    assert (repository / ".graphtraj/docs").is_dir()
+    assert not os.path.lexists(integration / "docs")
     assert {path: path.read_bytes() for path in documents_before} == documents_before
     assert git_output(repository, "ls-files", "CONTEXT.md", "docs") == "CONTEXT.md\ndocs/decision.md"
 
@@ -703,8 +706,11 @@ def test_setup_scopes_document_ignores_to_generated_links(
     (repository / "docs/new.md").write_text("New document.\n")
     assert not ignored(repository, "docs/new.md")
     assert not ignored(repository, "CONTEXT.md")
+    # A single repository keeps its documents in .graphtraj/docs, so its own
+    # docs/ is never linked or ignored; a separated Harness links <harness>/docs.
+    linked = {"docs": layout == "separated", "CONTEXT.md": True}
     for name in ("docs", "CONTEXT.md"):
-        assert ignored(integration, name) is (not tracked_documents)
+        assert ignored(integration, name) is (linked[name] and not tracked_documents)
     if tracked_documents:
         (integration / "docs/new.md").write_text("New document.\n")
         assert not ignored(integration, "docs/new.md")

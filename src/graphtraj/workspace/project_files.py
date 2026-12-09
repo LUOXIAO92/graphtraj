@@ -7,20 +7,26 @@ import subprocess
 from pathlib import Path
 from typing import Callable, Optional
 
+from graphtraj.configuration.project_configuration import links_worktree_documents
+
 
 # When the Harness Project Root is itself the Source Repository, .graphtraj/
 # sits inside the repository. Everything in it is GraphTraj's (or its swarm's)
-# private record except the two files the operator edits, which stay visible.
+# private record except the two files the operator edits and the default
+# Project Documents directory, which stay visible.
 GRAPHTRAJ_IGNORE = """\
 # Written by graphtraj setup: GraphTraj's private runtime files stay out of Git.
 /*
 !/config.yml
 !/roles.yml
+!/docs/
 !/core/
 /core/*
 !/core/config.yml
 !/core/roles.yml
 """
+# The earlier standard content; setup replaces it rather than reporting a conflict.
+PREVIOUS_GRAPHTRAJ_IGNORE = GRAPHTRAJ_IGNORE.replace("!/docs/\n", "")
 
 
 class WorkspaceProjectError(Exception):
@@ -106,7 +112,8 @@ class ProjectFiles:
             on_action_complete,
         ):
             created_documents.append("CONTEXT.md")
-        if self._ensure_link(
+        # Any other documents location leaves the repository's docs/ alone.
+        if links_worktree_documents(harness_root, documents_directory) and self._ensure_link(
             integration_worktree,
             "docs",
             documents_directory,

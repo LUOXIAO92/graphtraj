@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from conftest import runner_command, runner_operation
+import os
 import subprocess
 from pathlib import Path
 
@@ -71,12 +72,14 @@ def test_setup_initializes_the_current_git_repository(
         "version": 1,
         "paths": {
             "project_root": ".",
-            "docs": "docs",
+            "docs": ".graphtraj/docs",
             "agent_worktrees": ".graphtraj/.agent-worktrees",
             "state": ".graphtraj/state",
         },
         "agent_runner": {"max_concurrency": 18},
     }
+    assert (repository / ".graphtraj" / "docs").is_dir()
+    assert "!/docs/\n" in (repository / ".graphtraj" / ".gitignore").read_text(encoding="utf-8")
     integration = repository / ".graphtraj" / ".agent-worktrees" / "dev"
     assert integration.is_dir()
     assert git_output(integration, "branch", "--show-current") == "dev"
@@ -85,8 +88,8 @@ def test_setup_initializes_the_current_git_repository(
     )
     assert (integration / "CONTEXT.md").is_symlink()
     assert (integration / "CONTEXT.md").resolve() == context.resolve()
-    assert (integration / "docs").is_symlink()
-    assert (integration / "docs").resolve() == docs.resolve()
+    # The repository's own docs/ is not the Project Documents view.
+    assert not os.path.lexists(integration / "docs")
     assert {path: path.read_bytes() for path in documents_before} == documents_before
     assert not (repository / ".graphtraj" / "runner" / "config.yml").exists()
 
@@ -314,7 +317,7 @@ def test_setup_preserves_a_valid_operator_configuration(
     assert (repository / ".graphtraj" / "operator-state").is_dir()
 
 
-def test_setup_uses_the_configured_document_directory_for_child_worktrees(
+def test_setup_links_only_harness_docs_into_child_worktrees(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
 ) -> None:
@@ -346,9 +349,24 @@ def test_setup_uses_the_configured_document_directory_for_child_worktrees(
 
     integration = harness_root / ".graphtraj" / ".agent-worktrees" / "dev"
     assert result.returncode == 0, result.stderr
-    assert (integration / "docs").resolve() == documents.resolve()
+    # Documents outside <harness>/docs are read at their configured location;
+    # the Worktree's docs/ is left to the repository.
+    assert not os.path.lexists(integration / "docs")
+    assert (documents / "decision.md").read_text(encoding="utf-8") == "# Decision\n"
+
+    # The same separated Harness with documents at <harness>/docs links them.
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["paths"]["docs"] = "docs"
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+    (harness_root / "docs").mkdir()
+    (harness_root / "docs" / "decision.md").write_text("# Harness decision\n", encoding="utf-8")
+
+    result = run_setup(installed_commands, harness_root, answers="y\n")
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (integration / "docs").resolve() == (harness_root / "docs").resolve()
     assert (integration / "docs" / "decision.md").read_text(encoding="utf-8") == (
-        "# Decision\n"
+        "# Harness decision\n"
     )
 
 

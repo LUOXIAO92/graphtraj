@@ -909,6 +909,12 @@ class UnknownTask(KeyError, ValueError):
     caller that looked the Task up in ``_load_states`` keeps its handling.
     """
 
+    def __str__(self) -> str:
+        """Return a single message as written, without KeyError's quoting."""
+        if len(self.args) == 1 and isinstance(self.args[0], str):
+            return self.args[0]
+        return super().__str__()
+
 
 def _load_task_state(tasks: Path, task_id: str) -> tuple[Path, dict[str, Any]]:
     """Load and fully validate one Task without reading any other Task.

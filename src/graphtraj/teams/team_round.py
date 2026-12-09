@@ -16,6 +16,7 @@ from typing import Any
 import yaml
 
 from graphtraj import file_lock
+from graphtraj.configuration.project_configuration import links_worktree_documents
 from graphtraj.workspace.project_files import ignore_worktree_documents
 from graphtraj.execution.execution_budget import (
     caller_notice_fd,
@@ -1540,8 +1541,11 @@ def _link_worktree(project: Any, worktree: Path, evidence: Path) -> None:
     links = {
         ".state": evidence,
         "CONTEXT.md": project.harness_root / "CONTEXT.md",
-        "docs": project.documents_directory,
     }
+    # Only documents at <harness>/docs are exposed as the Worktree's docs;
+    # otherwise the repository's own docs/ stays the Worker's to change.
+    if links_worktree_documents(project.harness_root, project.documents_directory):
+        links["docs"] = project.documents_directory
     created_documents = []
     for name, target in links.items():
         link = worktree / name

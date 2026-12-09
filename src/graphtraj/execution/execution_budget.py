@@ -220,6 +220,7 @@ class ExecutionBudgetMonitor:
         self._observe(role, stage, session=True)
 
     def record_correction(self, role: str) -> None:
+        """Count one rework round of ``role`` against ``correction_rounds``."""
         self._observe(role, "correction", correction=True)
 
     def check(self, role: str, stage: str) -> bool:

@@ -54,6 +54,21 @@ until they are fast-forwarded or merged into `dev` (for example
 failing, while the checked-out or default branch has commits `dev` does not
 contain.
 
+The document location (`paths.docs`) holds Main's Project Documents, such as
+specifications, which delegated Agents read but cannot change. Setup creates
+it. A single repository (`paths.project_root: .`) defaults to
+`paths.docs: .graphtraj/docs`; `.graphtraj/.gitignore` keeps that directory
+visible to Git so it can be committed with the configuration. The repository's
+own `docs/` is then ordinary source that Workers create, edit and commit as
+deliverables. A separate Harness with the repository in a subdirectory defaults
+to `paths.docs: docs` at the Harness root, and each Worktree shows those
+documents as a read-only `docs` link. Setup keeps the `paths.docs` an existing
+configuration declares. When a single repository still declares
+`paths.docs: docs` and Workers should change its `docs/`, move the Project
+Documents to `.graphtraj/docs` (or another directory, such as `specs`), change
+`paths.docs` to match, rerun setup, and delete any `docs` link an earlier setup
+left in the dev Integration Worktree.
+
 Resolve missing choices that change project behavior or access. Ordinary path
 and wording details can follow existing conventions. Do not ask an answered
 question again or make an optional preference a prerequisite for setup.

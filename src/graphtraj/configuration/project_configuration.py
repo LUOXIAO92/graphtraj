@@ -15,11 +15,13 @@ from graphtraj.graph import task_protocol as protocol
 CONFIG_DIRECTORY = ".graphtraj"
 CONFIG_FILE = "config.yml"
 CONFIG_PATH = Path(CONFIG_DIRECTORY) / CONFIG_FILE
+# The single-repository default. Its Project Documents live under .graphtraj,
+# so the repository's own docs/ stays an ordinary deliverable directory.
 DEFAULT_CONFIG_CONTENT = """version: 1
 
 paths:
   project_root: .
-  docs: docs
+  docs: .graphtraj/docs
   agent_worktrees: .graphtraj/.agent-worktrees
   state: .graphtraj/state
 
@@ -123,6 +125,54 @@ def default_configuration_content(harness_root: Path, project_root: Path) -> str
         },
         sort_keys=False,
     )
+
+
+def links_worktree_documents(harness_root: Path, documents: Path) -> bool:
+    """Return whether Worktrees expose the Project Documents as ``docs``.
+
+    Only a configuration whose documents are ``<harness>/docs`` gets the
+    ``<worktree>/docs`` view. Any other location, such as the single-repository
+    default ``.graphtraj/docs``, leaves the repository's ``docs/`` to its owner.
+    """
+    return documents.resolve() == (harness_root / "docs").resolve()
+
+
+def worktree_document_paths(
+    worktree: Path,
+    documents: Path,
+    harness_root: Path,
+    project_root: Path | None,
+) -> tuple[Path, ...]:
+    """Return the paths in one Worktree that hold the configured Project Documents.
+
+    Parameters
+    ----------
+    worktree
+        A Worktree of the Source Repository.
+    documents
+        The configured ``paths.docs`` directory.
+    harness_root, project_root
+        The configured roots; ``project_root`` may be None when unknown.
+
+    Returns
+    -------
+    tuple of Path
+        Distinct Worktree paths, which need not exist: ``docs`` when the
+        configuration exposes the documents there, the documents' own location
+        inside the Source Repository (for example ``.graphtraj/docs`` in a
+        single repository), and a ``docs`` link that resolves to them.
+        A Runtime keeps exactly these read-only; every other Worktree path,
+        including an unrelated repository ``docs/``, remains the Worker's.
+    """
+    paths = []
+    if links_worktree_documents(harness_root, documents):
+        paths.append(worktree / "docs")
+    if project_root is not None and documents.is_relative_to(project_root):
+        paths.append(worktree / documents.relative_to(project_root))
+    link = worktree / "docs"
+    if link.is_symlink() and link.resolve() == documents.resolve():
+        paths.append(link)
+    return tuple(dict.fromkeys(path for path in paths if path != worktree))
 
 
 def default_project_configuration(

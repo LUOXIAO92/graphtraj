@@ -16,6 +16,7 @@ from graphtraj.runtimes.codex.codex_project import (
 )
 from graphtraj.workspace.project_files import (
     GRAPHTRAJ_IGNORE,
+    PREVIOUS_GRAPHTRAJ_IGNORE,
     ProjectFiles,
     WorkspaceProjectError,
 )
@@ -28,6 +29,7 @@ from graphtraj.configuration.project_configuration import (
     configuration_file,
     default_configuration_content,
     default_project_configuration,
+    links_worktree_documents,
     load_project_configuration,
 )
 from graphtraj.configuration.project_roles import (
@@ -320,6 +322,12 @@ class ProjectSetupPlan:
             actions,
             conflicts,
         )
+        _preflight_directory(
+            self.configuration.docs,
+            "Project Documents Directory",
+            actions,
+            conflicts,
+        )
         if self.runtime_store is not None:
             _preflight_directory(
                 self.runtime_store,
@@ -450,11 +458,14 @@ class ProjectSetupPlan:
             entry_for = lambda name: self.repository.tree_entry(
                 self.integration_revision, name
             )
-        links = (
+        links = [
             (".state", self.configuration.state),
             ("CONTEXT.md", self.harness_root / "CONTEXT.md"),
-            ("docs", self.configuration.docs),
-        )
+        ]
+        # Only documents at <harness>/docs are exposed as the Worktree's docs;
+        # otherwise the repository's own docs/ belongs to the repository.
+        if links_worktree_documents(self.harness_root, self.configuration.docs):
+            links.append(("docs", self.configuration.docs))
         for name, target in links:
             description = self.project_files.link_action(
                 self.configuration.integration_worktree,
@@ -535,6 +546,9 @@ class ProjectSetupPlan:
             actions.append(PlannedSetupAction("REGISTER", description))
         elif entry.kind == "file" and entry.content == GRAPHTRAJ_IGNORE.encode():
             actions.append(PlannedSetupAction("ALREADY CONFIGURED", description))
+        elif entry.kind == "file" and entry.content == PREVIOUS_GRAPHTRAJ_IGNORE.encode():
+            # Setup wrote this earlier standard form; it is updated in place.
+            actions.append(PlannedSetupAction("UPDATE", description))
         else:
             # Never overwrite a file GraphTraj did not write in this form.
             _append_conflict(
@@ -585,6 +599,10 @@ class ProjectSetupPlan:
             self.configuration.state.mkdir(parents=True, exist_ok=True)
             mark_completed(
                 _directory_action("Harness State Directory", self.configuration.state)
+            )
+            self.configuration.docs.mkdir(parents=True, exist_ok=True)
+            mark_completed(
+                _directory_action("Project Documents Directory", self.configuration.docs)
             )
             if self.runtime_store is not None:
                 self.runtime_store.mkdir(parents=True, exist_ok=True)

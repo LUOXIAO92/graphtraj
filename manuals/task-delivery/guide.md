@@ -53,6 +53,12 @@ retry, use ordinary delivery and cleanup.
 
 Keep one execution per Session and communicate only with direct parents/children.
 
+Delegated Agents read the Project Documents (`paths.docs`) but cannot change
+them, including their copy or `docs` link inside a Worktree. Other Worktree
+paths are the repository's. In a single repository the default
+`.graphtraj/docs` keeps Main's specifications apart from the repository's own
+`docs/`, which a Worker changes and commits as part of its result.
+
 ## Receive and decide results
 
 Wait for completion, failure and budget events. Apply the project's polling limit
@@ -227,7 +233,10 @@ Runner applies that budget as follows:
 - When the Sessions created for a role listed in `planned_sessions` exceed its
   planned count, or rework rounds exceed `correction_rounds`, the parent
   receives one notice for that limit. Roles are matched ignoring `-`, `_` and a
-  `<group>.` prefix.
+  `<group>.` prefix. Each newly recorded `decide_result` rejection counts one
+  rework round against the rejected author's role; repeating the same decision
+  does not count again. The `correction_rounds` notice goes to that author's
+  direct parent (the Leader of a Team, or Main for a Worker it dispatched).
 
 For a failure, stop or replacement, read [recovery](references/recovery.md).
 Identify the failing action and its responsible direct parent, retain useful work,

@@ -75,7 +75,6 @@ _CODEX_ROLE_PROJECTION: Mapping[str, Any] = {
                     ".agents": "read",
                     "AGENTS.md": "read",
                     "CONTEXT.md": "read",
-                    "docs": "read",
                 }
             },
         }
@@ -143,6 +142,9 @@ class _CodexRole:
         # writable by an Agent or by a helper inheriting its tool permissions.
         filesystem.update(private_filesystem(runtime_store, self.runtime_home, history=False))
         filesystem.update(member_project_reads(runtime_store.parent))
+        filesystem[":workspace_roots"].update(
+            _worktree_document_roots(runtime_store.parent, worktree)
+        )
         if filesystem.get(":workspace_roots", {}).get(".") == "write":
             filesystem[str(git_common_directory)] = "write"
             filesystem[str(git_common_directory / 'config')] = "read"
@@ -1230,6 +1232,31 @@ def _canonical_report_write_paths(
             )
         paths.append(evidence.joinpath(*report.parts[1:]))
     return tuple(paths)
+
+
+def _worktree_document_roots(harness_root: Path, worktree: Path) -> Dict[str, str]:
+    """Return read-only workspace roots for the configured Project Documents.
+
+    Keys are Worktree-relative paths from
+    :func:`~graphtraj.configuration.project_configuration.worktree_document_paths`;
+    the repository's own ``docs/`` stays writable unless it is that view.
+    """
+    from graphtraj.configuration.project_configuration import (
+        configuration_exists,
+        load_project_configuration,
+        worktree_document_paths,
+    )
+
+    if not configuration_exists(harness_root):
+        return {}
+    configuration = load_project_configuration(harness_root)
+    paths = worktree_document_paths(
+        worktree,
+        configuration.docs,
+        configuration.harness_root,
+        configuration.project_root,
+    )
+    return {path.relative_to(worktree).as_posix(): "read" for path in paths}
 
 
 def _grant_worktree_git_directory(filesystem: dict, worktree: Path) -> None:

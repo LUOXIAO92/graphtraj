@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from graphtraj.configuration.project_configuration import (
+    ProjectConfigurationError,
     cli_directory as project_cli_directory,
+    load_project_configuration,
     runner_directory as project_runner_directory,
+    worktree_document_paths,
 )
 
 import copy
@@ -337,7 +340,9 @@ def member_policy(request: Mapping[str, Any]) -> dict:
     root = Path(request['harness_root']).resolve()
     worktree = Path(request['worktree_path']).resolve()
     instructions = [str(p.resolve()) for p in (worktree / '.agents', worktree / 'AGENTS.md',
-                                               worktree / 'CONTEXT.md', worktree / 'docs') if p.exists()]
+                                               worktree / 'CONTEXT.md',
+                                               *_worktree_documents(root, worktree, request))
+                    if p.exists()]
     return {
         'read_paths': [request['docs_directory'], *request['resources'], *request['reports'], *instructions],
         'write_paths': list(request['reports']),
@@ -349,6 +354,20 @@ def member_policy(request: Mapping[str, Any]) -> dict:
                        request['docs_directory'], *instructions],
         'allowed_domains': ['api.deepseek.com', 'openrouter.ai'],
     }
+
+
+def _worktree_documents(root: Path, worktree: Path, request: Mapping[str, Any]) -> tuple[Path, ...]:
+    """Return the Worktree paths of the request's configured Project Documents.
+
+    The Source Repository root comes from the project configuration when it
+    is readable; the repository's own ``docs/`` is protected only when it is
+    the documents view, never by name.
+    """
+    try:
+        project_root = load_project_configuration(root).project_root
+    except ProjectConfigurationError:
+        project_root = None
+    return worktree_document_paths(worktree, Path(request['docs_directory']).resolve(), root, project_root)
 
 
 def report_paths(paths: tuple[Path, ...], evidence: Path) -> list[str]:

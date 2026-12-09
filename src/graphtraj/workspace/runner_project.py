@@ -377,21 +377,82 @@ def discover_project_root(cwd: Path) -> Path:
     from its own working directory instead of trusting a projected root path.
     When an Agent Session inside the project resolves its root this way, the
     directory it resolves is the same one Main reaches from the project root.
+
+    A Worktree derived from a single-repository project checks out the
+    committed ``.graphtraj/config.yml`` too. Such a derived Worktree is never
+    a project of its own, so the walk continues to the project that owns it.
     """
     current = _resolve_path(
         cwd,
         code="PROJECT_NOT_FOUND",
         message="Agent Runner must be invoked from the Harness Project Root.",
     )
-    for candidate in (current, *current.parents):
+    candidates = (current, *current.parents)
+    for index, candidate in enumerate(candidates):
         try:
-            return load_project_configuration(candidate).harness_root
+            configuration = load_project_configuration(candidate)
         except ProjectConfigurationError:
             continue
+        if _is_derived_worktree(candidate, candidates[index + 1:]):
+            continue
+        return configuration.harness_root
     raise RunnerError(
         "PROJECT_NOT_FOUND",
         "Agent Runner must be invoked from the Harness Project Root.",
     )
+
+
+def _is_derived_worktree(candidate: Path, ancestors: tuple[Path, ...]) -> bool:
+    """Return whether ``candidate`` is an Agent Worktree of an outer project.
+
+    Parameters
+    ----------
+    candidate
+        A resolved directory that holds a readable GraphTraj configuration.
+    ancestors
+        The candidate's parents, nearest first.
+
+    Returns
+    -------
+    bool
+        True when an enclosing project's ``agent_worktrees`` contains the
+        candidate, or when the candidate is a linked Git Worktree whose main
+        repository (or that repository's parent, an outer Harness) is a
+        project whose ``agent_worktrees`` contains it. An independent project
+        nested in another directory is neither, so it stays its own root.
+    """
+    owners = list(ancestors)
+    pointer = candidate / ".git"
+    if pointer.is_file():
+        main = _main_repository(pointer)
+        if main is not None:
+            owners.extend((main, main.parent))
+    for owner in owners:
+        try:
+            agent_worktrees = load_project_configuration(owner).agent_worktrees
+        except ProjectConfigurationError:
+            continue
+        if candidate != owner and candidate.is_relative_to(agent_worktrees):
+            return True
+    return False
+
+
+def _main_repository(pointer: Path) -> Path | None:
+    """Return the main working tree of the linked Worktree whose ``.git`` file is ``pointer``.
+
+    The pointer names the Worktree's private Git directory; its ``commondir``
+    names the shared ``.git`` directory, whose parent is the main working
+    tree. Anything unreadable or of another shape yields None.
+    """
+    try:
+        prefix, _, value = pointer.read_text(encoding="utf-8").strip().partition(":")
+        if prefix != "gitdir" or not value.strip():
+            return None
+        private = (pointer.parent / value.strip()).resolve()
+        common = (private / (private / "commondir").read_text(encoding="utf-8").strip()).resolve()
+    except (OSError, UnicodeError):
+        return None
+    return common.parent if common.name == ".git" else None
 
 
 def _load_graphtraj_configuration(cwd: Path) -> ProjectConfiguration:

@@ -56,7 +56,6 @@ import yaml
 
 from graphtraj import file_lock
 from graphtraj.execution.execution_budget import (
-    ExecutionBudgetError,
     read_execution_budget,
     split_execution_budget_front_matter,
 )
@@ -466,21 +465,13 @@ def _render(
 def _budget_and_text(body: str) -> tuple[dict[str, Any] | None, str]:
     """Return the body's execution budget and the Markdown left to show.
 
-    Leading front matter that is not a budget is kept as a fenced YAML block.
+    A registered body starts either without front matter or with a valid
+    budget, which is shown structurally and removed from the text.
     """
-    try:
-        split = split_execution_budget_front_matter(body)
-    except ExecutionBudgetError:
-        split = None
-    if split is None:
+    budget = read_execution_budget(body)
+    if budget is None:
         return None, body
-    try:
-        budget = read_execution_budget(body)
-    except ExecutionBudgetError:
-        budget = None
-    if budget is not None:
-        return budget.definition, split[2]
-    return None, "```yaml\n{0}```\n{1}".format(split[1], split[2])
+    return budget.definition, split_execution_budget_front_matter(body)[2]
 
 
 def _budget_details(budget: dict[str, Any]) -> list[str]:

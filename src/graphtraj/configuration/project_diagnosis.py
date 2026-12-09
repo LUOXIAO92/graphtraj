@@ -152,7 +152,6 @@ def _planned_role_warnings(configuration: ProjectConfiguration) -> Tuple[str, ..
     the Task Graph reads, which report them.
     """
     from graphtraj.execution.execution_budget import (
-        ExecutionBudgetError,
         read_execution_budget,
         unplanned_session_roles,
     )
@@ -164,7 +163,7 @@ def _planned_role_warnings(configuration: ProjectConfiguration) -> Tuple[str, ..
         try:
             task_id, record = _load_state(path)
             budget          = read_execution_budget(record["body"])
-        except (OSError, ValueError, ExecutionBudgetError):
+        except (OSError, ValueError):
             continue
         if budget is None or not record["active"] or record["status"] == "integrated":
             continue

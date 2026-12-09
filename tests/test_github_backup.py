@@ -857,13 +857,11 @@ def test_budget_renders_as_table_rows_and_a_collapsed_card_without_raw_front_mat
             assert lines[index - 1] == "" and lines[index + 1] == ""
 
 
-def test_unbudgeted_body_has_no_card_and_keeps_other_headings_and_front_matter() -> None:
-    """Only a heading equal to the title is dropped; other front matter is fenced."""
+def test_unbudgeted_body_has_no_card_and_keeps_other_headings() -> None:
+    """Only a heading equal to the title is dropped."""
     plain = _rendered("# Another heading\n\nDeliver the backup.\n")
     assert "<details>" not in plain and "| Difficulty |" not in plain
     assert plain.endswith("| Dependencies | none |\n\n---\n\n# Another heading\n\nDeliver the backup.\n")
-    retained = _rendered("---\ntask_type: research\n---\nInvestigate.\n")
-    assert retained.endswith("\n\n---\n\n```yaml\ntask_type: research\n```\nInvestigate.\n")
 
 
 def test_an_issue_published_in_the_former_layout_is_updated_without_conflict(

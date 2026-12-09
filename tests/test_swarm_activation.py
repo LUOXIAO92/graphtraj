@@ -59,6 +59,43 @@ def _cause(root: Path) -> str:
     )["event_id"]
 
 
+def test_swarm_input_refuses_a_registered_task_without_an_execution_budget(
+    installed_commands: InstalledCommands,
+    temporary_git_repository: Path,
+    fake_codex: FakeCodex,
+    tmp_path: Path,
+) -> None:
+    """No Session, Worktree or retained launch exists for an unbudgeted Task."""
+
+    from graphtraj.graph.task_graph import register_task
+
+    root, _, _, environment = configure_harness(
+        installed_commands, temporary_git_repository, fake_codex, tmp_path,
+    )
+    register_task(root / ".graphtraj/state", root, _task(TASK_ID, TASK_NAME, budget=False))
+    from test_task_graph import _change_status
+    _change_status(installed_commands, root, TASK_ID, 'ready')
+    role_file = root / '.graphtraj/roles.yml'
+    roles = yaml.safe_load(role_file.read_text())
+    roles['role_tree'] = {'probe-one': {}}
+    role_file.write_text(yaml.safe_dump(roles))
+    runner = root / ".graphtraj" / "runner"
+    before = sorted(path.relative_to(root) for path in runner.rglob("*")) if runner.exists() else []
+
+    swarm = _swarm_input(root, [_inline_task("probe-one", "Inspect the Task.", TASK_ID)])
+    completed = run_process(
+        [*installed_commands.delivery, "--swarm-input", str(swarm)],
+        cwd=root, env=environment, timeout=60,
+    )
+
+    assert completed.returncode != 0
+    assert "Task 139 has no execution budget" in completed.stdout + completed.stderr
+    assert "revision_reason" in completed.stdout + completed.stderr
+    after = sorted(path.relative_to(root) for path in runner.rglob("*")) if runner.exists() else []
+    assert after == before
+    assert not fake_codex.log_file.exists() or not fake_codex.log_file.read_text()
+
+
 def test_swarm_input_starts_each_selected_agent_from_the_registered_task(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,

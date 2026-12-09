@@ -150,7 +150,7 @@ def test_python_and_cli_revise_and_transition_with_the_same_validation(
     python_root, cli_root = tmp_path / "python", tmp_path / "cli"
     python_root.mkdir()
     state = _configure(python_root)
-    issue = _task("73", "shared-graph")
+    issue = _task("73", "shared-graph", budget=False)
     register_task(state, python_root, issue)
     (python_root / "evidence.md").write_text("Main confirmed the revision and readiness.\n")
     shutil.copytree(python_root, cli_root)

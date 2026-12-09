@@ -23,8 +23,8 @@ def _retired_layout(tmp_path: Path) -> Path:
     ``current_definition`` names it where the Task was never revised.
     """
     state = _configure(tmp_path)
-    register_task(state, tmp_path, _task("1", "single"))
-    register_task(state, tmp_path, _task("2", "revised", dependencies=["1"]))
+    register_task(state, tmp_path, _task("1", "single", budget=False))
+    register_task(state, tmp_path, _task("2", "revised", dependencies=["1"], budget=False))
     (tmp_path / "evidence.md").write_text("Revise Task 2.\n", encoding="utf-8")
     revise_tasks(state, tmp_path, {
         "product_preserving": True, "caused_by_event_ids": [], "evidence_refs": ["evidence.md"],

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 import yaml
 
 from conftest import InstalledCommands, current_definition, initial_definition, run_process
@@ -36,18 +37,37 @@ def _write(path: Path, value: object) -> Path:
     return path
 
 
+# Agents are dispatched only onto a budgeted Task. This budget plans no role
+# and is generous enough that no fixture run reaches a threshold.
+FIXTURE_BUDGET = (
+    "---\n"
+    "difficulty: low\n"
+    "difficulty_reason: Test fixture\n"
+    "execution_budget:\n"
+    "  estimated_minutes:\n"
+    "    total: 600\n"
+    "  planned_sessions: {}\n"
+    "  correction_rounds: 99\n"
+    "  estimation_note: Generous fixture budget\n"
+    "  on_exceed: Report to the parent\n"
+    "---\n\n"
+)
+
+
 def _task(
     task_id: str,
     name: str,
     *,
     dependencies: list[str] | None = None,
+    budget: bool = True,
 ) -> dict[str, object]:
+    """Return one Task definition, budgeted unless ``budget`` is False."""
     return {
         "task_id":           task_id,
         "task_name":         name,
         "source":            f"https://github.com/example/project/issues/{task_id}",
         "title":             name.replace("-", " ").title(),
-        "body":              f"Deliver {name}.",
+        "body":              (FIXTURE_BUDGET if budget else "") + f"Deliver {name}.",
         "dependencies":      dependencies or [],
         "schema_version":    2,
         "parent_id":         None,
@@ -151,7 +171,7 @@ def test_installed_command_registers_an_accepted_issue_as_a_task(
 ) -> None:
     project = temporary_git_repository
     state = _configure(project)
-    issue = _write(project / "issue.yml", _task("73", "task-readiness"))
+    issue = _write(project / "issue.yml", _task("73", "task-readiness", budget=False))
 
     result = _run(
         installed_commands, project, "register", "--task-file", str(issue)
@@ -239,39 +259,41 @@ def test_installed_command_registers_an_accepted_task_without_an_engineer_tier(
     assert "engineer_tier" not in snapshot
 
 
-def test_installed_command_registers_non_coding_task_with_front_matter(
+@pytest.mark.parametrize("front_matter", [
+    "task_type: research\n",
+    "difficulty: medium\n",
+    "difficulty: medium\ndifficulty_reason: Small\nexecution-budget:\n  correction_rounds: 1\n",
+    "- not a mapping\n",
+])
+def test_installed_command_refuses_front_matter_that_is_not_a_budget(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
+    front_matter: str,
 ) -> None:
     project = temporary_git_repository
     state = _configure(project)
     issue = _write(
         project / "research-task.yml",
-        _non_coding_task("74", "research-task", task_type="research"),
+        {**_task("74", "research-task"),
+         "body": "---\n" + front_matter + "---\n\nInvestigate research-task."},
     )
 
     result = _run(
         installed_commands, project, "register", "--task-file", str(issue)
     )
 
-    assert result.returncode == 0, result.stderr
-    snapshot = initial_definition(state / "tasks" / "74-research-task").read_text(
-        encoding="utf-8"
-    )
-    assert snapshot.endswith("---\n---\ntask_type: research\n---\n\nInvestigate research-task.")
+    assert result.returncode != 0
+    assert "execution budget" in result.stderr
+    assert not (state / "tasks" / "74-research-task").exists()
 
 
-def test_installed_command_revises_non_coding_task_with_front_matter(
+def test_installed_command_refuses_a_misspelt_budget_in_a_revision(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
 ) -> None:
     project = temporary_git_repository
     state = _configure(project)
-    _register(
-        installed_commands,
-        project,
-        _non_coding_task("74", "research-task", task_type="research"),
-    )
+    _register(installed_commands, project, _task("74", "research-task"))
     evidence = project / "research-revision.md"
     evidence.write_text("Research scope changed.\n", encoding="utf-8")
     revision = _write(
@@ -291,24 +313,11 @@ def test_installed_command_revises_non_coding_task_with_front_matter(
         installed_commands, project, "revise", "--revision-file", str(revision)
     )
 
-    assert result.returncode == 0, result.stderr
-    event = yaml.safe_load(result.stdout)
-    state_record = yaml.safe_load(
-        (state / "tasks" / "74-research-task" / "task.yml").read_text(
-            encoding="utf-8"
-        )
-    )
-    snapshot = (
-        state
-        / "tasks"
-        / "74-research-task"
-        / state_record["current_definition"]
-    ).read_text(encoding="utf-8")
-    assert state_record["current_definition"] == f"definitions/{event['event_id']}.md"
-    assert snapshot.endswith("---\n---\ntask_type: analysis\n---\n\nInvestigate research-task.")
+    assert result.returncode != 0
+    assert "execution budget" in result.stderr
 
 
-def test_installed_command_revises_non_coding_task_with_source_front_matter(
+def test_installed_command_revises_task_whose_body_names_a_source(
     installed_commands: InstalledCommands,
     temporary_git_repository: Path,
 ) -> None:
@@ -316,13 +325,7 @@ def test_installed_command_revises_non_coding_task_with_source_front_matter(
     state = _configure(project)
     task = {
         **_non_coding_task("74", "research-task", task_type="research"),
-        "body": (
-            "---\n"
-            "task_type: research\n"
-            "Source: field-notes\n"
-            "---\n\n"
-            "Investigate research-task."
-        ),
+        "body": "Source: field-notes\n\nInvestigate research-task.",
     }
     _register(installed_commands, project, task)
     directory = state / "tasks" / "74-research-task"
@@ -411,7 +414,7 @@ def test_installed_command_corrects_a_dependency_and_generates_current_readiness
     assert (task_directory / task_state["current_definition"]).is_file()
     initial_snapshot = initial_definition(task_directory).read_text(encoding="utf-8")
     assert _metadata(initial_snapshot)["dependencies"] == ["1", "2"]
-    assert initial_snapshot.endswith("---\nDeliver feature.")
+    assert initial_snapshot.endswith("---\n" + FIXTURE_BUDGET + "Deliver feature.")
     graph = _run(installed_commands, project, "graph", "--view", "full")
     assert graph.returncode == 0, graph.stderr
     projection = yaml.safe_load(graph.stdout)

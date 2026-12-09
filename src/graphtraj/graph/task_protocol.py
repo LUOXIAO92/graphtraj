@@ -45,15 +45,28 @@ def object_schema(properties: dict, required: set | None = None) -> dict:
             "additionalProperties": False}
 
 
+_BODY_DESCRIPTION = (
+    "Complete Task body. A Task that Agents will execute starts with YAML front matter "
+    "(--- ... ---) holding exactly difficulty, difficulty_reason (free text, no fixed "
+    "scale) and execution_budget with estimated_minutes.total, planned_sessions (role: "
+    "count, roles configured in roles.yml), correction_rounds, estimation_note and "
+    "on_exceed; swarm refuses to dispatch Agents onto a Task without it. A Task the user "
+    "completes without dispatched Agents may omit it. Any other front matter is refused. "
+    "See manuals/task-breakdown/guide.md and "
+    "manuals/task-delivery/references/command-inputs.md."
+)
+
+
 def definition_schema(*, revision: bool = False) -> dict:
     """Describe one complete Task definition, optionally with its revision base."""
     properties = dict(TASK_PROPERTIES)
+    properties["body"] = {"type": "string", "description": _BODY_DESCRIPTION}
     if revision:
         properties["current_definition"] = {"type": ["string", "null"]}
         properties["body"] = {
             "type": "string",
-            "description": "Complete Task body. A changed execution budget states its reason "
-                           "in the body front matter as execution_budget.revision_reason.",
+            "description": _BODY_DESCRIPTION + " Adding or changing a budget also sets "
+                           "execution_budget.revision_reason; a budget cannot be removed.",
         }
     return object_schema(properties)
 

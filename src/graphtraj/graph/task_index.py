@@ -20,7 +20,7 @@ from graphtraj import file_lock
 
 
 _INDEX          = "task-index.json"
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _DELIVERY_EVENTS = frozenset(
     {"task-integrated", "task-integration-conflict-resolved", "task-completed"}
 )
@@ -137,8 +137,18 @@ def _rebuild(state: Path) -> dict[str, Any]:
 
 
 def _node(record: dict[str, Any], stamp: list[int]) -> dict[str, Any]:
-    """Keep only graph facts; bodies, reports and Sessions stay on disk."""
-    return {**{key: record.get(key) for key in _NODE_FIELDS}, "stamp": stamp}
+    """Keep only graph facts; bodies, reports and Sessions stay on disk.
+
+    ``has_execution_budget`` tells whether Agents may be dispatched onto the
+    Task: only a Task whose current body carries an execution budget admits them.
+    """
+    from graphtraj.execution.execution_budget import read_execution_budget
+
+    return {
+        **{key: record.get(key) for key in _NODE_FIELDS},
+        "has_execution_budget": read_execution_budget(record["body"]) is not None,
+        "stamp": stamp,
+    }
 
 
 def _delivery(event: dict[str, Any]) -> dict[str, Any]:

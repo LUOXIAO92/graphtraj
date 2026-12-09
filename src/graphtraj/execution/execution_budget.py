@@ -75,7 +75,12 @@ def split_execution_budget_front_matter(
 
 
 def read_execution_budget(body: str) -> ExecutionBudget | None:
-    """Read the optional task budget at the very beginning of a Task body."""
+    """Read the optional task budget at the very beginning of a Task body.
+
+    A body without front matter has no budget. Any other leading front
+    matter must be a complete budget, so a misspelt key is refused rather
+    than read as no budget.
+    """
 
     front_matter = split_execution_budget_front_matter(body)
     if front_matter is None:
@@ -89,7 +94,10 @@ def read_execution_budget(body: str) -> ExecutionBudget | None:
             and isinstance(value["task"], dict) and value["task"].get("schema_version") == 2):
         return read_execution_budget(front_matter[2])
     if not isinstance(value, dict) or "execution_budget" not in value:
-        return None
+        raise ExecutionBudgetError(
+            "body front matter must be an execution budget with difficulty, "
+            "difficulty_reason and execution_budget"
+        )
     _validate_budget(value)
     return ExecutionBudget(value)
 
@@ -179,6 +187,21 @@ def execution_budget_stage(role: str) -> str:
 def _session_key(role: str) -> str:
     """Use the actual role reference for Session accounting."""
     return configured_role_name(role).replace("-", "_")
+
+
+def unplanned_session_roles(
+    budget: ExecutionBudget, role_names: set[str] | frozenset[str]
+) -> list[str]:
+    """Return planned_sessions keys that name none of ``role_names``.
+
+    Both sides are compared as Session accounting keys, so a group prefix,
+    ``-`` and ``_`` do not distinguish a role.
+    """
+    configured = {_session_key(name) for name in role_names}
+    return sorted(
+        key for key in budget.definition["execution_budget"]["planned_sessions"]
+        if _session_key(key) not in configured
+    )
 
 
 class ExecutionBudgetMonitor:
@@ -611,7 +634,9 @@ def _read_usage(
             {
                 "started_at": time.time(),
                 "budget": budget.definition,
-                "sessions": {role: 0 for role in definition["planned_sessions"]},
+                "sessions": {
+                    _session_key(role): 0 for role in definition["planned_sessions"]
+                },
                 "corrections": 0,
                 "notifications": [],
                 "allowance_minutes": base_allowance
@@ -771,7 +796,7 @@ def _new_notices(
                     )
                 )
     for session_role, limit in definition["planned_sessions"].items():
-        if state["sessions"].get(session_role, 0) > limit:
+        if state["sessions"].get(_session_key(session_role), 0) > limit:
             exceeded.append(("planned_sessions." + session_role, limit, None))
     if state["corrections"] > definition["correction_rounds"]:
         exceeded.append(("correction_rounds", definition["correction_rounds"], None))
@@ -878,6 +903,12 @@ def _validate_budget(value: Any) -> None:
         )
     ):
         raise ExecutionBudgetError("execution budget front matter has invalid values")
+    roles = {_session_key(name) for name in budget["planned_sessions"]}
+    if len(roles) != len(budget["planned_sessions"]):
+        raise ExecutionBudgetError(
+            "planned_sessions names one role more than once; a group prefix, "
+            "'-' and '_' do not distinguish roles"
+        )
 
 
 def _text(value: object) -> bool:

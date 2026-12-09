@@ -55,6 +55,35 @@ Execute MCP `task_register` with:
 - `source`: a nonempty reference to the accepted work, such as `local:task/12`
   or an external Issue URL. It does not determine the local Task ID.
 - `title` and `body`: complete accepted Task, including acceptance criteria.
+  A Task that Agents will execute starts its `body` with the execution budget
+  front matter below; a Task completed with the user's assistance, without
+  dispatched Agents, may omit it. Swarm dispatch onto a registered Task
+  without a budget is refused before any Session starts.
+
+  ```yaml
+  ---
+  difficulty: medium
+  difficulty_reason: Two modules interact and need a cross-module regression check.
+  execution_budget:
+    estimated_minutes:
+      total: 60
+    planned_sessions:
+      team_leader: 1
+      engineer: 1
+    correction_rounds: 2
+    estimation_note: Includes one review round and its validation.
+    on_exceed: Keep the elapsed time and results; report the missing work and the extra time needed.
+  ---
+  ```
+
+  `difficulty`, `difficulty_reason` and every `execution_budget` key shown are
+  required; `difficulty` and `difficulty_reason` are free text without a fixed
+  scale. With a valid `roles.yml`, each `planned_sessions` key must name a
+  configured role (`-`, `_` and a `<group>.` prefix are ignored when matching);
+  otherwise registration is refused with the configured role names. Other
+  front matter, such as a misspelt `execution-budget`, is refused. The result
+  reports `has_execution_budget`, as do `task_graph` entries. See
+  [Task Breakdown](../../task-breakdown/guide.md) for each key.
 - `dependencies`: prerequisite Task IDs, registered first. Once the project
   has a Task, every new Task, including a summary and the starting child
   inside it, lists the Tasks whose results it consumes and stays connected to
@@ -152,9 +181,11 @@ Execute MCP `task_revise` with:
 - Optional `completed_input_corrections`: a map from an integrated Task ID to
   the evidence-backed reason for adding already-completed inputs it consumed,
   without reopening it or changing its accepted scope.
-- A changed `execution_budget` states its reason as
-  `execution_budget.revision_reason` in that task's `body` front matter;
-  without it the revision is rejected:
+- A changed `execution_budget`, or one added to a Task that had none, states
+  its reason as `execution_budget.revision_reason` in that task's `body` front
+  matter; without it the revision is rejected. Once set, a budget cannot be
+  removed by a revision. A new or changed budget is checked like a registered
+  one, including its `planned_sessions` roles:
 
   ```yaml
   ---

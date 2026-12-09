@@ -16,6 +16,7 @@ from graphtraj.execution.runner_control import (
     read_session_reports,
     submit_session_report,
 )
+from graphtraj.execution.execution_budget import read_execution_budget
 from graphtraj.execution.runner_launch import launch_swarm, launch_swarm_file
 from graphtraj.graph.delivery_state import apply_delivery_state_request, delivery_request_errors
 from graphtraj.graph.delivery_worldline import (
@@ -246,7 +247,10 @@ def register_current_task(arguments: Mapping[str, Any]) -> ToolResult:
     directory = register_task(
         configuration.state, configuration.harness_root, arguments
     )
-    return ToolResult({"task_directory": str(directory)})
+    return ToolResult({
+        "task_directory":       str(directory),
+        "has_execution_budget": read_execution_budget(arguments["body"]) is not None,
+    })
 
 
 def revise_current_tasks(arguments: Mapping[str, Any]) -> ToolResult:

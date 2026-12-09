@@ -55,6 +55,11 @@ from urllib.parse import urlsplit
 import yaml
 
 from graphtraj import file_lock
+from graphtraj.execution.execution_budget import (
+    ExecutionBudgetError,
+    read_execution_budget,
+    split_execution_budget_front_matter,
+)
 from graphtraj.graph.task_graph import read_graph
 
 _REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
@@ -417,26 +422,118 @@ def _render(
     """Build the remote copy from explicit Task definition and state fields only.
 
     ``elsewhere`` names child Issues kept in another repository; the summary
-    diagram shows them on their nodes.
+    diagram shows them on their nodes. An execution budget is shown in the
+    metadata table and a collapsed details block instead of as raw front
+    matter, so no ``---`` line follows text and turns it into a heading.
     """
+    budget, text = _budget_and_text(task["body"])
+    status = task["status"]
+    mark   = _MARKS.get(status, "🔄") if task["disposition"] == "active" else "➖"
+    rows   = [
+        ("Status",       "{0} `{1}`".format(mark, status)),
+        ("Disposition",  "`{0}`".format(task["disposition"])),
+        ("Parent",       _ids([task["parent_id"]] if task["parent_id"] else [])),
+        ("Dependencies", _ids(task["dependencies"])),
+    ]
+    if budget is not None:
+        definition = budget["execution_budget"]
+        rows += [
+            ("Difficulty", budget["difficulty"]),
+            ("Budget",     "`{0} min` · `{1}` correction rounds".format(
+                definition["estimated_minutes"]["total"], definition["correction_rounds"])),
+        ]
+    if task["replaced_by"]:
+        rows.append(("Replaced by", _ids(task["replaced_by"])))
     body = "\n".join([
         _marker_line({"marker": marker, "task_id": task["task_id"]}),
-        "Backup of local GraphTraj Task {0} (`{1}`). The local Task is authoritative; "
+        "> **GraphTraj Task `{0}`** (`{1}`) · Local Task is authoritative; "
         "remote edits are not imported.".format(task["task_id"], task["task_name"]),
         "",
-        "- Status: {0}".format(task["status"]),
-        "- Disposition: {0}".format(task["disposition"]),
-        "- Parent: {0}".format(task["parent_id"] or "none"),
-        "- Dependencies: {0}".format(", ".join(task["dependencies"]) or "none"),
-        "- Replaced by: {0}".format(", ".join(task["replaced_by"]) or "none"),
+        "| Field | Value |",
+        "| --- | --- |",
+        *("| {0} | {1} |".format(name, _cell(value)) for name, value in rows),
         *_progress(records, records[task["task_id"]]["children"], elsewhere),
+        *(_budget_details(budget) if budget is not None else []),
         "",
         "---",
         "",
-        task["body"],
+        _without_title(text, task["title"]),
     ])
     closed = task["status"] == "integrated" or not task["active"]
     return {"title": task["title"], "body": body, "state": "closed" if closed else "open"}
+
+
+def _budget_and_text(body: str) -> tuple[dict[str, Any] | None, str]:
+    """Return the body's execution budget and the Markdown left to show.
+
+    Leading front matter that is not a budget is kept as a fenced YAML block.
+    """
+    try:
+        split = split_execution_budget_front_matter(body)
+    except ExecutionBudgetError:
+        split = None
+    if split is None:
+        return None, body
+    try:
+        budget = read_execution_budget(body)
+    except ExecutionBudgetError:
+        budget = None
+    if budget is not None:
+        return budget.definition, split[2]
+    return None, "```yaml\n{0}```\n{1}".format(split[1], split[2])
+
+
+def _budget_details(budget: dict[str, Any]) -> list[str]:
+    """Render one execution budget as a collapsed field table."""
+    definition = budget["execution_budget"]
+    minutes    = definition["estimated_minutes"]
+    rows = [
+        ("Difficulty",        budget["difficulty"]),
+        ("Difficulty reason", budget["difficulty_reason"]),
+        ("Estimated minutes", " · ".join(
+            "{0} `{1}`".format(name, value)
+            for name, value in [("total", minutes["total"]),
+                                *((name, value) for name, value in minutes.items() if name != "total")])),
+        ("Planned sessions",  " · ".join(
+            "`{0}` × {1}".format(role, count)
+            for role, count in definition["planned_sessions"].items()) or "none"),
+        ("Correction rounds", str(definition["correction_rounds"])),
+        ("Estimation note",   definition["estimation_note"]),
+    ]
+    if "revision_reason" in definition:
+        rows.append(("Revision reason", definition["revision_reason"]))
+    rows.append(("On exceed", definition["on_exceed"]))
+    return [
+        "", "<details>", "<summary>Difficulty & Execution Budget Details</summary>", "",
+        "| Field | Value |", "| --- | --- |",
+        *("| {0} | {1} |".format(name, _cell(value)) for name, value in rows),
+        "", "</details>",
+    ]
+
+
+def _without_title(text: str, title: str) -> str:
+    """Drop a leading ``# heading`` that repeats the Issue title."""
+    stripped = text.lstrip("\n")
+    first, _, rest = stripped.partition("\n")
+    heading = re.fullmatch(r"#[ \t]+(.*?)[ \t#]*", first.rstrip("\r"))
+    if heading is not None and _plain(heading.group(1)) == _plain(title):
+        return rest.lstrip("\n")
+    return stripped
+
+
+def _plain(text: str) -> str:
+    """Return heading text without backticks and surrounding whitespace."""
+    return text.replace("`", "").strip()
+
+
+def _ids(task_ids: list[str]) -> str:
+    """Render Task IDs as code spans, or ``none``."""
+    return ", ".join("`{0}`".format(key) for key in task_ids) or "none"
+
+
+def _cell(value: object) -> str:
+    """Keep one value inside its Markdown table cell."""
+    return str(value).strip().replace("|", "\\|").replace("\n", "<br>")
 
 
 _MARKS = {"integrated": "✅", "pending": "⏳", "ready": "⏳", "blocked": "⛔", "escalated": "⛔"}

@@ -163,7 +163,7 @@ def test_runner_physically_interrupts_any_role_and_retains_trace_and_result(
         'role_tree': {role: {}},
     }))
     task = _task('153', 'research')
-    task['body'] = BODY + task['body']
+    task['body'] = BODY.replace('researcher: 1', role + ': 1') + 'Deliver research.'
     _register(commands, root, task)
     _change_status(commands, root, '153', 'ready')
     release = tmp_path / 'release'

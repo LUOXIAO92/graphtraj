@@ -42,6 +42,50 @@ than creating a separate one. When new evidence changes scope, resource fit or
 difficulty, update the assessment and affected decomposition through this skill;
 a changed estimate does not authorize more time or different user settings.
 
+### Record the execution budget of a dispatched Task
+
+A Task that Agents will execute must carry an execution budget: Runner refuses
+to dispatch Agents onto a registered Task without one. A Task the user completes
+with assistance, a summary or ledger node, or any Task finished directly with
+`task_complete` dispatches no Agent and may omit it. Write the budget as YAML
+front matter at the very top of the Task `body`:
+
+```yaml
+---
+difficulty: medium
+difficulty_reason: Two modules interact and need a cross-module regression check.
+execution_budget:
+  estimated_minutes:
+    implementation: 40
+    review: 20
+    total: 60
+  planned_sessions:
+    team_leader: 1
+    engineer: 1
+    reviewer: 1
+  correction_rounds: 2
+  estimation_note: Includes one review round and its validation.
+  on_exceed: Keep the elapsed time and results; report the missing work and the extra time needed.
+---
+```
+
+| Key | Meaning |
+| --- | --- |
+| `difficulty` | Free-text difficulty judgment in the project's own words. |
+| `difficulty_reason` | Free-text reasons for that judgment. |
+| `execution_budget.estimated_minutes.total` | Planned execution minutes; other positive entries name its parts. |
+| `execution_budget.planned_sessions` | Planned Sessions per role, keyed by a role name configured in `roles.yml`. |
+| `execution_budget.correction_rounds` | Planned rework rounds. |
+| `execution_budget.estimation_note` | How the estimate was reached. |
+| `execution_budget.on_exceed` | What the team does when a limit is reached. |
+
+All keys are required, and no other top-level key is allowed. `difficulty` and
+`difficulty_reason` are free text: there is no fixed grading scale. A role in
+`planned_sessions` may be written with `-` or `_` and with a `<group>.` prefix;
+these spellings count against the same role, so one role must not appear twice.
+Any front matter at the top of a body must be this complete budget, so a
+misspelt key such as `execution-budget` is refused instead of being ignored.
+
 For every proposed assignment ask whether it still contains separable results
 that would be better handled independently by the available executors. If so,
 repeat the decomposition on that node, connect its real inputs and outputs, and

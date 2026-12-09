@@ -207,6 +207,28 @@ Session's own direct parent (Main for a Leader, the Leader for an Engineer). A
 cancelled or superseded Task's budget sends no further notice. Keep elapsed accounting and stop history. An
 interruption, recovery or replacement does not authorize more time.
 
+Agents are dispatched only onto a Task with an execution budget; see
+[Register a missing Task](references/command-inputs.md#register-a-missing-task).
+Runner applies that budget as follows:
+
+- Time is wall-clock time from the first observed execution of the Task. After
+  an approved recovery grants more minutes, counting resumes when the new window
+  starts, so time spent waiting for approval is not counted.
+- On reaching `estimated_minutes.total` plus any approved minutes, the parent
+  receives the planned-end notice.
+- Each Task draws one additional allowance once:
+  `min(20, 0.2 × total) × (1 + U(-0.5, 0.5))` minutes, between half and one and a
+  half times the base allowance. When it is used up, the parent receives a
+  second notice to review progress and remaining work.
+- After the allowance, Runner checks a running execution every `2` minutes. The
+  `k`-th check, `2k` minutes past the allowance, stops the Task with probability
+  `1 - exp(-0.25 × 2k)`; the cumulative stop probability over the first three
+  checks is about 39%, 78% and 95%. An idle Task is not sampled.
+- When the Sessions created for a role listed in `planned_sessions` exceed its
+  planned count, or rework rounds exceed `correction_rounds`, the parent
+  receives one notice for that limit. Roles are matched ignoring `-`, `_` and a
+  `<group>.` prefix.
+
 For a failure, stop or replacement, read [recovery](references/recovery.md).
 Identify the failing action and its responsible direct parent, retain useful work,
 and use public continuation/replacement operations. Replace only after the target

@@ -80,6 +80,7 @@ DETAIL_ERROR_CATEGORIES = {
     "INTEGRATION_WORKTREE_INVALID": "integration-not-ready",
     "INTEGRATION_WORKTREE_DIRTY": "integration-not-ready",
     "TASK_FILE_INVALID": "invalid-task",
+    "TASK_BUDGET_REQUIRED": "invalid-task",
     "TASK_ALREADY_ACTIVE": "task-already-live",
     "WORKTREE_CONFLICT": "worktree-conflict",
     "WORKTREE_TURN_ACTIVE": "worktree-busy",

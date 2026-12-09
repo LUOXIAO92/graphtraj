@@ -17,7 +17,12 @@ from graphtraj import file_lock
 from graphtraj.graph import task_protocol as protocol
 from graphtraj.graph.task_protocol import validate_definition as _validate_issue
 from graphtraj.graph.delivery_worldline import append_project_worldline_event
-from graphtraj.execution.execution_budget import read_execution_budget
+from graphtraj.configuration.project_roles import (
+    ProjectRolesError, configured_role_name, load_project_roles, roles_exist,
+)
+from graphtraj.execution.execution_budget import (
+    read_execution_budget, unplanned_session_roles,
+)
 
 
 _TASK_ID = protocol.TASK_ID
@@ -204,6 +209,7 @@ def register_task(state: Path, harness_root: Path, issue: dict[str, Any]) -> Pat
     The snapshot, current state and causal Worldline event are committed together.
     """
     _validate_issue(issue)
+    _require_planned_roles(harness_root, issue["body"])
     exempt = _exempt_tasks(harness_root)
     tasks  = state / "tasks"
     directory = tasks / "{0}-{1}".format(issue["task_id"], issue["task_name"])
@@ -312,6 +318,8 @@ def revise_tasks(
                         "a revised execution budget requires its reason: set "
                         "execution_budget.revision_reason in the revised body front matter"
                     )
+                if previous_budget != revised_budget:
+                    _require_planned_roles(harness_root, definition["body"])
                 meaningful = meaningful or (
                     (directory / old["current_definition"]).read_text(
                         encoding="utf-8"
@@ -326,6 +334,7 @@ def revise_tasks(
                 )
             else:
                 meaningful = True
+                _require_planned_roles(harness_root, definition["body"])
                 directory = tasks / "{0}-{1}".format(
                     task_id, definition["task_name"]
                 )
@@ -835,6 +844,41 @@ def complete_task(state: Path, harness_root: Path, request: dict[str, Any]) -> d
         return append_project_worldline_event(state, harness_root, event, mutation)
     finally:
         _unlock(lock)
+
+
+def _require_planned_roles(harness_root: Path, body: str) -> None:
+    """Refuse planned_sessions roles that a valid roles.yml does not configure.
+
+    Without a roles.yml, or with one that does not load, nothing is checked:
+    dispatch reports that configuration separately.
+    """
+    budget = read_execution_budget(body)
+    if budget is None or not roles_exist(harness_root):
+        return
+    try:
+        names = configured_role_names(harness_root)
+    except ProjectRolesError:
+        return
+    unknown = unplanned_session_roles(budget, names)
+    if unknown:
+        raise ValueError(
+            "execution_budget.planned_sessions names roles that roles.yml does not "
+            "configure: {0}; configured roles: {1}".format(
+                ", ".join(unknown), ", ".join(sorted(names)) or "none",
+            )
+        )
+
+
+def configured_role_names(harness_root: Path) -> frozenset[str]:
+    """Return the role names a valid roles.yml configures.
+
+    Raises ProjectRolesError when roles.yml is missing or invalid.
+    """
+    roles = load_project_roles(harness_root)
+    references = {*roles.presets, *roles.roots, *roles.children}
+    for children in roles.children.values():
+        references.update(children)
+    return frozenset(configured_role_name(reference) for reference in references)
 
 
 def _render_definition(definition: dict[str, Any]) -> str:

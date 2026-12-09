@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from graphtraj.configuration.project_configuration import load_project_configuration
+from graphtraj.execution.execution_budget import read_execution_budget
 from graphtraj.execution.runner_batch import parse_swarm, read_swarm
 from graphtraj.execution.runner_models import Batch, LaunchResponse, RunnerError
 from graphtraj.execution.runner_status import caller_alias, read_alias_mapping
@@ -25,9 +26,9 @@ def launch_swarm_file(swarm_input: Path, cwd: Path) -> LaunchResponse:
     """
 
     caller_task_id, registered_tasks = _swarm_context(cwd)
-    return launch_batch(
-        read_swarm(swarm_input, cwd, caller_task_id, registered_tasks), cwd
-    )
+    batch = read_swarm(swarm_input, cwd, caller_task_id, registered_tasks)
+    registered_tasks.require_budgets(batch)
+    return launch_batch(batch, cwd)
 
 
 def launch_swarm(document: object, cwd: Path) -> LaunchResponse:
@@ -38,9 +39,9 @@ def launch_swarm(document: object, cwd: Path) -> LaunchResponse:
     """
 
     caller_task_id, registered_tasks = _swarm_context(cwd)
-    return launch_batch(
-        parse_swarm(document, caller_task_id, registered_tasks), cwd
-    )
+    batch = parse_swarm(document, caller_task_id, registered_tasks)
+    registered_tasks.require_budgets(batch)
+    return launch_batch(batch, cwd)
 
 
 def _swarm_context(cwd: Path) -> tuple[str | None, "_RegisteredTaskNames"]:
@@ -84,6 +85,32 @@ class _RegisteredTaskNames:
             raise RunnerError(
                 "TASK_FILE_INVALID", "The registered Task state is invalid."
             ) from error
+
+    def require_budgets(self, batch: Batch) -> None:
+        """Refuse the whole launch when a selected registered Task has no budget.
+
+        Agents run only against an execution budget. A Task that is not
+        registered here is left to the later launch checks.
+        """
+        for task_id in dict.fromkeys(task.task_id for task in batch.tasks):
+            try:
+                _, record = _load_task_state(self._tasks, task_id)
+                budget = read_execution_budget(record["body"])
+            except UnknownTask:
+                continue
+            except (OSError, ValueError, yaml.YAMLError) as error:
+                raise RunnerError(
+                    "TASK_FILE_INVALID", "The registered Task state is invalid."
+                ) from error
+            if budget is None:
+                raise RunnerError(
+                    "TASK_BUDGET_REQUIRED",
+                    "Task {0} has no execution budget, so no Agent can be dispatched "
+                    "onto it. Add difficulty, difficulty_reason and execution_budget "
+                    "front matter at the top of its body with task_revise, including "
+                    "execution_budget.revision_reason. A Task the user completes "
+                    "without dispatched Agents needs no budget.".format(task_id),
+                )
 
 
 def launch_batch(batch: Batch, cwd: Path) -> LaunchResponse:

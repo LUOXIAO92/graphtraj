@@ -144,12 +144,47 @@ def _launch_diagnostics(roles: ProjectRoles) -> Tuple[str, ...]:
     return tuple(diagnostics)
 
 
+def _planned_role_warnings(configuration: ProjectConfiguration) -> Tuple[str, ...]:
+    """Warn about active unfinished Tasks planning roles roles.yml lacks.
+
+    Finished and retired Tasks keep the roles they were planned with, so a
+    later roles.yml change never flags them. Unreadable Tasks are left to
+    the Task Graph reads, which report them.
+    """
+    from graphtraj.execution.execution_budget import (
+        ExecutionBudgetError,
+        read_execution_budget,
+        unplanned_session_roles,
+    )
+    from graphtraj.graph.task_graph import _load_state, configured_role_names
+
+    names    = configured_role_names(configuration.harness_root)
+    warnings = []
+    for path in sorted((configuration.state / "tasks").glob("*/task.yml")):
+        try:
+            task_id, record = _load_state(path)
+            budget          = read_execution_budget(record["body"])
+        except (OSError, ValueError, ExecutionBudgetError):
+            continue
+        if budget is None or not record["active"] or record["status"] == "integrated":
+            continue
+        unknown = unplanned_session_roles(budget, names)
+        if unknown:
+            warnings.append(
+                "Task {0} plans Sessions for roles roles.yml does not configure: "
+                "{1}. Revise its execution_budget.planned_sessions with task_revise "
+                "before dispatching those roles.".format(task_id, ", ".join(unknown))
+            )
+    return tuple(warnings)
+
+
 def diagnose_project(cwd: Path) -> ProjectDiagnosis:
     """Check configuration and roles without mutation or Skill discovery.
 
     Invalid roles are returned as diagnostics. A wrong Harness context or
     invalid project configuration raises DoctorError. An initialized project
-    whose Source Repository branch is ahead of ``dev`` gets a warning.
+    whose Source Repository branch is ahead of ``dev`` gets a warning, as does
+    each active unfinished Task planning Sessions for a role roles.yml lacks.
     """
     harness_root = _doctor_harness_root(cwd.resolve())
     warnings: Tuple[str, ...] = ()
@@ -166,4 +201,7 @@ def diagnose_project(cwd: Path) -> ProjectDiagnosis:
             diagnostics = _launch_diagnostics(load_project_roles(harness_root))
         except ProjectRolesError as error:
             diagnostics = error.diagnostics
+        else:
+            if configuration_exists(harness_root):
+                warnings += _planned_role_warnings(configuration)
     return ProjectDiagnosis(roles_checked, diagnostics, warnings)

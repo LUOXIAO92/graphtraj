@@ -11,7 +11,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 
-from graphtraj.graph.github_backup import _progress
+from graphtraj.graph.github_backup import _progress, _render
 from graphtraj.interfaces import gateway
 from graphtraj.interfaces.cli import graphtraj
 
@@ -247,7 +247,7 @@ def test_offline_backup_never_blocks_local_tasks_and_succeeds_after_recovery(
     _set_mode(remote, "online")
     code, recovered = _backup("--repository", "owner/repo")
     assert (code, recovered["outcome"]) == (0, "created")
-    assert "- Status: ready" in _issues(remote)[43]["body"]
+    assert "| Status | ⏳ `ready` |" in _issues(remote)[43]["body"]
     assert len(_issues(remote)) == 43
 
 
@@ -798,3 +798,96 @@ def test_progress_counts_only_active_children_and_marks_each_state() -> None:
         "  T5 --> T7", "  T99 --> T7",
     ]
     assert _progress(records, []) == []
+
+
+_BUDGETED_BODY = (
+    "---\n"
+    "difficulty: medium | wide\n"
+    "difficulty_reason: Spans two modules\n"
+    "execution_budget:\n"
+    "  estimated_minutes:\n"
+    "    implementation: 50\n"
+    "    total: 80\n"
+    "  planned_sessions:\n"
+    "    team_leader: 1\n"
+    "    engineer: 1\n"
+    "  correction_rounds: 2\n"
+    "  estimation_note: Includes review\n"
+    "  on_exceed: Report to the parent\n"
+    "---\n"
+    "# `Backup` this task\n"
+    "\n"
+    "Deliver the backup.\n"
+)
+
+
+def _rendered(body: str, **facts: Any) -> str:
+    """Render local Task 42 with ``body`` and the given state facts."""
+    task = {**_task(body=body), "status": "implementing", "active": True, **facts}
+    return _render(task, "abc", {"42": {"children": []}})["body"]
+
+
+def test_budget_renders_as_table_rows_and_a_collapsed_card_without_raw_front_matter() -> None:
+    """No ``---`` line follows text, so GitHub and GitLab show no Setext heading."""
+    body  = _rendered(_BUDGETED_BODY, replaced_by=["43"])
+    lines = body.splitlines()
+    assert lines[0] == "<!-- graphtraj-task-backup task=42 marker=abc -->"
+    assert lines[1] == ("> **GraphTraj Task `42`** (`backup-this-task`) · Local Task is "
+                        "authoritative; remote edits are not imported.")
+    assert lines[3:12] == [
+        "| Field | Value |", "| --- | --- |",
+        "| Status | 🔄 `implementing` |", "| Disposition | `active` |", "| Parent | none |",
+        "| Dependencies | none |", "| Difficulty | medium \\| wide |",
+        "| Budget | `80 min` · `2` correction rounds |", "| Replaced by | `43` |",
+    ]
+    assert "<details>\n<summary>Difficulty & Execution Budget Details</summary>\n\n" in body
+    assert "<details open" not in body
+    for row in ("| Difficulty reason | Spans two modules |",
+                "| Estimated minutes | total `80` · implementation `50` |",
+                "| Planned sessions | `team_leader` × 1 · `engineer` × 1 |",
+                "| Correction rounds | 2 |", "| Estimation note | Includes review |",
+                "| On exceed | Report to the parent |"):
+        assert row in lines
+    assert "Revision reason" not in body
+    assert "execution_budget:" not in body and "difficulty_reason:" not in body
+    # The repeated title heading is dropped; the rule is isolated by blank lines.
+    assert body.endswith("</details>\n\n---\n\nDeliver the backup.\n")
+    for index, line in enumerate(lines):
+        if line == "---":
+            assert lines[index - 1] == "" and lines[index + 1] == ""
+
+
+def test_unbudgeted_body_has_no_card_and_keeps_other_headings_and_front_matter() -> None:
+    """Only a heading equal to the title is dropped; other front matter is fenced."""
+    plain = _rendered("# Another heading\n\nDeliver the backup.\n")
+    assert "<details>" not in plain and "| Difficulty |" not in plain
+    assert plain.endswith("| Dependencies | none |\n\n---\n\n# Another heading\n\nDeliver the backup.\n")
+    retained = _rendered("---\ntask_type: research\n---\nInvestigate.\n")
+    assert retained.endswith("\n\n---\n\n```yaml\ntask_type: research\n```\nInvestigate.\n")
+
+
+def test_an_issue_published_in_the_former_layout_is_updated_without_conflict(
+    project: Path, remote: Path,
+) -> None:
+    """The mapping's published copy, not the layout, decides whether the remote was edited."""
+    _backup("--repository", "owner/repo")
+    mapping_path = project / ".graphtraj/state/task-backups.yml"
+    stored       = yaml.safe_load(mapping_path.read_text())
+    former       = "\n".join([
+        "<!-- graphtraj-task-backup task=42 marker={0} -->".format(stored["backups"][0]["marker"]),
+        "Backup of local GraphTraj Task 42 (`backup-this-task`). The local Task is "
+        "authoritative; remote edits are not imported.",
+        "", "- Status: pending", "- Disposition: active", "- Parent: none",
+        "- Dependencies: none", "- Replaced by: none", "", "---", "", "Deliver the backup.\n",
+    ])
+    stored["backups"][0]["published"]["body"] = former
+    mapping_path.write_text(yaml.safe_dump(stored, sort_keys=False))
+    document = json.loads(remote.read_text())
+    next(issue for issue in document["issues"] if issue["number"] == 43)["body"] = former
+    remote.write_text(json.dumps(document))
+
+    code, updated = _backup("--repository", "owner/repo")
+
+    assert (code, updated["outcome"]) == (0, "updated")
+    assert "| Status | ⏳ `pending` |" in _issues(remote)[43]["body"]
+    assert "- Status:" not in _issues(remote)[43]["body"]

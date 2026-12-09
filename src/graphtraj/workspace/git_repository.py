@@ -13,6 +13,40 @@ class GitRepositoryError(Exception):
     """A Source Repository does not satisfy setup or a Git operation failed."""
 
 
+# Supported Git object formats and their full lowercase hexadecimal OID length.
+COMMIT_OID_LENGTHS: Dict[str, int] = {"sha1": 40, "sha256": 64}
+
+
+def is_full_commit_oid(value: object, *, object_format: Optional[str] = None) -> bool:
+    """Return whether ``value`` is one full lowercase hexadecimal commit OID.
+
+    With ``object_format`` the length must match that format exactly; without
+    it (records detached from any repository) any supported format's length is
+    accepted.
+    """
+
+    if not isinstance(value, str):
+        return False
+    if object_format is None:
+        lengths = set(COMMIT_OID_LENGTHS.values())
+    else:
+        lengths = {COMMIT_OID_LENGTHS[object_format]}
+    return len(value) in lengths and all(character in "0123456789abcdef" for character in value)
+
+
+def repository_object_format(repository: Path) -> str:
+    """Return the object format of the repository containing ``repository``.
+
+    Git releases older than ``--show-object-format`` support only SHA-1; they
+    echo the unknown option back instead of a supported format name.
+    """
+
+    object_format = _git(repository, "rev-parse", "--show-object-format")
+    if object_format not in COMMIT_OID_LENGTHS:
+        return "sha1"
+    return object_format
+
+
 def _git(repository: Path, *arguments: str) -> str:
     result = subprocess.run(
         ["git", *arguments],
@@ -128,6 +162,12 @@ class SourceRepository:
         if not common.is_absolute():
             common = self.primary_worktree / common
         return common.resolve()
+
+    @property
+    def object_format(self) -> str:
+        """Return this repository's Git object format."""
+
+        return repository_object_format(self.primary_worktree)
 
     @property
     def head(self) -> str:

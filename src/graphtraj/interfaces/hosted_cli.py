@@ -15,7 +15,7 @@ from typing import Any, Callable, Collection, Iterator, Mapping
 from graphtraj.execution.runner_connection import connection_operation, worker_connection
 from graphtraj.execution.runner_models import RunnerError
 from graphtraj.execution.runner_status import process_caller_alias, read_alias_mapping, runtime_caller
-from graphtraj.interfaces.gateway import handle_request
+from graphtraj.interfaces.gateway import ValidationErrors, handle_request, invalid_input, read_arguments_file
 from graphtraj.interfaces.tools import ToolResult
 from graphtraj.runtimes.runtime_adapter import recovery_review
 from graphtraj.workspace.runner_project import discover_project_root, discover_runner_directory
@@ -52,6 +52,53 @@ def _caller_in_scope(document_cwd: Any, root: Path, runner: Path, alias: str) ->
         return False
 
 
+def _session_workspace(root: Path, runner: Path, alias: str) -> Path:
+    """Return the directory the Runner recorded for one verified Session.
+
+    A Session without a Runner record, such as a Main host's, works in the
+    project itself. A record whose Worktree is missing or is not a directory
+    is refused rather than replaced by another directory.
+    """
+    try:
+        mapping, _ = read_alias_mapping(runner, alias)
+    except RunnerError as error:
+        if error.code == 'alias-not-found':
+            return root.resolve()
+        raise
+
+    worktree = mapping.get('worktree_path')
+    if not isinstance(worktree, str) or not worktree or not Path(worktree).is_dir():
+        raise RunnerError('invalid-config', "This Session's recorded Worktree is unavailable.")
+    return Path(worktree).resolve()
+
+
+def _read_session_arguments(request: Any, workspace: Path) -> tuple[Any, dict | None]:
+    """Read a bound MCP request's ``arguments_file`` within the Session's workspace.
+
+    The file follows the same rules as for a local caller: it stays inside
+    ``workspace`` after links are followed and outside GraphTraj's private
+    ``.graphtraj`` records.
+
+    Returns
+    -------
+    tuple
+        The ``tasks`` request with its file read, and ``None``; or, when the
+        ``subagents`` feature's ``arguments`` are an MCP ``subagents`` request
+        naming a file, the unchanged request and that ``subagents`` request
+        with its file read, still to be validated by graftling.
+
+    Raises
+    ------
+    ValidationErrors
+        One ``request.arguments_file`` problem.
+    """
+    request = read_arguments_file(request, workspace)
+    agents  = request.get('arguments') if isinstance(request, dict) and request.get('feature') == 'subagents' else None
+    if isinstance(agents, dict) and 'arguments_file' in agents:
+        return request, read_arguments_file(agents, workspace)
+    return request, None
+
+
 @contextmanager
 def cli_connection(
     root: Path,
@@ -82,10 +129,17 @@ def cli_connection(
             raise RunnerError('authority-denied', 'The CLI request is not owned by this live Session.')
 
     def operate(document: dict) -> dict:
-        """Bind verified identity before entering the same gateway as native tools."""
-        fields = {'cwd', 'request'} | ({'native'} if native_context is not None else set())
-        if (not isinstance(document, dict) or set(document) != fields
-                or not _caller_in_scope(document['cwd'], root, runner, alias)):
+        """Bind verified identity before entering the same gateway as native tools.
+
+        A CLI request names its caller directory in ``cwd``, which must be the
+        project or this Session's Worktree. A bound MCP request names none:
+        its server may run in a directory the host never chose, so its
+        ``arguments_file`` is read here within this Session's own workspace.
+        """
+        native = {'native'} if native_context is not None else set()
+        bound  = isinstance(document, dict) and set(document) == {'request'} | native
+        if not bound and (not isinstance(document, dict) or set(document) != {'cwd', 'request'} | native
+                          or not _caller_in_scope(document['cwd'], root, runner, alias)):
             raise RunnerError(
                 'invalid-config',
                 "Agent Runner must be invoked from the Harness Project Root or this Session's Worktree.",
@@ -100,8 +154,24 @@ def cli_connection(
                 verify_native_context(document['native'], native_context())
             except AgentsError as error:
                 raise RunnerError(error.code, error.message) from error
+
+        request, agents = document['request'], None
+        if bound:
+            try:
+                request, agents = _read_session_arguments(request, _session_workspace(root, runner, alias))
+            except ValidationErrors as error:
+                return {'document': invalid_input(error.errors).document, 'failed': True}
+
         with runtime_caller(runner, identity), recovery_review(recovery_reviewer):
-            result = handle_request(document['request'], cwd=root, allowed_features=features)
+            if agents is None:
+                result = handle_request(request, cwd=root, allowed_features=features)
+            else:
+                from graftling import handle_request as discover_agents
+
+                # graftling validates the subagents request read from its file and
+                # passes its action to the same feature, as for a local caller.
+                result = discover_agents(agents, lambda action: handle_request(
+                    {**request, 'arguments': action}, cwd=root, allowed_features=features))
         if document['request'].get('action') == 'discover' and not result.failed:
             result.document['service'] = {'host': _SERVICE}
         return {'document': result.document, 'failed': result.failed}
@@ -111,12 +181,13 @@ def cli_connection(
 
 
 def agents_dispatch(
-    request: Mapping[str, Any], cwd: Path, *, native_context: dict | None = None,
+    request: Mapping[str, Any], cwd: Path | None, *, native_context: dict | None = None,
 ) -> ToolResult:
     """Run one ``subagents`` action over this process's bound channel, else in this project.
 
     Both MCP entries and the ``subagents`` CLI use this one route, so a Task
-    member's control stays in the host that verifies its caller.
+    member's control stays in the host that verifies its caller. ``cwd`` is
+    ``None`` only for a bound MCP request, as for :func:`forward_request`.
     """
     envelope = {'action': 'execute', 'feature': 'subagents', 'arguments': dict(request)}
     answer = forward_request(envelope, cwd, native_context=native_context)
@@ -165,12 +236,15 @@ def forward_cli(feature: str, arguments: dict, cwd: Path) -> ToolResult | None:
 
 
 def forward_request(
-    request: Mapping[str, Any], cwd: Path, *, native_context: dict | None = None,
+    request: Mapping[str, Any], cwd: Path | None, *, native_context: dict | None = None,
 ) -> ToolResult | None:
     """Forward the public discovery/operation envelope over the same bound channel.
 
     A process that also carries an independent agents connection is refused:
-    which owner it belongs to is ambiguous.
+    which owner it belongs to is ambiguous. A CLI caller sends its directory,
+    which the host checks. A bound MCP server passes ``cwd=None`` and sends
+    none: the host then uses the verified Session's own workspace, also for
+    the request's ``arguments_file``.
     """
     address = os.environ.get(CONNECTION_ENV)
     if address is None:
@@ -187,7 +261,7 @@ def forward_request(
 
     native = native_context if native_context is not None else client_native_context()
     response = connection_operation(address, {
-        'cwd': str(cwd.resolve()),
+        **({'cwd': str(cwd.resolve())} if cwd is not None else {}),
         'request': request,
         **({'native': native} if native is not None else {}),
     }, authenticate=True, await_accepted=True, stoppable=True)

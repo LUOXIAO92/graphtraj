@@ -18,6 +18,18 @@ import yaml
 from graphtraj.configuration.project_configuration import configuration_exists, load_project_configuration
 
 
+def interpreter_prefixes() -> list[str]:
+    """Return this Python's resolved installation prefixes, in order and without repeats.
+
+    A virtual environment (``venv`` or a ``uv tool``) keeps its standard
+    library under ``sys.base_prefix`` (or a legacy ``sys.real_prefix``), so a
+    sandboxed child needs that prefix as well as ``sys.prefix`` to start the
+    same interpreter and the GraphTraj CLI.
+    """
+    prefixes = (sys.prefix, sys.base_prefix, getattr(sys, 'real_prefix', None))
+    return list(dict.fromkeys(str(Path(prefix).resolve()) for prefix in prefixes if prefix))
+
+
 def private_filesystem(runtime_store: Path, runtime_home: str | None = None,
                        *, history: bool = True) -> dict[str, str]:
     """Allow project development reads while protecting credentials and control channels.
@@ -37,7 +49,7 @@ def private_filesystem(runtime_store: Path, runtime_home: str | None = None,
         str(original_home / 'skills'): 'read',
         str(native_home): 'none',
         str(native_home / 'skills'): 'read',
-        str(Path(sys.prefix).resolve()): 'read',
+        **{prefix: 'read' for prefix in interpreter_prefixes()},
         str(Path(__file__).resolve().parents[2]): 'read',
     }
     filesystem.update(project_development_reads(root, history=history))

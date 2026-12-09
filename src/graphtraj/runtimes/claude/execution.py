@@ -14,7 +14,44 @@ import sys
 import tempfile
 
 from graftling.claude import ClaudeExecution as NativeClaudeExecution
+from graphtraj.configuration.project_configuration import configuration_exists, load_project_configuration
+from graphtraj.runtimes.codex.access import interpreter_prefixes
 from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, record_runtime_process
+
+
+def project_documents_views(docs: Path, root: Path, worktree: Path) -> list[Path]:
+    """Return the Worktree paths that show the configured Project Documents.
+
+    Parameters
+    ----------
+    docs : Path
+        The resolved configured ``paths.docs`` directory.
+    root : Path
+        The resolved Harness Project Root.
+    worktree : Path
+        The resolved Worktree of this Session.
+
+    Returns
+    -------
+    list[Path]
+        Unresolved Worktree paths to keep read-only: ``<worktree>/docs`` when
+        the Project Documents are the Harness's ``docs`` or that path links to
+        them, and the checked-out copy of a ``paths.docs`` inside the Source
+        Repository (such as ``<worktree>/.graphtraj/docs`` or
+        ``<worktree>/specs``). Any other ``<worktree>/docs`` is the
+        repository's own directory and stays writable.
+    """
+    views = []
+    if docs == (root / 'docs').resolve() or (worktree / 'docs').resolve() == docs:
+        views.append(worktree / 'docs')
+
+    # The Worktree is a checkout of the Source Repository, the project root.
+    project = load_project_configuration(root).project_root if configuration_exists(root) else root
+    project = project.resolve()
+    if docs.is_relative_to(project) and docs != project:
+        views.append(worktree / docs.relative_to(project))
+
+    return list(dict.fromkeys(views))
 
 
 def installed_manuals() -> list[Path]:
@@ -78,8 +115,14 @@ class ClaudeExecution(NativeClaudeExecution):
         worktree = Path(request['worktree_path']).resolve()
         root = Path(request['harness_root']).resolve()
         home = Path(request['runtime_home']).resolve()
-        resources = [p.resolve() for p in (worktree / 'docs', worktree / 'CONTEXT.md',
-                                           worktree / 'AGENTS.md', worktree / '.agents') if p.exists()]
+
+        # Only the configured Project Documents and their Worktree view stay
+        # read-only; any other ``<worktree>/docs`` belongs to the repository.
+        docs          = Path(request['docs_directory']).resolve()
+        worktree_docs = project_documents_views(docs, root, worktree)
+        resources = list(dict.fromkeys(
+            p.resolve() for p in (docs, *worktree_docs, worktree / 'CONTEXT.md',
+                                  worktree / 'AGENTS.md', worktree / '.agents') if p.exists()))
         # Associated native histories are read through ``session_read``, which
         # redacts credentials; granting each JSONL file here made the settings
         # and the native sandbox profile grow with every associated Session.
@@ -110,12 +153,12 @@ class ClaudeExecution(NativeClaudeExecution):
                     'RUNTIME_ACCESS_DENIED',
                     'Exact native history reads require working directories outside protected Runtime homes.',
                 )
-        denied_write = [*records, *map(str, resources), request['docs_directory'], str(home),
+        denied_write = [*records, *map(str, resources), str(docs), *map(str, worktree_docs), str(home),
                         str(project_configuration_file(root)), str(project_core_directory(root) / 'roles.yml'),
                         str(Path(request['git_common_directory']) / 'config'),
                         str(Path(request['git_common_directory']) / 'hooks'),
                         str(worktree / '.claude'), str(worktree / '.state'),
-                        str(worktree / 'CONTEXT.md'), str(worktree / 'docs'), str(worktree / 'AGENTS.md'),
+                        str(worktree / 'CONTEXT.md'), str(worktree / 'AGENTS.md'),
                         str(worktree / '.agents')]
         if request['worktree_access'] == 'read':
             # Claude also adds the linked repository's common Git directory to
@@ -147,7 +190,7 @@ class ClaudeExecution(NativeClaudeExecution):
                     'denyRead': [str(root / '.graphtraj'), *denied_read],
                     'allowRead': [*worktree_read, *records, *([address] if address else []),
                                   request['git_common_directory'], *map(str, resources),
-                                  str(Path(sys.prefix).resolve()), str(Path(__file__).resolve().parents[2])],
+                                  *interpreter_prefixes(), str(Path(__file__).resolve().parents[2])],
                     'allowWrite': ([address] if address else []) + ([request['git_common_directory']]
                                               if request['worktree_access'] == 'write' else []),
                     'denyWrite': denied_write,

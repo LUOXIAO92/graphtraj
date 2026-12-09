@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import functools
 import json
+import os
 from pathlib import Path
 import sys
 import traceback
@@ -19,7 +20,7 @@ from graftling import (AgentsError, AgentsResult, ConcurrentServer, handle_reque
 from graphtraj.execution.runner_models import RunnerError
 from graphtraj.interfaces.gateway import (INPUT_SCHEMA, ValidationErrors, handle_request, invalid_input,
                                          read_arguments_file)
-from graphtraj.interfaces.hosted_cli import agents_dispatch, forward_request
+from graphtraj.interfaces.hosted_cli import CONNECTION_ENV, agents_dispatch, forward_request
 from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError, recovery_review
 
 
@@ -51,9 +52,20 @@ def serve(
     asks Claude Code itself through MCP elicitation: its own dialog shows the
     exact change, and only its accept applies it in this same call. Calls run
     concurrently; while a review waits, other calls are still served.
+
+    A Runner member's process carries its Session channel in
+    ``GRAPHTRAJ_CLI_CONNECTION``. Claude Code may start that process in a
+    directory of its own, so ``cwd`` is then not used: requests, including an
+    ``arguments_file``, go to the host unchanged, and the host reads the file
+    within the Worktree it recorded for the verified Session. Without a
+    channel, ``cwd`` is the trusted directory, as for a local caller.
     """
     capabilities: dict = {}
     server = ConcurrentServer(input_stream, output_stream)
+
+    # The variable only locates the channel; the host decides identity and scope.
+    bound     = native_call is None and CONNECTION_ENV in os.environ
+    workspace = None if bound else cwd
 
     def review(proposal: dict, feature: object) -> dict:
         """Wait for Claude Code's own accept, decline or cancel of this change."""
@@ -73,7 +85,7 @@ def serve(
         if native_call is not None:
             answer = native_call(request, 'tasks')
         else:
-            answer = forward_request(request, cwd)
+            answer = forward_request(request, workspace)
             answer = answer if answer is not None else handle_request(request, cwd=cwd)
         if request.get('action') == 'discover' and 'features' in answer.document:
             return AgentsResult({**answer.document, 'features': [item for item in answer.document['features']
@@ -82,7 +94,7 @@ def serve(
 
     def dispatch(request: dict) -> AgentsResult:
         """Use the already-bound gateway; never manufacture an anonymous Main."""
-        return agents_dispatch(request, cwd)
+        return agents_dispatch(request, workspace)
 
     def call(identity: object, params: dict) -> dict:
         """Return shared discovery or execution without expanding the tool list."""
@@ -91,17 +103,25 @@ def serve(
         try:
             # A native association matches Claude Code's exact tool input, so
             # the native backend reads the arguments file for the call it runs
-            # (575). Otherwise the trusted host directory bounds the file here.
+            # (575). A bound member's host reads it within the Session's
+            # Worktree. Otherwise the trusted local directory bounds the file here.
             arguments = params.get('arguments', {})
-            if native_call is None:
+            if native_call is None and not bound:
                 arguments = read_arguments_file(arguments, cwd)
             # Only a verified native Main host's own call reaches this reviewer;
             # an operation without review never invokes it.
             reviewer = (functools.partial(review, feature=arguments.get('feature'))
                         if native_call is not None else None)
             with recovery_review(reviewer):
-                result = (tasks(arguments) if params['name'] == 'tasks' else
-                          native_call(arguments) if native_call is not None else discover_agents(arguments, dispatch))
+                if params['name'] == 'tasks':
+                    result = tasks(arguments)
+                elif native_call is not None:
+                    result = native_call(arguments)
+                elif bound and 'arguments_file' in arguments:
+                    # Local validation cannot read the file; the host validates after reading it.
+                    result = dispatch(arguments)
+                else:
+                    result = discover_agents(arguments, dispatch)
         except ValidationErrors as error:
             result = invalid_input(error.errors)
         except (AgentsError, RunnerError, RuntimeAdapterError) as error:

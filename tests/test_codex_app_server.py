@@ -722,7 +722,7 @@ def test_default_and_resumed_sessions_leave_policy_to_the_runtime(
         assert result.get('approvalsReviewer') is None
         assert result['config'].get('projects') is None
         permissions = result['config']['permissions'][result['config']['default_permissions']]
-        assert permissions['filesystem'][':workspace_roots']['docs'] == 'read'
+        assert permissions['filesystem'][':workspace_roots']['CONTEXT.md'] == 'read'
 
     async def exercise() -> None:
         resolved = context(tmp_path / 'worktree', peer)

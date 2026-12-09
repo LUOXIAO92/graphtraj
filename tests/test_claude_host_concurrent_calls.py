@@ -542,7 +542,7 @@ const host = {
  ui: {log: () => {}},
 };
 const call = name => handlers.get(`tool.call:mcp__graphtraj__${name}`);
-const check = name => handlers.get(`tool.check:mcp__graphtraj__${name}`);
+const run = name => handlers.get(`tool.run:mcp__graphtraj__${name}`);
 const held = () => { let release; const promise = new Promise(done => { release = done; }); return {promise, release}; };
 const tick = () => new Promise(done => setTimeout(done, 5));
 '''
@@ -558,13 +558,13 @@ const long = {action: 'execute', feature: 'wait', arguments: {agent: 'a', timeou
 const short = {action: 'describe', feature: 'status', schema: true};
 const gate = held();
 const running = call('subagents')(host, {tool: 'mcp__graphtraj__subagents', ...long}, async () => {
-  await check('subagents')(host, {input: long}, async () => ({decision: 'allow'}));
+  await run('subagents')(host, {tool: 'mcp__graphtraj__subagents', ...long}, async () => ({}));
   await gate.promise;
   return {result: '{}'};
 });
 await tick();
 const second = await call('subagents')(host, {tool: 'mcp__graphtraj__subagents', ...short}, async () => {
-  await check('subagents')(host, {input: short}, async () => ({decision: 'allow'}));
+  await run('subagents')(host, {tool: 'mcp__graphtraj__subagents', ...short}, async () => ({}));
   return {result: '{}'};
 });
 assert.ok(!second.deny, 'the overlapping call was refused');

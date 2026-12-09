@@ -46,7 +46,7 @@ clean() { env -i HOME=$HOME USER=${USER:-} PATH=${(j.:.)path} TERM=${TERM:-xterm
 gg() { clean GIT_TERMINAL_PROMPT=0 git "$@"; }
 say() { print -- "\n### $*"; }
 next() { print -- "\n==> next (paste as is): $*"; }
-san() { sed "s#$H#<Harness>#g; s#$HOME#<HOME>#g"; }
+san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#$HOME#<HOME>#g"; }
 OK=1
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK 704 $2: PASS${3:+ ($3)}"; else print -r -- "CHECK 704 $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 verdict() {
@@ -167,7 +167,7 @@ I)
     v=$(versions); [[ $v == "graphtraj $NEW | graftling $NEW" ]]; ck $? "I RT is graphtraj $NEW | graftling $NEW" "$v"
     # What the refresh writes: the upgraded CLI's own preview (stdout JSON keys), plus the fixed list.
     (cd $H && clean $RT/bin/graphtraj claude-host --project $H $CLAUDEARG > $RAW/I-preview.json 2> $RAW/I-preview.err); ck $? "I claude-host preview (no --write; Claude Code found automatically)" "$(san < $RAW/I-preview.err | tr '\n' ' ' | cut -c1-160)"
-    rel=(${(f)"$(clean $RT/bin/python -I -c 'import json, sys; h = sys.argv[1].rstrip("/") + "/"; print("\n".join(sorted(k[len(h):] for k in json.load(open(sys.argv[2])) if k.startswith(h))))' $H $RAW/I-preview.json)"})
+    rel=(${(f)"$(clean $RT/bin/python -I -c 'import json, sys; h = sys.argv[1].rstrip("/") + "/"; print("\n".join(sorted(k[len(h):] for k in json.load(open(sys.argv[2])) if k.startswith(h))))' ${H:A} $RAW/I-preview.json)"})
     print -r -- "  the refresh writes: ${rel[*]}"
     tops=(); for f in $CLAUDEFILES $rel; do [[ $f == .claude/skills/graphtraj-claude-host/* || $f == $ENTRY/* ]] && continue; (( ${tops[(Ie)$f]} )) || tops+=$f; done
     mkdir -p $BK/claude-host-files; : > $BK/claude-host-files/MANIFEST
@@ -256,7 +256,7 @@ EOF
 ); ck $? "V $f keeps every non-GraphTraj key" "$v"
     done
     cli_checks V
-    older | diff -q $RAW/backups-00.txt - > /dev/null; ck $? "V older tmp/*/backup unchanged since 00 ($(wc -l < $RAW/backups-00.txt | tr -d ' ') listed files)"
+    older > $RAW/backups-V.txt; diff -q $RAW/backups-00.txt $RAW/backups-V.txt > /dev/null; ck $? "V older tmp/*/backup unchanged since 00 ($(wc -l < $RAW/backups-00.txt | tr -d ' ') listed files)"
     print -r -- "END-OF-STEP"
   } 2>&1 | tee $RAW/V.txt
   settle $RAW/V.txt

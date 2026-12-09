@@ -36,7 +36,7 @@ PASS_NAMES=(${=${VERIFY704_PASS_ENV:-}})
 hclean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n=${(P)n}"); done; clean $kv "$@"; }
 bounded() { local s=$1; shift; /usr/bin/perl -e 'alarm shift; exec @ARGV' $s "$@"; }
 gg() { clean GIT_TERMINAL_PROMPT=0 git "$@"; }
-san() { sed "s#$H#<Harness>#g; s#$HOME#<HOME>#g"; }
+san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#${TMPP:A}#<TMP>#g; s#$HOME#<HOME>#g"; }
 say() { print -- "\n### $*"; }
 next() { print -- "\n==> next (paste as is): $*"; }
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK $TASK $2: PASS${3:+ ($3)}"; else print -r -- "CHECK $TASK $2: FAIL${3:+ ($3)}"; OK=0; fi; }

@@ -256,7 +256,7 @@ EOF
     print -r -- "END-OF-STEP"
   } 2>&1 | tee $RAW/V.txt
   settle $RAW/V.txt
-  verdict V "zsh $WT/scripts/verify-710/steps.zsh preflight    (Main; report $RAW/V.txt first. Backup kept; rollback: zsh $BK/tools/steps.zsh R)" "zsh $BK/tools/steps.zsh R    (if rollback is needed; report $RAW/V.txt)" ;;
+  verdict V "VERIFY710_MODEL=<the Worker's Claude model> zsh $WT/scripts/verify-710/steps.zsh preflight    (Main fills in the model; report $RAW/V.txt first. Backup kept; rollback: zsh $BK/tools/steps.zsh R)" "zsh $BK/tools/steps.zsh R    (if rollback is needed; report $RAW/V.txt)" ;;
 
 R)
   say "R THE USER (no host using .venv-runtime). Dialog: none."

@@ -8,7 +8,11 @@ Nothing here writes `~/.claude.json`, a trust store, a user setting, Conda or sy
 project. Projects are `/tmp/graphtraj-710-{single,gate,sha256,empty}`. Each is a marked single repository that commits
 its `.graphtraj/config.yml` (default `paths.docs: .graphtraj/docs`) and `roles.yml` before `graphtraj setup`. Evidence
 goes to `<Harness>/tmp/710/verify`. Cleanup removes only marked directories and keeps `<Harness>/tmp/710/backup`.
-Commands run in a clean environment; `VERIFY710_PASS_ENV` names variables to pass on (default: none). `v710.py` is the
+`VERIFY710_MODEL` is required from Main's environment. It names the Claude model of the Worker role `probe710.engineer`
+(roles.yml requires a model for a role without a connection), and no model is written in these files. Every step except
+cleanup prints it as a FACT. It stops, naming the variable, when the value is unset or is not a version-pinned
+`claude-<family>-<version>` model, which the installed runtime requires. Each printed next command carries the current
+value. Commands run in a clean environment; `VERIFY710_PASS_ENV` names variables to pass on (default: none). `v710.py` is the
 step helper; it runs in RT's python with `-I`. No step runs pytest.
 
 ## Order
@@ -16,7 +20,7 @@ step helper; it runs in RT's python with `-I`. No step runs pytest.
 | # | Command | Who | Dialog | Network |
 | --- | --- | --- | --- | --- |
 | 1 | `zsh scripts/adopt-710/steps.zsh 00`, `W`, then (user) `I`, then `V` | see `scripts/adopt-710/README.md` | none | none |
-| 2 | `zsh scripts/verify-710/steps.zsh preflight` | Main | none | one short `claude -p` reply |
+| 2 | `VERIFY710_MODEL=<model> zsh scripts/verify-710/steps.zsh preflight` | Main | none | one short `claude -p` reply |
 | 3 | `... layout`: (1) `discover_project_root` from the repository, `dev`, a Task Worktree and a subdirectory of it is `<repo>`; the Worktree checks out the committed configuration; no `<worktree>/docs` link; unquoted unknown-Task message | Main | none | none |
 | 4 | `... artifacts`: (2) `task_register` and `task_revise` refuse missing, key-mismatched and perfunctory `dependency_artifacts` (`ok`, `none`, `#12`, `run after 1`, multi-line, over 80 characters), naming the field path; a valid artifact passes; `task_graph` edges carry `artifact`; the backup Mermaid edge is `T1 -->\|"…"\| T2` with escaping | Main | none | none |
 | 5 | `... worker`: (3) a real Claude Worker launched by `graphtraj delivery --swarm-input` commits `docs/710-worker.md`, runs the graphtraj CLI in its sandbox and calls `submit_result` through the host-bound MCP channel (start folder and environment sampled); the parent's `subagents` `send` and `resume` reach it | Main | none expected | model turns |

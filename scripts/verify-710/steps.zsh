@@ -13,8 +13,11 @@
 #   preflight -> layout -> artifacts -> worker -> budget -> sha256 -> cleanup   (then: zsh scripts/adopt-710/steps.zsh C)
 # Every step is bounded, waits for all its work, prints CHECK/FACT lines, a VERDICT and LAST a ready-to-paste next
 # command. Dialog: none in every step (the Worker runs headless; nothing is answered or edited).
+# Required from Main's environment: VERIFY710_MODEL, the Claude model the Worker role runs (roles.yml requires a model
+#   for a role without a connection; no model is written in this file). Every step but cleanup prints it as a FACT and
+#   STOPs naming the variable when it is unset or not version-pinned as RT's graphtraj.runtimes.claude.adapter requires;
+#   the printed next commands carry its current value.
 # Rehearsal knobs (Engineer only; Main leaves them unset): VERIFY710_H VERIFY710_RT VERIFY710_TMP VERIFY710_ROOT
-#   VERIFY710_MODEL (the Worker role's model, default claude-sonnet-5-5)
 #   VERIFY710_NO_CLAUDE=1 (skip what needs the real claude CLI; those checks print SKIP and the verdict says so)
 emulate -L zsh
 setopt pipe_fail no_unset extended_glob
@@ -27,8 +30,20 @@ TMPP=${VERIFY710_TMP:-/tmp}
 ROOT=${VERIFY710_ROOT:-$H/tmp/710/verify}
 P=$TMPP/graphtraj-710-single PG=$TMPP/graphtraj-710-gate PS=$TMPP/graphtraj-710-sha256 PE=$TMPP/graphtraj-710-empty
 MARK=.made-by-verify-710
-MODEL=${VERIFY710_MODEL:-claude-sonnet-5-5}
+MODEL=${VERIFY710_MODEL:-}
 STEP=${1:-}
+if [[ $STEP != (cleanup|) ]]; then
+  if [[ -z ${MODEL// /} ]]; then
+    print -r -- "STOP: VERIFY710_MODEL is unset. Set it to the Claude model the Worker role should run, then rerun:"
+    print -r -- "==> next (fill in the model): VERIFY710_MODEL=<model> zsh ${0:A} $STEP"; exit 1
+  fi
+  # The installed product's own rule for a role without a connection (a version-pinned claude-<family>-<version>).
+  if ! env -i PATH=/usr/bin:/bin $PY -I -c 'import sys; from graphtraj.runtimes.claude.adapter import PINNED_MODEL; sys.exit(not PINNED_MODEL.fullmatch(sys.argv[1]))' "$MODEL" 2>/dev/null; then
+    print -r -- "STOP: VERIFY710_MODEL=$MODEL is not a version-pinned claude-<family>-<version> model, which RT requires of a Claude role without a connection. Set it and rerun:"
+    print -r -- "==> next (fill in the model): VERIFY710_MODEL=<model> zsh ${0:A} $STEP"; exit 1
+  fi
+  print -r -- "FACT 710 Worker role model (VERIFY710_MODEL from the environment): $MODEL"
+fi
 NOCLAUDE=${VERIFY710_NO_CLAUDE:-}
 WAIT=900   # seconds a Worker may take to commit and submit
 path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
@@ -41,7 +56,8 @@ bounded() { local s=$1; shift; clean /usr/bin/perl -e 'alarm shift; exec @ARGV o
 helper() { bounded 1500 $PY -I $SD/v710.py "$@"; }
 san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#${TMPP:A}/graphtraj-710#<TMP>/graphtraj-710#g; s#$TMPP/graphtraj-710#<TMP>/graphtraj-710#g; s#$HOME#<HOME>#g"; }
 say() { print -- "\n### $*"; }
-next() { print -- "\n==> next (paste as is): $*"; }
+# A next command that runs this script again carries the current VERIFY710_MODEL.
+next() { local c=$*; [[ -n $MODEL && $c == "zsh $THIS "* ]] && c="VERIFY710_MODEL=${(q)MODEL} $c"; print -- "\n==> next (paste as is): $c"; }
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK $TASK $2: PASS${3:+ ($3)}"; else print -r -- "CHECK $TASK $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 skip() { print -r -- "CHECK $TASK $1: SKIP (VERIFY710_NO_CLAUDE rehearsal; Main's run executes it)"; SKIPPED=1; }
 verdict() {
@@ -69,7 +85,7 @@ leftovers() { /usr/bin/pgrep -fl "graphtraj-710-" 2>/dev/null | grep -v -e pgrep
 case $STEP in
 preflight)
   say "preflight (Main). Dialog: none. Network: one short model reply (claude -p). Creates only the marked /tmp/graphtraj-710-* projects and <Harness>/tmp/710/verify."
-  print -r -- "Worktree $(print -r -- $WT | san) | knobs: ${VERIFY710_H:+H }${VERIFY710_RT:+RT }${VERIFY710_TMP:+TMP }${VERIFY710_ROOT:+ROOT }${VERIFY710_MODEL:+MODEL }${NOCLAUDE:+NO_CLAUDE }(none means Main's run)"
+  print -r -- "Worktree $(print -r -- $WT | san) | knobs: ${VERIFY710_H:+H }${VERIFY710_RT:+RT }${VERIFY710_TMP:+TMP }${VERIFY710_ROOT:+ROOT }${NOCLAUDE:+NO_CLAUDE }(none means Main's run)"
   [[ -n $ZSH_VERSION ]]; ck $? preflight-zsh "launched through zsh $ZSH_VERSION"
   [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? preflight-tmpdir "TMPDIR outside the Harness"
   v=$(clean $PY -I -c 'import importlib.metadata as m; print(m.version("graphtraj"), m.version("graftling"))' 2>&1); [[ $v == "$PNEW $GNEW" ]]; ck $? preflight-rt "RT graphtraj | graftling = $v (scripts/adopt-710 I done)"
@@ -87,7 +103,6 @@ except ValueError: print("not JSON:", t.strip().splitlines()[0][:100] if t.strip
     print -r -- "FACT $TASK claude auth status: $v"
     (cd $PE && bounded 120 claude -p "Reply with exactly one line: READY-710 and the model id you are running. Use no tool." < /dev/null > $ROOT/probe.txt 2>&1); r=$?
     grep -q READY-710 $ROOT/probe.txt; ck $? preflight-claude-probe "exit $r; $(grep -m1 READY-710 $ROOT/probe.txt || head -c 200 $ROOT/probe.txt | tr '\n' ' ' | san)"
-    print -r -- "FACT $TASK Worker role model (VERIFY710_MODEL): $MODEL"
   fi
   for d in $P $PG; do mark $d; helper prepare $d sha1 $MODEL $GT 2>&1 | san | sed 's/^/  /'; ck $? preflight-repo "${d:t}: SHA-1 single repository, committed config.yml and roles.yml, default paths.docs .graphtraj/docs, graphtraj setup"; done
   mark $PS; helper prepare $PS sha256 $MODEL $GT 2>&1 | san | sed 's/^/  /'; ck $? preflight-repo "${PS:t}: git init --object-format=sha256, committed config.yml and roles.yml, graphtraj setup"

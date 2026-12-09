@@ -317,13 +317,17 @@ EOF
   verdict roundtrip "zsh $THIS live" "report this output to the team" ;;
 
 live)
-  say "live (Main). Dialog: none expected (claude -p; nothing is answered or edited). Network: model turns. Bound: 240 s. Real Claude Code $WANT_CLAUDE in ${P:t} with the project's .mcp.json given explicitly (--mcp-config, --strict-mcp-config) and only mcp__graphtraj__tasks allowed; the plugin and settings load as Claude Code decides for an untrusted folder in print mode."
+  say "live (Main). Dialog: none expected (claude -p; nothing is answered or edited). Network: model turns. Bound: 240 s. Real Claude Code $WANT_CLAUDE in ${P:t} with the project's .mcp.json given explicitly (--mcp-config, --strict-mcp-config) and only mcp__graphtraj__tasks allowed; the generated plugin loaded for this session with --plugin-dir and its env with --settings (no trust change)."
   [[ -f $P/$HOOKREL ]] || { print -r -- "STOP: run cli first"; exit 1; }
   E=$ROOT/live; mkdir -p $E
   if [[ -n $NOCLAUDE ]]; then skip live-claude; verdict live "zsh $THIS cleanup" "report this output to the team"; exit; fi
   ASK='Call the MCP tool mcp__graphtraj__tasks exactly once with {"action": "execute", "feature": "task_graph", "arguments": {}}. Then reply with exactly one line: DONE-704 followed by the number of tasks in its result. Use no other tool.'
-  # The prompt goes directly after -p: --mcp-config and --allowedTools take several values and would swallow it.
-  (cd $P && bounded 240 hclean claude -p "$ASK" --output-format stream-json --verbose --mcp-config $P/.mcp.json --strict-mcp-config --allowedTools mcp__graphtraj__tasks < /dev/null > $E/stream.jsonl 2> $E/stderr.txt); r=$?
+  # The prompt goes directly after -p: --mcp-config and --allowedTools take several values, so each is followed by
+  # another option. --plugin-dir loads the generated plugin for this session only (Claude Code skips project-scope
+  # plugins in an untrusted folder); --settings supplies the hook's env. No trust store or permission mode changes.
+  (cd $P && bounded 240 hclean claude -p "$ASK" --output-format stream-json --verbose \
+      --plugin-dir $P/.claude/skills/graphtraj-claude-host --settings $P/.claude/settings.local.json \
+      --mcp-config $P/.mcp.json --allowedTools mcp__graphtraj__tasks --strict-mcp-config < /dev/null > $E/stream.jsonl 2> $E/stderr.txt); r=$?
   clean $PY -I - $E/stream.jsonl $r > $E/judge.txt 2>&1 <<'EOF'
 import json, sys
 events = []
@@ -334,25 +338,36 @@ init = next((e for e in events if e.get('type') == 'system' and e.get('subtype')
 servers = {s.get('name'): s.get('status') for s in init.get('mcp_servers') or []}
 print(f'FACT 704 live: exit {sys.argv[2]}; claude_code_version {init.get("claude_code_version")}; mcp servers {servers}; '
       f'tasks tool listed {"mcp__graphtraj__tasks" in (init.get("tools") or [])}; plugins {[p.get("name") for p in init.get("plugins") or []]}')
+loaded = [str(p.get('name', '')) for p in init.get('plugins') or []]
+ours = any(name.split('@')[0] == 'graphtraj-claude-host' for name in loaded)
+warnings = [f'{w.get("type")}: {str(w.get("message", ""))[:240]}' for w in init.get('plugin_warnings') or []]
+print(f'FACT 704 live: loaded plugins {loaded}; graphtraj-claude-host loaded: {ours}')
+print(f'FACT 704 live: plugin_warnings {warnings or "none"}')
 uses = [b for e in events if e.get('type') == 'assistant' for b in e.get('message', {}).get('content') or [] if b.get('type') == 'tool_use']
-results = [b for e in events if e.get('type') == 'user' for b in e.get('message', {}).get('content') or [] if b.get('type') == 'tool_result']
+results = {b.get('tool_use_id'): b for e in events if e.get('type') == 'user'
+           for b in e.get('message', {}).get('content') or [] if b.get('type') == 'tool_result'}
 text = lambda b: b['content'] if isinstance(b.get('content'), str) else ' '.join(c.get('text', '') for c in b.get('content') or [])
 final = next((e.get('result') for e in events if e.get('type') == 'result'), '') or ''
 print(f'FACT 704 live: tool calls {[u.get("name") for u in uses]}; final line has DONE-704: {"DONE-704" in final}')
-for b in results: print(f'FACT 704 live tool_result (is_error {b.get("is_error")}): {text(b)[:300]!r}')
-ok = any(u.get('name') == 'mcp__graphtraj__tasks' for u in uses) and results and not any(b.get('is_error') for b in results) \
-     and all('"tasks"' in text(b) or 'tasks:' in text(b) for b in results)
-defect = any('No matching' in text(b) for b in results)
+# Only the results of mcp__graphtraj__tasks calls are judged (paired by tool_use id).
+tasks = [results[u['id']] for u in uses if u.get('name') == 'mcp__graphtraj__tasks' and u.get('id') in results]
+for b in tasks: print(f'FACT 704 live tasks tool_result (is_error {b.get("is_error")}): {text(b)[:300]!r}')
 if not init:  # no system/init event: a launch or argument error, never a boundary
     print('RESULT-704 live: FAIL (Claude Code did not start a session; see stderr)'); sys.exit(3)
-print('RESULT-704 live: ' + ('ROUNDTRIP (tool.run prepared the call; the host served it to this Session)' if ok else
-      'FAIL (the host refused an unprepared call: tool.run association did not reach it)' if defect else
-      'BOUNDARY (no served tasks call; see the FACT lines for where Claude Code stopped: trust, MCP approval, login or plugin load)'))
-sys.exit(0 if ok else 2 if not defect else 1)
+served = [b for b in tasks if not b.get('is_error') and 'No matching' not in text(b) and ('"tasks"' in text(b) or 'tasks:' in text(b))]
+refused = [b for b in tasks if 'No matching' in text(b)]
+if served:
+    print('RESULT-704 live: ROUNDTRIP (tool.run prepared the call; the host served it to this Session)'); sys.exit(0)
+if refused and ours:
+    print('RESULT-704 live: FAIL (graphtraj-claude-host was loaded, yet the host refused the call as unprepared: association defect)'); sys.exit(1)
+if refused:
+    print('RESULT-704 live: BOUNDARY (Claude Code did not load graphtraj-claude-host in this session, see plugin_warnings; '
+          'the host correctly failed closed with No matching and did not execute the call)'); sys.exit(2)
+print('RESULT-704 live: BOUNDARY (no served or refused tasks call; see the FACT lines for where Claude Code stopped)'); sys.exit(2)
 EOF
   r=$?; san < $E/judge.txt; print -r -- "  stderr (first lines):"; head -5 $E/stderr.txt | san | sed 's/^/    /'
   (( r != 3 )); ck $? live-session-started "Claude Code emitted its system/init event"
-  (( r != 1 )); ck $? live-no-association-defect "no 'No matching' refusal"
+  (( r != 1 )); ck $? live-no-association-defect "no 'No matching' refusal while graphtraj-claude-host was loaded (judge exit $r)"
   [[ $r == 0 ]] && print -r -- "FACT $TASK live: real Claude Code round trip observed"
   [[ $r == 2 ]] && print -r -- "FACT $TASK live: boundary recorded (not a product FAIL); report it with $(print -r -- $E | san)"
   verdict live "zsh $THIS cleanup" "report this output and $E to the team" ;;

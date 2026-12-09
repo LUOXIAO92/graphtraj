@@ -30,7 +30,10 @@ macOS, the Claude Desktop App's own Claude Code binary in each slot under
 stops and asks for `--claude`. Pass `--claude <path>` once or several times to
 name the executables yourself. The host accepts any recorded executable as its
 direct parent, and a Desktop App binary also after an App update moves it to
-another slot of the same `claude-code-fixed` directory. The module entry
+another slot of the same `claude-code-fixed` directory; `graphtraj runtimes`
+reports such a binding as current and names the slot now in use. If no
+recorded executable remains and no such slot exists, it reports the binding as
+stale with a warning; re-run the command. The module entry
 `python -m graphtraj.runtimes.claude.host configuration` remains available with
 the same options.
 

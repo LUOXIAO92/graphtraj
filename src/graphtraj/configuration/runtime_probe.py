@@ -263,15 +263,48 @@ def _connection_homes(entries: Mapping[str, Mapping[str, Any]]) -> list[Path]:
     return homes
 
 
+DESKTOP_SLOTS_DIRECTORY = "claude-code-fixed"
+DESKTOP_BINARY          = ("claude.app", "Contents", "MacOS", "claude")
+
+
+def _desktop_slots_roots(path: Path) -> set[str]:
+    """Return the ``claude-code-fixed`` directory of a Desktop App slot binary, as written and resolved.
+
+    The macOS Claude Desktop App keeps its Claude Code at
+    ``<dir>/claude-code-fixed/<slot>/claude.app/Contents/MacOS/claude``, and an
+    App update can move it to another ``<slot>``. Each form of ``path`` (as
+    written, and resolved) in that layout contributes the real path of its
+    ``<dir>/claude-code-fixed``; any other path contributes nothing.
+    """
+    roots = set()
+    for form in (path, _safe_resolve(str(path))):
+        if form is None:
+            continue
+        parts = Path(os.path.normpath(form)).parts
+        size  = len(DESKTOP_BINARY)
+        if (
+            len(parts) >= size + 3
+            and parts[-size:] == DESKTOP_BINARY
+            and parts[-size - 2] == DESKTOP_SLOTS_DIRECTORY
+            and parts[-size - 1] not in (".", "..")
+        ):
+            roots.add(os.path.realpath(Path(*parts[:-size - 1])))
+    return roots
+
+
 def _check_claude_binding(value: object, discovered: list[Path]) -> dict[str, Any] | None:
     """Evaluate a host configuration's ``claude`` value against the Claude Code executables found.
 
     ``value`` is one absolute path or a list of them (``configured_claude``).
     Each recorded path is checked on disk and against ``discovered`` (the CLI
-    and Desktop App executables ``claude_executables`` finds), comparing real
-    files so a launcher symlink matches its target. The binding is valid when
-    at least one recorded executable exists and, if anything was discovered,
-    is one of the discovered executables. Returns ``None`` for a malformed value.
+    and Desktop App executables ``claude_executables`` finds). A recorded path
+    matches when it exists and is the same real file as one found, or when it
+    is a Desktop App slot binary and one found is the same binary in a slot of
+    the same ``claude-code-fixed`` directory: the host accepts that parent
+    after an App update moves it, so the entry names it in ``current_slot``
+    even though its own recorded file is gone. The binding is current when
+    any entry matches; with nothing discovered, when any recorded file exists.
+    Returns ``None`` for a malformed value.
     """
     try:
         recorded = configured_claude(value)
@@ -280,19 +313,24 @@ def _check_claude_binding(value: object, discovered: list[Path]) -> dict[str, An
     found   = {_safe_resolve(str(path)) for path in discovered}
     entries = []
     for path in recorded:
-        exists = _is_executable_file(path)
-        entries.append({
-            "path":            str(path),
-            "exists":          exists,
-            "matches_current": (exists and _safe_resolve(str(path)) in found) if discovered else None,
-        })
-    usable  = [entry for entry in entries if entry["exists"]]
-    matches = any(entry["matches_current"] for entry in usable) if discovered else None
+        exists  = _is_executable_file(path)
+        entry   = {"path": str(path), "exists": exists, "matches_current": None}
+        if discovered:
+            roots = _desktop_slots_roots(path)
+            slot  = next(
+                (other for other in discovered if roots & _desktop_slots_roots(other)), None,
+            )
+            entry["matches_current"] = (exists and _safe_resolve(str(path)) in found) or slot is not None
+            if slot is not None and not (exists and _safe_resolve(str(path)) in found):
+                entry["current_slot"] = str(slot)
+        entries.append(entry)
+    exists  = any(entry["exists"] for entry in entries)
+    matches = any(entry["matches_current"] for entry in entries) if discovered else None
     return {
         "recorded":        value,
-        "exists":          bool(usable),
+        "exists":          exists,
         "matches_current": matches,
-        "stale":           (not usable) or (matches is False),
+        "stale":           not matches if discovered else not exists,
         "executables":     entries,
     }
 
@@ -761,7 +799,8 @@ def _probe_claude(
         and stop_hook_python is not None
         and stop_hook_python["exists"]
         and claude_checked is not None
-        and claude_checked["exists"]
+        # A rotated Desktop App slot is gone from disk but still accepted by the host.
+        and (claude_checked["exists"] or claude_checked["matches_current"])
     )
 
     project_integration = {

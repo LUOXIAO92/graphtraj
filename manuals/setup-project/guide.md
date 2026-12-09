@@ -94,7 +94,9 @@ Code executable found on this machine, the CLI and the macOS Claude Desktop App
 binary alike, and it also installs the entry Skill
 `.claude/skills/graphtraj/SKILL.md` matching the installed GraphTraj.
 `graphtraj runtimes` reports the executables found and whether the recorded ones
-still exist.
+are current; a recorded Desktop App binary that an App update moved to another
+slot of the same `claude-code-fixed` directory counts as current, as the host
+accepts it.
 
 The generated files hold this machine's absolute paths or local host bindings.
 Add them to `.gitignore` instead of committing them to a shared repository:

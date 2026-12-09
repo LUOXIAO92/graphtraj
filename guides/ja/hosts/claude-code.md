@@ -13,7 +13,7 @@ Claude Code ホストは、単一のプロジェクト MCP サーバーから `s
 graphtraj claude-host --project /path/to/project --write
 ```
 
-`--claude` を省略すると、このマシンで見つかったすべての Claude Code 実行ファイルを記録します。対象は CLI（`PATH` 上の `claude` と `~/.local/bin/claude`）と、macOS では Claude Desktop App 内蔵の Claude Code バイナリ（`~/Library/Application Support/Claude/claude-code-fixed/` 配下の各スロット）です。1 つも見つからない場合は中断し、`--claude` の指定を求めます。`--claude <path>` を 1 回または複数回指定して実行ファイルを自分で指定することもできます。ホストは記録されたいずれかの実行ファイルを直接の親プロセスとして受け入れ、Desktop App のバイナリについては、アプリの更新で同じ `claude-code-fixed` ディレクトリ内の別スロットへ移った場合も受け入れます。モジュールエントリ `python -m graphtraj.runtimes.claude.host configuration` も同じオプションで引き続き利用できます。
+`--claude` を省略すると、このマシンで見つかったすべての Claude Code 実行ファイルを記録します。対象は CLI（`PATH` 上の `claude` と `~/.local/bin/claude`）と、macOS では Claude Desktop App 内蔵の Claude Code バイナリ（`~/Library/Application Support/Claude/claude-code-fixed/` 配下の各スロット）です。1 つも見つからない場合は中断し、`--claude` の指定を求めます。`--claude <path>` を 1 回または複数回指定して実行ファイルを自分で指定することもできます。ホストは記録されたいずれかの実行ファイルを直接の親プロセスとして受け入れ、Desktop App のバイナリについては、アプリの更新で同じ `claude-code-fixed` ディレクトリ内の別スロットへ移った場合も受け入れます。`graphtraj runtimes` はこのような紐づけを有効と報告し、現在使われているスロットを示します。記録された実行ファイルがどれも残っておらず、そのようなスロットもない場合は、紐づけを古いもの（stale）として警告するので、コマンドを再実行してください。モジュールエントリ `python -m graphtraj.runtimes.claude.host configuration` も同じオプションで引き続き利用できます。
 
 以下のファイルが生成されます。
 

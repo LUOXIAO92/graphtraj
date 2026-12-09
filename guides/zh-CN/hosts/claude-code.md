@@ -13,7 +13,7 @@ Claude Code 宿主通过单一项目级 MCP 服务器同时暴露 `subagents` �
 graphtraj claude-host --project /path/to/project --write
 ```
 
-省略 `--claude` 时，该命令会记录本机发现的全部 Claude Code 可执行文件：CLI（`PATH` 上的 `claude` 与 `~/.local/bin/claude`），以及 macOS 上 Claude Desktop App 自带的 Claude Code 二进制（`~/Library/Application Support/Claude/claude-code-fixed/` 下的各槽位）。若一个也未发现，命令会中止并提示传入 `--claude`。也可传入一次或多次 `--claude <path>` 自行指定可执行文件。宿主接受任一已记录的可执行文件作为其直接父进程；对于 Desktop App 二进制，应用更新将其移至同一 `claude-code-fixed` 目录下的其他槽位后同样接受。模块入口 `python -m graphtraj.runtimes.claude.host configuration` 仍可使用，选项相同。
+省略 `--claude` 时，该命令会记录本机发现的全部 Claude Code 可执行文件：CLI（`PATH` 上的 `claude` 与 `~/.local/bin/claude`），以及 macOS 上 Claude Desktop App 自带的 Claude Code 二进制（`~/Library/Application Support/Claude/claude-code-fixed/` 下的各槽位）。若一个也未发现，命令会中止并提示传入 `--claude`。也可传入一次或多次 `--claude <path>` 自行指定可执行文件。宿主接受任一已记录的可执行文件作为其直接父进程；对于 Desktop App 二进制，应用更新将其移至同一 `claude-code-fixed` 目录下的其他槽位后同样接受；`graphtraj runtimes` 会将这种绑定报告为当前有效，并给出当前所用的槽位。若已记录的可执行文件均已不存在且也没有这样的槽位，它会将绑定报告为过期并给出告警，此时请重新运行该命令。模块入口 `python -m graphtraj.runtimes.claude.host configuration` 仍可使用，选项相同。
 
 生成的产物包括：
 

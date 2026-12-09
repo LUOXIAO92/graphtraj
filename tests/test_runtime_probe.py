@@ -420,21 +420,48 @@ def test_probe_accepts_desktop_app_and_several_claude_executables(
     assert "--claude" not in claude["setup_guide"]["command"]
 
 
-def test_probe_warns_when_no_recorded_claude_executable_exists(
+def test_probe_accepts_a_desktop_app_binding_after_its_slot_rotates(
     tmp_path: Path,
     isolated_probe_environment: dict[str, Path],
 ) -> None:
-    """A Desktop App slot that no longer exists is stale and named in a warning."""
-    project = tmp_path / "claude-project"
+    """A recorded Desktop App slot replaced by another slot of the same App is still current."""
+    project  = tmp_path / "claude-project"
     project.mkdir()
     old_slot = _desktop_claude(isolated_probe_environment["home"], "old")
     write_adoption(claude_host.adoption_material(project, [old_slot]))
     old_slot.unlink()
-    current = _desktop_claude(isolated_probe_environment["home"], "new")
+    current  = _desktop_claude(isolated_probe_environment["home"], "new")
 
     claude = probe_runtimes(project)["runtimes"]["claude"]
 
     assert claude["machine"]["executables"] == [str(current)]
+    integration = claude["project_integration"]
+    checked     = integration["files"]["host_config_json"]["claude_executable"]
+    assert checked["stale"] is False
+    assert checked["matches_current"] is True
+    assert checked["executables"][0]["exists"] is False
+    assert checked["executables"][0]["current_slot"] == str(current)
+    assert integration["warnings"] == []
+    assert integration["integrated"] is True
+
+
+@pytest.mark.parametrize("cli_installed", (False, True))
+def test_probe_warns_when_no_recorded_claude_executable_remains(
+    tmp_path: Path,
+    isolated_probe_environment: dict[str, Path],
+    cli_installed: bool,
+) -> None:
+    """A Desktop App binding with no slot left is stale and named in a warning, a CLI notwithstanding."""
+    project  = tmp_path / "claude-project"
+    project.mkdir()
+    old_slot = _desktop_claude(isolated_probe_environment["home"], "old")
+    write_adoption(claude_host.adoption_material(project, [old_slot]))
+    old_slot.unlink()
+    if cli_installed:
+        _make_executable(isolated_probe_environment["bin"] / "claude")
+
+    claude = probe_runtimes(project)["runtimes"]["claude"]
+
     integration = claude["project_integration"]
     checked     = integration["files"]["host_config_json"]["claude_executable"]
     assert checked["exists"] is False

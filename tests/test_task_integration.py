@@ -118,13 +118,18 @@ def test_main_integrates_an_accepted_candidate_and_unlocks_only_satisfied_depend
 def test_tasks_stored_without_dependency_artifacts_are_delivered_and_integrated(
     installed_commands, accepted_task,
 ):
-    """Tasks stored before dependency artifacts run, submit, accept, integrate and unlock unchanged."""
+    """Tasks stored before dependency artifacts run, submit, accept, integrate, clean up and unlock unchanged."""
     root, worktrees, state, candidate = accepted_task
     result = run_process([str(installed_commands.product), "task", "integrate", "--task-id", "83", "--",
                           sys.executable, "-c", "print('checked')"], cwd=root)
     assert result.returncode == 0, result.stderr
     assert yaml.safe_load(result.stdout)["status"] == "integrated"
 
+    cleaned = run_process([*installed_commands.delivery, "cleanup", "--task-id", "83"], cwd=root)
+    assert cleaned.returncode == 0, cleaned.stdout + cleaned.stderr
+    assert not (worktrees / "83-integration").exists()
+
+    # The graph still reads after cleanup.
     graph = yaml.safe_load(run_process([str(installed_commands.product), "task", "graph"], cwd=root).stdout)
     tasks = {item["task_id"]: item for item in graph["tasks"]}
     assert [key for key, item in tasks.items() if item.get("ready")] == ["84", "85"]

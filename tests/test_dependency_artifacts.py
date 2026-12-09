@@ -187,6 +187,7 @@ def test_folded_edges_join_distinct_artifacts_and_legacy_tasks_stay_usable(tmp_p
                        ("1", "8"): "summary report", ("1", "9"): "fixture data set"}
 
     # Stored before artifacts existed: 6 and 10 lack the field, 7 kept one entry and a null.
+    # Reading first stores a current index for the helper to return to the older schema.
     _graph(root)
     _strip_dependency_artifacts(state, {
         "5": {"2": "schema.py loader"}, "7": {"2": None, "3": "schema.py loader"},

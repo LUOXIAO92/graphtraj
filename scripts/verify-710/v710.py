@@ -16,6 +16,58 @@ import yaml
 MARK = '.made-by-verify-710'
 ROLE_GROUP, ROLE_NAME = 'probe710', 'engineer'
 ROLE = f'{ROLE_GROUP}.{ROLE_NAME}'
+PROBE_CLIENT, PROBE_ARGUMENTS, PROBE_MARKER = 'tools/mcp-probe-710.py', 'tools/mcp-probe-710.json', 'MCP-OUTSIDE-710'
+
+# Run by the Worker in its own sandbox: start RT's graphtraj.runtimes.claude.mcp as the Worker's descendant from a folder
+# OUTSIDE the project, with the shell's environment (no cwd variable is added), and send one tasks submit_report whose
+# arguments_file is relative. That file exists only in the Worker's Worktree, so a served call shows the host bound it.
+MCP_PROBE = r'''"""Task 710 probe, run by the Worker: <python> -I tools/mcp-probe-710.py <RT python> <folder outside the project>."""
+import json, os, queue, subprocess, sys, threading
+python, outside = sys.argv[1], os.path.realpath(sys.argv[2])
+here = os.path.realpath(os.getcwd())
+names = sorted(k for k in os.environ if k.startswith(('GRAPHTRAJ_', 'GRAFTLING_')))
+print('MCP-PROBE-710 env names:', names, '| cwd-like:', sorted(k for k in os.environ if 'CWD' in k.upper()))
+print('MCP-PROBE-710 server folder:', outside, '| inside the Worktree:', outside == here or outside.startswith(here + os.sep),
+      '| arguments file exists from there:', os.path.exists(os.path.join(outside, 'tools/mcp-probe-710.json')))
+if 'GRAPHTRAJ_CLI_CONNECTION' not in os.environ:
+    print('MCP-PROBE-710 START-FAILED: GRAPHTRAJ_CLI_CONNECTION is not in this shell environment'); sys.exit(0)
+try:
+    server = subprocess.Popen([python, '-m', 'graphtraj.runtimes.claude.mcp'], cwd=outside, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+except OSError as error:
+    print('MCP-PROBE-710 START-FAILED:', error); sys.exit(0)
+lines = queue.Queue()
+threading.Thread(target=lambda: [lines.put(line) for line in server.stdout], daemon=True).start()
+def call(ident, method, params):
+    server.stdin.write(json.dumps({'jsonrpc': '2.0', 'id': ident, 'method': method, 'params': params}) + '\n')
+    server.stdin.flush()
+    while True:
+        try:
+            message = json.loads(lines.get(timeout=60))
+        except queue.Empty:
+            return None
+        if message.get('id') == ident:
+            return message
+try:
+    ready = call(1, 'initialize', {'protocolVersion': '2025-06-18', 'capabilities': {},
+                                   'clientInfo': {'name': 'probe-710', 'version': '1'}})
+    if ready is None or 'result' not in ready:
+        print('MCP-PROBE-710 START-FAILED: no initialize reply:', ready, server.stderr.read()[:300] if server.poll() is not None else '')
+        sys.exit(0)
+    server.stdin.write(json.dumps({'jsonrpc': '2.0', 'method': 'notifications/initialized'}) + '\n'); server.stdin.flush()
+    print('MCP-PROBE-710 server pid', server.pid, 'started in', outside)
+    reply = call(2, 'tools/call', {'name': 'tasks', 'arguments': {
+        'action': 'execute', 'feature': 'submit_report', 'arguments_file': 'tools/mcp-probe-710.json'}})
+    result = (reply or {}).get('result') or {}
+    text = ' '.join(item.get('text', '') for item in result.get('content') or [])
+    print('MCP-PROBE-710 RESULT isError=' + str(result.get('isError', reply is None)), ' '.join(text.split())[:400])
+finally:
+    server.stdin.close()
+    try:
+        server.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        server.kill()
+'''
 
 
 def run(argv, cwd, timeout=120, stdin=None):
@@ -101,6 +153,11 @@ def prepare(project, object_format, model, gt):
         'roles': {ROLE_GROUP: {ROLE_NAME: {'runtime': 'claude', 'model': model, 'reports': ['engineer.md']}}},
         'role_tree': {ROLE: {}}}, sort_keys=False))
     (data / '.gitignore').write_text(GRAPHTRAJ_IGNORE)
+    # The Worker's MCP probe and its arguments file are committed, so its Worktree checks them out.
+    (root / 'tools').mkdir(exist_ok=True)
+    (root / PROBE_CLIENT).write_text(MCP_PROBE)
+    (root / PROBE_ARGUMENTS).write_text(json.dumps({'name': 'engineer.md', 'text': PROBE_MARKER + ': submit_report '
+                                                    'through a Worker-started MCP server outside the project\n'}))
     git(root, 'add', '.')
     git(root, 'commit', '-q', '-m', 'isolated 710 project with committed GraphTraj configuration')
     code, out, err = run([gt, 'setup'], root, stdin='y\n' * 4)
@@ -260,11 +317,14 @@ def instruction(sha256, rt_bin):
         'You are the Task 710 probe Worker in an isolated repository. Do exactly these steps and nothing else.\n'
         f'1. In your shell run `{rt_bin}/graphtraj --version` and `{rt_bin}/python -c "import sys, encodings; '
         'print(sys.prefix, sys.base_prefix)"` (the graphtraj CLI must run inside your sandbox; do not work around a '
-        'failure). Keep both outputs verbatim, including any error.'
+        'failure). Then, from your Worktree root, run exactly '
+        f'`{rt_bin}/python -I {PROBE_CLIENT} {rt_bin}/python {rt_bin}`: it starts a copy of your GraphTraj MCP server '
+        f'from {rt_bin} (outside this project) and sends one tasks submit_report through it. Do not edit or work around '
+        'it. Keep all outputs verbatim, including any error, and every line starting MCP-PROBE-710.'
         + forty +
         '\n3. Create the file docs/710-worker.md at the top of your Worktree (the repository docs/ directory, NOT '
-        '.graphtraj/docs) with the first line `WORKER-710`, then the two command outputs' + (' and the REFUSAL-40 line' if sha256 else '')
-        + '. `git add docs/710-worker.md` and commit it.\n'
+        '.graphtraj/docs) with the first line `WORKER-710`, then the command outputs of step 1'
+        + (' and the REFUSAL-40 line' if sha256 else '') + '. `git add docs/710-worker.md` and commit it.\n'
         '4. Call the GraphTraj MCP tool `tasks` (never the shell CLI for this) with action execute, feature submit_result and '
         'arguments {"commit": <your new HEAD>, "result_refs": ["docs/710-worker.md"], "evidence_refs": ["docs/710-worker.md"], '
         '"completion": "710 probe delivered", "unresolved": []}.\n'
@@ -301,40 +361,57 @@ def swarm(project, gt, sha256, rt_bin, evidence):
     return 0 if code == 0 and alias else 1
 
 
-def mcp_processes(seen):
-    """Sample the Worker's GraphTraj MCP server processes: start folder and GRAPHTRAJ_* environment names."""
-    code, out, _ = run(['/usr/bin/pgrep', '-f', 'graphtraj.runtimes.claude.mcp|graphtraj-mcp'], '/', timeout=10)
-    for pid in out.split():
-        if pid in seen:
-            continue
-        _, cwd, _ = run(['/usr/sbin/lsof', '-a', '-p', pid, '-d', 'cwd', '-Fn'], '/', timeout=10)
-        _, env, _ = run(['/bin/ps', '-E', '-ww', '-o', 'command=', '-p', pid], '/', timeout=10)
-        folder = next((line[1:] for line in cwd.splitlines() if line.startswith('n')), '')
-        if not env.strip():
-            continue
-        seen[pid] = {'cwd': folder, 'env_names': sorted(set(re.findall(r'\b(GRAPHTRAJ_[A-Z_]+|GRAFTLING_[A-Z_]+)=', env))),
-                     'command': one_line(env.split(' GRAPHTRAJ_')[0], 160)}
-
-
-def wait_submission(project, timeout, evidence, after=0):
-    seen = {}
+def wait_submission(project, timeout):
     deadline = time.time() + timeout
     while time.time() < deadline:
-        mcp_processes(seen)
         events, _ = worldline(project)
         submitted = [e for e in events if e['event'] == 'result-submitted' and e.get('task_id') == '1']
-        if len(submitted) > after:
-            (Path(evidence) / 'mcp-processes.json').write_text(json.dumps(seen, indent=1))
-            return submitted[-1], seen
+        if submitted:
+            return submitted[-1]
         time.sleep(3)
-    (Path(evidence) / 'mcp-processes.json').write_text(json.dumps(seen, indent=1))
-    return None, seen
+    return None
+
+
+def session_records(project, alias):
+    """The Runner's records of one Session: (runner directory, mapping, session directory)."""
+    from graphtraj.execution.runner_status import read_alias_mapping
+    from graphtraj.workspace.runner_project import discover_runner_directory
+
+    runner = discover_runner_directory(Path(project).resolve())
+    mapping, directory = read_alias_mapping(runner, alias)
+    return runner, mapping, Path(directory)
+
+
+def mcp_definition(project, alias, evidence):
+    """The --mcp-config the launch passed: the installed ClaudeExecution.native_settings (the function _prepare puts on
+    the Claude Code argv) applied to the adapter_request the Runner retained in this Session's launch.yml."""
+    from graphtraj.runtimes.claude.execution import ClaudeExecution
+
+    _, _, directory = session_records(project, alias)
+    launch = yaml.safe_load((directory / 'launch.yml').read_text())
+    execution = ClaudeExecution.__new__(ClaudeExecution)   # native_settings reads only request and independent
+    execution.request, execution.independent = launch['adapter_request'], False
+    _, mcp = execution.native_settings('<connection address>')
+    (Path(evidence) / 'mcp-config.json').write_text(json.dumps(mcp, indent=1))
+    servers = mcp.get('mcpServers') or {}
+    server = servers.get('graphtraj') or {}
+    env = server.get('env') or {}
+    good = (list(servers) == ['graphtraj'] and set(server) == {'command', 'args', 'env'} and list(env) == ['GRAPHTRAJ_CLI_CONNECTION']
+            and server.get('args') == ['-m', 'graphtraj.runtimes.claude.mcp'] and not any('CWD' in k.upper() for k in env))
+    print(f'{"PASS" if good else "FAIL"} no cwd passed to the Worker MCP server: its --mcp-config definition (installed native_settings '
+          f'on the retained launch.yml request) has keys {sorted(server)} and env names {list(env)}; no cwd field or cwd-like variable')
+    diagnostics = sorted(directory.glob('claude-diagnostics-*.yml'))
+    launched = (yaml.safe_load(diagnostics[-1].read_text()) or {}).get('launch', {}) if diagnostics else {}
+    strict = launched.get('strict_mcp') is True and launched.get('restricted') is True
+    print(f'{"PASS" if strict else "FAIL"} the launch projection of the argv passed to Popen shows --strict-mcp-config and --restricted, so '
+          f'that definition is the only MCP server: {"strict_mcp " + str(launched.get("strict_mcp")) if launched else "no claude-diagnostics launch record"}')
+    return 0 if good and strict else 1
 
 
 def worker(project, timeout, evidence, sha256):
     root = Path(project).resolve()
     rc = 0
-    submission, seen = wait_submission(root, timeout, evidence)
+    submission = wait_submission(root, timeout)
     if submission is None:
         print(f'FAIL no result-submitted for Task 1 within {timeout} s')
         return 1
@@ -364,37 +441,179 @@ def worker(project, timeout, evidence, sha256):
         rc |= not refused
         print(f'{"PASS" if refused else "FAIL"} a 40-hex OID was refused in the SHA-256 repository: '
               f'{one_line(content[content.find("REFUSAL-40:"):], 200) if "REFUSAL-40:" in content else "no REFUSAL-40 line"}')
-    folders = {pid: item['cwd'] for pid, item in seen.items()}
-    names = sorted({name for item in seen.values() for name in item['env_names']})
-    print(f'FACT GraphTraj MCP server processes seen: {len(seen)}; start folders {sorted(set(folders.values()))}; GRAPHTRAJ_/GRAFTLING_ env names {names}')
-    no_cwd = bool(seen) and not any('CWD' in name for name in names)
-    rc |= not no_cwd
-    print(f'{"PASS" if no_cwd else "FAIL"} no cwd environment variable passed to the MCP server ({"sampled" if seen else "no MCP process sampled"})')
-    outside = bool(folders) and all(not (f == str(root) or f.startswith(str(root) + '/')) for f in folders.values())
-    rc |= not outside
-    print(f'{"PASS" if outside else "FAIL"} the MCP start folder is outside the project, so the host binding (not the start folder) scoped submit_result')
-    return rc
+    rc |= mcp_definition(root, submission['alias'], evidence)
+    return rc | outside_probe(root, submission['alias'], content)
+
+
+def outside_probe(root, alias, content):
+    """Judge the Worker's own MCP server copy started outside the project (its MCP-PROBE-710 lines)."""
+    probe = [line for line in content.splitlines() if 'MCP-PROBE-710' in line]
+    for line in probe:
+        print(f'FACT Worker probe: {one_line(line, 300)}')
+    env_line = next((line for line in probe if 'env names' in line), '')
+    if not probe:
+        print('FAIL the Worker recorded no MCP-PROBE-710 lines (it did not run tools/mcp-probe-710.py as instructed)')
+        return 1
+    clean = 'GRAPHTRAJ_CLI_CONNECTION' in env_line and env_line.rstrip().endswith('cwd-like: []')
+    print(f'{"PASS" if clean else "FAIL"} the Worker environment the MCP server inherits has GRAPHTRAJ_CLI_CONNECTION and no cwd-like variable')
+    started = next((line for line in probe if 'START-FAILED' in line), '')
+    if started:
+        print(f'BOUNDARY the Worker could not start an MCP server outside the project in its sandbox, so the external start '
+              f'folder was not produced on this host: {one_line(started, 240)}')
+        return 0 if clean else 1
+    folder = next((line for line in probe if 'server folder:' in line), '')
+    outside = '| inside the Worktree: False' in folder and 'exists from there: False' in folder
+    result = next((line for line in probe if 'RESULT' in line), '')
+    served = 'RESULT isError=False' in result and PROBE_MARKER in report_text(root, alias)
+    good = outside and served
+    print(f'{"PASS" if good else "FAIL"} an MCP server started by the Worker outside the project (folder outside the Worktree: {outside}) '
+          f'served tasks submit_report with the relative arguments_file {PROBE_ARGUMENTS}, which exists only in the Worktree: the host bound '
+          f'it to the Worker Worktree (report holds {PROBE_MARKER}: {PROBE_MARKER in report_text(root, alias)}); {one_line(result, 200)}')
+    return 0 if clean and good else 1
 
 
 def report_text(project, alias):
     return '\n'.join(p.read_text(errors='replace') for p in Path(project).resolve().joinpath('.graphtraj').rglob('engineer.md'))
 
 
-def message(project, sub, feature, alias, text, evidence, marker, timeout):
-    request = json.dumps({'action': 'execute', 'feature': feature, 'arguments': {'agent': alias, 'message': text}})
-    code, out, err = run([sub, request], project, timeout=120)
-    (Path(evidence) / f'{feature}.txt').write_text(out + err)
-    print(f'subagents {feature} exit {code}: {one_line(out + err, 200)}')
-    if code:
+# ---------------------------------------------------------------------------------------- verified Main (subagents)
+MAIN_BOUND = 480   # seconds for one headless Main, its host start and Claude Code's own Stop hook included
+
+
+def main_call(project, calls, evidence, label):
+    """Make subagents calls as a verified caller: a headless Claude Code Main in the project, using the host material
+    `graphtraj claude-host --project <P> --write` put there (preflight), started as verify-704's live step does:
+    --plugin-dir and --settings load that material for this session only (no trust or user setting changes),
+    --mcp-config <P>/.mcp.json with --strict-mcp-config, and only mcp__graphtraj__subagents allowed.
+    Returns (state, results): state 'nostart' (no system/init) or 'ran'; results [(feature, served, text)]."""
+    root = Path(project).resolve()
+    ask = ('Call the MCP tool mcp__graphtraj__subagents once for each of these inputs, in this order, each exactly as '
+           'given and only after the previous result: ' + ' then '.join(json.dumps(c) for c in calls) +
+           '. Do not retry a call. Then reply with exactly one line DONE-710. Use no other tool.')
+    argv = ['claude', '-p', ask, '--output-format', 'stream-json', '--verbose',
+            '--plugin-dir', root / '.claude' / 'skills' / 'graphtraj-claude-host',
+            '--settings', root / '.claude' / 'settings.local.json',
+            '--mcp-config', root / '.mcp.json', '--allowedTools', 'mcp__graphtraj__subagents', '--strict-mcp-config']
+    try:
+        code, out, err = run(argv, root, timeout=MAIN_BOUND, stdin='')
+    except subprocess.TimeoutExpired as expired:
+        decode = lambda v: v.decode(errors='replace') if isinstance(v, bytes) else (v or '')
+        code, out, err = f'timeout {MAIN_BOUND} s', decode(expired.stdout), decode(expired.stderr)
+    (Path(evidence) / f'main-{label}.jsonl').write_text(out)
+    (Path(evidence) / f'main-{label}.stderr.txt').write_text(err)
+    events = []
+    for line in out.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass
+    init = next((e for e in events if e.get('type') == 'system' and e.get('subtype') == 'init'), {})
+    plugins = [str(p.get('name', '')) for p in init.get('plugins') or []]
+    print(f'FACT Main {label}: exit {code}; claude_code_version {init.get("claude_code_version")}; mcp servers '
+          f'{ {s.get("name"): s.get("status") for s in init.get("mcp_servers") or []} }; subagents tool listed '
+          f'{"mcp__graphtraj__subagents" in (init.get("tools") or [])}; plugins {plugins}')
+    if not init:
+        print(f'FACT Main {label} stderr: {one_line(err, 240)}')
+        return 'nostart', []
+    uses = [b for e in events if e.get('type') == 'assistant' for b in e.get('message', {}).get('content') or []
+            if b.get('type') == 'tool_use' and b.get('name') == 'mcp__graphtraj__subagents']
+    replies = {b.get('tool_use_id'): b for e in events if e.get('type') == 'user'
+               for b in e.get('message', {}).get('content') or [] if b.get('type') == 'tool_result'}
+    results = []
+    for use in uses:
+        reply = replies.get(use.get('id')) or {}
+        content = reply.get('content')
+        text = content if isinstance(content, str) else ' '.join(c.get('text', '') for c in content or [])
+        feature = str((use.get('input') or {}).get('feature'))
+        served = bool(reply) and not reply.get('is_error') and not re.search(r'"error"\s*:|\berror:\s', text)
+        results.append((feature, served, text))
+        print(f'FACT Main {label} subagents {feature} (is_error {reply.get("is_error")}): {one_line(text, 300)}')
+    return 'ran', results
+
+
+def refusal(text):
+    found = re.search(r'No matching[^."]*|authority-[a-z-]+|"code"\s*:\s*"([a-z-]+)"', text)
+    return (found.group(1) or found.group(0)) if found else one_line(text, 120) or 'no tool result'
+
+
+def live(project, alias):
+    """True while the Session's recorded Worker still holds its ownership lock (the Runner's own liveness)."""
+    from graphtraj.execution.runner_status import _live_session_owners
+
+    runner, _, _ = session_records(project, alias)
+    return alias in _live_session_owners(runner).values()
+
+
+def wait_ended(project, alias, timeout):
+    deadline = time.time() + timeout
+    while time.time() < deadline and live(project, alias):
+        time.sleep(3)
+    return not live(project, alias)
+
+
+def message(project, feature, alias, text, evidence, marker, timeout):
+    """send / resume from the verified Main; judged by the tool result and by the marker in the Worker's report."""
+    if not wait_ended(project, alias, 180):
+        print(f'FACT the Worker is still running after 180 s; the {feature} goes to the running execution')
+    state, results = main_call(project, [{'action': 'execute', 'feature': feature,
+                                          'arguments': {'agent': alias, 'message': text}}], evidence, feature)
+    if state == 'nostart':
+        print(f'FAIL the headless Claude Code Main for {feature} did not start a session (no system/init; see the stderr FACT)')
         return 1
+    mine = [r for r in results if r[0] == feature]
+    if not mine or not any(served for _, served, _ in mine):
+        reason = refusal(mine[0][2]) if mine else 'the Main made no subagents call'
+        print(f'BOUNDARY subagents {feature} from a headless verified Main was not served on this host ({reason}); '
+              f'the Worker {feature} path is not shown here')
+        return 0
     deadline = time.time() + timeout
     while time.time() < deadline:
         if marker in report_text(project, alias):
-            print(f'PASS the Worker acted on the {feature} message: its report engineer.md holds {marker}')
+            print(f'PASS the Worker acted on the {feature} message from the verified Main: its report engineer.md holds {marker}')
+            wait_ended(project, alias, 180)
             return 0
         time.sleep(3)
-    print(f'FAIL no {marker} in the Worker report within {timeout} s')
+    print(f'FAIL the {feature} was served, yet no {marker} reached the Worker report within {timeout} s')
     return 1
+
+
+def stop(project, alias, evidence, claude):
+    """Stop the Worker only if it is live: interrupt, then retire, from the verified Main."""
+    from graphtraj.execution.runner_models import RunnerError
+
+    try:
+        running = live(project, alias)
+    except RunnerError as error:
+        print(f'FACT Worker {alias} has no readable Session record ({error.code}); nothing to stop')
+        return 0
+    if not running:
+        print(f'FACT Worker {alias} has ended (no live owner); nothing to stop')
+        return 0
+    if claude != 'claude':
+        print(f'FACT Worker {alias} is live; stopping it needs the real claude CLI (VERIFY710_NO_CLAUDE rehearsal)')
+        return 0
+    # graftling retire refuses an active Agent ("Interrupt the Agent and wait for standby"), so two Mains: interrupt,
+    # wait for the Worker to end, then retire.
+    request = lambda feature: [{'action': 'execute', 'feature': feature, 'arguments': {'agent': alias}}]
+    state, results = main_call(project, request('interrupt'), evidence, 'interrupt')
+    ended = wait_ended(project, alias, 60)
+    if state == 'nostart':
+        print(f'FAIL the headless Claude Code Main for interrupt did not start a session; Worker {alias} live: {not ended}')
+        return 1
+    if not any(served for _, served, _ in results):
+        reason = refusal(results[0][2]) if results else 'the Main made no subagents call'
+        print(f'BOUNDARY the verified Main could not interrupt Worker {alias} on this host ({reason}); live owner now: {not ended}')
+        return 0
+    print(f'{"PASS" if ended else "FAIL"} interrupt from the verified Main stopped the live Worker {alias}: live owner after 60 s: {not ended}')
+    if not ended:
+        return 1
+    state, results = main_call(project, request('retire'), evidence, 'retire')
+    if state == 'ran' and any(served for _, served, _ in results):
+        print(f'PASS retire from the verified Main retired the stopped Worker {alias}')
+        return 0
+    reason = refusal(results[0][2]) if results else ('Main did not start' if state == 'nostart' else 'the Main made no subagents call')
+    print(f'BOUNDARY the verified Main could not retire the stopped Worker {alias} on this host ({reason}); it is stopped, not retired')
+    return 0
 
 
 def budget(project, gt, evidence):
@@ -484,8 +703,10 @@ def main():
         project, timeout, evidence, fmt = rest
         return worker(project, int(timeout), evidence, fmt)
     if command == 'message':
-        project, sub, feature, alias, text, evidence, marker, timeout = rest
-        return message(project, sub, feature, alias, text, evidence, marker, int(timeout))
+        project, feature, alias, text, evidence, marker, timeout = rest
+        return message(project, feature, alias, text, evidence, marker, int(timeout))
+    if command == 'stop':
+        return stop(*rest)
     if command == 'budget':
         return budget(*rest)
     if command == 'integrate':

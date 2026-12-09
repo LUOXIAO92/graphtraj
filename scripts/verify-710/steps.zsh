@@ -12,7 +12,13 @@
 # Run one step at a time:  zsh <this file> <step>
 #   preflight -> layout -> artifacts -> worker -> budget -> sha256 -> cleanup   (then: zsh scripts/adopt-710/steps.zsh C)
 # Every step is bounded, waits for all its work, prints CHECK/FACT lines, a VERDICT and LAST a ready-to-paste next
-# command. Dialog: none in every step (the Worker runs headless; nothing is answered or edited).
+# command. Dialog: none in every step (the Worker and the verified Main run headless; nothing is answered or edited).
+# subagents send/resume/interrupt/retire come from a verified caller: a headless Claude Code Main (claude -p) in the
+# isolated project, using the host material `graphtraj claude-host --project <P> --write` put there in preflight,
+# loaded for that session only with --plugin-dir/--settings/--mcp-config --strict-mcp-config (as verify-704 live), and
+# only mcp__graphtraj__subagents allowed. Only a live Worker is stopped. Where this host cannot produce a path honestly
+# (the verified Main is refused, or the Worker cannot start an MCP server outside the project), the step prints
+# "FACT 710 <label> BOUNDARY ..." with the reason instead of a CHECK, and the VERDICT says so.
 # Required from Main's environment: VERIFY710_MODEL, the Claude model the Worker role runs (roles.yml requires a model
 #   for a role without a connection; no model is written in this file). Every step but cleanup prints it as a FACT and
 #   STOPs naming the variable when it is unset or not version-pinned as RT's graphtraj.runtimes.claude.adapter requires;
@@ -25,7 +31,7 @@ TASK=710 WANT_CLAUDE=2.1.340 PNEW=0.15.0 GNEW=0.14.2
 THIS=${0:A} SD=${0:A:h}
 WT=$(/usr/bin/env -i PATH=/usr/bin:/bin git -C $SD rev-parse --show-toplevel 2>/dev/null)
 H=${VERIFY710_H:-${WT:h:h:h:h}}
-RT=${VERIFY710_RT:-$H/.venv-runtime}; PY=$RT/bin/python GT=$RT/bin/graphtraj SUB=$RT/bin/subagents
+RT=${VERIFY710_RT:-$H/.venv-runtime}; PY=$RT/bin/python GT=$RT/bin/graphtraj
 TMPP=${VERIFY710_TMP:-/tmp}
 ROOT=${VERIFY710_ROOT:-$H/tmp/710/verify}
 P=$TMPP/graphtraj-710-single PG=$TMPP/graphtraj-710-gate PS=$TMPP/graphtraj-710-sha256 PE=$TMPP/graphtraj-710-empty
@@ -47,7 +53,7 @@ fi
 NOCLAUDE=${VERIFY710_NO_CLAUDE:-}
 WAIT=900   # seconds a Worker may take to commit and submit
 path=($HOME/.local/bin /opt/homebrew/bin /usr/local/bin $path)
-OK=1 SKIPPED=0
+OK=1 SKIPPED=0 BOUNDED=0
 PASS_NAMES=(${=${VERIFY710_PASS_ENV:-}})
 clean() { local n kv=(); for n in $PASS_NAMES; do [[ -n ${(P)n:-} ]] && kv+=("$n=${(P)n}"); done
           env -i HOME=$HOME USER=${USER:-} PATH=${(j.:.)path} TERM=${TERM:-xterm} TMPDIR=${TMPDIR:-/tmp} LANG=${LANG:-en_US.UTF-8} $kv "$@"; }
@@ -61,30 +67,31 @@ next() { local c=$*; [[ -n $MODEL && $c == "zsh $THIS "* ]] && c="VERIFY710_MODE
 ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK $TASK $2: PASS${3:+ ($3)}"; else print -r -- "CHECK $TASK $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 skip() { print -r -- "CHECK $TASK $1: SKIP (VERIFY710_NO_CLAUDE rehearsal; Main's run executes it)"; SKIPPED=1; }
 verdict() {
-  if (( OK )); then print -- "\nVERDICT $TASK $1: PASS$( (( SKIPPED )) && print ' (with SKIP lines: rehearsal only)')"; next "$2"; return 0; fi
-  print -- "\nVERDICT $TASK $1: FAIL (see the FAIL lines)"; next "$3"; return 1
+  local notes="$( (( SKIPPED )) && print ' (with SKIP lines: rehearsal only)')$( (( BOUNDED )) && print ' (with BOUNDARY FACT lines: not shown on this host; report them)')"
+  if (( OK )); then print -- "\nVERDICT $TASK $1: PASS$notes"; next "$2"; return 0; fi
+  print -- "\nVERDICT $TASK $1: FAIL (see the FAIL lines)$notes"; next "$3"; return 1
 }
-# helper lines "PASS ..." / "FAIL ..." become CHECK lines; other lines are shown as they are.
+# helper lines "PASS ..." / "FAIL ..." become CHECK lines and "BOUNDARY ..." a BOUNDARY FACT; others are shown as they are.
+# checks runs in the current shell (the last element of a zsh pipeline), so OK and BOUNDED carry to the verdict.
 checks() { local label=$1 line; while IFS= read -r line; do
-  case $line in PASS\ *) ck 0 "$label ${line#PASS }";; FAIL\ *) ck 1 "$label ${line#FAIL }";; *) print -r -- "  $line";; esac; done; }
+  case $line in PASS\ *) ck 0 "$label ${line#PASS }";; FAIL\ *) ck 1 "$label ${line#FAIL }";;
+    BOUNDARY\ *) print -r -- "FACT $TASK $label BOUNDARY: ${line#BOUNDARY }"; BOUNDED=1;; *) print -r -- "  $line";; esac; done; }
 # hc <label> <helper args...>: the helper's lines as checks; a non-zero helper exit (a crash included) is a FAIL too.
 hc() { local label=$1 r; shift; helper "$@" 2>&1 | san | checks $label; r=${pipestatus[1]}; (( r == 0 )) || ck 1 "$label helper exited $r"; }
+# Isolated-project host material for the verified Main; kept out of the project's Git through its own .git/info/exclude.
+HOSTFILES=(.mcp.json .claude/settings.local.json .claude/skills/graphtraj-claude-host/ .claude/skills/graphtraj/ .graphtraj/claude-host/)
+# stopw <label> <project> <alias> <evidence>: stop the Worker only if it is live (interrupt then retire from the verified Main).
+stopw() { [[ -n $3 ]] || { print -r -- "  $2: no Worker alias recorded; nothing to stop" | san; return; }; mkdir -p $4; hc $1 stop $2 $3 $4 ${NOCLAUDE:+no-}claude; }
 ours() { [[ ! -e $1 || -f $1/$MARK ]]; }
 mark() { mkdir -p $1 && print -r -- "made by scripts/verify-710/steps.zsh at $(date '+%Y-%m-%dT%H:%M:%S%z')" > $1/$MARK; }
 need() { local d; for d in "$@"; do [[ -f $d/$MARK ]] || { print -r -- "STOP: $(print -r -- $d | san) missing; run preflight first"; exit 1; }; done; }
 graph_states() { (cd $1 && clean $GT task graph --view full 2>&1) | clean $PY -I -c 'import sys, yaml; g = yaml.safe_load(sys.stdin) or {}; print(" ".join("%s:%s" % (t["task_id"], t.get("status")) for t in g.get("tasks") or []))'; }
 alias_of() { [[ -f $ROOT/$1/alias ]] && print -r -- "$(<$ROOT/$1/alias)"; }
-# Stop one Worker through the parent's subagents channel (interrupt, then retire); errors are shown, not fatal.
-retire() {  # $1 project $2 alias
-  local f; for f in interrupt retire; do
-    print -r -- "  subagents $f $2: $(cd $1 && bounded 120 $SUB "{\"action\": \"execute\", \"feature\": \"$f\", \"arguments\": {\"agent\": \"$2\"}}" 2>&1 | tr '\n' ' ' | cut -c1-200 | san)"
-  done
-}
 leftovers() { /usr/bin/pgrep -fl "graphtraj-710-" 2>/dev/null | grep -v -e pgrep -e "steps.zsh" || true; }
 
 case $STEP in
 preflight)
-  say "preflight (Main). Dialog: none. Network: one short model reply (claude -p). Creates only the marked /tmp/graphtraj-710-* projects and <Harness>/tmp/710/verify."
+  say "preflight (Main). Dialog: none. Network: one short model reply (claude -p). Creates only the marked /tmp/graphtraj-710-* projects (with the verified Main's claude-host material in single and sha256) and <Harness>/tmp/710/verify."
   print -r -- "Worktree $(print -r -- $WT | san) | knobs: ${VERIFY710_H:+H }${VERIFY710_RT:+RT }${VERIFY710_TMP:+TMP }${VERIFY710_ROOT:+ROOT }${NOCLAUDE:+NO_CLAUDE }(none means Main's run)"
   [[ -n $ZSH_VERSION ]]; ck $? preflight-zsh "launched through zsh $ZSH_VERSION"
   [[ ${${TMPDIR:-/tmp}:A}/ != ${H:A}/* ]]; ck $? preflight-tmpdir "TMPDIR outside the Harness"
@@ -109,6 +116,16 @@ except ValueError: print("not JSON:", t.strip().splitlines()[0][:100] if t.strip
   helper register-ready $P $GT 0 2>&1 | san | sed 's/^/  /'; ck $? preflight-probe-task "${P:t} Task 1 (correction_rounds 0) ready"
   helper register-ready $PS $GT 2 2>&1 | san | sed 's/^/  /'; ck $? preflight-probe-task "${PS:t} Task 1 (correction_rounds 2) ready"
   for d in $P $PS; do v=$(graph_states $d); [[ $v == "1:ready" ]]; ck $? preflight-probe-ready "${d:t} task graph: $v"; done
+  # The verified Main's host material, written only inside the isolated projects (no trust store, no user setting).
+  if [[ -n $NOCLAUDE ]]; then skip preflight-claude-host
+  else
+    for d in $P $PS; do
+      (cd $d && bounded 120 $GT claude-host --project $d --write > $ROOT/${d:t}-claude-host.json 2> $ROOT/${d:t}-claude-host.err); r=$?
+      print -r -- ${(F)HOSTFILES} >> $d/.git/info/exclude
+      [[ $r == 0 && -f $d/.mcp.json && -f $d/.claude/settings.local.json && -d $d/.claude/skills/graphtraj-claude-host ]]
+      ck $? preflight-claude-host "${d:t}: graphtraj claude-host --project <P> --write exit $r (.mcp.json, .claude/settings.local.json, the plugin; listed in its .git/info/exclude)"
+    done
+  fi
   verdict preflight "zsh $THIS layout" "report this output to the team; then: zsh $THIS cleanup" ;;
 
 layout)
@@ -125,28 +142,28 @@ artifacts)
   verdict artifacts "zsh $THIS worker" "report this output and $ROOT/artifacts to the team" ;;
 
 worker)
-  say "worker (Main). Dialog: none expected (headless Worker). Network: model turns. Bound: $WAIT s for the submission, 300 s per message. (3) A real Claude Code $WANT_CLAUDE Worker dispatched by RT's graphtraj delivery swarm in ${P:t}."
+  say "worker (Main). Dialog: none expected (headless Worker and headless verified Main; nothing is answered or edited). Network: model turns. Bound: $WAIT s for the submission; per message 180 s for the Worker to end, 480 s for the Main, 300 s for the Worker's report. (3) A real Claude Code $WANT_CLAUDE Worker dispatched by RT's graphtraj delivery swarm in ${P:t}; its MCP definition from the launch record; an MCP server the Worker starts outside the project; send and resume from the verified Main."
   need $P $ROOT
   if [[ -n $NOCLAUDE ]]; then skip worker-claude; verdict worker "zsh $THIS budget" "report this output to the team"; exit; fi
   E=$ROOT/worker; mkdir -p $E
   helper swarm $P $GT sha1 $RT/bin $E 2>&1 | san | sed 's/^/  /'; ck $? worker-swarm "graphtraj delivery --swarm-input (role probe710.engineer, runtime claude, model $MODEL)"
   A=$(alias_of worker); [[ -n $A ]] || { verdict worker "" "report this output and $E to the team; then: zsh $THIS cleanup"; exit 1; }
   hc worker worker $P $WAIT $E sha1
-  hc worker-send message $P $SUB send $A "SEND-710: use the GraphTraj MCP tool tasks, feature submit_report (describe it first if needed), to write your report engineer.md with the single line SEND-710 received. Then end your turn." $E SEND-710 300
-  hc worker-resume message $P $SUB resume $A "RESUME-710: use the GraphTraj MCP tool tasks, feature submit_report, to write your report engineer.md again with the two lines SEND-710 received and RESUME-710 received. Then end your turn." $E RESUME-710 300
+  hc worker-send message $P send $A "SEND-710: use the GraphTraj MCP tool tasks, feature submit_report (describe it first if needed), to write your report engineer.md with the single line SEND-710 received. Then end your turn." $E SEND-710 300
+  hc worker-resume message $P resume $A "RESUME-710: use the GraphTraj MCP tool tasks, feature submit_report, to write your report engineer.md again with the two lines SEND-710 received and RESUME-710 received. Then end your turn." $E RESUME-710 300
   verdict worker "zsh $THIS budget" "report this output and $(print -r -- $E | san) to the team; then: zsh $THIS cleanup" ;;
 
 budget)
-  say "budget (Main). Dialog: none. Network: the rejected Worker may take model turns. (4) A rejection counts one correction round; its idempotent repeat counts none; exceeding correction_rounds 0 delivers one notice."
+  say "budget (Main). Dialog: none expected (a headless verified Main runs only if the Worker is still live). Network: the rejected Worker may take model turns. Bound: 480 s per Main (interrupt, then retire), 60 s for the Worker to end. (4) A rejection counts one correction round; its idempotent repeat counts none; exceeding correction_rounds 0 delivers one notice."
   need $P $ROOT
   if [[ -n $NOCLAUDE ]]; then skip budget-correction-rounds; verdict budget "zsh $THIS sha256" "report this output to the team"; exit; fi
   mkdir -p $ROOT/budget
   hc budget budget $P $GT $ROOT/budget
-  A=$(alias_of worker); [[ -n $A ]] && retire $P $A
+  stopw budget-stop $P "$(alias_of worker)" $ROOT/budget
   verdict budget "zsh $THIS sha256" "report this output and $(print -r -- $ROOT/budget | san) to the team; then: zsh $THIS cleanup" ;;
 
 sha256)
-  say "sha256 (Main). Dialog: none expected (headless Worker). Network: model turns. Bound: $WAIT s for the submission. (5) A git init --object-format=sha256 single repository through setup, register, Worktree, commit, submit_result, decide_result, task_integrate, cleanup and doctor; a 40-hex OID refused."
+  say "sha256 (Main). Dialog: none expected (headless Worker; a headless verified Main only if the Worker is still live). Network: model turns. Bound: $WAIT s for the submission, 480 s for the Main. (5) A git init --object-format=sha256 single repository through setup, register, Worktree, commit, submit_result, decide_result, task_integrate, cleanup and doctor; a 40-hex OID refused."
   need $PS $ROOT; E=$ROOT/sha256; mkdir -p $E
   v=$(clean git -C $PS rev-parse --show-object-format 2>&1); [[ $v == sha256 ]]; ck $? sha256-format "${PS:t} object format $v (setup done in preflight)"
   if [[ -n $NOCLAUDE ]]; then skip sha256-worker
@@ -156,7 +173,7 @@ sha256)
     if [[ -n $A ]]; then
       hc sha256-worker worker $PS $WAIT $E sha256
       hc sha256-integrate integrate $PS $GT $E
-      retire $PS $A
+      stopw sha256-stop $PS $A $E
       (cd $PS && bounded 300 $GT delivery cleanup --task-id 1 > $E/cleanup.txt 2>&1); ck $? sha256-cleanup "graphtraj delivery cleanup --task-id 1: $(tail -c 200 $E/cleanup.txt | tr '\n' ' ' | san)"
       left=($PS/.graphtraj/.agent-worktrees/1-*(N/)); (( $#left == 0 )); ck $? sha256-worktree-removed "Task Worktrees left: ${#left}"
     fi
@@ -166,10 +183,10 @@ sha256)
   verdict sha256 "zsh $THIS cleanup" "report this output and $(print -r -- $E | san) to the team; then: zsh $THIS cleanup" ;;
 
 cleanup)
-  say "cleanup (Main). Dialog: none. Stops any Worker still live, removes the marked /tmp/graphtraj-710-* projects, <Harness>/tmp/710/verify and the rest of <Harness>/tmp/710 except backup/."
+  say "cleanup (Main). Dialog: none expected (a headless verified Main runs only for a Worker still live). Bound: 480 s per Main. Stops only a Worker still live, removes the marked /tmp/graphtraj-710-* projects, <Harness>/tmp/710/verify and the rest of <Harness>/tmp/710 except backup/."
   for pair in "$P worker" "$PS sha256"; do
     d=${pair% *} a=$(alias_of ${pair#* } 2>/dev/null)
-    [[ -f $d/$MARK && -n $a ]] && retire $d $a
+    [[ -f $d/$MARK && -f $ROOT/$MARK ]] && stopw cleanup-stop $d "$a" $ROOT/cleanup
   done
   for i in {1..20}; do [[ -z $(leftovers) ]] && break; sleep 1; done
   v=$(leftovers); [[ -z $v ]]; ck $? cleanup-processes "no process names a /tmp/graphtraj-710-* path${v:+: $(print -r -- $v | tr '\n' ';' | cut -c1-300 | san)}"

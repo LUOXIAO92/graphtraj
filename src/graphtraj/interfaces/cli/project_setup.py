@@ -94,6 +94,8 @@ def doctor() -> None:
         click.echo(str(ProjectRolesError(tuple(result.document["role_diagnostics"]))))
     elif result.document["roles_checked"]:
         click.echo("roles: OK")
+    for warning in result.document.get("warnings", ()):
+        click.echo("warning: " + warning)
     if result.failed:
         raise click.exceptions.Exit(1)
 

@@ -42,8 +42,17 @@ and `roles.yml` state:
 
 Identify the Harness Project Root, Source Repository, document location and
 existing GraphTraj configuration. Use the installed `graphtraj` command help
-for its setup and doctor options. Preserve established layouts and user files;
-initialization does not require or install a fixed set of Skills.
+for its setup and doctor options, and `graphtraj --version` for the installed
+version. Preserve established layouts and user files; initialization does not
+require or install a fixed set of Skills.
+
+Commit the initial documents and configuration on the Source Repository's main
+branch before running `graphtraj setup`: Agents start from the `dev`
+Integration Worktree, which does not see main-branch commits made after setup
+until they are fast-forwarded or merged into `dev` (for example
+`git -C <dev worktree> merge --ff-only main`). `graphtraj doctor` warns, without
+failing, while the checked-out or default branch has commits `dev` does not
+contain.
 
 Resolve missing choices that change project behavior or access. Ordinary path
 and wording details can follow existing conventions. Do not ask an answered
@@ -75,6 +84,29 @@ question again or make an optional preference a prerequisite for setup.
 - **Project conventions:** preserve document ownership, result locations,
   acceptance responsibilities and tracker labels. Establish missing conventions
   needed by this project without introducing a standard team or review process.
+
+## Host Claude Code Main
+
+`graphtraj claude-host --project <dir>` previews the Claude Code host files and
+`--write` writes them; `python -m graphtraj.runtimes.claude.host configuration`
+remains the equivalent module entry. Without `--claude`, it records every Claude
+Code executable found on this machine, the CLI and the macOS Claude Desktop App
+binary alike, and it also installs the entry Skill
+`.claude/skills/graphtraj/SKILL.md` matching the installed GraphTraj.
+`graphtraj runtimes` reports the executables found and whether the recorded ones
+still exist.
+
+The generated files hold this machine's absolute paths or local host bindings.
+Add them to `.gitignore` instead of committing them to a shared repository:
+`.mcp.json`, `.claude/settings.local.json`,
+`.claude/skills/graphtraj-claude-host/`, `.claude/skills/graphtraj/` and
+`.graphtraj/claude-host/`. After writing them, restart the Claude Code CLI
+process or quit and reopen the Claude Desktop App; a new session tab does not
+load `.mcp.json` or the plugin hooks.
+
+A call refused by the Claude Code plugin's permission check (`tool.check`) never
+reaches the host, so `.graphtraj/claude-host/host.log` has no record of it; read
+the tool error in the Claude Code session and check the plugin with `/plugin`.
 
 ## Share Runtime connections across projects
 

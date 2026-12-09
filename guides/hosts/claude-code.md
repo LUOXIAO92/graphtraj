@@ -9,18 +9,36 @@ all hosts.
 
 ## Configure
 
-Preview (or write with `--write`) the host setup files from your GraphTraj
-installation:
+Commit the project's initial documents and configuration on the main branch
+before `graphtraj setup`. Main-branch commits made after setup are not in the
+`dev` Integration Worktree that Agents start from until you fast-forward or
+merge them, for example `git -C <dev worktree> merge --ff-only main`;
+`graphtraj doctor` warns while the main branch has commits `dev` does not
+contain.
+
+Check the installed version with `graphtraj --version`, then preview (or write
+with `--write`) the host setup files:
 
 ```bash
-python -m graphtraj.runtimes.claude.host configuration --write \
-  --project /path/to/project --claude "$(command -v claude)"
+graphtraj claude-host --project /path/to/project --write
 ```
+
+Without `--claude`, the command records every Claude Code executable it finds
+on this machine: the CLI (`claude` on `PATH` and `~/.local/bin/claude`) and, on
+macOS, the Claude Desktop App's own Claude Code binary in each slot under
+`~/Library/Application Support/Claude/claude-code-fixed/`. If none is found it
+stops and asks for `--claude`. Pass `--claude <path>` once or several times to
+name the executables yourself. The host accepts any recorded executable as its
+direct parent, and a Desktop App binary also after an App update moves it to
+another slot of the same `claude-code-fixed` directory. The module entry
+`python -m graphtraj.runtimes.claude.host configuration` remains available with
+the same options.
 
 It produces:
 
-- `.graphtraj/claude-host/config.json`: host configuration pointing to the
-  Claude CLI binary that must launch the host directly;
+- `.graphtraj/claude-host/config.json`: host configuration recording, in
+  `claude`, the Claude Code executable (one path) or executables (a list) that
+  may launch the host directly;
 - `.mcp.json`: one `graphtraj` server serving both tools, which Claude Code
   shows as `mcp__graphtraj__subagents` and `mcp__graphtraj__tasks`. With `--write` it
   removes an older `agents` server entry that starts this host and keeps any other `agents` entry;
@@ -28,7 +46,24 @@ It produces:
   `GRAFTLING_CLAUDE_HOST_CONFIG`;
 - the plugin `.claude/skills/graphtraj-claude-host/`, which Claude Code loads
   at session start: `.claude-plugin/plugin.json`, `hooks/hooks.json`
-  (`{"modules": ["./host_context.mjs"]}`) and `hooks/host_context.mjs`.
+  (`{"modules": ["./host_context.mjs"]}`) and `hooks/host_context.mjs`;
+- the entry Skill `.claude/skills/graphtraj/SKILL.md`, copied from your
+  GraphTraj installation so it matches the installed version.
+
+These files hold absolute paths of this machine or local host bindings. Add
+them to `.gitignore` rather than committing them to a shared repository:
+
+```gitignore
+.mcp.json
+.claude/settings.local.json
+.claude/skills/graphtraj-claude-host/
+.claude/skills/graphtraj/
+.graphtraj/claude-host/
+```
+
+After writing the configuration, restart the Claude Code CLI process, or quit
+and reopen the Claude Desktop App. A new session tab in a running Claude Code
+does not load the new `.mcp.json` or plugin hooks.
 
 Re-running the command on an already-configured project updates only the fields
 it owns: `command` and `args` on the `graphtraj` server, those two `env`
@@ -49,7 +84,7 @@ or load it for a temporary session with `claude --plugin-dir <dir>`. Adoption
 is decided by Claude Code's own project MCP approval and trust prompts;
 GraphTraj trusts nothing automatically.
 
-To remove the Claude Code integration that `configuration --write` installed
+To remove the Claude Code integration that `graphtraj claude-host --write` installed
 for a project, preview and apply `graphtraj uninstall`:
 
 ```bash
@@ -57,7 +92,8 @@ graphtraj uninstall --project /path/to/project        # read-only preview
 graphtraj uninstall --project /path/to/project --yes  # apply
 ```
 
-This removes `.claude/skills/graphtraj-claude-host/` (pruning empty parent
+This removes `.claude/skills/graphtraj-claude-host/` and the entry Skill
+GraphTraj wrote at `.claude/skills/graphtraj/` (pruning empty parent
 directories), strips `GRAFTLING_CLAUDE_HOST_PYTHON`,
 `GRAFTLING_CLAUDE_HOST_CONFIG` and GraphTraj's `Stop` completion-check hook
 from `.claude/settings.local.json`, and removes GraphTraj's `mcpServers.graphtraj`
@@ -110,10 +146,20 @@ Agent or Main, and every `subagents` and `tasks` call returns
 The host fails the same way—returning its specific reason—if another host is
 already running for the project (`host-busy`, naming
 `.graphtraj/claude-host/live/channel.json`), if launched under a bound child,
-if not started directly by the configured `claude` binary, or if the
-configuration file cannot be read. Each refusal is also written to
+if not started directly by one of the configured Claude Code executables, or if
+the configuration file cannot be read. A parent mismatch names the parent's
+executable, the allowed ones and how to change them; re-run
+`graphtraj claude-host --write`, adding `--claude <path>` when needed. Each refusal is also written to
 `.graphtraj/claude-host/host.log` as a timestamped JSON line (search for
 `did not start`) and surfaced in the plugin's context errors while the host
 runs. When Claude Code ends the session (SIGINT), the log records one
 `subagents host stopped: Claude Code ended the session (SIGINT).` line. Resolve
 the cause and restart Claude Code from the project directory.
+
+`host.log` records only calls that reach the host. Claude Code checks each tool
+call with the plugin first (`tool.check`); a call refused at that stage never
+reaches the MCP Host, so `.graphtraj/claude-host/host.log` has no line for it.
+Read the tool error shown in the Claude Code session and check the plugin's
+state with `/plugin`. If the `graphtraj` tools or the plugin are missing
+altogether, confirm that Claude Code was restarted after the configuration was
+written.

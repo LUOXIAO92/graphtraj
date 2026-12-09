@@ -157,7 +157,7 @@ def test_project_doctor_reports_diagnostics_without_a_terminal(
 
     monkeypatch.chdir(tmp_path)
     result = tools.TOOLS["project_doctor"].handler({})
-    assert result.document == {"roles_checked": False, "role_diagnostics": []}
+    assert result.document == {"roles_checked": False, "role_diagnostics": [], "warnings": []}
     assert result.failed is False
     doctor = CliRunner().invoke(main, ["doctor"])
     assert doctor.exit_code == 0, doctor.stderr

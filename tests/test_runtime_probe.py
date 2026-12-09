@@ -151,8 +151,11 @@ def test_probe_empty_directory_with_missing_runtimes(
     assert current_py in result["runtimes"]["antigravity"]["setup_guide"]["command"]
     assert resolved_project in result["runtimes"]["antigravity"]["setup_guide"]["command"]
     assert "--no-sidecar" in result["runtimes"]["antigravity"]["setup_guide"]["optional_without_sidecar"]
-    assert current_py in result["runtimes"]["claude"]["setup_guide"]["command"]
-    assert resolved_project in result["runtimes"]["claude"]["setup_guide"]["command"]
+    claude_guide = result["runtimes"]["claude"]["setup_guide"]
+    assert "claude-host" in claude_guide["command"] and "--claude" in claude_guide["command"]
+    assert resolved_project in claude_guide["command"]
+    assert current_py in claude_guide["legacy_command"]
+    assert resolved_project in claude_guide["legacy_command"]
     assert "[mcp_servers.graphtraj]" in result["runtimes"]["codex"]["setup_guide"]["config_toml_snippet"]
     assert resolved_project in result["runtimes"]["codex"]["setup_guide"]["config_toml_snippet"]
     assert "bind-finalize" in result["runtimes"]["codex"]["setup_guide"]["bind_finalize_command"]
@@ -188,7 +191,8 @@ def test_probe_installed_executables_claude_native_fallback_and_windows_limits(
     assert result["runtimes"]["antigravity"]["machine"]["executable"] == str(installed["agy"])
     assert result["runtimes"]["claude"]["machine"]["installed"] is True
     assert result["runtimes"]["claude"]["machine"]["executable"] == str(native_claude)
-    assert str(native_claude) in result["runtimes"]["claude"]["setup_guide"]["command"]
+    assert result["runtimes"]["claude"]["machine"]["executables"] == [str(native_claude)]
+    assert "--claude" not in result["runtimes"]["claude"]["setup_guide"]["command"]
     assert result["runtimes"]["codex"]["machine"]["installed"] is True
     assert result["runtimes"]["dsh"]["machine"]["installed"] is True
     assert result["runtimes"]["dsh"]["machine"]["prerequisites"]["version_supported"] is True
@@ -377,6 +381,66 @@ def test_probe_integrated_project_and_stale_interpreter_detection(
     assert dsh_int["integrated"] is False
     assert dsh_int["python"]["stale"] is True
     assert dsh_int["warnings"]
+
+
+def _desktop_claude(home: Path, slot: str) -> Path:
+    """Create a fake macOS Claude Desktop App binary in ``slot`` under ``home``."""
+    return _make_executable(
+        home / "Library" / "Application Support" / "Claude" / "claude-code-fixed" / slot
+        / "claude.app" / "Contents" / "MacOS" / "claude"
+    )
+
+
+@pytest.mark.parametrize("binding", ("desktop", "cli-and-desktop"))
+def test_probe_accepts_desktop_app_and_several_claude_executables(
+    tmp_path: Path,
+    isolated_probe_environment: dict[str, Path],
+    binding: str,
+) -> None:
+    """A host configuration naming found Desktop App or CLI+Desktop executables is current."""
+    project = tmp_path / "claude-project"
+    project.mkdir()
+    cli     = _make_executable(isolated_probe_environment["bin"] / "claude")
+    desktop = _desktop_claude(isolated_probe_environment["home"], "2.1.0")
+    recorded = [desktop] if binding == "desktop" else [cli, desktop]
+    write_adoption(claude_host.adoption_material(project, recorded))
+
+    claude = probe_runtimes(project)["runtimes"]["claude"]
+
+    assert claude["machine"]["executables"] == [str(cli), str(desktop)]
+    integration = claude["project_integration"]
+    checked     = integration["files"]["host_config_json"]["claude_executable"]
+    assert integration["files"]["host_config_json"]["valid"] is True
+    assert checked["exists"] is True
+    assert checked["stale"] is False
+    assert checked["matches_current"] is True
+    assert [entry["path"] for entry in checked["executables"]] == [str(path) for path in recorded]
+    assert integration["warnings"] == []
+    assert integration["integrated"] is True
+    assert "--claude" not in claude["setup_guide"]["command"]
+
+
+def test_probe_warns_when_no_recorded_claude_executable_exists(
+    tmp_path: Path,
+    isolated_probe_environment: dict[str, Path],
+) -> None:
+    """A Desktop App slot that no longer exists is stale and named in a warning."""
+    project = tmp_path / "claude-project"
+    project.mkdir()
+    old_slot = _desktop_claude(isolated_probe_environment["home"], "old")
+    write_adoption(claude_host.adoption_material(project, [old_slot]))
+    old_slot.unlink()
+    current = _desktop_claude(isolated_probe_environment["home"], "new")
+
+    claude = probe_runtimes(project)["runtimes"]["claude"]
+
+    assert claude["machine"]["executables"] == [str(current)]
+    integration = claude["project_integration"]
+    checked     = integration["files"]["host_config_json"]["claude_executable"]
+    assert checked["exists"] is False
+    assert checked["stale"] is True
+    assert integration["integrated"] is False
+    assert any(str(old_slot) in warning for warning in integration["warnings"])
 
 
 def test_cli_and_mcp_project_runtimes_parity_and_workspace_boundary(

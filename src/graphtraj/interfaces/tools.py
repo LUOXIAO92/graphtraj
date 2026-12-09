@@ -344,13 +344,19 @@ def preview_or_apply_project_setup(
 def diagnose_current_project(
     arguments: Mapping[str, Any], *, cwd: Path | None = None
 ) -> ToolResult:
-    """Report configuration and reusable-role diagnostics for the project."""
+    """Report configuration and reusable-role diagnostics for the project.
+
+    ``warnings`` lists non-blocking findings, such as Source Repository
+    commits the ``dev`` Integration Worktree does not contain; only
+    ``role_diagnostics`` fail the result.
+    """
 
     diagnosis = diagnose_project(cwd or Path.cwd())
     return ToolResult(
         {
             "roles_checked":    diagnosis.roles_checked,
             "role_diagnostics": list(diagnosis.role_diagnostics),
+            "warnings":         list(diagnosis.warnings),
         },
         failed=not diagnosis.succeeded,
     )
@@ -799,7 +805,9 @@ register_tool(
 register_tool(
     "project_doctor",
     "Report configuration and roles from the active Harness Project context. "
-    "Equivalent to `graphtraj doctor`.",
+    "Returns `roles_checked`, `role_diagnostics` (which fail the result) and "
+    "non-blocking `warnings`, such as Source Repository branch commits the `dev` "
+    "Integration Worktree does not contain yet. Equivalent to `graphtraj doctor`.",
     _EMPTY_SCHEMA,
     diagnose_current_project,
     manual_ref="manuals/setup-project/guide.md",

@@ -30,6 +30,7 @@ from typing import Any, Mapping
 import yaml
 
 from graftling.antigravity import default_gemini_config_dir, sidecar_id
+from graftling.claude import claude_executables, configured_claude
 from graftling.dsh import dsh_version_refusal
 from graphtraj.configuration.project_configuration import (
     ProjectConfigurationError,
@@ -262,15 +263,38 @@ def _connection_homes(entries: Mapping[str, Mapping[str, Any]]) -> list[Path]:
     return homes
 
 
-def _resolve_claude_executable() -> str | None:
-    """Locate the Claude CLI on PATH or at its standard ``~/.local/bin/claude`` path."""
-    found = shutil.which("claude")
-    if found is not None:
-        return found
-    native = Path.home() / ".local" / "bin" / "claude"
-    if _is_executable_file(native):
-        return str(native)
-    return None
+def _check_claude_binding(value: object, discovered: list[Path]) -> dict[str, Any] | None:
+    """Evaluate a host configuration's ``claude`` value against the Claude Code executables found.
+
+    ``value`` is one absolute path or a list of them (``configured_claude``).
+    Each recorded path is checked on disk and against ``discovered`` (the CLI
+    and Desktop App executables ``claude_executables`` finds), comparing real
+    files so a launcher symlink matches its target. The binding is valid when
+    at least one recorded executable exists and, if anything was discovered,
+    is one of the discovered executables. Returns ``None`` for a malformed value.
+    """
+    try:
+        recorded = configured_claude(value)
+    except ValueError:
+        return None
+    found   = {_safe_resolve(str(path)) for path in discovered}
+    entries = []
+    for path in recorded:
+        exists = _is_executable_file(path)
+        entries.append({
+            "path":            str(path),
+            "exists":          exists,
+            "matches_current": (exists and _safe_resolve(str(path)) in found) if discovered else None,
+        })
+    usable  = [entry for entry in entries if entry["exists"]]
+    matches = any(entry["matches_current"] for entry in usable) if discovered else None
+    return {
+        "recorded":        value,
+        "exists":          bool(usable),
+        "matches_current": matches,
+        "stale":           (not usable) or (matches is False),
+        "executables":     entries,
+    }
 
 
 def _probe_project_status(
@@ -571,10 +595,16 @@ def _claude_login_markers_exist(home: Path, explicit: bool) -> bool:
 def _probe_claude(
     project: Path,
     current_python: str,
+    graphtraj_cmd: str,
     catalog: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """Probe local availability and project integration for Claude Code."""
-    executable  = _resolve_claude_executable()
+    """Probe local availability and project integration for Claude Code.
+
+    ``machine.executables`` lists every Claude Code CLI and macOS Desktop App
+    executable found; ``machine.executable`` is the first of them.
+    """
+    discovered  = claude_executables()
+    executable  = str(discovered[0]) if discovered else None
     connections = _connections_for_runtime(catalog, "claude")
 
     explicit_dir = os.environ.get("CLAUDE_CONFIG_DIR")
@@ -589,6 +619,7 @@ def _probe_claude(
     machine = {
         "installed":              executable is not None,
         "executable":             executable,
+        "executables":            [str(path) for path in discovered],
         "prerequisites":          {
             "child_sandbox_supported": not windows,
             "platform_note": (
@@ -694,33 +725,24 @@ def _probe_claude(
     cwd_matches    = None
     claude_checked = None
     if cfg_doc is not None:
-        required_keys = {"root", "cwd", "claude", "channel_file"}
-        cfg_valid = (
-            set(cfg_doc) == required_keys
-            and all(isinstance(cfg_doc[k], str) and os.path.isabs(cfg_doc[k]) for k in required_keys)
-        )
+        path_keys = ("root", "cwd", "channel_file")
+        if (
+            set(cfg_doc) == {*path_keys, "claude"}
+            and all(isinstance(cfg_doc[k], str) and os.path.isabs(cfg_doc[k]) for k in path_keys)
+        ):
+            claude_checked = _check_claude_binding(cfg_doc["claude"], discovered)
+        cfg_valid = claude_checked is not None
         if cfg_valid:
             cwd_matches = _safe_resolve(cfg_doc["cwd"]) == project
             if not cwd_matches:
                 warnings.append(
                     f"Claude host config cwd ({cfg_doc['cwd']}) does not match project ({project})."
                 )
-            recorded_claude = cfg_doc["claude"]
-            claude_exists   = _is_executable_file(Path(recorded_claude))
-            claude_matches  = (
-                claude_exists
-                and executable is not None
-                and Path(recorded_claude).resolve() == Path(executable).resolve()
-            )
-            claude_checked = {
-                "recorded":        recorded_claude,
-                "exists":          claude_exists,
-                "matches_current": claude_matches if executable is not None else None,
-                "stale":           (not claude_exists) or (executable is not None and not claude_matches),
-            }
             if claude_checked["stale"]:
                 warnings.append(
-                    f"Claude host config executable is stale or missing: {recorded_claude}"
+                    "Claude host config executable is stale or missing: "
+                    f"{cfg_doc['claude']} (Claude Code executables found: "
+                    f"{', '.join(map(str, discovered)) or 'none'})"
                 )
         else:
             warnings.append(f"{config_path}: invalid Claude host configuration structure.")
@@ -777,14 +799,21 @@ def _probe_claude(
 
     py_arg      = _quote_arg(current_python)
     project_arg = _quote_arg(str(project))
-    claude_arg  = _quote_arg(executable) if executable is not None else "<claude_path>"
+    # Without --claude the command records every executable found; name one only when none is.
+    claude_arg  = "" if discovered else " --claude <claude_path>"
     setup_guide = {
         "command": (
-            f"{py_arg} -m graphtraj.runtimes.claude.host configuration "
-            f"--project {project_arg} --claude {claude_arg} --write"
+            f"{_quote_arg(graphtraj_cmd)} claude-host --project {project_arg}{claude_arg} --write"
         ),
+        "legacy_command": (
+            f"{py_arg} -m graphtraj.runtimes.claude.host configuration "
+            f"--project {project_arg}{claude_arg} --write"
+        ),
+        "legacy_note": "The module entry remains compatible and runs the same configuration.",
         "first_open_steps": [
-            f"Start `claude` from {project}.",
+            "Restart the Claude Code CLI process, or quit and reopen the Claude Desktop App, "
+            "so it loads `.mcp.json` and the plugin hooks; a new session tab is not enough.",
+            f"Start `claude` (or open the project in the Claude Desktop App) from {project}.",
             f"Confirm Claude Code's folder trust prompt for {project}.",
             "Approve the project's `.mcp.json` `graphtraj` MCP server when prompted.",
         ],
@@ -1280,7 +1309,7 @@ def probe_runtimes(project: Path | None = None) -> dict[str, Any]:
         },
         "runtimes": {
             "antigravity": _probe_antigravity(target, current_python, catalog),
-            "claude":      _probe_claude(target, current_python, catalog),
+            "claude":      _probe_claude(target, current_python, graphtraj_cmd, catalog),
             "codex":       _probe_codex(target, current_python, current_mcp, graphtraj_cmd, catalog),
             "dsh":         _probe_dsh(target, current_python, catalog),
             "pi":          _probe_pi(target, catalog),

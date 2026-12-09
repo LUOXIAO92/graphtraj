@@ -184,6 +184,51 @@ def test_setup_and_doctor_need_no_bundled_skills(
     assert diagnosed.stdout.splitlines() == ["roles: OK"]
 
 
+def test_doctor_warns_while_main_has_commits_dev_does_not_contain(
+    installed_commands: InstalledCommands,
+    temporary_git_repository: Path,
+    fake_codex: FakeCodex,
+    tmp_path: Path,
+) -> None:
+    """A main commit made after setup is a non-blocking warning until dev contains it."""
+    root      = temporary_git_repository
+    user_home = tmp_path / "operator-home"
+    user_home.mkdir()
+    setup = run_setup(
+        installed_commands,
+        harness_root=root,
+        user_home=user_home,
+        fake_codex=fake_codex,
+        answers="y\n",
+    )
+    assert setup.returncode == 0, setup.stdout + setup.stderr
+    dev = root / ".graphtraj" / ".agent-worktrees" / "dev"
+
+    (root / "DESIGN.md").write_text("# Design\n", encoding="utf-8")
+    run_process(["git", "add", "DESIGN.md"], cwd=root).check_returncode()
+    run_process(["git", "commit", "-m", "Add design after setup"], cwd=root).check_returncode()
+
+    def doctor() -> subprocess.CompletedProcess[str]:
+        """Run the installed ``graphtraj doctor`` from the Harness Project Root."""
+        return run_process(
+            [str(installed_commands.product), "doctor"],
+            cwd=root,
+            env=setup_environment(user_home, fake_codex),
+        )
+
+    behind = doctor()
+    assert behind.returncode == 0, behind.stdout + behind.stderr
+    lines = behind.stdout.splitlines()
+    assert lines[0] == "roles: OK"
+    assert len(lines) == 2 and lines[1].startswith("warning: ")
+    assert "main" in lines[1] and "merge --ff-only main" in lines[1] and str(dev) in lines[1]
+
+    run_process(["git", "merge", "--ff-only", "main"], cwd=dev).check_returncode()
+    caught_up = doctor()
+    assert caught_up.returncode == 0, caught_up.stdout + caught_up.stderr
+    assert caught_up.stdout.splitlines() == ["roles: OK"]
+
+
 @pytest.mark.parametrize("separated", (False, True))
 def test_setup_leaves_existing_operator_skills_byte_identical(
     installed_commands: InstalledCommands,

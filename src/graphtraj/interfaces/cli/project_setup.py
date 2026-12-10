@@ -10,6 +10,7 @@ import yaml
 from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
     existing_source_repository,
+    refuse_derived_worktree,
     require_source_repository,
 )
 from graphtraj.configuration.project_diagnosis import DoctorError
@@ -42,6 +43,7 @@ def setup() -> None:
 
     try:
         harness_root = Path.cwd().resolve()
+        refuse_derived_worktree(harness_root)
         source_repository = (
             None
             if configuration_exists(harness_root)

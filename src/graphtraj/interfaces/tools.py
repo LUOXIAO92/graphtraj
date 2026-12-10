@@ -40,6 +40,7 @@ from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
     existing_source_repository,
     plan_project_setup,
+    refuse_derived_worktree,
     require_source_repository,
 )
 
@@ -196,6 +197,18 @@ class Tool:
 
 TOOLS: dict[str, Tool] = {}
 
+def _project_root(cwd: Path | None) -> Path:
+    """Resolve the project a project-scoped operation called from ``cwd`` acts on.
+
+    See :func:`graphtraj.workspace.runner_project.resolve_project_root`: a
+    project subdirectory or derived Agent Worktree resolves to its owning
+    project, and any other directory is returned for its own errors.
+    """
+    from graphtraj.workspace.runner_project import resolve_project_root
+
+    return resolve_project_root(cwd)
+
+
 def register_tool(
     name: str,
     description: str,
@@ -222,7 +235,7 @@ def read_current_graph(arguments: Mapping[str, Any], *, cwd: Path | None = None)
 
     if arguments.get("schema", False):
         return ToolResult(TASK_SCHEMA)
-    configuration = load_project_configuration(cwd or Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     view          = arguments.get("view", "current")
     task_id       = arguments.get("task_id")
     if view == "current" and task_id is None:
@@ -240,10 +253,12 @@ def read_current_graph(arguments: Mapping[str, Any], *, cwd: Path | None = None)
     ))
 
 
-def register_current_task(arguments: Mapping[str, Any]) -> ToolResult:
+def register_current_task(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
     """Register one accepted Task definition in the project graph."""
 
-    configuration = load_project_configuration(Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     directory = register_task(
         configuration.state, configuration.harness_root, arguments
     )
@@ -253,26 +268,32 @@ def register_current_task(arguments: Mapping[str, Any]) -> ToolResult:
     })
 
 
-def revise_current_tasks(arguments: Mapping[str, Any]) -> ToolResult:
+def revise_current_tasks(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
     """Apply one validated product-preserving Task Graph revision."""
 
-    configuration = load_project_configuration(Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     recorded = revise_tasks(
         configuration.state, configuration.harness_root, arguments
     )
     return ToolResult(recorded)
 
 
-def complete_current_task(arguments: Mapping[str, Any]) -> ToolResult:
+def complete_current_task(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
     """Record independent task acceptance without manufacturing file delivery."""
-    configuration = load_project_configuration(Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     return ToolResult(complete_task(configuration.state, configuration.harness_root, arguments))
 
 
-def update_current_task_state(arguments: Mapping[str, Any]) -> ToolResult:
+def update_current_task_state(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
     """Apply one evidence-backed current Task state transition."""
 
-    configuration = load_project_configuration(Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     recorded = update_task_state(
         configuration.state, configuration.harness_root, arguments
     )
@@ -283,7 +304,7 @@ def backup_current_task(arguments: Mapping[str, Any], *, cwd: Path | None = None
     """Publish one local Task to its explicitly mapped GitHub Issue."""
     from graphtraj.graph.github_backup import backup_task
 
-    configuration = load_project_configuration(cwd or Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     document, failed = backup_task(
         configuration.state,
         _string_argument(arguments, "task_id"),
@@ -306,6 +327,7 @@ def preview_or_apply_project_setup(
     apply_setup = _boolean_argument(arguments, "apply")
     create_dev = _boolean_argument(arguments, "create_dev")
     try:
+        refuse_derived_worktree(root)
         source_repository = None
         if not configuration_exists(root):
             source_repository = (
@@ -355,7 +377,7 @@ def diagnose_current_project(
     ``role_diagnostics`` fail the result.
     """
 
-    diagnosis = diagnose_project(cwd or Path.cwd())
+    diagnosis = diagnose_project(_project_root(cwd))
     return ToolResult(
         {
             "roles_checked":    diagnosis.roles_checked,
@@ -387,7 +409,7 @@ def probe_project_runtimes(
             raise ValueError(
                 "project must stay within the server working directory."
             )
-    return ToolResult(probe_runtimes(target))
+    return ToolResult(probe_runtimes(_project_root(target)))
 
 
 def append_worldline_event(
@@ -398,7 +420,7 @@ def append_worldline_event(
     event = arguments.get("event")
     if not isinstance(event, dict):
         raise ValueError("event file must contain one mapping")
-    configuration = load_project_configuration(cwd or Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     recorded = append_project_worldline_event(
         configuration.state, configuration.harness_root, event
     )
@@ -424,7 +446,7 @@ def read_project_worldline(
     so it keeps the complete Worldline by default and has no size limit.
     """
 
-    configuration = load_project_configuration(cwd or Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     events = read_worldline(configuration.state, configuration.harness_root)
 
     start, stop = arguments.get("start"), arguments.get("stop")
@@ -473,7 +495,7 @@ def apply_state_request(
 ) -> ToolResult:
     """Validate and atomically apply one semantic state request with its facts."""
 
-    configuration = load_project_configuration(cwd or Path.cwd())
+    configuration = load_project_configuration(_project_root(cwd))
     recorded = apply_delivery_state_request(
         configuration.state,
         configuration.harness_root,
@@ -494,7 +516,7 @@ def integrate_current_task(
     ):
         raise ValueError("validation_command must be a list of strings")
     try:
-        configuration = load_project_configuration(cwd or Path.cwd())
+        configuration = load_project_configuration(_project_root(cwd))
         result = integrate_task(
             configuration,
             _string_argument(arguments, "task_id"),
@@ -591,9 +613,9 @@ def launch_swarm_tool(
 
     # The CLI retains the original file, including comments and formatting.
     response = (
-        launch_swarm_file(input_file, cwd or Path.cwd())
+        launch_swarm_file(input_file, _project_root(cwd))
         if input_file is not None
-        else launch_swarm(dict(arguments), cwd or Path.cwd())
+        else launch_swarm(dict(arguments), _project_root(cwd))
     )
     return ToolResult(response.document, failed=not response.succeeded)
 
@@ -626,7 +648,7 @@ def continue_task_execution(
         continue_stopped_task(
             _string_argument(arguments, "task_id"),
             _string_list_argument(arguments, "caused_by_event_ids"),
-            cwd or Path.cwd(),
+            _project_root(cwd),
             budget_only=_boolean_argument(arguments, "budget_only"),
         )
     )
@@ -636,7 +658,7 @@ def read_session_archive(arguments: Mapping[str, Any], *, cwd: Path | None = Non
     """Forward the transitional ``tasks`` session_read to agents' Session reading."""
     from graphtraj.sessions.query import read_session
 
-    return ToolResult(read_session(cwd or Path.cwd(), arguments['session_id'],
+    return ToolResult(read_session(_project_root(cwd), arguments['session_id'],
                                    arguments.get('after', -1), arguments.get('limit', 200)))
 
 
@@ -660,7 +682,7 @@ def read_desktop_activity(arguments: Mapping[str, Any], *, cwd: Path | None = No
     """Expose the native human monitor without widening Agent report access."""
     from graphtraj.execution.desktop_activity import observe
 
-    return ToolResult(observe(cwd or Path.cwd(), arguments.get('task_id'),
+    return ToolResult(observe(_project_root(cwd), arguments.get('task_id'),
                               arguments.get('alias'), arguments.get('cursor')))
 
 
@@ -706,7 +728,7 @@ def read_task_members(arguments: Mapping[str, Any], *, cwd: Path | None = None) 
     """List member Agents of current summary Tasks or of one chosen summary."""
     from graphtraj.execution.desktop_activity import task_members
 
-    return ToolResult(task_members(cwd or Path.cwd(), arguments.get("summary_task_id")))
+    return ToolResult(task_members(_project_root(cwd), arguments.get("summary_task_id")))
 
 
 register_tool(
@@ -1042,7 +1064,7 @@ def organize_roles(arguments: Mapping[str, Any], *, cwd: Path | None = None) -> 
     """Preview child role presets and dispatch edges, or apply one approved change."""
     from graphtraj.execution.role_organization import organize_child_roles
 
-    return ToolResult(organize_child_roles(arguments, cwd=cwd or Path.cwd()))
+    return ToolResult(organize_child_roles(arguments, cwd=_project_root(cwd)))
 
 
 register_tool(

@@ -145,21 +145,35 @@ def test_doctor_reports_a_missing_roles_file(
     ]
 
 
-def test_doctor_rejects_a_source_worktree_beneath_a_harness_root(
+def test_doctor_beneath_a_harness_root_diagnoses_that_root(
     installed_commands: InstalledCommands,
     tmp_path: Path,
 ) -> None:
+    """A directory inside a project resolves to it; an unreadable one still refuses."""
     harness_root = tmp_path / "harness-project"
     source_worktree = harness_root / "source-repository"
     write_configuration(harness_root)
     source_worktree.mkdir()
 
-    result = run_process(
-        [str(installed_commands.product), "doctor"],
-        cwd=source_worktree,
-        env=doctor_environment(tmp_path / "operator-home"),
-    )
+    def doctor() -> object:
+        return run_process(
+            [str(installed_commands.product), "doctor"],
+            cwd=source_worktree,
+            env=doctor_environment(tmp_path / "operator-home"),
+        )
 
+    result = doctor()
+    assert result.returncode == 1
+    assert result.stdout.splitlines() == [
+        "GraphTraj Roles is invalid.",
+        "- roles.yml was not found at {0}.".format(
+            harness_root / ".graphtraj" / "roles.yml"
+        ),
+    ]
+
+    # Without a readable enclosing project the directory keeps its refusal.
+    (harness_root / ".graphtraj" / "config.yml").write_text("version: [\n")
+    result = doctor()
     assert result.returncode == 2
     assert result.stdout == ""
     assert "Harness Project Root" in result.stderr

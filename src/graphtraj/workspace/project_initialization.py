@@ -50,6 +50,22 @@ class ProjectSetupError(Exception):
     """The selected GraphTraj project cannot be initialized as planned."""
 
 
+def refuse_derived_worktree(harness_root: Path) -> None:
+    """Refuse setup in an Agent Worktree derived from an existing project.
+
+    Setup acts on its explicit target and never on an enclosing project, but
+    a ``dev`` or Task Worktree (or a directory inside one) belongs to the
+    project it was derived from and is never initialized as another one.
+    """
+    from graphtraj.workspace.runner_project import in_derived_worktree
+
+    if in_derived_worktree(harness_root):
+        raise ProjectSetupError(
+            "Setup cannot run inside an Agent Worktree derived from a GraphTraj "
+            "project; that project already owns it."
+        )
+
+
 def _has_git_entry(directory: Path) -> bool:
     """Report a local Git entry on one candidate directory."""
 

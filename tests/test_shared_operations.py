@@ -130,12 +130,14 @@ def test_doctor_python_result_matches_roles_and_root_error(
         assert diagnostic in result.stdout
     child = tmp_path / "child"
     child.mkdir()
-    with pytest.raises(DoctorError) as error:
+    with pytest.raises(DoctorError):
         diagnose_project(child)
+    # The command resolves a project subdirectory to its project first.
     monkeypatch.chdir(child)
     result = CliRunner().invoke(main, ["doctor"])
-    assert result.exit_code == 2
-    assert str(error.value) in result.stderr
+    assert result.exit_code == 1
+    for diagnostic in diagnosis.role_diagnostics:
+        assert diagnostic in result.stdout
 
 
 def test_python_and_cli_revise_and_transition_with_the_same_validation(

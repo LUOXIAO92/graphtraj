@@ -402,6 +402,40 @@ def discover_project_root(cwd: Path) -> Path:
     )
 
 
+def resolve_project_root(cwd: Path | None = None) -> Path:
+    """Return the project root a project-scoped operation called from ``cwd`` acts on.
+
+    A call from a project subdirectory or from one of its derived Agent
+    Worktrees resolves to the owning Harness Project Root through
+    :func:`discover_project_root`. Where no project contains the directory,
+    the directory itself is returned, so the caller's own configuration
+    loading or probing still reports a missing or invalid configuration
+    there exactly as before.
+    """
+    base = (cwd or Path.cwd()).resolve()
+    try:
+        return discover_project_root(base)
+    except RunnerError as error:
+        if error.code != "PROJECT_NOT_FOUND":
+            raise
+        return base
+
+
+def in_derived_worktree(directory: Path) -> bool:
+    """Return whether ``directory`` lies in an Agent Worktree derived from a project.
+
+    This covers the ``dev`` Integration Worktree, each Task Worktree and
+    their subdirectories, for single-repository and external Harness
+    projects alike. An independent project nested elsewhere is not one.
+    """
+    current = directory.resolve()
+    candidates = (current, *current.parents)
+    return any(
+        _is_derived_worktree(candidate, candidates[index + 1:])
+        for index, candidate in enumerate(candidates)
+    )
+
+
 def _is_derived_worktree(candidate: Path, ancestors: tuple[Path, ...]) -> bool:
     """Return whether ``candidate`` is an Agent Worktree of an outer project.
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -14,8 +13,8 @@ from graphtraj.interfaces import tools
 from graphtraj.interfaces.cli.graphtraj import main
 from graphtraj.interfaces.hosted_cli import CONNECTION_ENV
 from graphtraj.workspace.project_initialization import plan_project_setup
-from graphtraj.workspace.runner_project import discover_project
-from test_single_repository_layout import _committed_single_repository, _task_worktree
+from graphtraj.workspace.runner_project import discover_project, discover_project_root
+from test_single_repository_layout import _committed_single_repository, _git, _task_worktree
 
 COMMANDS = (
     ('task', 'graph', '--view', 'full'),
@@ -33,40 +32,43 @@ def outside_agent_session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv('HOME', str(home))
 
 
-def _git(directory: Path, *arguments: str) -> None:
-    subprocess.run(['git', *arguments], cwd=directory, check=True, capture_output=True)
+def _fresh_repository(directory: Path) -> Path:
+    """Create one Git repository with its own ``.git`` directory and one commit."""
+    directory.mkdir(parents=True)
+    _git(directory, 'init', '--initial-branch=main')
+    _git(directory, 'config', 'user.email', 'test@example.com')
+    _git(directory, 'config', 'user.name', 'Test')
+    (directory / 'README.md').write_text('# Source\n')
+    _git(directory, 'add', '.')
+    _git(directory, 'commit', '-m', 'Initial')
+    return directory
 
 
 def _external_harness(root: Path) -> Path:
     """Set up an external Harness whose Source Repository commits no configuration."""
-    source = root / 'source'
-    source.mkdir(parents=True)
-    _git(source, 'init', '--initial-branch=main')
-    _git(source, 'config', 'user.email', 'test@example.com')
-    _git(source, 'config', 'user.name', 'Test')
-    (source / 'README.md').write_text('# Source\n')
-    _git(source, 'add', '.')
-    _git(source, 'commit', '-m', 'Initial')
-    plan_project_setup(root, source).apply()
+    plan_project_setup(root, _fresh_repository(root / 'source')).apply()
     return root
 
 
-def _record_facts(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
-    """Register one Task and one Worldline fact from the project root."""
-    monkeypatch.chdir(root)
-    tools.register_current_task(test_task_graph._task('1', 'demo'))
+def _record_facts(root: Path) -> None:
+    """Register one Task and one Worldline fact through the project root."""
+    tools.register_current_task(test_task_graph._task('1', 'demo'), cwd=root)
     tools.append_worldline_event({'event': {
         'event': 'fixture-fact', 'caused_by_event_ids': [], 'evidence_refs': [],
     }}, cwd=root)
 
 
-def _run(monkeypatch: pytest.MonkeyPatch, directory: Path, *arguments: str):
+def _run(
+    monkeypatch: pytest.MonkeyPatch, directory: Path, *arguments: str, input: str | None = None,
+):
     """Invoke the CLI in-process from ``directory``."""
     monkeypatch.chdir(directory)
-    return CliRunner().invoke(main, list(arguments))
+    return CliRunner().invoke(main, list(arguments), input=input)
 
 
-def _assert_same_project(monkeypatch: pytest.MonkeyPatch, root: Path, directories: list[Path]) -> None:
+def _assert_same_project(
+    monkeypatch: pytest.MonkeyPatch, root: Path, directories: list[Path],
+) -> None:
     """Every command from each directory reports exactly what it reports at the root."""
     expected = {command: _run(monkeypatch, root, *command) for command in COMMANDS}
     for command, result in expected.items():
@@ -76,7 +78,8 @@ def _assert_same_project(monkeypatch: pytest.MonkeyPatch, root: Path, directorie
     for directory in directories:
         for command in COMMANDS:
             result = _run(monkeypatch, directory, *command)
-            assert (result.exit_code, result.output) == (0, expected[command].output), (directory, command)
+            assert (result.exit_code, result.output) == (0, expected[command].output), (
+                directory, command)
         probe = yaml.safe_load(_run(monkeypatch, directory, 'runtimes').output)['project']
         assert (probe['path'], probe['initialized']) == (str(root.resolve()), True)
         # An explicit --project naming a derived directory resolves the same way.
@@ -92,10 +95,11 @@ def test_single_repository_derived_worktrees_and_subdirectories(
     worktree = _task_worktree(discover_project(repository))
     (worktree / 'src').mkdir()
     (repository / 'src').mkdir()
-    _record_facts(monkeypatch, repository)
+    _record_facts(repository)
 
     _assert_same_project(monkeypatch, repository, [
-        repository / '.graphtraj/.agent-worktrees/dev', worktree, worktree / 'src', repository / 'src',
+        repository / '.graphtraj/.agent-worktrees/dev', worktree, worktree / 'src',
+        repository / 'src',
     ])
 
 
@@ -107,7 +111,7 @@ def test_external_harness_derived_worktrees_and_subdirectories(
     project = discover_project(harness)
     worktree = _task_worktree(project)
     (worktree / 'src').mkdir()
-    _record_facts(monkeypatch, harness)
+    _record_facts(harness)
 
     _assert_same_project(monkeypatch, harness, [
         harness / 'source', project.integration_worktree, worktree, worktree / 'src',
@@ -122,8 +126,10 @@ def test_directories_outside_projects_keep_their_errors(
     empty.mkdir()
     result = _run(monkeypatch, empty, 'task', 'graph')
     assert result.exit_code != 0
-    assert 'GraphTraj Config was not found at {0}'.format(empty / '.graphtraj/config.yml') in result.output
-    assert yaml.safe_load(_run(monkeypatch, empty, 'runtimes').output)['project']['initialized'] is False
+    missing = 'GraphTraj Config was not found at {0}'.format(empty / '.graphtraj/config.yml')
+    assert missing in result.output
+    probe = yaml.safe_load(_run(monkeypatch, empty, 'runtimes').output)
+    assert probe['project']['initialized'] is False
 
     broken = tmp_path / 'broken'
     (broken / '.graphtraj').mkdir(parents=True)
@@ -136,24 +142,59 @@ def test_directories_outside_projects_keep_their_errors(
             assert message in result.output
 
 
-def test_setup_allows_nested_repositories_but_not_derived_worktrees(
+def test_setup_refuses_derived_worktrees(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Setup acts on its own directory and refuses a derived Worktree of a project."""
+    """Setup refuses every derived Worktree of both layouts and leaves it unchanged."""
     repository = _committed_single_repository(tmp_path / 'repo')
     worktree = _task_worktree(discover_project(repository))
+    (worktree / 'src').mkdir()
     harness = _external_harness(tmp_path / 'harness')
-    external = _task_worktree(discover_project(harness))
+    external_project = discover_project(harness)
+    external = _task_worktree(external_project)
     (external / 'src').mkdir()
 
-    for directory in (repository / '.graphtraj/.agent-worktrees/dev', worktree, external, external / 'src'):
+    for directory in (
+        repository / '.graphtraj/.agent-worktrees/dev', worktree, worktree / 'src',
+        external_project.integration_worktree, external, external / 'src',
+    ):
         with pytest.raises(ValueError, match='derived from a GraphTraj project'):
             tools.preview_or_apply_project_setup({}, cwd=directory)
         result = _run(monkeypatch, directory, 'setup')
         assert result.exit_code != 0
-        assert 'derived from a GraphTraj project' in result.output
+        assert 'derived from a GraphTraj project' in result.output, directory
     assert not (external / '.graphtraj').exists()
+    assert not (external_project.integration_worktree / '.graphtraj').exists()
 
-    # An independent repository nested inside a project is set up as its own project.
-    nested = _committed_single_repository(repository / 'vendor-project')
-    assert discover_project(nested).harness_root == nested.resolve()
+
+def test_setup_initializes_a_nested_independent_repository(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The setup tool and command set up a fresh repository nested in a project as its own."""
+    repository = _committed_single_repository(tmp_path / 'repo')
+    _task_worktree(discover_project(repository))
+    config = repository / '.graphtraj/config.yml'
+    config_before = config.read_bytes()
+    worktrees_before = _git(repository, 'worktree', 'list', '--porcelain')
+
+    through_tool = _fresh_repository(repository / 'vendor-project')
+    preview = tools.preview_or_apply_project_setup({}, cwd=through_tool)
+    assert not preview.failed and preview.document['applied'] is False
+    applied = tools.preview_or_apply_project_setup(
+        {'apply': True, 'create_dev': True}, cwd=through_tool,
+    )
+    assert applied.document['applied'] is True
+
+    through_command = _fresh_repository(repository / 'packages/vendor-command')
+    result = _run(monkeypatch, through_command, 'setup', input='y\n')
+    assert result.exit_code == 0, result.output
+    assert 'GraphTraj project setup complete.' in result.output
+
+    for nested in (through_tool, through_command):
+        assert (nested / '.graphtraj/config.yml').is_file()
+        assert discover_project_root(nested) == nested.resolve()
+        assert discover_project(nested).harness_root == nested.resolve()
+    # The enclosing project is untouched and still its own.
+    assert config.read_bytes() == config_before
+    assert _git(repository, 'worktree', 'list', '--porcelain') == worktrees_before
+    assert discover_project_root(repository) == repository.resolve()

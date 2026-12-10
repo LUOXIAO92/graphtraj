@@ -111,10 +111,14 @@ def test_python_setup_returns_actions_and_doctor_reports_without_a_terminal(
     assert repeat.integration_worktree.is_dir()
 
 
-def test_doctor_python_result_matches_roles_and_root_error(
+def test_doctor_reports_project_diagnostics_from_root_and_subdirectory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Diagnostics are data; the CLI alone translates failure and usage exits."""
+    """Diagnostics are data the CLI fails with, from the root and from a subdirectory.
+
+    The command resolves a subdirectory to its project, while the Python
+    diagnosis of the subdirectory itself still raises DoctorError.
+    """
     from graphtraj.configuration.project_diagnosis import diagnose_project, DoctorError
 
     _configure(tmp_path)

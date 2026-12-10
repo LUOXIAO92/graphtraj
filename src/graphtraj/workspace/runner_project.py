@@ -442,7 +442,9 @@ def _is_derived_worktree(candidate: Path, ancestors: tuple[Path, ...]) -> bool:
     Parameters
     ----------
     candidate
-        A resolved directory that holds a readable GraphTraj configuration.
+        A resolved directory. :func:`discover_project_root` passes one that
+        holds a readable GraphTraj configuration; :func:`in_derived_worktree`
+        passes any directory or ancestor of the directory it checks.
     ancestors
         The candidate's parents, nearest first.
 

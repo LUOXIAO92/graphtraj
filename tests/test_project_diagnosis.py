@@ -155,7 +155,7 @@ def test_doctor_beneath_a_harness_root_diagnoses_that_root(
     write_configuration(harness_root)
     source_worktree.mkdir()
 
-    def doctor() -> object:
+    def doctor():
         return run_process(
             [str(installed_commands.product), "doctor"],
             cwd=source_worktree,

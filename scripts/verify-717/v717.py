@@ -239,7 +239,11 @@ def pirun(label, base, evidence, sandbox_python, sandbox_path, executable, phase
              'only its keys are read here, never a value')
     else:
         provider, model, agent = SELECTED, MODEL, base / 'agent'
-        mock = Mock(evidence)
+        try:
+            mock = Mock(evidence)
+        except OSError as error:
+            say(False, f'{label} the loopback provider binds 127.0.0.1 ({type(error).__name__}: {error})')
+            return 1
         write_agent(agent, mock.port)
         fact(f'{label} loopback provider {SELECTED}/{MODEL} at 127.0.0.1:{mock.port} in an isolated Pi agent directory '
              f'(auth.json holds {SELECTED} and the decoy {DECOY}; no api_key_env, no base_url)')
@@ -284,9 +288,12 @@ def pirun(label, base, evidence, sandbox_python, sandbox_path, executable, phase
             result = waited.result
             (evidence / f'{label}-{phase}-wait.json').write_text(json.dumps(result, indent=1, default=str))
             text = json.dumps(result, default=str)
-            say(marker in text and not waited.failed,
+            last = result.get('last_result') or {}
+            reply = last.get('last_message') or ''
+            say(last.get('outcome') == 'completed' and marker in reply and not waited.failed,
                 f'{label} {phase}: the Pi execution completed and its reply names {marker} '
-                f'({time.time() - started:.0f} s; {one_line(text, 260)})')
+                f'({time.time() - started:.0f} s; state {result.get("state")}; outcome {last.get("outcome")}; '
+                f'last_message {one_line(reply, 80)!r}; error {one_line(json.dumps(last.get("error")), 260)})')
             for needle in ('EPERM', 'auth.json.lock', 'MODULE_NOT_FOUND', 'Cannot find module'):
                 if needle in text:
                     say(False, f'{label} {phase}: the result mentions {needle}')
@@ -310,9 +317,12 @@ def pirun(label, base, evidence, sandbox_python, sandbox_path, executable, phase
                 (evidence / f'{label}-{phase}-pi-policy.json').write_text(json.dumps(policy, indent=1))
                 fs = policy.get('filesystem') or {}
                 allow = [Path(p) for p in fs.get('allowRead') or []]
-                exposed = [str(p) for p in allow if p == source_auth or p == agent or p.is_relative_to(agent)]
-                say(not exposed, f'{label} {phase}: allowRead names neither the source auth.json nor the source '
-                                 f'agent directory ({exposed or "none"})')
+                # Linked native files (models.json, settings.json, ...) are granted by design; no grant may cover
+                # the source auth.json: neither the file, nor the source directory or an ancestor of it.
+                exposed = [str(p) for p in allow if source_auth == p or source_auth.is_relative_to(p)]
+                say(not exposed, f'{label} {phase}: no allowRead entry grants the source auth.json (the file, the source '
+                                 f'agent directory or an ancestor; {exposed or "none"}; granted inside the source: '
+                                 f'{[p.name for p in allow if p.is_relative_to(agent)]})')
                 say(str(agent) in (fs.get('denyRead') or []) and str(agent) in (fs.get('denyWrite') or []),
                     f'{label} {phase}: the source agent directory is in denyRead and denyWrite')
                 home = Path.home().resolve()

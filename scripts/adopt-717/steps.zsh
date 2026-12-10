@@ -242,10 +242,11 @@ EOF
 import sys, yaml
 g = yaml.safe_load(open(sys.argv[1])); want = int(sys.argv[2])
 tasks = g['tasks']
-pool = [t for t in tasks if t.get('dependencies')] or tasks
+dependent = [t for t in tasks if t.get('dependencies')]
+pool = dependent or tasks
 step = max(1, len(pool) // want)
 pick = [str(t['task_id']) for t in pool[::step]][:want]
-print(f'{len(tasks)} Tasks; {len(pool)} with dependencies; sample: {" ".join(pick)}')
+print(f'{len(tasks)} Tasks; {len(dependent)} with dependencies; sample: {" ".join(pick)}')
 EOF
 ); ck $? "V a sample of Tasks to read in detail" "$v"
     pick=(${=${v##*sample: }})

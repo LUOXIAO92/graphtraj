@@ -18,6 +18,7 @@ function task(id, name, dependencies = []) {
     source: `https://github.com/example/desktop-test/issues/${id}`,
     schema_version: 2, parent_id: null, disposition: 'active', replaced_by: [], retirement_reason: null,
     body: 'A controlled desktop read-boundary fixture. No model execution.', dependencies,
+    dependency_artifacts: Object.fromEntries(dependencies.map(source => [source, `fixture Task ${source} seed records`])),
   };
 }
 

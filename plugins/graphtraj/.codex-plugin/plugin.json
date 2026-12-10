@@ -1,6 +1,6 @@
 {
   "name": "graphtraj",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "description": "Task graphs and execution traces for local projects.",
   "author": {
     "name": "LUOXIAO92"

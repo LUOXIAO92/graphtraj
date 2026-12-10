@@ -26,7 +26,7 @@ delete the extracted archive afterward. Desktop support does not add Windows
 execution support to Agent Runtimes that lack it.
 
 **Ubuntu 24.04 amd64.** Install the package with
-`sudo apt install ./graphtraj-desktop_0.15.0_amd64.deb`, then run
+`sudo apt install ./graphtraj-desktop_0.15.1_amd64.deb`, then run
 `graphtraj-desktop`. Both the app and its matching Python environment install
 under `/opt/graphtraj-desktop`.
 

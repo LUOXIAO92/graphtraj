@@ -291,7 +291,7 @@ def test_installed_claude_host_writes_the_delivered_entry_skill(
     product = str(installed_commands.product)
     version = run_process([product, "--version"], cwd=tmp_path)
     assert version.returncode == 0, version.stderr
-    assert version.stdout.splitlines()[0] == "graphtraj 0.15.0"
+    assert version.stdout.splitlines()[0] == "graphtraj 0.15.1"
     assert version.stdout.splitlines()[1].startswith("graftling ")
 
     project = tmp_path / "project"

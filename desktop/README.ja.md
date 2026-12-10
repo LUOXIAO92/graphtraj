@@ -11,7 +11,7 @@
 
 **Windows x64。** Git をインストールし、アーカイブを展開して、PowerShell で展開先フォルダから `.\Install-GraphTraj.ps1` を実行します。その後、スタートメニューから GraphTraj を開き、既存のプロジェクトを追加してください。インストーラーは Python と Electron を同梱した状態で `%LOCALAPPDATA%\Programs\GraphTraj` にアプリをコピーするため、完了後に展開済みアーカイブを削除しても構いません。なお、デスクトップアプリが Windows に対応していても、Windows 実行に非対応のエージェントランタイムに Windows 実行機能が追加されるわけではありません。
 
-**Ubuntu 24.04 amd64。** `sudo apt install ./graphtraj-desktop_0.15.0_amd64.deb` でパッケージをインストールし、`graphtraj-desktop` を実行します。アプリ本体と対応する Python 環境の両方が `/opt/graphtraj-desktop` 配下にインストールされます。
+**Ubuntu 24.04 amd64。** `sudo apt install ./graphtraj-desktop_0.15.1_amd64.deb` でパッケージをインストールし、`graphtraj-desktop` を実行します。アプリ本体と対応する Python 環境の両方が `/opt/graphtraj-desktop` 配下にインストールされます。
 
 <a id="run-from-source"></a>
 ## ソースから起動する

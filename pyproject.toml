@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphtraj"
-version = "0.15.0"
+version = "0.15.1"
 description = "Externalized project memory, task-graph orchestration, and RL/OPD-ready Unified Session Traces for long-horizon Agent workflows."
 readme = "README.md"
 license = "Apache-2.0"
@@ -23,7 +23,7 @@ keywords = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "graftling>=0.14.2,<0.15",
+    "graftling>=0.14.3,<0.15",
     "click>=8.1,<9",
     "PyYAML>=6,<7",
     "websockets>=15,<17",

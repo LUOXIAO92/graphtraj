@@ -91,8 +91,54 @@ PUSH_TIMEOUT         = 30.0
 # Generous timeout for PreToolUse hook review pre-building on large Worldlines.
 PRE_TOOL_USE_TIMEOUT = 60
 
+# Standard POSIX package-manager binary directories appended when present on disk.
+_POSIX_STANDARD_SYSTEM_BIN_DIRS = ('/opt/homebrew/bin', '/opt/homebrew/sbin', '/usr/local/bin')
+
 # Active single-use preapproval bound to the currently executing tools/call.
 _ACTIVE_REVIEW: ContextVar[dict | None] = ContextVar('antigravity_active_review', default=None)
+
+
+def _standard_posix_bin_dirs() -> tuple[str, ...]:
+    """Return standard POSIX user and package-manager binary directories in search order."""
+    directories: list[str] = []
+    try:
+        directories.append(str(Path.home() / '.local' / 'bin'))
+    except RuntimeError:
+        pass
+    directories.extend(_POSIX_STANDARD_SYSTEM_BIN_DIRS)
+    return tuple(directories)
+
+
+def normalize_posix_path(current: str | None = None) -> str:
+    """Return an idempotent, deduplicated POSIX ``PATH`` with existing standard bin dirs appended.
+
+    Existing non-empty entries keep their order and precedence. Standard POSIX
+    directories (``~/.local/bin``, ``/opt/homebrew/bin``, ``/opt/homebrew/sbin``
+    and ``/usr/local/bin``) are appended in order only when they exist on disk
+    and are not already present. Non-POSIX platforms return ``current`` (or
+    ``os.environ.get('PATH', '')``) unchanged without injecting POSIX paths.
+    """
+    raw = os.environ.get('PATH', '') if current is None else current
+    if os.name != 'posix':
+        return raw
+
+    entries: list[str] = []
+    seen:    set[str]  = set()
+    for entry in raw.split(os.pathsep):
+        if not entry:
+            continue
+        key = os.path.normpath(entry)
+        if key not in seen:
+            seen.add(key)
+            entries.append(entry)
+
+    for directory in _standard_posix_bin_dirs():
+        key = os.path.normpath(directory)
+        if key not in seen and Path(directory).is_dir():
+            seen.add(key)
+            entries.append(directory)
+
+    return os.pathsep.join(entries)
 
 
 def plugin_directory(project: Path) -> Path:
@@ -161,8 +207,15 @@ def configuration_material(
 
     # -P: the project and the plugin directory (the hook's cwd), which a model
     # can write, never come first on sys.path.
-    server = {'command': sys.executable, 'args': ['-P', '-m', HOST_MODULE, 'serve', '--config', str(config)],
-              'cwd': str(project)}
+    server: dict[str, object] = {
+        'command': sys.executable,
+        'args':    ['-P', '-m', HOST_MODULE, 'serve', '--config', str(config)],
+        'cwd':     str(project),
+    }
+    if os.name == 'posix':
+        normalized_path = normalize_posix_path()
+        if normalized_path:
+            server['env'] = {'PATH': normalized_path}
     material = {
         str(config): {'root': kept['root'], 'cwd': str(project), 'channel_file': kept['channel_file']},
         **antigravity_plugin(plugin_directory(project), PLUGIN, DESCRIPTION, server, graftling_hook_argv(config),
@@ -518,6 +571,10 @@ def serve(config_file: Path) -> None:
     # Antigravity's own variables stay with Antigravity: nothing this host starts inherits one.
     for name in antigravity:
         del os.environ[name]
+    if os.name == 'posix':
+        normalized_path = normalize_posix_path(os.environ.get('PATH'))
+        if normalized_path:
+            os.environ['PATH'] = normalized_path
     log = config_file.absolute().parent / 'host.log'
     try:
         root, cwd, channel_file = read_configuration(config_file)

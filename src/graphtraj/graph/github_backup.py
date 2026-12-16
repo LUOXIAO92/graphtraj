@@ -46,6 +46,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -64,6 +65,7 @@ from graphtraj.graph.task_graph import read_graph
 _REPOSITORY = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
 _HOST       = re.compile(r"[A-Za-z0-9.-]+(?::\d+)?\Z")
 _FIELDS     = ("title", "body", "state")
+_POSIX_STANDARD_SYSTEM_BIN_DIRS = ("/opt/homebrew/bin", "/opt/homebrew/sbin", "/usr/local/bin")
 
 
 class RemoteError(Exception):
@@ -74,6 +76,21 @@ class IssueDeleted(RemoteError):
     """GitHub answered that the mapped Issue was deleted (HTTP 410)."""
 
 
+def _gh_executable() -> str:
+    """Resolve ``gh`` from ``PATH``, falling back to standard POSIX bin directories."""
+    found = shutil.which("gh")
+    if found is not None or os.name != "posix":
+        return found or "gh"
+
+    candidates: list[str] = []
+    try:
+        candidates.append(str(Path.home() / ".local" / "bin"))
+    except RuntimeError:
+        pass
+    candidates.extend(_POSIX_STANDARD_SYSTEM_BIN_DIRS)
+    return shutil.which("gh", path=os.pathsep.join(candidates)) or "gh"
+
+
 def gh_api(host: str, method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
     """Send one REST request through ``gh api`` and return its decoded JSON.
 
@@ -82,7 +99,7 @@ def gh_api(host: str, method: str, path: str, payload: dict[str, Any] | None = N
     RemoteError
         When ``gh`` is missing, times out, or reports a failed request.
     """
-    command = ["gh", "api", "--hostname", host, "--method", method, path]
+    command = [_gh_executable(), "api", "--hostname", host, "--method", method, path]
     if payload is not None:
         command += ["--input", "-"]
     try:

@@ -244,7 +244,7 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     assert again.returncode == 0, again.stderr
     mcp = json.loads((plugin / 'mcp_config.json').read_text())
     assert mcp['mcpServers']['other'] == {'command': 'other'}
-    assert mcp['mcpServers']['graphtraj'] == {**server, 'env': {'KEPT': '1'}}
+    assert mcp['mcpServers']['graphtraj'] == {**server, 'env': {**server.get('env', {}), 'KEPT': '1'}}
     assert json.loads((plugin / 'hooks.json').read_text())['mine'] == hooks_file['mine']
     assert json.loads(config.read_text())['channel_file'] == moved
 

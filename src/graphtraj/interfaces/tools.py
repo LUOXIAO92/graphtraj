@@ -34,7 +34,7 @@ from graphtraj.graph.task_graph import (
     update_task_state,
     complete_task,
 )
-from graphtraj.teams.task_integration import integrate_task
+from graphtraj.teams.task_integration import integrate_task, push_input_errors
 from graphtraj.workspace.git_repository import GitRepositoryError
 from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
@@ -159,6 +159,10 @@ _INTEGRATE_SCHEMA = {
                                "description": "Confirm the exact committed resolution when adopting an escalated integration."},
         "role":               {"type": ["string", "object", "null"],
                                "description": "Explicit configured role reference or inline YAML role definition for conflict work; an inline role cannot set api_key_env, pass_env, base_url, pi.agent_dir, pi.sandbox_python, pi.sandbox_path or codex.approval model/base_url/api_key_env; select connection (or codex.approval.connection) instead."},
+        "push_remote":        {"type": ["string", "null"],
+                               "description": "Optional configured Git remote name (for example origin) to fast-forward push refs/heads/dev:refs/heads/dev after local integration reaches status integrated. Omit or null to skip remote push."},
+        "push_worktree":      {"type": ["string", "null"],
+                               "description": "Optional clean dev Git worktree under <Harness>/.graphtraj/core/worktrees/ to push when push_remote is set; defaults to the configured dev Integration Worktree."},
     },
     "required":             ["task_id", "validation_command"],
     "additionalProperties": False,
@@ -513,6 +517,8 @@ def integrate_current_task(
             _optional_string_argument(arguments, "resolve_conflict"),
             arguments.get("role"),
             _optional_string_argument(arguments, "confirmed_commit"),
+            _optional_string_argument(arguments, "push_remote"),
+            _optional_string_argument(arguments, "push_worktree"),
         )
     except GitRepositoryError as error:
         raise ValueError(str(error)) from error
@@ -882,6 +888,13 @@ register_tool(
     check=lambda arguments: (delivery_request_errors(arguments["request"], arguments.get("facts"), "arguments")
                              if isinstance(arguments, dict) and "request" in arguments else []),
 )
+def _integrate_input_errors(arguments: Any) -> list[dict[str, str]]:
+    """Return stateless argument problems for ``task_integrate``."""
+    if not isinstance(arguments, dict):
+        return []
+    return push_input_errors(arguments.get("push_remote"), arguments.get("push_worktree"))
+
+
 register_tool(
     "task_integrate",
     "Merge or recover an accepted Task under its actual task authority. "
@@ -889,6 +902,7 @@ register_tool(
     _INTEGRATE_SCHEMA,
     integrate_current_task,
     manual_ref="manuals/task-delivery/guide.md",
+    check=_integrate_input_errors,
 )
 
 register_tool(

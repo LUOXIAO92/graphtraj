@@ -85,6 +85,10 @@ class AntigravityManagedExecution(AntigravityExecution):
                 server['args'] = ['-I', '-m', 'graphtraj.interfaces.mcp']
         return servers
 
+    def own_mcp_tools(self) -> frozenset[str]:
+        """Return the tool names exposed on this execution's controlled ``graphtraj`` MCP server."""
+        return frozenset({'subagents', 'tasks'})
+
     def record_process(self, pid: int, outcome: dict | None = None) -> None:
         """Publish a Runner member's process facts through the Worker's observer."""
         if self.independent:

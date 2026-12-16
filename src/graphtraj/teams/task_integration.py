@@ -20,6 +20,134 @@ from graphtraj.configuration.project_configuration import ProjectConfiguration
 from graphtraj.graph.task_graph import _load_states, _lock, _restore, _unlock, _write_yaml, _result_complete
 
 
+# Maximum time one non-forced dev fast-forward push may wait before failing decoupled from integration.
+PUSH_TIMEOUT_SECONDS = 120
+
+
+def push_input_errors(push_remote: object, push_worktree: object) -> list[dict[str, str]]:
+    """Return stateless validation problems for optional ``task_integrate`` push inputs."""
+    if push_remote is None:
+        if push_worktree is not None:
+            return [{
+                "path":   "arguments.push_worktree",
+                "reason": "push_worktree may only be set when push_remote is provided",
+            }]
+        return []
+
+    errors: list[dict[str, str]] = []
+    if (
+        not isinstance(push_remote, str)
+        or not push_remote
+        or push_remote.startswith("-")
+        or "://" in push_remote
+        or "/" in push_remote
+        or "\\" in push_remote
+        or any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7f for ch in push_remote)
+    ):
+        errors.append({
+            "path":   "arguments.push_remote",
+            "reason": "push_remote must be a valid Git remote name (no leading '-', whitespace, control chars, path separators or URL)",
+        })
+    if push_worktree is not None and (
+        not isinstance(push_worktree, str)
+        or not push_worktree.strip()
+        or "\x00" in push_worktree
+    ):
+        errors.append({
+            "path":   "arguments.push_worktree",
+            "reason": "push_worktree must be a non-empty worktree path",
+        })
+    return errors
+
+
+def _resolve_push_target(
+    root: Path,
+    dev: Path,
+    push_remote: str,
+    push_worktree: str | None,
+) -> Path:
+    """Validate and resolve the target ``dev`` worktree and configured remote before any mutation."""
+    if push_worktree is None:
+        target = dev.resolve()
+    else:
+        raw     = Path(push_worktree)
+        target  = (raw if raw.is_absolute() else root / raw).resolve()
+        allowed = (root / ".graphtraj" / "core" / "worktrees").resolve()
+        if target == allowed or not target.is_relative_to(allowed):
+            raise ValueError(
+                "push_worktree must resolve strictly inside <Harness>/.graphtraj/core/worktrees/"
+            )
+        if not target.is_dir():
+            raise ValueError(f"push_worktree does not exist or is not a directory: {push_worktree}")
+        try:
+            top_level = Path(_git(target, "rev-parse", "--show-toplevel")).resolve()
+        except GitRepositoryError as error:
+            raise ValueError(f"push_worktree is not a Git worktree: {error}") from error
+        if top_level != target:
+            raise ValueError("push_worktree must name the root of a Git worktree")
+        if _git(target, "branch", "--show-current") != "dev":
+            raise ValueError("push_worktree must be checked out on branch dev")
+        merge_head = target / _git(target, "rev-parse", "--git-path", "MERGE_HEAD")
+        if _git(target, "status", "--porcelain") or merge_head.exists():
+            raise ValueError("push_worktree must be clean with no uncommitted changes or MERGE_HEAD")
+
+    remotes = set(_git(target, "remote").splitlines())
+    if push_remote not in remotes:
+        raise ValueError(f"Git remote {push_remote!r} is not configured in {target}")
+    return target
+
+
+def _push_dev(root: Path, target: Path, remote: str) -> dict[str, str]:
+    """Run a non-forced fast-forward push of ``refs/heads/dev`` without affecting local integration state."""
+    head = _git(target, "rev-parse", "HEAD")
+    try:
+        worktree_label = target.relative_to(root).as_posix()
+    except ValueError:
+        worktree_label = str(target)
+
+    # Fixed fast-forward refspec only: never --force, never main, never tags.
+    command = ("git", "push", remote, "refs/heads/dev:refs/heads/dev")
+    try:
+        completed = subprocess.run(
+            command,
+            cwd            = target,
+            capture_output = True,
+            text           = True,
+            timeout        = PUSH_TIMEOUT_SECONDS,
+            check          = False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        message = str(error).strip()[-500:] or type(error).__name__
+        return {
+            "outcome":  "failed",
+            "remote":   remote,
+            "branch":   "dev",
+            "worktree": worktree_label,
+            "commit":   head,
+            "error":    message,
+        }
+
+    if completed.returncode != 0:
+        output  = completed.stderr.strip() or completed.stdout.strip()
+        message = (output or f"git push exited with status {completed.returncode}")[-500:]
+        return {
+            "outcome":  "failed",
+            "remote":   remote,
+            "branch":   "dev",
+            "worktree": worktree_label,
+            "commit":   head,
+            "error":    message,
+        }
+
+    return {
+        "outcome":  "pushed",
+        "remote":   remote,
+        "branch":   "dev",
+        "worktree": worktree_label,
+        "commit":   head,
+    }
+
+
 def integrate_task(
     configuration: ProjectConfiguration,
     task_id: str,
@@ -27,14 +155,19 @@ def integrate_task(
     diagnosis: str | None = None,
     role: str | dict | None = None,
     confirmed_commit: str | None = None,
+    push_remote: str | None = None,
+    push_worktree: str | None = None,
 ) -> dict:
     """Integrate under the actual task authority and retain its version evidence.
 
     Run validation_command as argv in dev after merging the Team-accepted
     candidate. A failed merge or validation returns a non-integrated status and
-    retained evidence. Authority, lock and readiness failures raise ValueError;
-    Caller verification, configuration and filesystem errors retain their existing
-    exception types.
+    retained evidence. When ``push_remote`` is supplied, a non-forced
+    fast-forward push of ``refs/heads/dev`` runs only after integration reaches
+    ``status == "integrated"`` and its outcome is reported under ``push``
+    without ever rolling back local integration state. Authority, lock, push
+    precondition and readiness failures raise ValueError; Caller verification,
+    configuration and filesystem errors retain their existing exception types.
     """
     if (
         not isinstance(validation_command, tuple)
@@ -43,12 +176,24 @@ def integrate_task(
         or any(not isinstance(arg, str) for arg in validation_command)
     ):
         raise ValueError("Integration requires a non-empty validation command argv")
+    push_errors = push_input_errors(push_remote, push_worktree)
+    if push_errors:
+        raise ValueError("; ".join(item["reason"] for item in push_errors))
     with (configuration.harness_root / ".graphtraj/integration.lock").open("a") as lock:
         try:
             file_lock.flock(lock, file_lock.LOCK_EX | file_lock.LOCK_NB)
         except BlockingIOError as error:
             raise ValueError("Another integration is in progress") from error
-        return _integrate(configuration, task_id, validation_command, diagnosis, role, confirmed_commit)
+        return _integrate(
+            configuration,
+            task_id,
+            validation_command,
+            diagnosis,
+            role,
+            confirmed_commit,
+            push_remote,
+            push_worktree,
+        )
 
 
 def _integrate(
@@ -58,6 +203,8 @@ def _integrate(
     diagnosis: str | None = None,
     role: str | dict | None = None,
     confirmed_commit: str | None = None,
+    push_remote: str | None = None,
+    push_worktree: str | None = None,
 ) -> dict:
     """Merge or adopt the retained accepted version, then validate completion."""
     root, state = configuration.harness_root, configuration.state
@@ -111,6 +258,11 @@ def _integrate(
     dev = configuration.integration_worktree
     if repository.worktree_for_branch("dev") != dev or _git(dev, "branch", "--show-current") != "dev":
         raise ValueError("Integration requires the configured dev Integration Worktree")
+    push_target = (
+        _resolve_push_target(root, dev, push_remote, push_worktree)
+        if push_remote is not None
+        else None
+    )
     predecessor = next((event for event in reversed(events) if event.get("task_id") == task_id and event["event"].startswith("task-integration-")), acceptance)
     ended = (_ended_without_submission(runner, events, record, predecessor, validation_command)
              if resolving and diagnosis is None else None)
@@ -281,7 +433,21 @@ def _integrate(
                     "evidence_refs": integrated["evidence_refs"],
                 })
                 unlocked.append(dependent_id)
-    return {"task_id": task_id, "candidate": candidate, "status": status, **({"resolution": resolution} if resolution else {}), "event_id": integrated["event_id"], "evidence": evidence.relative_to(root).as_posix(), "unlocked_task_ids": unlocked}
+    push_result = (
+        _push_dev(root, push_target, push_remote)
+        if succeeded and push_remote is not None and push_target is not None
+        else None
+    )
+    return {
+        "task_id":           task_id,
+        "candidate":         candidate,
+        "status":            status,
+        **({"resolution": resolution} if resolution else {}),
+        "event_id":          integrated["event_id"],
+        "evidence":          evidence.relative_to(root).as_posix(),
+        "unlocked_task_ids": unlocked,
+        **({"push": push_result} if push_result is not None else {}),
+    }
 
 
 def _current_resolver(events: list[dict], record: dict, retained: dict) -> tuple[str | None, str | None]:

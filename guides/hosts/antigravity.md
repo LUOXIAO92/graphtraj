@@ -44,6 +44,17 @@ Without `--write` nothing is written. With `--write` it writes:
   serving `subagents` and `tasks` (both eager), launched in the project
   directory via this Python with
   `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>`;
+  on POSIX it also writes an idempotent, deduplicated `env.PATH` preserving
+  existing entries in order and appending any existing standard user or
+  package-manager binary directories (`~/.local/bin`, `/opt/homebrew/bin`,
+  `/opt/homebrew/sbin`, `/usr/local/bin`), while keeping any other custom `env`
+  keys on re-run. When `serve` starts on POSIX it applies the same `PATH`
+  normalization to its process environment (and `task_backup` also falls back to
+  those standard POSIX directories if `gh` is absent from `PATH`), so tools such
+  as `gh` and `agy` resolve even when Antigravity launches the host with a
+  minimal `PATH`. **Verified so far:** this POSIX `PATH` normalization and `gh`
+  fallback have been exercised in automated tests; real Antigravity end-to-end
+  runs remain to be observed;
 - `.agents/plugins/graphtraj/hooks.json`: the hook group `graphtraj` with
   `SessionStart`, `PreInvocation`, `PreToolUse` (timeout 60 seconds) and
   `PostToolUse`, each running

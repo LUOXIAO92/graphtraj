@@ -196,12 +196,16 @@ def apply_command(request_file: Path, facts_file: Path) -> None:
 @click.option("--resolve-conflict", metavar="DIAGNOSIS")
 @click.option("--confirm-resolution", "confirmed_commit")
 @click.option("--role")
+@click.option("--push-remote")
+@click.option("--push-worktree")
 @click.argument("validation_command", nargs=-1, type=click.UNPROCESSED)
 def integrate_command(
     task_id: str,
     resolve_conflict: str | None,
     role: str | None,
     confirmed_commit: str | None,
+    push_remote: str | None,
+    push_worktree: str | None,
     validation_command: tuple[str, ...],
 ) -> None:
     """Merge or recover an accepted Task under its actual task authority.
@@ -213,13 +217,18 @@ def integrate_command(
 
     with _budget_notices():
         try:
-            result = invoke_tool("task_integrate", {
-                "task_id":          task_id,
+            payload = {
+                "task_id":            task_id,
                 "validation_command": list(validation_command),
                 "resolve_conflict":   resolve_conflict,
                 "confirmed_commit":   confirmed_commit,
                 "role":               yaml.safe_load(role) if role is not None else None,
-            })
+            }
+            if push_remote is not None:
+                payload["push_remote"] = push_remote
+            if push_worktree is not None:
+                payload["push_worktree"] = push_worktree
+            result = invoke_tool("task_integrate", payload)
         except (OSError, ValueError, GitRepositoryError, ProjectConfigurationError, yaml.YAMLError, RunnerError) as error:
             _emit_result({"error": str(error)})
             raise click.ClickException(str(error)) from error

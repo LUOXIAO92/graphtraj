@@ -24,7 +24,7 @@ python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/p
 不传 `--write` 时不会写入任何文件；传入 `--write` 时会生成：
 
 - `.agents/plugins/graphtraj/plugin.json`（`name` 为 `graphtraj`）；
-- `.agents/plugins/graphtraj/mcp_config.json`：stdio 模式的 `graphtraj` 服务器，暴露 `subagents` 与 `tasks`（均为 eager 模式），在项目目录下通过当前 Python 以 `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>` 启动；
+- `.agents/plugins/graphtraj/mcp_config.json`：stdio 模式的 `graphtraj` 服务器，暴露 `subagents` 与 `tasks`（均为 eager 模式），在项目目录下通过当前 Python 以 `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>` 启动；在 POSIX 平台上还会写入幂等去重的 `env.PATH`，保留既有条目顺序并按序追加磁盘上实际存在的常用用户／包管理器二进制目录（`~/.local/bin`、`/opt/homebrew/bin`、`/opt/homebrew/sbin`、`/usr/local/bin`），重新运行 `--write` 时会保留 `env` 中的其他自定义键。`serve` 在 POSIX 上启动时也会对自身进程环境应用相同的 `PATH` 补齐（`task_backup` 在 `PATH` 中找不到 `gh` 时同样按上述标准 POSIX 目录回退查找），从而在 Antigravity 传入精简环境时仍能正常解析 `gh` 与 `agy` 等工具。**当前验证范围**：该 POSIX `PATH` 规范化与 `gh` 兜底查找目前仅在自动化测试中验证，真实 Antigravity 宿主端到端运行尚待实测；
 - `.agents/plugins/graphtraj/hooks.json`：钩子组 `graphtraj`，其中 `SessionStart`、`PreInvocation`、`PreToolUse`（超时 60 秒）与 `PostToolUse` 分别运行 `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`；`Stop` 则运行[完结检查](#completion-checking) `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host configuration>`（超时 600 秒），检查结束后再将事件移交给同一条 Graftling 钩子命令；
 - `.agents/plugins/graphtraj/register_agentapi.py`（Windows 上不生成）：仅依赖 Python 标准库的辅助脚本，即使指定 `--no-sidecar` 也会一并写入；
 - `.graphtraj/antigravity-host/config.json`：宿主配置文件，包含 `root`、`cwd` 与 `channel_file`，以及你可自行添加的可选字段 `checker`（见[完结检查](#completion-checking)）；

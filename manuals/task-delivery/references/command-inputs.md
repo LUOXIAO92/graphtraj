@@ -447,6 +447,33 @@ the changed contents and supply `--confirm-resolution <full-commit>` with the
 original validation command. This confirms that exact version under the caller's
 task authority; it does not resume or reset a stopped execution budget.
 
+To fast-forward push `dev` to a configured Git remote immediately after local
+integration succeeds, pass optional `push_remote` (CLI `--push-remote <remote>`),
+and optionally `push_worktree` (CLI `--push-worktree <path>`). Both default to
+`null` (no remote push):
+
+- `push_remote` must be a valid configured Git remote name (non-empty, not
+  starting with `-`, without whitespace, control characters, path separators or
+  a URL) listed by `git remote` in the target worktree.
+- `push_worktree` may only be set when `push_remote` is also set; when omitted,
+  the project's configured `dev` Integration Worktree is pushed. When supplied
+  (relative to the Harness Project Root or absolute), its resolved path must lie
+  strictly inside `<Harness>/.graphtraj/core/worktrees/` and name the root of a
+  clean Git worktree (no uncommitted changes and no `MERGE_HEAD`) checked out on
+  `dev`. Any violation is rejected as `invalid-input` before any merge or state
+  change runs.
+- The push runs only after local integration reaches `status: integrated` (never
+  on merge conflict, validation failure, escalation or conflict-resolver
+  dispatch) using the fixed non-forced refspec
+  `git push <remote> refs/heads/dev:refs/heads/dev` (never `--force`, never
+  `main`, never tags).
+- Remote push is decoupled from local integration state: on success the result
+  adds `"push": {"outcome": "pushed", "remote", "branch": "dev", "worktree",
+  "commit"}`; on non-zero exit or timeout, local `status: integrated`, recorded
+  Worldline events and unlocked dependents stay intact and the result reports
+  `"push": {"outcome": "failed", "remote", "branch": "dev", "worktree",
+  "commit", "error"}`.
+
 ## Back up Tasks to Issues
 
 The local Task is the original, authoritative record. Backing it up to an Issue

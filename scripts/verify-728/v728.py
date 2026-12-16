@@ -672,9 +672,8 @@ export const name = 'verify-728-probe';
 export const inject = ['tools'];
 export function apply(ctx, config) {
   let ran = false;
-  ctx.on('agent/created', async ({ agent, signal }) => {
-    if (ran) return;
-    ran = true;
+  const runProbe = async agent => {
+    const controller = new AbortController();
     const out = {
       registeredTools: [],
       createResult: null,
@@ -682,20 +681,32 @@ export function apply(ctx, config) {
       retireResult: null,
       dispatchError: null,
     };
+    const lookupTool = toolName =>
+      agent.ctx.tools.get?.(toolName, agent)
+      ?? agent.ctx.tools.registrations?.get?.(toolName, agent)
+      ?? null;
+    const listTools = () =>
+      agent.ctx.tools.getAll?.(agent)
+      ?? agent.ctx.tools.registrations?.getAll?.(agent)
+      ?? [];
     const extractDoc = res => {
+      if (res?.structuredContent && typeof res.structuredContent === 'object') {
+        return res.structuredContent;
+      }
       const text = (res?.content ?? []).filter(c => c.type === 'text').map(c => c.text).join('\n');
       try { return JSON.parse(text); } catch { return { raw: text }; }
     };
     try {
       let subagentsTool = null;
       for (let attempt = 0; attempt < 150; attempt += 1) {
-        subagentsTool = agent.ctx.tools.registrations.get('mcp__graphtraj__subagents', agent.ctx);
+        subagentsTool = lookupTool('mcp__graphtraj__subagents');
         if (subagentsTool) break;
         await new Promise(resolve => setTimeout(resolve, 200));
       }
-      const all = agent.ctx.tools.registrations.getAll(agent.ctx);
+      const all = listTools();
       out.registeredTools = all.map(t => t.name).filter(n => n.startsWith('mcp__graphtraj__')).sort();
       if (!subagentsTool) throw new Error(`missing mcp__graphtraj__subagents; got ${out.registeredTools.join(', ')}`);
+      const runCtx = { signal: controller.signal, agent };
       const created = await subagentsTool.execute({
         action: 'execute',
         feature: 'create',
@@ -705,26 +716,37 @@ export function apply(ctx, config) {
           workspace: config.workspace,
           instruction: 'Run any tool requested, then reply with ITEM1-728.',
         },
-      }, { signal });
+      }, runCtx);
       out.createResult = extractDoc(created);
-      if (out.createResult?.agent) {
+      const agentRef = out.createResult?.agent ?? out.createResult?.result?.agent;
+      if (agentRef) {
         const waited = await subagentsTool.execute({
           action: 'execute',
           feature: 'wait',
-          arguments: { agent: out.createResult.agent, timeout_seconds: 240 },
-        }, { signal });
+          arguments: { agent: agentRef, timeout_seconds: 240 },
+        }, runCtx);
         out.waitResult = extractDoc(waited);
         const retired = await subagentsTool.execute({
           action: 'execute',
           feature: 'retire',
-          arguments: { agent: out.createResult.agent },
-        }, { signal });
+          arguments: { agent: agentRef },
+        }, runCtx);
         out.retireResult = extractDoc(retired);
       }
     } catch (error) {
-      out.dispatchError = `${error.name}: ${error.message}`;
+      out.dispatchError = `${error?.name || 'Error'}: ${error?.message || String(error)}`;
+    } finally {
+      writeFileSync(config.resultFile, JSON.stringify(out, null, 1), 'utf8');
     }
-    writeFileSync(config.resultFile, JSON.stringify(out, null, 1), 'utf8');
+  };
+  // DSH 0.3 dispatches agent/created serially and awaits listeners before session/create returns;
+  // schedule runProbe asynchronously so tool.mjs finishes attachMain without deadlocking.
+  ctx.on('agent/created', ({ agent }) => {
+    if (ran) return;
+    ran = true;
+    setImmediate(() => {
+      void runProbe(agent);
+    });
   });
 }
 ''',
@@ -762,6 +784,7 @@ export function apply(ctx, config) {
         })
         dsh_env['PATH'] = os.pathsep.join((str(Path(rt_python).parent), sandbox_path, dsh_env.get('PATH', '')))
         service = DshService(dsh, project, dsh_env, profile_patch=combined_patch)
+        service_error: str | None = None
         try:
             service.start()
             created_session = service.rpc('session/create', {'cwd': str(project)})
@@ -769,22 +792,37 @@ export function apply(ctx, config) {
             deadline = time.monotonic() + 300.0
             while not result_file.is_file() and time.monotonic() < deadline:
                 time.sleep(0.2)
+        except Exception as error:
+            service_error = f'{type(error).__name__}: {error}'
         finally:
             service.close()
 
-        if not say(result_file.is_file(), 'real DSH 0.3 Main probe completed and wrote result'):
+        if service_error is not None or not result_file.is_file():
+            diag = {
+                'serviceError': service_error,
+                'resultFileWritten': result_file.is_file(),
+                'probeResult': json.loads(result_file.read_text(encoding='utf-8')) if result_file.is_file() else None,
+            }
+            (evidence / 'item1-dsh-diagnostic.json').write_text(json.dumps(diag, indent=1), encoding='utf-8')
+            say(False, f'real DSH 0.3 Main probe completed and wrote result (serviceError={one_line(service_error, 180)})')
             return 1
+        say(True, 'real DSH 0.3 Main probe completed and wrote result')
         data = json.loads(result_file.read_text(encoding='utf-8'))
         say(
             'mcp__graphtraj__subagents' in data['registeredTools'] and 'mcp__graphtraj__tasks' in data['registeredTools'],
             f'real DSH 0.3 dsh-mcp-client started graphtraj.interfaces.mcp ({data["registeredTools"]})',
         )
+        create_doc = data.get('createResult') or {}
+        create_inner = create_doc.get('result') if isinstance(create_doc.get('result'), dict) else create_doc
+        agent_ref = create_doc.get('agent') or create_inner.get('agent')
         say(
-            data['dispatchError'] is None and bool((data.get('createResult') or {}).get('agent')),
+            data['dispatchError'] is None and bool(agent_ref),
             f'graphtraj.interfaces.mcp dispatched Worker via host api_key_env (error={data["dispatchError"]}; '
-            f'agent={(data.get("createResult") or {}).get("agent")})',
+            f'agent={agent_ref})',
         )
-        last = (data.get('waitResult') or {}).get('last_result') or {}
+        wait_doc = data.get('waitResult') or {}
+        wait_inner = wait_doc.get('result') if isinstance(wait_doc.get('result'), dict) else wait_doc
+        last = wait_inner.get('last_result') or {}
         reply = last.get('last_message') or ''
         say(
             last.get('outcome') == 'completed' and 'ITEM1-728' in reply,

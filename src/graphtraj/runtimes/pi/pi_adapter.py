@@ -210,7 +210,7 @@ class PiRuntimeAdapter:
             'worktree_path': str(worktree), 'harness_root': str(harness_root),
             'git_common_directory': str(git_common_directory), 'evidence': str(evidence),
             'executable': str(executable), 'sandbox_python': python, 'sandbox_path': sandbox_path,
-            'provider': 'graphtraj-role' if settings.base_url else provider,
+            'provider': provider,
             'model': model, 'reasoning_effort': reasoning,
             'api_key_env': settings.api_key_env, 'version': version,
             **({'pass_env': list(settings.pass_env)} if settings.pass_env else {}),

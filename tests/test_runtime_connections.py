@@ -306,6 +306,8 @@ def test_pi_reference_captures_overlay(project: Path, pi_environment: dict,
         ).finalize()
         contexts.append(context.launch_document())
     assert contexts[0]['adapter_request']['base_url'] != contexts[1]['adapter_request']['base_url']
+    assert contexts[0]['adapter_request']['provider'] == 'first'
+    assert contexts[1]['adapter_request']['provider'] == 'second'
     assert contexts[0]['adapter_request']['agent_dir'] == contexts[1]['adapter_request']['agent_dir']
     assert 'controlled-secret-value' not in json.dumps(contexts)
     save(project, {'version': 1, 'runtimes': {}})
@@ -333,7 +335,8 @@ def test_pi_reference_captures_overlay(project: Path, pi_environment: dict,
             session = result['session_id']
             assert result['outcome'] == 'completed'
             native = yaml.safe_load((directory / 'session.yml').read_text())
-            assert native['model'] == {'provider': 'graphtraj-role', 'id': 'actual-model'}
+            expected_provider = ('first', 'second')[index]
+            assert native['model'] == {'provider': expected_provider, 'id': 'actual-model'}
             agent = trace.with_suffix('.pi') / 'agent'
             assert not (agent / 'models.json').is_symlink()
             assert not (agent / 'auth.json').is_symlink()
@@ -350,7 +353,7 @@ def test_pi_reference_captures_overlay(project: Path, pi_environment: dict,
             }}})
             discovered = operation(project, {'action': 'discover', 'runtime': 'metadata'})['discovery']
             assert discovered['status'] == 'available', discovered
-            assert any(model['provider'] == 'graphtraj-role' and model['id'] == 'actual-model'
+            assert any(model['provider'] in {'first', 'second'} and model['id'] == 'actual-model'
                        for model in discovered['models'])
         print('pi: real RPC accepted both generated provider catalogs; no inference')
 

@@ -40,7 +40,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 `agent/created` のタイミングで、プラグインは以下の処理を行います。
 
 - プロジェクトの Main を引き継ぎます（`dsh:agent/created:startup`、または `--session-id` 指定時は `resume` を使用。ネイティブサブエージェントが引き継ぐことはありません）。
-- `graphtraj` MCP サーバー（`python -I -m graphtraj.interfaces.mcp`）をアタッチし、その Main ID のもとで `mcp__graphtraj__subagents` と `mcp__graphtraj__tasks` を公開します。
+- `graphtraj` MCP サーバー（`python -I -m graphtraj.interfaces.mcp`）をアタッチし、その Main ID のもとで `mcp__graphtraj__subagents` と `mcp__graphtraj__tasks` を公開します。あわせて DSH ホストの `DSH_*` 以外の環境変数と現在セッションの `DSH_SESSION_ID`・`DSH_AGENT_SOURCE` を渡し、各ワーカーが自身に宣言された変数のみを受け取る分離を保ったまま `api_key_env` や `pass_env` を解決できるようにします。
 - メンバーのネイティブ承認リクエストを含むプロジェクトのキュー内通知を配信し、他の Main フックと同様に Session をアーカイブします。
 
 **有効化の確認**は、モデルの発言ではなくプロジェクト記録で行ってください。セッション開始後、`.graphtraj/runner/main-sessions/continuity.jsonl`（core レイアウトでは `.graphtraj/core/runner/...`）の末尾行に `"runtime": "dsh"`、DSH のセッション ID、および `"entry": "dsh:agent/created:startup"` が記録されます。`--json` を付けた場合はストリーム内にも `mcp__graphtraj__tasks` の呼び出しが現れます。この引き継ぎ行（claim line）がない Session はパッチを読み込めていません。引き継ぎ行はあるのに `graphtraj` ツールがない場合は、たいてい MCP サーバーの起動に失敗しており、DSH の標準エラー出力（stderr）にエラーが出力されています。

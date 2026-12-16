@@ -10,23 +10,56 @@ const [nativePackage, modulePath, python] = process.argv.slice(2);
 const require = createRequire(nativePackage);
 const load = name => import(pathToFileURL(require.resolve(name)).href);
 const { Context } = await load('@deepseek-ai/cordis');
-const { SessionStore, buildForkSeed } = await load('@deepseek-ai/dsh-session');
+const dshSession = await load('@deepseek-ai/dsh-session');
+const { buildForkSeed, buildSessionHeader } = dshSession;
+const SessionStore = dshSession.SessionStore ?? (await load('@deepseek-ai/dsh-session-store')).SessionStore;
 const { SessionQueryEngine } = await load('@deepseek-ai/dsh-session-query');
 const { createUserMessage } = await load('@deepseek-ai/dsh-llm');
 // Since DSH 0.2.2 this plugin module exports `apply` and has no default export.
 const JsonlPersistence = await load('@deepseek-ai/dsh-session-persistence-jsonl');
 const { installCollection } = await import(pathToFileURL(modulePath).href);
 const ctx = new Context();
-await ctx.plugin(SessionStore).await();
+let ArraySessionData = null;
+if (!dshSession.SessionStore) {
+  const { SessionDataService, ArraySessionData: Data } = await load('@deepseek-ai/dsh-session-data');
+  const { SessionProjectionRegistry } = await load('@deepseek-ai/dsh-session-projection');
+  ArraySessionData = Data;
+  await ctx.plugin(SessionDataService).await();
+  await ctx.plugin(SessionStore).await();
+  await ctx.plugin(SessionProjectionRegistry).await();
+} else {
+  await ctx.plugin(SessionStore).await();
+}
 await ctx.plugin(SessionQueryEngine).await();
 const nativeRoot = join(process.cwd(), 'native-durable');
 mkdirSync(nativeRoot);
 await ctx.plugin(JsonlPersistence, { root: nativeRoot, compression: 'none' }).await();
+function createSession(id, options) {
+  if (typeof ctx.sessions.create === 'function') return ctx.sessions.create(id, options);
+  const header = buildSessionHeader(id, options.meta);
+  const data = new ArraySessionData({
+    header,
+    events: options.seed ?? [],
+    inheritedEventCount: options.inheritedEventCount ?? 0,
+  }, ctx.sessionData);
+  const session = ctx.sessions.prepare(data, { mode: 'create' });
+  ctx.sessions.enter(session);
+  ctx.sessions.announce(session);
+  return session;
+}
 const failures = [];
 const counts = [];
-let failNext = false;
+let failRemaining = 0;
+const originalError = ctx.logger.error.bind(ctx.logger);
+ctx.logger.error = (...args) => {
+  failures.push(args.map(String).join(' '));
+  return originalError(...args);
+};
 async function entry(agent, payload) {
-  if (failNext) { failNext = false; throw new Error('controlled delivery interruption'); }
+  if (failRemaining > 0) {
+    failRemaining -= 1;
+    throw new Error('controlled delivery interruption');
+  }
   const result = await new Promise((resolve, reject) => {
     const child = spawn(python, ['-m', 'graphtraj.runtimes.native_entry', 'dsh'], {
       cwd: process.cwd(), env: { ...process.env,
@@ -49,7 +82,7 @@ async function entry(agent, payload) {
   return result;
 }
 const collect = installCollection(ctx, entry);
-const session = ctx.sessions.create('real-main', { meta: { cwd: process.cwd() } });
+const session = createSession('real-main', { meta: { cwd: process.cwd() } });
 await ctx.sessionPersistence.create(session.header);
 let callbacks = 0;
 ctx.on('session/event', () => { callbacks += 1; });
@@ -65,10 +98,11 @@ session.append('user/message', createUserMessage({
   content: [{ type: 'text', text: 'native append sentinel' }], source: { kind: 'user' },
 }), { surfaceOp: 'append' });
 await ctx.sessions.flush(session);
-// A failed transport must remain replayable; the native flush reports the error.
-failNext = true;
+// A persistent Main flush failure logs diagnostics without blocking flush,
+// retains pending events, and recovers once delivery succeeds again.
+failRemaining = 2;
 session.append('step/end', { turn: 0, step: 0 });
-try { await ctx.sessions.flush(session); } catch (error) { failures.push(error.message); }
+await ctx.sessions.flush(session);
 await ctx.sessions.flush(session);
 session.append('turn/end', { turn: 0, reason: { kind: 'completed' } });
 await ctx.sessions.flush(session);
@@ -79,7 +113,7 @@ observation[Symbol.dispose]();
 await collect(agent);
 await ctx.sessions.flush(session);
 const seed = buildForkSeed(original, original.at(-1).seq);
-const child = ctx.sessions.create('real-child', {
+const child = createSession('real-child', {
   seed, inheritedEventCount: original.length,
   meta: { cwd: process.cwd(), origin: 'subagent', delegationDepth: 1,
           parentSession: session.id, isSeeded: true },
@@ -88,6 +122,8 @@ await entry({ session: child }, { event: 'agent/created', source: 'startup', hea
 await collect({ session: child });
 await ctx.sessions.flush(child);
 assert.ok(failures.some(message => message.includes('controlled delivery interruption')));
+// After initial watermark, incremental flushes send only new suffix events (1 each), not the whole prefix.
+assert.ok(counts.slice(1, 3).every(count => count === 1), `expected incremental counts, got ${JSON.stringify(counts)}`);
 // Shutdown must drain the final event even without another explicit checkpoint.
 session.append('turn/start', { turn: 1 });
 const finalObservation = await ctx.sessionQuery.observeSession(session.id, { projectionMode: 'none' });

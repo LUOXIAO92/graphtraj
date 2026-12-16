@@ -58,7 +58,10 @@ At `agent/created`, the plugin:
   `resume` with `--session-id`); native subagents never do;
 - attaches the `graphtraj` MCP server (`python -I -m graphtraj.interfaces.mcp`),
   exposing `mcp__graphtraj__subagents` and `mcp__graphtraj__tasks` under that
-  Main identity;
+  Main identity, and passes the DSH host's non-`DSH_*` shell environment plus
+  the current Session's `DSH_SESSION_ID` and `DSH_AGENT_SOURCE` so dispatched
+  workers can resolve their configured `api_key_env` and `pass_env` variables
+  while each worker still receives only its own declared variables;
 - delivers the project's queued notices, including members' native approval
   requests, and archives the Session like other Main hooks.
 

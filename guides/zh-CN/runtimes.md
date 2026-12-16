@@ -80,6 +80,11 @@ Runner 的 `reports` 会分别记录所请求的权限模式、配置来源以�
 
 Claude 模型选择规则详见[共享连接](../../manuals/setup-project/guide.md#claude-model-versions)。
 
+<a id="pi-children-custom-endpoints-and-extension-providers"></a>
+## Pi 子 Agent：自定义端点与扩展 Provider
+
+当 Pi Worker 连接指向自定义端点或由 Pi 扩展注册的 Provider 时，须在 `connections.yml` 中同时声明 `base_url` 与 `api`（`openai-completions`、`openai-responses` 或 `anthropic-messages`）。鉴权凭据既可通过 `api_key_env` 指定宿主环境变量（优先），也可省略 `api_key_env` 直接复用宿主 Pi 中已保存的同名 `provider` 登录（按单次执行以 `0600` 权限单独投射该 provider 凭据，退出时清理）。未声明 `base_url` 与 `api` 的纯扩展 Provider 不支持直接作为沙盒 Pi Worker 启动。
+
 <a id="pi-children-on-macos"></a>
 ## macOS 上的 Pi 子 Agent
 

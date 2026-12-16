@@ -40,7 +40,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 在 `agent/created` 事件触发时，插件会执行以下初始化：
 
 - 为当前项目接续 Main 身份（入口记为 `dsh:agent/created:startup`，使用 `--session-id` 恢复时则为 `resume`）；DSH 原生子 Agent 绝不会触发此逻辑；
-- 挂载 `graphtraj` MCP 服务器（`python -I -m graphtraj.interfaces.mcp`），在该 Main 身份下暴露 `mcp__graphtraj__subagents` 与 `mcp__graphtraj__tasks`；
+- 挂载 `graphtraj` MCP 服务器（`python -I -m graphtraj.interfaces.mcp`），在该 Main 身份下暴露 `mcp__graphtraj__subagents` 与 `mcp__graphtraj__tasks`，并将 DSH 宿主中除 `DSH_*` 以外的环境变量与当前 Session 的 `DSH_SESSION_ID`、`DSH_AGENT_SOURCE` 传递给该 MCP 服务器，使派发 Worker 时可解析各自配置的 `api_key_env` 与 `pass_env`（各 Worker 子进程仍仅接收自身声明的变量）；
 - 投递项目队列中的待处理通知（包括各成员发来的原生审批请求），并像其他 Main 钩子一样归档当前 Session。
 
 **请依据项目落盘记录而非模型的口头自述来确认激活状态**：会话启动后，`.graphtraj/runner/main-sessions/continuity.jsonl`（core 布局下为 `.graphtraj/core/runner/...`）的最后一行应记录 `"runtime": "dsh"`、DSH 会话 ID 以及 `"entry": "dsh:agent/created:startup"`。配合 `--json` 输出流还可直接看到 `mcp__graphtraj__tasks` 调用记录。若缺少该接管记录行，说明未成功加载补丁；若有接管记录但看不到 `graphtraj` 工具，通常是 MCP 服务器启动失败，可在 DSH 的 `stderr` 中查看具体报错。

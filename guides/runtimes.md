@@ -178,6 +178,17 @@ capabilities fail closed.
 For Claude model selection, see
 [shared connections](../manuals/setup-project/guide.md#claude-model-versions).
 
+## Pi children: custom endpoints and extension providers
+
+When a Pi worker connection targets a custom endpoint or a provider registered
+by a Pi extension, declare both `base_url` and `api` (`openai-completions`,
+`openai-responses` or `anthropic-messages`) in `connections.yml`. Credentials
+accept `api_key_env` (from the host environment, preferred) or omitting
+`api_key_env` to reuse the host Pi's stored login for the same `provider` name
+(projected per execution as a single-provider `0600` file and deleted on exit).
+Extension-only providers without `base_url` and `api` are not supported for
+direct launch as a sandboxed Pi worker.
+
 ## Pi children on macOS
 
 On macOS, `pi.allow_mach_lookup` and `pi.allow_mach_register` independently

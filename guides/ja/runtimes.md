@@ -80,6 +80,11 @@ Runner の `reports` は、要求されたモード・その設定元・ネイ�
 
 Claude のモデル選択については、[共有接続](../../manuals/setup-project/guide.md#claude-model-versions)を参照してください。
 
+<a id="pi-children-custom-endpoints-and-extension-providers"></a>
+## Pi 子エージェント：カスタムエンドポイントと拡張プロバイダー
+
+Pi ワーカー接続でカスタムエンドポイントや Pi 拡張機能が登録するプロバイダーを使用する場合は、`connections.yml` に `base_url` と `api`（`openai-completions`、`openai-responses`、または `anthropic-messages`）の両方を明示する必要があります。認証情報はホスト環境変数を指す `api_key_env`（優先）か、`api_key_env` を省略してホスト Pi に保存済みの同名 `provider` ログインを再利用する方法（実行ごとに単一プロバイダー分のみ `0600` で隔離配置し、終了時に削除）のいずれかを使用します。`base_url` と `api` を宣言しない拡張専用プロバイダーは、サンドボックス付き Pi ワーカーとして直接起動できません。
+
 <a id="pi-children-on-macos"></a>
 ## macOS 上の Pi 子エージェント
 

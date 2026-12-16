@@ -28,38 +28,54 @@ async function attachments(ctx, value, path = '$', result = {}) {
   return result;
 }
 
+const FLUSH_RETRY_DELAY_MS = 50;
+
 /** Attach one queue per live Session; flush acknowledges the durable Python cursor. */
 export function installCollection(ctx, entry) {
   const sessions = new Map();
 
   async function drain(state) {
     if (state.running) return state.running;
-    state.running = (async () => {
-      while (state.pending.length || !state.initialized) {
-        // Native Session order supplies a complete prefix. Re-observing lets
-        // enabling backfill recover earlier history without retaining a third
-        // body in this plugin. JSONL publication already processes that prefix.
-        const observation = await ctx.sessionQuery.observeSession(state.agent.session.id, { projectionMode: 'none' });
-        let batch;
-        try { batch = [...observation.events]; }
-        finally { observation[Symbol.dispose](); }
-        const records = [];
-        for (const event of batch) records.push({ event, attachments: await attachments(ctx, event) });
-        // Collection must also settle aborted/failed attempts, so it is not
-        // cancelled with a turn's AbortSignal. Native persistence owns replay.
-        const result = await entry(state.agent, {
-          event: 'session/collect', header: state.agent.session.header, records, history_boundary: state.boundary,
-        });
-        if (result.deferred) return;
-        const expected = batch.at(-1)?.seq ?? -1;
-        if (!Number.isInteger(result.position) || result.position < expected) {
-          throw new Error('GraphTraj did not acknowledge the native Session prefix');
+    const run = (async () => {
+      try {
+        while (state.pending.length || !state.initialized) {
+          // Native Session order supplies a complete prefix. Re-observing lets
+          // enabling backfill recover earlier history without retaining a third
+          // body in this plugin. Once initialized with a durable watermark,
+          // send only the unacknowledged suffix and its attachments.
+          const observation = await ctx.sessionQuery.observeSession(state.agent.session.id, { projectionMode: 'none' });
+          let events;
+          try { events = [...observation.events]; }
+          finally { observation[Symbol.dispose](); }
+          const batch = state.initialized
+            ? events.filter(event => event.seq > state.acknowledged)
+            : events;
+          if (state.initialized && !batch.length) {
+            state.pending = state.pending.filter(event => event.seq > state.acknowledged);
+            break;
+          }
+          const records = [];
+          for (const event of batch) records.push({ event, attachments: await attachments(ctx, event) });
+          // Collection must also settle aborted/failed attempts, so it is not
+          // cancelled with a turn's AbortSignal. Native persistence owns replay.
+          const result = await entry(state.agent, {
+            event: 'session/collect', header: state.agent.session.header, records, history_boundary: state.boundary,
+          });
+          if (result.deferred) return;
+          const expected = batch.at(-1)?.seq ?? -1;
+          if (!Number.isInteger(result.position) || result.position < expected) {
+            throw new Error('GraphTraj did not acknowledge the native Session prefix');
+          }
+          state.acknowledged = Math.max(state.acknowledged, result.position);
+          state.pending = state.pending.filter(event => event.seq > state.acknowledged);
+          state.initialized = true;
         }
-        state.pending = state.pending.filter(event => event.seq > result.position);
-        state.initialized = true;
+      } finally {
+        if (state.running === run) state.running = null;
       }
     })();
-    try { await state.running; } finally { state.running = null; }
+    state.running = run;
+    return run;
   }
 
   function schedule(state) {
@@ -74,10 +90,28 @@ export function installCollection(ctx, entry) {
   });
   ctx.on('session/flush', async session => {
     const state = sessions.get(session.id);
-    if (state) {
+    if (!state) return;
+    // Managed Runner workers keep strict binding and archival barrier semantics.
+    if (process.env.GRAPHTRAJ_ROLE) {
       await drain(state);
       if (state.pending.length || !state.initialized) {
         throw new Error('GraphTraj Session collection awaits its Runner binding');
+      }
+      return;
+    }
+    // Under DSH 0.3's fail-closed session-checkpoint-policy, throwing out of
+    // session/flush blocks every top-level tool call. Retry once briefly, then
+    // log full diagnostics and retain pending events for later recovery.
+    try {
+      await drain(state);
+    } catch {
+      await new Promise(resolve => setTimeout(resolve, FLUSH_RETRY_DELAY_MS));
+      try {
+        await drain(state);
+      } catch (error) {
+        ctx.logger.error(
+          `Session flush collection deferred (session=${session.id}, acknowledged=${state.acknowledged}, pending=${state.pending.length}): ${error.message}`,
+        );
       }
     }
   });
@@ -96,7 +130,10 @@ export function installCollection(ctx, entry) {
     // A live observation includes seed events, which never emit session/event.
     // Install the queue first: events appended while observing are deduplicated
     // against the captured cursor without dropping the new tail.
-    const state = { agent, pending: [], running: null, initialized: false, ready: false, boundary: -1 };
+    const state = {
+      agent, pending: [], running: null, initialized: false,
+      acknowledged: -1, ready: false, boundary: -1,
+    };
     sessions.set(agent.session.id, state);
     const observation = await ctx.sessionQuery.observeSession(agent.session.id, { projectionMode: 'none' });
     try {

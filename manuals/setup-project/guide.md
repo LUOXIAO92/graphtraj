@@ -159,10 +159,14 @@ without inference, so a listed model is not proof of account access or
 available credit. You can discover a Runtime entry's whole catalog, or pass
 `provider` to query a single provider using the `base_url` and key variable
 declared on that entry; results also come back grouped by provider. Manual
-connections accept environment variable names only, never key values. Custom Pi
-providers also declare a supported `api`, and extension-only routes whose
-destination cannot be resolved are reported as unsupported. Explicit Pi key
-overrides follow native key precedence without modifying shared Home files.
+connections accept environment variable names only, never key values. Custom Pi endpoints and providers registered by Pi extensions require `base_url`
+and a supported `api` (`openai-completions`, `openai-responses` or
+`anthropic-messages`); an extension-only provider without `base_url` and `api`
+cannot be launched directly as a sandboxed Pi worker. For Pi credentials,
+`api_key_env` (read from the host environment) takes priority; when
+`api_key_env` is omitted, GraphTraj projects only the matching named `provider`
+entry from the host Pi `auth.json` into a per-execution `0600` file that is
+removed on exit, without modifying shared Home files.
 
 Project roles can specify `connection: runtime-name/provider-name/model-key`
 instead of inline Runtime, model and connection fields, and pick a separate

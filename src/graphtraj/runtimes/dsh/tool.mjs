@@ -20,14 +20,37 @@ export const inject = ['tools', 'shellEnv', 'sessionQuery', 'agents'];
 // It names the GraphTraj installation whose commands this plugin starts.
 export const Config = z.object({ finishCheck: z.boolean().default(false), python: z.string() });
 
+/** Inherit the host shell environment without stale DSH_* keys, then stamp this Session. */
+export function mainMcpEnvironment(agent, source = process.env) {
+  const env = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined && !key.toUpperCase().startsWith('DSH_')) env[key] = value;
+  }
+  const { DSH_SESSION_ID, DSH_AGENT_SOURCE } = nativeSessionEnvironment(agent);
+  return { ...env, DSH_SESSION_ID, DSH_AGENT_SOURCE };
+}
+
+const ENTRY_TAIL_BYTES = 4096;
+
+function tailSummary(text) {
+  return text.replace(/\s+/g, ' ').trim().slice(-ENTRY_TAIL_BYTES);
+}
+
+function abortError(signal) {
+  if (signal?.reason instanceof Error) return signal.reason;
+  const error = new Error(signal?.reason ? String(signal.reason) : 'The operation was aborted');
+  error.name = 'AbortError';
+  if (signal?.reason !== undefined) error.cause = signal.reason;
+  return error;
+}
+
 /** The Main's own tasks/agents MCP server; its Session comes only from the native header. */
 async function attachMain(agent, python) {
   const mcpClient = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-mcp-client')));
-  const { DSH_SESSION_ID, DSH_AGENT_SOURCE } = nativeSessionEnvironment(agent);
   await agent.ctx.plugin(mcpClient, {
     transport: 'stdio', serverName: 'graphtraj', command: python,
     args: ['-I', '-m', 'graphtraj.interfaces.mcp'], cwd: agent.session.header.cwd,
-    env: { DSH_SESSION_ID, DSH_AGENT_SOURCE }, toolCallTimeoutMs: 300000, failOnStartupError: true,
+    env: mainMcpEnvironment(agent), toolCallTimeoutMs: 300000, failOnStartupError: true,
   }).await();
 }
 
@@ -76,30 +99,60 @@ export function apply(ctx, config = { finishCheck: false }) {
     resolve: execution => sessionEnvironment(execution.agent),
   });
   async function entry(agent, event, signal) {
+    if (signal?.aborted) throw abortError(signal);
     // The native callback owns these facts; no model tool parameter selects them.
     const [executable, args] = config.python
       ? [config.python, ['-I', '-m', 'graphtraj.runtimes.native_entry', 'dsh']]
       : [process.env.GRAPHTRAJ_DSH_TOOL || 'graphtraj-session', ['dsh']];
+    const eventName = event?.event ?? 'unknown';
     const result = await new Promise((resolve, reject) => {
+      let settled = false;
+      const fail = error => { if (!settled) { settled = true; reject(error); } };
+      const succeed = value => { if (!settled) { settled = true; resolve(value); } };
+      const logAndFail = (detail, cause) => {
+        const message = `GraphTraj DSH Session entry failed (${detail.join(', ')})`;
+        ctx.logger.error(message);
+        fail(cause ? new Error(message, { cause }) : new Error(message));
+      };
       const child = spawn(executable, args, {
         cwd: agent.session.header.cwd,
         env: { ...process.env, DSH_SESSION_ID: agent.session.id, ...sessionEnvironment(agent) },
         stdio: ['pipe', 'pipe', 'pipe'], signal,
       });
       let output = '';
+      let stderr = '';
+      let stdinError = null;
       child.stdout.setEncoding('utf8');
       child.stdout.on('data', value => { output += value; });
-      child.stderr.resume();
-      child.on('error', reject);
-      child.on('close', code => {
-        if (code !== 0) reject(new Error('GraphTraj DSH Session entry failed'));
-        else {
-          try { resolve(JSON.parse(output)); } catch (error) { reject(error); }
+      child.stderr.setEncoding('utf8');
+      child.stderr.on('data', value => { stderr = (stderr + value).slice(-ENTRY_TAIL_BYTES); });
+      child.stdin.on('error', error => { stdinError = error; });
+      child.on('error', error => {
+        if (signal?.aborted || error?.name === 'AbortError') return fail(abortError(signal));
+        logAndFail([`event=${eventName}`, 'code=null', 'signal=null', `error=${error.code || error.message}`], error);
+      });
+      child.on('close', (code, termSignal) => {
+        if (signal?.aborted) return fail(abortError(signal));
+        if (code !== 0) {
+          const detail = [`event=${eventName}`, `code=${code ?? 'null'}`, `signal=${termSignal ?? 'null'}`];
+          const tail = tailSummary(stderr);
+          if (tail) detail.push(`stderr=${tail}`);
+          else if (stdinError) detail.push(`stdin=${stdinError.code || stdinError.message}`);
+          return logAndFail(detail);
+        }
+        try { succeed(JSON.parse(output)); }
+        catch (error) {
+          const detail = [`event=${eventName}`, `code=${code}`, `signal=${termSignal ?? 'null'}`, `invalid JSON: ${error.message}`];
+          const stdoutTail = tailSummary(output);
+          if (stdoutTail) detail.push(`stdout=${stdoutTail}`);
+          const stderrTail = tailSummary(stderr);
+          if (stderrTail) detail.push(`stderr=${stderrTail}`);
+          logAndFail(detail, error);
         }
       });
       child.stdin.end(JSON.stringify(event));
     });
-    if (result.error) throw new Error(result.error);
+    if (result?.error) throw new Error(result.error);
     return result;
   }
   const agentsOnly = process.env.GRAPHTRAJ_DSH_AGENTS_ONLY === '1';

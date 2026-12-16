@@ -36,44 +36,44 @@ export function installCollection(ctx, entry) {
 
   async function drain(state) {
     if (state.running) return state.running;
-    const run = (async () => {
-      try {
-        while (state.pending.length || !state.initialized) {
-          // Native Session order supplies a complete prefix. Re-observing lets
-          // enabling backfill recover earlier history without retaining a third
-          // body in this plugin. Once initialized with a durable watermark,
-          // send only the unacknowledged suffix and its attachments.
-          const observation = await ctx.sessionQuery.observeSession(state.agent.session.id, { projectionMode: 'none' });
-          let events;
-          try { events = [...observation.events]; }
-          finally { observation[Symbol.dispose](); }
-          const batch = state.initialized
-            ? events.filter(event => event.seq > state.acknowledged)
-            : events;
-          if (state.initialized && !batch.length) {
-            state.pending = state.pending.filter(event => event.seq > state.acknowledged);
-            break;
-          }
-          const records = [];
-          for (const event of batch) records.push({ event, attachments: await attachments(ctx, event) });
-          // Collection must also settle aborted/failed attempts, so it is not
-          // cancelled with a turn's AbortSignal. Native persistence owns replay.
-          const result = await entry(state.agent, {
-            event: 'session/collect', header: state.agent.session.header, records, history_boundary: state.boundary,
-          });
-          if (result.deferred) return;
-          const expected = batch.at(-1)?.seq ?? -1;
-          if (!Number.isInteger(result.position) || result.position < expected) {
-            throw new Error('GraphTraj did not acknowledge the native Session prefix');
-          }
-          state.acknowledged = Math.max(state.acknowledged, result.position);
+    if (!state.pending.length && state.initialized) return;
+    let run;
+    run = (async () => {
+      while (state.pending.length || !state.initialized) {
+        // Native Session order supplies a complete prefix. Re-observing lets
+        // enabling backfill recover earlier history without retaining a third
+        // body in this plugin. Once initialized with a durable watermark,
+        // send only the unacknowledged suffix and its attachments.
+        const observation = await ctx.sessionQuery.observeSession(state.agent.session.id, { projectionMode: 'none' });
+        let events;
+        try { events = [...observation.events]; }
+        finally { observation[Symbol.dispose](); }
+        const batch = state.initialized
+          ? events.filter(event => event.seq > state.acknowledged)
+          : events;
+        if (state.initialized && !batch.length) {
           state.pending = state.pending.filter(event => event.seq > state.acknowledged);
-          state.initialized = true;
+          break;
         }
-      } finally {
-        if (state.running === run) state.running = null;
+        const records = [];
+        for (const event of batch) records.push({ event, attachments: await attachments(ctx, event) });
+        // Collection must also settle aborted/failed attempts, so it is not
+        // cancelled with a turn's AbortSignal. Native persistence owns replay.
+        const result = await entry(state.agent, {
+          event: 'session/collect', header: state.agent.session.header, records, history_boundary: state.boundary,
+        });
+        if (result.deferred) return;
+        const expected = batch.at(-1)?.seq ?? -1;
+        if (!Number.isInteger(result.position) || result.position < expected) {
+          throw new Error('GraphTraj did not acknowledge the native Session prefix');
+        }
+        state.acknowledged = Math.max(state.acknowledged, result.position);
+        state.pending = state.pending.filter(event => event.seq > state.acknowledged);
+        state.initialized = true;
       }
-    })();
+    })().finally(() => {
+      if (state.running === run) state.running = null;
+    });
     state.running = run;
     return run;
   }

@@ -159,8 +159,9 @@ without inference, so a listed model is not proof of account access or
 available credit. You can discover a Runtime entry's whole catalog, or pass
 `provider` to query a single provider using the `base_url` and key variable
 declared on that entry; results also come back grouped by provider. Manual
-connections accept environment variable names only, never key values. Custom Pi endpoints and providers registered by Pi extensions require `base_url`
-and a supported `api` (`openai-completions`, `openai-responses` or
+connections accept environment variable names only, never key values. Custom Pi
+endpoints and providers registered by Pi extensions require `base_url` and a
+supported `api` (`openai-completions`, `openai-responses` or
 `anthropic-messages`); an extension-only provider without `base_url` and `api`
 cannot be launched directly as a sandboxed Pi worker. For Pi credentials,
 `api_key_env` (read from the host environment) takes priority; when

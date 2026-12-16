@@ -398,3 +398,138 @@ console.log(JSON.stringify({
     # Controlled worker (GRAPHTRAJ_ROLE) still fails closed on deferred and error.
     assert data['workerDeferredError'] == 'GraphTraj Session collection awaits its Runner binding'
     assert 'simulated crash' in (data['workerFailError'] or '')
+
+
+def test_collection_idle_flush_does_not_stall_main_or_worker(tmp_path: Path) -> None:
+    """An idle session/flush after initialization must not throw or stall later collection."""
+    script = '''
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+const [nativePackage, collectionPath] = process.argv.slice(1);
+const req = createRequire(nativePackage);
+const load = name => import(pathToFileURL(req.resolve(name)).href);
+
+const { Context } = await load('@deepseek-ai/cordis');
+const dshSession = await load('@deepseek-ai/dsh-session');
+const { buildSessionHeader } = dshSession;
+const SessionStore = dshSession.SessionStore ?? (await load('@deepseek-ai/dsh-session-store')).SessionStore;
+const { SessionQueryEngine } = await load('@deepseek-ai/dsh-session-query');
+const { installCollection } = await import(pathToFileURL(collectionPath).href);
+
+let checkpointPolicy = null;
+try { checkpointPolicy = await load('@deepseek-ai/dsh-session-checkpoint-policy'); } catch {}
+
+const ctx = new Context();
+let ArraySessionData = null;
+if (!dshSession.SessionStore) {
+  const { SessionDataService, ArraySessionData: Data } = await load('@deepseek-ai/dsh-session-data');
+  const { SessionProjectionRegistry } = await load('@deepseek-ai/dsh-session-projection');
+  ArraySessionData = Data;
+  await ctx.plugin(SessionDataService).await();
+  await ctx.plugin(SessionStore).await();
+  await ctx.plugin(SessionProjectionRegistry).await();
+} else {
+  await ctx.plugin(SessionStore).await();
+}
+await ctx.plugin(SessionQueryEngine).await();
+function createSession(id, options) {
+  if (typeof ctx.sessions.create === 'function') return ctx.sessions.create(id, options);
+  const header = buildSessionHeader(id, options.meta);
+  const data = new ArraySessionData({
+    header,
+    events: options.seed ?? [],
+    inheritedEventCount: options.inheritedEventCount ?? 0,
+  }, ctx.sessionData);
+  const session = ctx.sessions.prepare(data, { mode: 'create' });
+  ctx.sessions.enter(session);
+  ctx.sessions.announce(session);
+  return session;
+}
+
+const errors = [];
+const originalError = ctx.logger.error.bind(ctx.logger);
+ctx.logger.error = (...args) => {
+  errors.push(args.map(String).join(' '));
+  return originalError(...args);
+};
+
+if (checkpointPolicy) {
+  checkpointPolicy.apply(ctx);
+} else {
+  ctx.on('tools/execute', async (exec, next) => {
+    if (exec.agent && !exec.parent) await ctx.sessions.flush(exec.agent.session);
+    return next();
+  });
+}
+
+const sentBatches = [];
+async function entry(agent, payload) {
+  const seqs = payload.records.map(r => r.event.seq);
+  sentBatches.push({ session: agent.session.id, seqs });
+  return { session: `dsh:${agent.session.id}`, position: seqs.at(-1) ?? -1, saved: true };
+}
+
+const collect = installCollection(ctx, entry);
+
+// 1. Main session: drain seq 0, then trigger idle flushes (direct and via checkpoint policy), then append seq 1.
+delete process.env.GRAPHTRAJ_ROLE;
+const mainSession = createSession('main-idle', { meta: { cwd: process.cwd() } });
+const mainAgent = { session: mainSession };
+mainSession.append('turn/start', { turn: 0 });
+await collect(mainAgent, 'startup');
+await ctx.sessions.flush(mainSession);
+
+const callsBeforeIdle = sentBatches.length;
+await ctx.sessions.flush(mainSession);
+const toolResult = await ctx.waterfall(
+  'tools/execute',
+  { agent: mainAgent, parent: undefined, signal: new AbortController().signal },
+  async () => ({ ok: true }),
+);
+const callsAfterIdle = sentBatches.length;
+
+mainSession.append('step/start', { turn: 0, step: 0 });
+await ctx.sessions.flush(mainSession);
+
+// 2. Controlled worker (GRAPHTRAJ_ROLE set): drain seq 0, idle flush must resolve without error, then append seq 1.
+process.env.GRAPHTRAJ_ROLE = 'engineer';
+const workerSession = createSession('worker-idle', { meta: { cwd: process.cwd() } });
+const workerAgent = { session: workerSession };
+workerSession.append('turn/start', { turn: 0 });
+await collect(workerAgent, 'startup');
+await ctx.sessions.flush(workerSession);
+
+let workerIdleError = null;
+try {
+  await ctx.sessions.flush(workerSession);
+  await ctx.sessions.flush(workerSession);
+} catch (error) {
+  workerIdleError = `${error.name}: ${error.message}`;
+}
+
+workerSession.append('step/start', { turn: 0, step: 0 });
+await ctx.sessions.flush(workerSession);
+
+// Shutdown with idle sessions must also resolve cleanly.
+await ctx.fiber.dispose();
+
+console.log(JSON.stringify({
+  sentBatches,
+  callsBeforeIdle,
+  callsAfterIdle,
+  toolResult,
+  errors,
+  workerIdleError,
+}));
+'''
+    env = {**os.environ}
+    env.pop('GRAPHTRAJ_ROLE', None)
+    data = _run_node(script, [str(ROOT / 'src/graphtraj/runtimes/dsh/collection.mjs')], tmp_path, env)
+
+    assert data['errors'] == []
+    assert data['toolResult'] == {'ok': True}
+    assert data['callsAfterIdle'] == data['callsBeforeIdle']
+    assert data['workerIdleError'] is None
+    assert [item['seqs'] for item in data['sentBatches'] if item['session'] == 'main-idle'] == [[0], [1]]
+    assert [item['seqs'] for item in data['sentBatches'] if item['session'] == 'worker-idle'] == [[0], [1]]

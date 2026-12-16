@@ -30,10 +30,10 @@ export function mainMcpEnvironment(agent, source = process.env) {
   return { ...env, DSH_SESSION_ID, DSH_AGENT_SOURCE };
 }
 
-const ENTRY_TAIL_BYTES = 4096;
+const ENTRY_TAIL_CHARS = 4096;
 
 function tailSummary(text) {
-  return text.replace(/\s+/g, ' ').trim().slice(-ENTRY_TAIL_BYTES);
+  return text.replace(/\s+/g, ' ').trim().slice(-ENTRY_TAIL_CHARS);
 }
 
 function abortError(signal) {
@@ -107,12 +107,12 @@ export function apply(ctx, config = { finishCheck: false }) {
     const eventName = event?.event ?? 'unknown';
     const result = await new Promise((resolve, reject) => {
       let settled = false;
-      const fail = error => { if (!settled) { settled = true; reject(error); } };
-      const succeed = value => { if (!settled) { settled = true; resolve(value); } };
       const logAndFail = (detail, cause) => {
+        if (settled) return;
+        settled = true;
         const message = `GraphTraj DSH Session entry failed (${detail.join(', ')})`;
         ctx.logger.error(message);
-        fail(cause ? new Error(message, { cause }) : new Error(message));
+        reject(cause ? new Error(message, { cause }) : new Error(message));
       };
       const child = spawn(executable, args, {
         cwd: agent.session.header.cwd,
@@ -125,14 +125,22 @@ export function apply(ctx, config = { finishCheck: false }) {
       child.stdout.setEncoding('utf8');
       child.stdout.on('data', value => { output += value; });
       child.stderr.setEncoding('utf8');
-      child.stderr.on('data', value => { stderr = (stderr + value).slice(-ENTRY_TAIL_BYTES); });
+      child.stderr.on('data', value => { stderr = (stderr + value).slice(-ENTRY_TAIL_CHARS); });
       child.stdin.on('error', error => { stdinError = error; });
       child.on('error', error => {
-        if (signal?.aborted || error?.name === 'AbortError') return fail(abortError(signal));
+        if (settled) return;
+        if (signal?.aborted || error?.name === 'AbortError') {
+          settled = true;
+          return reject(abortError(signal));
+        }
         logAndFail([`event=${eventName}`, 'code=null', 'signal=null', `error=${error.code || error.message}`], error);
       });
       child.on('close', (code, termSignal) => {
-        if (signal?.aborted) return fail(abortError(signal));
+        if (settled) return;
+        if (signal?.aborted) {
+          settled = true;
+          return reject(abortError(signal));
+        }
         if (code !== 0) {
           const detail = [`event=${eventName}`, `code=${code ?? 'null'}`, `signal=${termSignal ?? 'null'}`];
           const tail = tailSummary(stderr);
@@ -140,8 +148,11 @@ export function apply(ctx, config = { finishCheck: false }) {
           else if (stdinError) detail.push(`stdin=${stdinError.code || stdinError.message}`);
           return logAndFail(detail);
         }
-        try { succeed(JSON.parse(output)); }
-        catch (error) {
+        try {
+          const parsed = JSON.parse(output);
+          settled = true;
+          resolve(parsed);
+        } catch (error) {
           const detail = [`event=${eventName}`, `code=${code}`, `signal=${termSignal ?? 'null'}`, `invalid JSON: ${error.message}`];
           const stdoutTail = tailSummary(output);
           if (stdoutTail) detail.push(`stdout=${stdoutTail}`);

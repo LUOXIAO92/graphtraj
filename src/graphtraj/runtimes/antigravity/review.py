@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from graftling import AgentControl, AgentsError, ValidationErrors, validate_envelope, validate_request
+from graftling import AgentsError, ValidationErrors, validate_envelope, validate_request
 from graphtraj.configuration.project_configuration import ProjectConfigurationError, runner_directory
 from graphtraj.execution.runner_connection import parent_connection
 from graphtraj.execution.runner_models import RunnerError
@@ -35,10 +35,6 @@ REVIEWED_OPERATIONS = frozenset({
     ('tasks', 'replace'),
 })
 
-# Core Agent references; a Task member's core record maps back to its Runner alias.
-_AGENT_PREFIX = 'agent-'
-
-
 def proposal_snapshot(proposal: dict[str, Any]) -> dict[str, Any]:
     """Return the normalized ``request``, ``before`` and ``after`` snapshot of one proposal.
 
@@ -51,18 +47,9 @@ def proposal_snapshot(proposal: dict[str, Any]) -> dict[str, Any]:
 
 def _retire_member_alias(root: Path, agent: str) -> str | None:
     """Resolve ``agent`` to its Task member Runner alias, or ``None`` for a plain core Agent."""
-    from graphtraj.execution.task_agents import TASK_HOST
-    from graphtraj.interfaces.agents import swarm_root
+    from graphtraj.interfaces.agents import AGENT_PREFIX, member_alias
 
-    if not agent.startswith(_AGENT_PREFIX):
-        return agent
-    if '/' in agent:
-        return None
-    registration = AgentControl(swarm_root(root), {}).registration(agent)
-    if registration is None or registration.get('host') != TASK_HOST:
-        return None
-    alias = (registration.get('settings') or {}).get('alias')
-    return alias if isinstance(alias, str) else None
+    return member_alias(root, agent) if agent.startswith(AGENT_PREFIX) else agent
 
 
 def _build_proposal(root: Path, tool: str, feature: str, arguments: dict[str, Any]) -> dict[str, Any] | None:
@@ -120,6 +107,8 @@ def prepare_preapproval(
         validate_envelope(resolved)
         arguments = resolved['arguments']
         if tool == 'subagents':
+            if 'action' in arguments:
+                return None
             validate_request({'action': feature, **arguments})
         elif argument_errors(feature, arguments):
             return None

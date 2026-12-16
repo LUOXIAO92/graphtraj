@@ -144,7 +144,7 @@ def approved_recovery(arguments: dict, cwd: Path) -> dict:
     """
     kind, project, payload, events = _prepare_recovery_state(arguments, cwd)
     if kind in ('retry', 'previous'):
-        return _resume(project, payload)
+        return _resume(project, payload, events=events)
     proposal = payload
     request  = proposal['request']
     alias    = request['alias']
@@ -443,7 +443,13 @@ def _apply_recovery(proposal: dict, cwd: Path, *, events: list[dict] | None = No
     return _resume(project, applied, freshly_applied=freshly_applied)
 
 
-def _resume(project: Any, applied: dict, *, freshly_applied: bool = False) -> dict:
+def _resume(
+    project: Any,
+    applied: dict,
+    *,
+    freshly_applied: bool = False,
+    events: list[dict] | None = None,
+) -> dict:
     """Continue the original Session; report applied changes even when resume fails."""
     result = {'recovery_status': 'resume-failed', 'applied': True,
               'recovery_event_id': applied['event_id'],
@@ -488,7 +494,9 @@ def _resume(project: Any, applied: dict, *, freshly_applied: bool = False) -> di
         _, directory = read_alias_mapping(project.runner_directory, applied['alias'])
         with (directory / 'launch.yml').open('rb') as lock:
             file_lock.flock(lock, file_lock.LOCK_EX)
-            return _resume_locked(project, applied, directory, freshly_applied=freshly_applied)
+            return _resume_locked(
+                project, applied, directory, freshly_applied=freshly_applied, events=events,
+            )
     except (RunnerError, runtime_adapter.RuntimeAdapterError, OSError, ValueError) as error:
         return {**result, 'error': {'code': getattr(error, 'code', 'operation-failed'), 'message': str(error)}}
 
@@ -531,6 +539,7 @@ def _resume_locked(
     directory: Path,
     *,
     freshly_applied: bool = False,
+    events: list[dict] | None = None,
 ) -> dict:
     """Serialize retry and send with ordinary input to this same Session."""
     proposal = applied['proposal']
@@ -541,7 +550,8 @@ def _resume_locked(
     if freshly_applied:
         current, _ = _snapshot(project, alias, events=[])
     else:
-        events = read_worldline(project.state_directory, project.harness_root)
+        if events is None:
+            events = read_worldline(project.state_directory, project.harness_root)
         prior = next((event for event in events if event['event'] == 'recovery-resumed'
                       and applied['event_id'] in event['caused_by_event_ids']), None)
         if prior:

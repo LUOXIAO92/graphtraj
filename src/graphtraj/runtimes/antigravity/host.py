@@ -91,8 +91,8 @@ PUSH_TIMEOUT         = 30.0
 # Generous timeout for PreToolUse hook review pre-building on large Worldlines.
 PRE_TOOL_USE_TIMEOUT = 60
 
-# Active (preapproval, resolved_request) bound to the currently executing tools/call.
-_ACTIVE_REVIEW: ContextVar[tuple[dict | None, dict] | None] = ContextVar('antigravity_active_review', default=None)
+# Active single-use preapproval bound to the currently executing tools/call.
+_ACTIVE_REVIEW: ContextVar[dict | None] = ContextVar('antigravity_active_review', default=None)
 
 
 def plugin_directory(project: Path) -> Path:
@@ -235,7 +235,7 @@ class ReviewingAntigravityCalls(AntigravityCalls):
                         'The request arguments changed after the Antigravity confirmation dialog; '
                         'nothing was written. Repeat the call to confirm the current change.',
                     )
-                token = _ACTIVE_REVIEW.set((preapproval, resolved))
+                token = _ACTIVE_REVIEW.set(preapproval)
                 try:
                     with recovery_review(self.review):
                         return inner(tool, resolved)
@@ -266,14 +266,16 @@ class ReviewingAntigravityCalls(AntigravityCalls):
         with self.lock:
             matches = [item for item in self.prepared
                        if item['tool'] == tool and item['session'] == session and item['request'] == request]
-            entry   = matches[-1]
-            entry.pop('preapproval', None)
-            # Replace any prior unconsumed leftover prepared record for this exact (tool, session, request).
+            if not matches:
+                return reply
+            # Replace with a distinct entry object so an overlapping earlier prepare
+            # for the same (tool, session, request) cannot attach to this newer entry.
+            entry = {key: value for key, value in matches[-1].items() if key != 'preapproval'}
             self.prepared = [
                 item for item in self.prepared
-                if item is entry or not (item['tool'] == tool and item['session'] == session
-                                         and item['request'] == request)
+                if not (item['tool'] == tool and item['session'] == session and item['request'] == request)
             ]
+            self.prepared.append(entry)
         preapproval = prepare_preapproval(self.root, self.cwd, session, tool, request)
         if preapproval is None:
             return reply
@@ -301,13 +303,7 @@ class ReviewingAntigravityCalls(AntigravityCalls):
 
     def review(self, proposal: dict, feature: object = None) -> dict:
         """Fail-closed single-use reviewer bound to the active Antigravity ``tools/call``."""
-        active = _ACTIVE_REVIEW.get()
-        if active is None:
-            raise RunnerError(
-                'native-approval-unavailable',
-                'This change requires Antigravity PreToolUse confirmation; nothing was written.',
-            )
-        preapproval, resolved = active
+        preapproval = _ACTIVE_REVIEW.get()
         if preapproval is None or preapproval.get('consumed'):
             raise RunnerError(
                 'native-approval-unavailable',
@@ -315,12 +311,6 @@ class ReviewingAntigravityCalls(AntigravityCalls):
                 'Repeat the call to trigger a fresh confirmation dialog.',
             )
         preapproval['consumed'] = True
-        if resolved != preapproval['resolved_request']:
-            raise RunnerError(
-                'native-approval-stale',
-                'The request arguments changed after the Antigravity confirmation dialog; nothing was written. '
-                'Repeat the call to confirm the current change.',
-            )
         if proposal_snapshot(proposal) != preapproval['proposal']:
             raise RunnerError(
                 'native-approval-stale',

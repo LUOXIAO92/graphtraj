@@ -218,6 +218,17 @@ def manage_connections(arguments: dict, *, cwd: Path) -> dict:
     return _manage_connections(arguments, cwd=cwd, review=True)
 
 
+def _proposed_catalog(arguments: dict, before: dict, revision: str) -> dict:
+    """Validate and return the resulting catalog for ``preview`` or ``save``."""
+    if 'changes' in arguments:
+        if 'catalog' in arguments:
+            raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
+        if arguments.get('expected_revision') != revision:
+            raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
+        return apply_changes(before, arguments['changes'])
+    return validate_catalog(arguments.get('catalog'))
+
+
 def _prepare_connection_save(
     arguments: dict,
     *,
@@ -229,14 +240,7 @@ def _prepare_connection_save(
     """Validate a connection save without side effects; return ``(proposal, root, runner)`` or ``proposal = None``."""
     from graphtraj.execution.runner_status import caller_alias
 
-    if 'changes' in arguments:
-        if 'catalog' in arguments:
-            raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
-        if arguments.get('expected_revision') != revision:
-            raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
-        after = apply_changes(before, arguments['changes'])
-    else:
-        after = validate_catalog(arguments.get('catalog'))
+    after = _proposed_catalog(arguments, before, revision)
     root, runner_directory = connection_context(cwd)
     if caller_alias(runner_directory) is not None:
         raise RunnerError('authority-denied', 'Only the owning host may save user connections.')
@@ -295,15 +299,7 @@ def _manage_connections(arguments: dict, *, cwd: Path, review: bool) -> dict:
             **discover_models(runtime, provider),
         }}
     if action == 'preview':
-        if 'changes' in arguments:
-            if 'catalog' in arguments:
-                raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
-            if arguments.get('expected_revision') != revision:
-                raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
-            after = apply_changes(before, arguments['changes'])
-        else:
-            after = validate_catalog(arguments.get('catalog'))
-        return {**view, 'catalog': after, 'applied': False}
+        return {**view, 'catalog': _proposed_catalog(arguments, before, revision), 'applied': False}
     if action != 'save':
         raise ValueError('Choose read, preview, save or discover.')
     proposal, root, runner_directory = _prepare_connection_save(

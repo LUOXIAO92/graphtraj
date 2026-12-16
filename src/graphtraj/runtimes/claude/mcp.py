@@ -5,7 +5,6 @@ Managed callers continue using their existing authenticated gateway channel.
 """
 from __future__ import annotations
 
-import functools
 import json
 import os
 from pathlib import Path
@@ -114,9 +113,7 @@ def serve(
             # Only a verified native Main host's own call reaches this reviewer;
             # an operation without review never invokes it.
             selected = reviewer if reviewer is not None else (review if native_call is not None else None)
-            active   = (functools.partial(selected, feature=arguments.get('feature'))
-                        if selected is review
-                        else (lambda proposal, fn=selected, feat=arguments.get('feature'): fn(proposal, feat))
+            active   = ((lambda proposal, fn=selected, feat=arguments.get('feature'): fn(proposal, feat))
                         if selected is not None else None)
             with recovery_review(active):
                 if params['name'] == 'tasks':

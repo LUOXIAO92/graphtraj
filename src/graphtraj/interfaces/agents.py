@@ -116,6 +116,24 @@ def swarm_root(root: Path) -> Path:
     return root / ".graphtraj" / "swarm"
 
 
+def member_alias(root: Path, agent: str | None) -> str | None:
+    """Return the Runner alias a Task member's core Agent record retains.
+
+    The Worker records each Task member under the ``graphtraj-tasks`` host
+    with its alias as the only driver setting; any other reference is not
+    a Task member.
+    """
+    from graphtraj.execution.task_agents import TASK_HOST
+
+    if not (agent or "").startswith(AGENT_PREFIX) or "/" in agent:
+        return None
+    registration = AgentControl(swarm_root(root), {}).registration(agent)
+    if registration is None or registration["host"] != TASK_HOST:
+        return None
+    alias = registration["settings"].get("alias")
+    return alias if isinstance(alias, str) else None
+
+
 def attachment_private_paths(root: Path, directory: Path | str | None = None) -> list[Path]:
     """Return the project directories a Pi attachment is never copied from.
 
@@ -593,21 +611,8 @@ class GraphTrajAgents:
         return parent
 
     def _member_alias(self, agent: str | None) -> str | None:
-        """Return the Runner alias a Task member's core Agent record retains.
-
-        The Worker records each Task member under the ``graphtraj-tasks`` host
-        with its alias as the only driver setting; any other reference is not
-        a Task member.
-        """
-        from graphtraj.execution.task_agents import TASK_HOST
-
-        if not (agent or "").startswith(AGENT_PREFIX) or "/" in agent:
-            return None
-        registration = AgentControl(swarm_root(self.root), {}).registration(agent)
-        if registration is None or registration["host"] != TASK_HOST:
-            return None
-        alias = registration["settings"].get("alias")
-        return alias if isinstance(alias, str) else None
+        """Return the Runner alias a Task member's core Agent record retains."""
+        return member_alias(self.root, agent)
 
     def _hierarchy(self, binding: Binding) -> Outcome:
         """Return the caller's own Agents and its real Task member hierarchy.

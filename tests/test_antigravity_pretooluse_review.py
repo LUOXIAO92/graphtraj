@@ -229,8 +229,7 @@ def test_approved_recovery_pretooluse_force_ask_exempt_and_single_worldline_scan
 ) -> None:
     """``approved_recovery`` with positive minutes uses ``force_ask``; 0 min / retry / idempotent skip; 1 Worldline scan."""
     root, task, mapping, arguments = target
-    runner = runner_directory(root)
-    calls  = main_host_calls(root, root, GraphTrajAgents(root, root), None)
+    calls        = main_host_calls(root, root, GraphTrajAgents(root, root), None)
     conversation = str(uuid4())
     calls.context({'operation': 'start', 'session': conversation})
     monkeypatch.setattr(approved_recovery, '_send_session_locked',
@@ -288,13 +287,31 @@ def test_approved_recovery_pretooluse_force_ask_exempt_and_single_worldline_scan
     retry_res = calls.call(retry_req, 'tasks')
     assert not retry_res.failed, retry_res.document
 
-    # Also confirm resume=True apply+resume calls read_worldline at most once.
+    # Also confirm resume=True apply+resume, idempotent repeat and retry_event_id each scan Worldline once.
     resume_args = {**arguments, 'additional_minutes': 3, 'resume': True}
     resume_req, _ = _as_request(root, 'approved_recovery', resume_args, form, 'rec-resume.json')
     assert _prepare(calls, conversation, root, 'tasks', resume_req)['decision'] == 'force_ask'
     reads.clear()
     resume_res = calls.call(resume_req, 'tasks')
     assert not resume_res.failed and resume_res.document['recovery_status'] == 'resumed'
+    assert len(reads) == 1
+
+    # Idempotent repeat with resume=True skips force_ask and scans Worldline once.
+    assert _prepare(calls, conversation, root, 'tasks', resume_req) == {'prepared': True}
+    reads.clear()
+    repeat_res = calls.call(resume_req, 'tasks')
+    assert not repeat_res.failed and repeat_res.document['recovery_event_id'] == resume_res.document['recovery_event_id']
+    assert len(reads) == 1
+
+    # retry_event_id on a resume=True applied recovery skips force_ask and scans Worldline once.
+    retry_resume_req, _ = _as_request(root, 'approved_recovery',
+                                      {'alias': mapping['alias'],
+                                       'retry_event_id': resume_res.document['recovery_event_id']},
+                                      form, 'rec-retry-resume.json')
+    assert _prepare(calls, conversation, root, 'tasks', retry_resume_req) == {'prepared': True}
+    reads.clear()
+    retry_resume_res = calls.call(retry_resume_req, 'tasks')
+    assert not retry_resume_res.failed and retry_resume_res.document['recovery_status'] == 'resumed'
     assert len(reads) == 1
 
 
@@ -309,6 +326,11 @@ def test_subagents_retire_pretooluse_force_ask_and_direct_owner_exempt(
     calls  = main_host_calls(root, root, GraphTrajAgents(root, root), None)
     conversation = str(uuid4())
     calls.context({'operation': 'start', 'session': conversation})
+
+    # Extraneous 'action' inside subagents retire arguments must not trigger a spurious force_ask.
+    bad_retire_req = execute('retire', agent=child_alias, action='retire')
+    assert _prepare(calls, conversation, root, 'subagents', bad_retire_req) == {'prepared': True}
+    calls.context({'operation': 'end', 'tool': 'subagents', 'session': conversation, 'request': bad_retire_req})
 
     # Cross-level child (parent == root_alias != None): requires force_ask.
     child_req, _ = _as_request(root, 'retire', {'agent': child_alias}, form, 'retire-child.json')
@@ -378,6 +400,11 @@ def test_tasks_replace_pretooluse_force_ask_and_direct_owner_exempt(
     launched = []
     monkeypatch.setattr(team_replacement, '_run_agent',
                         lambda *a, **k: launched.append(k.get('replaces_alias')) or (f'replacement-{len(launched)}', None))
+
+    # Extraneous 'action' inside subagents retire arguments must not trigger a spurious force_ask.
+    bad_retire_req = execute('retire', agent=child_alias, action='retire')
+    assert _prepare(calls, conversation, root, 'subagents', bad_retire_req) == {'prepared': True}
+    calls.context({'operation': 'end', 'tool': 'subagents', 'session': conversation, 'request': bad_retire_req})
 
     # Cross-level child (parent == root_alias != None): requires force_ask.
     child_req, _ = _as_request(root, 'replace', {'alias': child_alias, 'caused_by_event_ids': [cause]},
@@ -496,6 +523,31 @@ def test_reprepare_replaces_stale_unconsumed_preapproval(
     assert third_prep['decision'] == 'force_ask' and 'second' in third_prep['reason']
     assert len(calls.prepared) == 1
     assert 'first' not in third_prep['reason']
+
+    # Overlapping prepare on the same (tool, session, request): an earlier stale prepare cannot
+    # attach its preapproval onto the newer prepare's entry.
+    from graphtraj.runtimes.antigravity import host as antigravity_host
+
+    real_prepare_preapproval = antigravity_host.prepare_preapproval
+    overlap_done = False
+
+    def overlapping_prepare(root: Path, cwd: Path, session: str, tool: str, request: dict) -> dict | None:
+        nonlocal overlap_done
+        result = real_prepare_preapproval(root, cwd, session, tool, request)
+        if not overlap_done:
+            overlap_done = True
+            # Simulate a newer overlapping prepare for the same key that now needs no review.
+            args_file.write_text(json.dumps({}), encoding='utf-8')
+            assert _prepare(calls, conversation, project, 'tasks', req) == {'prepared': True}
+        return result
+
+    args_file.write_text(json.dumps({'change': {'set_presets': {'stale': {'runtime': 'codex', 'model': 'm3'}}}}),
+                         encoding='utf-8')
+    monkeypatch.setattr(antigravity_host, 'prepare_preapproval', overlapping_prepare)
+    stale_reply = _prepare(calls, conversation, project, 'tasks', req)
+    assert stale_reply == {'prepared': True}
+    assert len(calls.prepared) == 1
+    assert 'preapproval' not in calls.prepared[0]
 
 
 def test_single_use_and_missing_preapproval_fail_closed(
@@ -675,4 +727,3 @@ def test_state_drift_on_retire_and_replace_is_rejected_with_zero_write(
         calls.call(replace_req, 'tasks')
     assert replace_err.value.code == 'native-approval-stale'
     assert mapping_path.is_file()
-

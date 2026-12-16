@@ -25,7 +25,7 @@ python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/p
 
 - `.agents/plugins/graphtraj/plugin.json`（`name` は `graphtraj`）。
 - `.agents/plugins/graphtraj/mcp_config.json`：`subagents` と `tasks`（どちらも eager）を提供する stdio サーバー `graphtraj`。プロジェクトディレクトリ内で、この環境の Python から `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>` として起動されます。
-- `.agents/plugins/graphtraj/hooks.json`：フックグループ `graphtraj`。`SessionStart`、`PreInvocation`、`PreToolUse`、`PostToolUse` ではそれぞれ `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>` を実行し、`Stop` では[完了チェック](#completion-checking)の `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host configuration>`（タイムアウト 600 秒）を実行したあと、同じ Graftling のフックコマンドへイベントを引き渡します。
+- `.agents/plugins/graphtraj/hooks.json`：フックグループ `graphtraj`。`SessionStart`、`PreInvocation`、`PreToolUse`（タイムアウト 60 秒）、`PostToolUse` ではそれぞれ `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>` を実行し、`Stop` では[完了チェック](#completion-checking)の `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host configuration>`（タイムアウト 600 秒）を実行したあと、同じ Graftling のフックコマンドへイベントを引き渡します。
 - `.agents/plugins/graphtraj/register_agentapi.py`（Windows 以外）：Python 標準ライブラリのみで動作するスクリプト。`--no-sidecar` 指定時にも書き出されます。
 - `.graphtraj/antigravity-host/config.json`：`root`、`cwd`、`channel_file` に加え、任意で追加できる `checker`（[完了チェック](#completion-checking)を参照）を保持するホスト設定ファイル。
 - `--no-sidecar` が指定されていない場合（かつ Windows 以外）、Antigravity のユーザー設定ディレクトリ内に管理対象 Sidecar を作成します。具体的には、`command`・`args`（この Python による `-P -m graphtraj.runtimes.antigravity.host sidecar --project <absolute project>`）・`restart_policy`（`on-failure`）・`description` のみを持つ `sidecars/graphtraj-<16 hex digits>/sidecar.json` を作成し、`config.json` に `"sidecars": {"graphtraj-<16 hex digits>": {"enabled": true}}` をマージします。ID はプロジェクトの絶対パスから導出されるため、プロジェクトごとに固有のエントリになります。
@@ -82,7 +82,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 **現時点での検証状況。** このホストのプッシュ、Sidecar、およびハンドシェイクは、自動テスト内のスタブ（`ANTIGRAVITY_*` 変数なし・`PATH` に `agentapi` なしでサーバーを起動）に対してのみ実行されています。Graftling 単体のホストでは実機の `agy` セッション上でハンドシェイクの構成要素が確認されていますが、GraphTraj 側の結線はまだ実機の Antigravity ホストでは試行されていません。
 
-レビューを要する操作（予算リカバリー、ロール変更、所有者をまたぐ退役や交代、ランタイム接続の保存）は、Antigravity 内の MCP elicitation を通じてユーザーに確認を求め、承諾された場合にのみ適用されます。elicitation を宣言していないクライアントには `native-approval-unavailable` が返され、変更は一切行われません。
+レビューを要する操作（正の追加時間を伴う予算リカバリー、差分を伴うロール変更、所有者をまたぐ退役や交代、差分を伴うランタイム接続の保存）は、MCP elicitation ではなくワークスペースプラグインのネイティブな `PreToolUse` `force_ask` 確認ダイアログでユーザーに確認を求めるため、`agy` CLI、Remote Control、Antigravity 2.0 デスクトップアプリ、および IDE のいずれでも同じ承認フローで動作します。`PreToolUse` の段階でホストは副作用なしに正確なローカライズ済みレビュー要約を構築し、解決済みリクエストと対象状態の 1 回限りスナップショットをその呼び出し関連付けにバインドします。ユーザーが拒否するとツール呼び出しは実行されず何も書き込まれません。許可された場合、`tools/call` 実行時にホストはその事前承認が未消費であること、`arguments_file` が改変されていないこと、対象状態にドリフトがないことを検証し、一致しなければ fail-closed で書き込みを拒否します。未消費の事前承認は `PostToolUse`、`Stop`、または `SessionStart` で直ちに破棄されます。**現時点での検証状況。** この `PreToolUse` `force_ask` 承認フローは、スタブのホストとフックを用いた自動テストでのみ実行されており、実機の Antigravity でのエンドツーエンド検証はまだ行われていません。
 
 <a id="completion-checking"></a>
 ## 完了チェック

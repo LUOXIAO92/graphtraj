@@ -443,27 +443,38 @@ class ReviewInput:
             yield line
 
 
-def _review_request(proposal: dict, feature: str) -> tuple[str, dict]:
-    """Return the id and the elicitation request of one reviewed change.
+def format_review_message(proposal: dict, feature: str) -> tuple[str, str]:
+    """Return the localized dialog heading and message for one reviewed proposal.
 
-    The dialog names the reviewed operation: a retirement or replacement
-    proposal names itself, otherwise ``feature`` does.
+    A retirement or replacement proposal names itself; otherwise ``feature``
+    selects the operation text. Shared by MCP elicitation and Antigravity's
+    ``PreToolUse`` confirmation prompt.
     """
     from graphtraj.execution.approved_recovery import _differences
 
-    request_id = 'recovery-' + uuid.uuid4().hex
     # A connection save reviews the user catalog file, not a request document.
     reviewed  = proposal.get('request', {'scope': proposal.get('scope'), 'path': proposal.get('path')})
     summary   = {'request': reviewed,
                  'changes': _differences(proposal['before'], proposal['after']),
                  **({'authority': proposal['authority']} if 'authority' in proposal else {})}
     operation = reviewed.get('operation')
-    title, message = review_message(
+    return review_message(
         proposal,
         operation if operation in ('retire', 'replace')
         else feature if feature in ('role_organization', 'runtime_connections') else 'approved_recovery',
         summary,
     )
+
+
+def _review_request(proposal: dict, feature: str) -> tuple[str, dict]:
+    """Return the id and the elicitation request of one reviewed change.
+
+    The dialog names the reviewed operation: a retirement or replacement
+    proposal names itself, otherwise ``feature`` does.
+    """
+    request_id = 'recovery-' + uuid.uuid4().hex
+    reviewed   = proposal.get('request', {'scope': proposal.get('scope'), 'path': proposal.get('path')})
+    title, message = format_review_message(proposal, feature)
     request = {'jsonrpc': '2.0', 'id': request_id, 'method': 'elicitation/create',
                'params': {
                    'mode': 'form',

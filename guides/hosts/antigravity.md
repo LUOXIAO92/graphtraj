@@ -45,10 +45,10 @@ Without `--write` nothing is written. With `--write` it writes:
   directory via this Python with
   `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>`;
 - `.agents/plugins/graphtraj/hooks.json`: the hook group `graphtraj` with
-  `SessionStart`, `PreInvocation`, `PreToolUse` and `PostToolUse`, each
-  running `python -P -m graftling.antigravity.hook --config <host
-  configuration> --plugin graphtraj --server graphtraj --tool subagents --tool
-  tasks <event>`, and `Stop`, running the
+  `SessionStart`, `PreInvocation`, `PreToolUse` (timeout 60 seconds) and
+  `PostToolUse`, each running
+  `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`,
+  and `Stop`, running the
   [completion check](#completion-checking)
   `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host
   configuration>` (timeout 600 seconds), which then hands the event to that
@@ -203,11 +203,22 @@ run only against stand-ins in automated tests (server started without any
 host has shown the handshake's building blocks on a real `agy` session;
 GraphTraj's wiring has not been tried on a real Antigravity host yet.
 
-Operations requiring review (budget recovery, role changes, retirement or
-replacement across owners, and saving Runtime connections) prompt you through
-MCP elicitation in Antigravity, and apply only if you accept. A client that
-did not declare elicitation gets `native-approval-unavailable` and makes no
-changes.
+Operations requiring review (budget recovery with positive added minutes,
+role changes with a diff, retirement or replacement across owners, and saving
+Runtime connections with a diff) prompt you through the workspace plugin's
+native `PreToolUse` `force_ask` confirmation dialog instead of MCP elicitation,
+so the same confirmation flow works across the `agy` CLI, Remote Control, the
+Antigravity 2.0 desktop app and the IDE. During `PreToolUse`, the host builds
+the exact localized review summary without side effects and binds a single-use
+snapshot of the resolved request and target state to that call association. If
+you deny the dialog, the tool call never runs and nothing is written; if you
+allow it, the host verifies when `tools/call` executes that the preapproval is
+unused, that any `arguments_file` matches what was reviewed and that the target
+state has not drifted, failing closed without writing if anything changed.
+Unconsumed preapprovals are discarded on `PostToolUse`, `Stop` or
+`SessionStart`. **Verified so far:** this `PreToolUse` `force_ask` approval
+flow has run in automated tests with stand-in hosts and hooks; real Antigravity
+end-to-end runs remain to be observed.
 
 ## Completion checking
 

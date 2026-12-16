@@ -26,14 +26,10 @@ from graphtraj.workspace.runner_project import discover_project
 WORKER_EXIT_SECONDS = 30.0
 
 
-def retire_session(alias: str, cwd: Path, *, replacement: dict | None = None) -> dict:
-    """Review and retire a stopped member inside this public operation.
-
-    The replacement caller supplies its concrete registration as part of the
-    same review. This context is not a public tool argument or approval flag.
-    A withdrawn hosted Main/checker record takes the limited legacy branch;
-    every current record keeps the existing path unchanged.
-    """
+def _prepare_retirement(
+    alias: str, cwd: Path, *, replacement: dict | None = None,
+) -> tuple[Project, dict | None, dict | None]:
+    """Validate retirement preconditions without side effects; return ``(project, legacy, proposal)``."""
     project = discover_project(cwd, require_clean_integration=False)
     legacy = read_active_legacy_hosted_mapping(project.runner_directory, alias)
     if legacy is None:
@@ -49,7 +45,7 @@ def retire_session(alias: str, cwd: Path, *, replacement: dict | None = None) ->
         mapping, directory = read_alias_mapping(project.runner_directory, alias)
         require_stopped_subtree(project.runner_directory, alias)
     caller = caller_alias(project.runner_directory)
-    reviewed = None
+    proposal = None
     if not is_direct_owner(caller, mapping):
         from graphtraj.runtimes.replacement import caller_runtime
 
@@ -70,9 +66,28 @@ def retire_session(alias: str, cwd: Path, *, replacement: dict | None = None) ->
                 'caller': caller, 'parent': mapping.get('parent'),
                 'preserved': ['Session', 'Trace', 'parent relationships', 'Worktree'],
             }
-            if review_proposal(proposal, cwd, project.runner_directory) != {'decision': 'accept'}:
-                raise RunnerError('retirement-denied', 'Retirement was not approved; no retirement was applied.')
-            reviewed = proposal['before']['mapping']
+    return project, legacy, proposal
+
+
+def preview_retirement_proposal(alias: str, cwd: Path, *, replacement: dict | None = None) -> dict | None:
+    """Return the exact reviewed retirement or replacement proposal without side effects, or ``None``."""
+    return _prepare_retirement(alias, cwd, replacement=replacement)[2]
+
+
+def retire_session(alias: str, cwd: Path, *, replacement: dict | None = None) -> dict:
+    """Review and retire a stopped member inside this public operation.
+
+    The replacement caller supplies its concrete registration as part of the
+    same review. This context is not a public tool argument or approval flag.
+    A withdrawn hosted Main/checker record takes the limited legacy branch;
+    every current record keeps the existing path unchanged.
+    """
+    project, legacy, proposal = _prepare_retirement(alias, cwd, replacement=replacement)
+    reviewed = None
+    if proposal is not None:
+        if review_proposal(proposal, cwd, project.runner_directory) != {'decision': 'accept'}:
+            raise RunnerError('retirement-denied', 'Retirement was not approved; no retirement was applied.')
+        reviewed = proposal['before']['mapping']
     if legacy is not None:
         return _retire_legacy_session(alias, cwd, reviewed)
     return _retire_session(alias, cwd, reviewed)

@@ -15,7 +15,7 @@ import yaml
 
 from graphtraj import file_lock
 from graphtraj.execution.runner_control import (
-    _confirm_termination, _require_project_events, _send_session_locked, missing_worktree,
+    _confirm_termination, _send_session_locked, missing_worktree,
 )
 from graphtraj.execution.runner_heartbeat import execution_start_lock
 from graphtraj.execution.runner_io import write_yaml_durably
@@ -63,6 +63,77 @@ def recovery_input_errors(arguments: Any) -> list[dict[str, str]]:
     return errors
 
 
+class _AlreadyApplied(Exception):
+    """Internal control flow carrying an already-recorded applied recovery event."""
+
+    def __init__(self, event: dict) -> None:
+        super().__init__(event['event_id'])
+        self.event = event
+
+
+def _require_causes(events: list[dict], causes: tuple[str, ...]) -> None:
+    """Require every causal event reference to name a retained Worldline event."""
+    known_ids = {event['event_id'] for event in events}
+    if any(event_id not in known_ids for event_id in causes):
+        raise RunnerError(
+            'invalid-input',
+            'causal Project Worldline event IDs must identify retained events.',
+        )
+
+
+def _prepare_recovery_state(arguments: dict, cwd: Path) -> tuple[str, Any, dict, list[dict]]:
+    """Validate recovery inputs and build either a retry/idempotent hit or a proposal with one Worldline read."""
+    project = discover_project(cwd, require_clean_integration=False)
+    alias = arguments['alias']
+    mapping, _ = read_alias_mapping(project.runner_directory, alias)
+    require_direct_authority(project.runner_directory, alias, mapping)
+    from graphtraj.teams.merge_resolution import SUPERSEDED_RESOLVER, superseded_resolvers
+
+    events = read_worldline(project.state_directory, project.harness_root)
+    if alias in superseded_resolvers(events, mapping['task_id']):
+        raise RunnerError('authority-denied', SUPERSEDED_RESOLVER)
+    errors = recovery_input_errors(arguments)
+    if errors:
+        raise RunnerError('invalid-input', '; '.join(f"{error['path']}: {error['reason']}" for error in errors))
+    retry = arguments.get('retry_event_id')
+    if retry:
+        applied = next((event for event in events if event['event_id'] == retry
+                        and event['event'] == 'recovery-applied' and event.get('alias') == alias), None)
+        if applied is None:
+            raise RunnerError('invalid-input', 'Retry must identify this Session\'s applied recovery.')
+        return 'retry', project, applied, events
+
+    causes = tuple(arguments.get('caused_by_event_ids', ()))
+    _require_causes(events, causes)
+    minutes = arguments.get('additional_minutes', 0)
+    request = {**arguments, 'additional_minutes': minutes,
+               'restore_active': arguments.get('restore_active', False),
+               'resume': arguments.get('resume', True)}
+    previous = next((event for event in reversed(events) if event['event'] == 'recovery-applied'
+                     and event.get('alias') == alias
+                     and {**event['proposal']['request'],
+                          'resume': event['proposal']['request'].get('resume', True)} == request), None)
+    if previous is not None:
+        return 'previous', project, previous, events
+    before, _ = _snapshot(project, alias, administrative=not request['resume'], events=events)
+    after = _repair_snapshot(project, before, request)
+    proposal = {
+        'request': request, 'before': before, 'after': after,
+        'authority': [event for event in events if event['event_id'] in causes],
+    }
+    return 'proposal', project, proposal, events
+
+
+def preview_recovery_proposal(arguments: dict, cwd: Path) -> dict | None:
+    """Return the exact reviewed recovery proposal without side effects, or ``None`` when no review is needed."""
+    kind, project, payload, _ = _prepare_recovery_state(arguments, cwd)
+    if kind != 'proposal' or not payload['request'].get('additional_minutes', 0):
+        return None
+    if _changes_execution(payload['request']) or payload['before']['mapping'] != payload['after']['mapping']:
+        require_stopped_subtree(project.runner_directory, payload['request']['alias'], operation='recovery')
+    return payload
+
+
 def approved_recovery(arguments: dict, cwd: Path) -> dict:
     """Prepare a reviewable repair, or retry continuation of an applied repair.
 
@@ -71,49 +142,16 @@ def approved_recovery(arguments: dict, cwd: Path) -> dict:
     stays inside this call; supplied authority references are never approval.
     Retry references the applied Worldline event and cannot extend time again.
     """
-    project = discover_project(cwd, require_clean_integration=False)
-    alias = arguments['alias']
-    mapping, _ = read_alias_mapping(project.runner_directory, alias)
-    require_direct_authority(project.runner_directory, alias, mapping)
-    from graphtraj.teams.merge_resolution import SUPERSEDED_RESOLVER, superseded_resolvers
-
-    if alias in superseded_resolvers(read_worldline(project.state_directory, project.harness_root), mapping['task_id']):
-        raise RunnerError('authority-denied', SUPERSEDED_RESOLVER)
-    errors = recovery_input_errors(arguments)
-    if errors:
-        raise RunnerError('invalid-input', '; '.join(f"{error['path']}: {error['reason']}" for error in errors))
-    retry = arguments.get('retry_event_id')
-    if retry:
-        events = read_worldline(project.state_directory, project.harness_root)
-        applied = next((event for event in events if event['event_id'] == retry
-                        and event['event'] == 'recovery-applied' and event.get('alias') == alias), None)
-        if applied is None:
-            raise RunnerError('invalid-input', 'Retry must identify this Session\'s applied recovery.')
-        return _resume(project, applied)
-
-    causes = tuple(arguments.get('caused_by_event_ids', ()))
-    _require_project_events(cwd, causes)
-    minutes = arguments.get('additional_minutes', 0)
-    request = {**arguments, 'additional_minutes': minutes,
-               'restore_active': arguments.get('restore_active', False),
-               'resume': arguments.get('resume', True)}
-    events = read_worldline(project.state_directory, project.harness_root)
-    previous = next((event for event in reversed(events) if event['event'] == 'recovery-applied'
-                     and event.get('alias') == alias
-                     and {**event['proposal']['request'],
-                          'resume': event['proposal']['request'].get('resume', True)} == request), None)
-    if previous is not None:
-        return _resume(project, previous)
-    before, _ = _snapshot(project, alias, administrative=not request['resume'])
-    after = _repair_snapshot(project, before, request)
-    proposal = {
-        'request': request, 'before': before, 'after': after,
-        'authority': [event for event in events if event['event_id'] in causes],
-    }
+    kind, project, payload, events = _prepare_recovery_state(arguments, cwd)
+    if kind in ('retry', 'previous'):
+        return _resume(project, payload)
+    proposal = payload
+    request  = proposal['request']
+    alias    = request['alias']
     _confirm_unconfirmed_target(project.runner_directory, alias)
-    if _changes_execution(request) or before['mapping'] != after['mapping']:
+    if _changes_execution(request) or proposal['before']['mapping'] != proposal['after']['mapping']:
         require_stopped_subtree(project.runner_directory, alias, operation='recovery')
-    if minutes:
+    if request.get('additional_minutes', 0):
         decision = review_proposal(proposal, cwd, project.runner_directory)
         if decision != {'decision': 'accept'}:
             rationale = decision.get('rationale')
@@ -121,7 +159,7 @@ def approved_recovery(arguments: dict, cwd: Path) -> dict:
             if isinstance(rationale, str) and rationale.strip():
                 message += ' Reviewer reason: ' + rationale
             raise RunnerError('recovery-denied', message)
-    return _apply_recovery(proposal, cwd)
+    return _apply_recovery(proposal, cwd, events=events)
 
 
 def _changes_execution(request: dict) -> bool:
@@ -236,6 +274,7 @@ def _snapshot(
     *,
     administrative: bool = False,
     worldline_locked: bool = False,
+    events: list[dict] | None = None,
 ) -> tuple[dict, dict]:
     """Read the exact target state and derive all paths from registered ownership."""
     mapping, session = read_alias_mapping(project.runner_directory, alias)
@@ -249,8 +288,9 @@ def _snapshot(
     paths = {'task': directory / 'task.yml', 'team': team_path, 'mapping': session / 'mapping.yml',
              'budget': directory / 'execution-budget.yml', 'stop': session / 'stop.yml',
              'round': team_path.parent / 'rounds' / str(team['current_round'])}
-    events = (_read_shards(project.state_directory)[1] if worldline_locked
-              else read_worldline(project.state_directory, project.harness_root))
+    if events is None:
+        events = (_read_shards(project.state_directory)[1] if worldline_locked
+                  else read_worldline(project.state_directory, project.harness_root))
     latest = [event['event_id'] for event in events if event.get('task_id') == mapping['task_id']]
     snapshot = {
         'task': task, 'team': team,
@@ -282,7 +322,7 @@ def _repair_differences(before: dict, current: dict) -> list[dict]:
     return _differences({**before, 'latest_task_event': current['latest_task_event']}, current)
 
 
-def _apply_recovery(proposal: dict, cwd: Path) -> dict:
+def _apply_recovery(proposal: dict, cwd: Path, *, events: list[dict] | None = None) -> dict:
     """Apply the authorized snapshot atomically with its Worldline fact.
 
     Called only by recovery after required review. The execution, Task,
@@ -311,96 +351,99 @@ def _apply_recovery(proposal: dict, cwd: Path) -> dict:
     causes = tuple(request.get('caused_by_event_ids', ()))
     if not causes or len(set(causes)) != len(causes):
         raise RunnerError('invalid-input', 'Recovery requires unique authority event references.')
-    _require_project_events(cwd, causes)
-    events = read_worldline(project.state_directory, project.harness_root)
+    if events is None:
+        events = read_worldline(project.state_directory, project.harness_root)
+    _require_causes(events, causes)
     authority = [event for event in events if event['event_id'] in causes]
     if (proposal['authority'] != authority
             or proposal['after'] != _repair_snapshot(project, proposal['before'], request)):
         raise RunnerError('invalid-input', 'The proposal differs from the supported recovery and retained authority.')
     digest = hashlib.sha256(json.dumps(proposal, sort_keys=True).encode()).hexdigest()
-    _, paths = _snapshot(project, alias, administrative=not request['resume'])
+    _, paths = _snapshot(project, alias, administrative=not request['resume'], events=events)
+    freshly_applied = False
     with execution_start_lock(project.runner_directory):
         lock = _lock(project.state_directory / 'tasks', exclusive=True)
         try:
             with (paths['budget'].parent / '.execution-budget.lock').open('a+b') as budget_lock:
                 file_lock.flock(budget_lock, file_lock.LOCK_EX)
-                events = read_worldline(project.state_directory, project.harness_root)
-                applied = next((event for event in events if event['event'] == 'recovery-applied'
-                                and event.get('proposal_sha256') == digest), None)
-                if applied is None:
-                    current, paths = _snapshot(project, alias, administrative=not request['resume'])
+
+                def mutate(recorded: dict) -> Any:
+                    """Recheck idempotency, staleness and stopped subtree under all locks."""
+                    locked_events = _read_shards(project.state_directory)[1]
+                    existing = next((event for event in locked_events if event['event'] == 'recovery-applied'
+                                     and event.get('proposal_sha256') == digest), None)
+                    if existing is not None:
+                        raise _AlreadyApplied(existing)
+                    current, locked_paths = _snapshot(
+                        project, alias, administrative=not request['resume'], events=locked_events,
+                    )
                     differences = _repair_differences(proposal['before'], current)
                     if differences:
-                        return {'recovery_status': 'stale', 'applied': False, 'differences': differences}
+                        raise RunnerError('recovery-stale', json.dumps(differences))
                     if _changes_execution(request) or proposal['before']['mapping'] != proposal['after']['mapping']:
                         require_stopped_subtree(project.runner_directory, alias, operation='recovery')
                     original = {key: path.read_bytes() if path.exists() else None
-                                for key, path in paths.items() if key != 'round'}
-                    original_mode = paths['round'].stat().st_mode & 0o777
+                                for key, path in locked_paths.items() if key != 'round'}
+                    original_mode = locked_paths['round'].stat().st_mode & 0o777
 
                     def restore() -> None:
                         """Roll back only the exact files this approved change touched."""
                         for key, contents in original.items():
                             if contents is None:
-                                paths[key].unlink(missing_ok=True)
+                                locked_paths[key].unlink(missing_ok=True)
                             else:
-                                paths[key].write_bytes(contents)
-                        paths['round'].chmod(original_mode)
-
-                    def mutate(recorded: dict) -> Any:
-                        """Recheck under the Worldline lock before any state mutation."""
-                        current, _ = _snapshot(
-                            project, alias, administrative=not request['resume'], worldline_locked=True,
-                        )
-                        differences = _repair_differences(proposal['before'], current)
-                        if differences:
-                            raise RunnerError('recovery-stale', json.dumps(differences))
-                        try:
-                            for key in original:
-                                if proposal['before'][key] != proposal['after'][key]:
-                                    value = proposal['after'][key]
-                                    if key == 'task':
-                                        from graphtraj.graph.task_protocol import execution_record
-
-                                        value = execution_record(value)
-                                    elif key == 'budget':
-                                        from graphtraj.execution.execution_budget import start_approved_window
-
-                                        # The increment counts as execution time from now,
-                                        # not from when the budget ran out.
-                                        value = start_approved_window(proposal['before']['budget'], value, time.time())
-                                        # The applied clock can differ from the reviewed
-                                        # increment after waiting. Retry must compare the
-                                        # clock we actually wrote, not the earlier proposal.
-                                        recorded['applied_budget'] = value
-                                    write_yaml_durably(paths[key], value)
-                            if original_mode != proposal['after']['round_mode']:
-                                paths['round'].chmod(proposal['after']['round_mode'])
-                        except Exception:
-                            restore()
-                            raise
-                        return restore
+                                locked_paths[key].write_bytes(contents)
+                        locked_paths['round'].chmod(original_mode)
 
                     try:
-                        applied = append_project_worldline_event(
-                            project.state_directory, project.harness_root,
-                            {'event': 'recovery-applied', 'alias': alias, 'session': mapping['session'],
-                             'task_id': mapping['task_id'], 'proposal_sha256': digest,
-                             'proposal': proposal,
-                             'caused_by_event_ids': proposal['request']['caused_by_event_ids'],
-                             'evidence_refs': []}, mutate,
-                        )
-                    except RunnerError as error:
-                        if error.code != 'recovery-stale':
-                            raise
-                        return {'recovery_status': 'stale', 'applied': False,
-                                'differences': json.loads(error.message)}
+                        for key in original:
+                            if proposal['before'][key] != proposal['after'][key]:
+                                value = proposal['after'][key]
+                                if key == 'task':
+                                    from graphtraj.graph.task_protocol import execution_record
+
+                                    value = execution_record(value)
+                                elif key == 'budget':
+                                    from graphtraj.execution.execution_budget import start_approved_window
+
+                                    # The increment counts as execution time from now,
+                                    # not from when the budget ran out.
+                                    value = start_approved_window(proposal['before']['budget'], value, time.time())
+                                    # The applied clock can differ from the reviewed
+                                    # increment after waiting. Retry must compare the
+                                    # clock we actually wrote, not the earlier proposal.
+                                    recorded['applied_budget'] = value
+                                write_yaml_durably(locked_paths[key], value)
+                        if original_mode != proposal['after']['round_mode']:
+                            locked_paths['round'].chmod(proposal['after']['round_mode'])
+                    except Exception:
+                        restore()
+                        raise
+                    return restore
+
+                try:
+                    applied = append_project_worldline_event(
+                        project.state_directory, project.harness_root,
+                        {'event': 'recovery-applied', 'alias': alias, 'session': mapping['session'],
+                         'task_id': mapping['task_id'], 'proposal_sha256': digest,
+                         'proposal': proposal,
+                         'caused_by_event_ids': proposal['request']['caused_by_event_ids'],
+                         'evidence_refs': []}, mutate,
+                    )
+                    freshly_applied = True
+                except _AlreadyApplied as already:
+                    applied = already.event
+                except RunnerError as error:
+                    if error.code != 'recovery-stale':
+                        raise
+                    return {'recovery_status': 'stale', 'applied': False,
+                            'differences': json.loads(error.message)}
         finally:
             _unlock(lock)
-    return _resume(project, applied)
+    return _resume(project, applied, freshly_applied=freshly_applied)
 
 
-def _resume(project: Any, applied: dict) -> dict:
+def _resume(project: Any, applied: dict, *, freshly_applied: bool = False) -> dict:
     """Continue the original Session; report applied changes even when resume fails."""
     result = {'recovery_status': 'resume-failed', 'applied': True,
               'recovery_event_id': applied['event_id'],
@@ -445,7 +488,7 @@ def _resume(project: Any, applied: dict) -> dict:
         _, directory = read_alias_mapping(project.runner_directory, applied['alias'])
         with (directory / 'launch.yml').open('rb') as lock:
             file_lock.flock(lock, file_lock.LOCK_EX)
-            return _resume_locked(project, applied, directory)
+            return _resume_locked(project, applied, directory, freshly_applied=freshly_applied)
     except (RunnerError, runtime_adapter.RuntimeAdapterError, OSError, ValueError) as error:
         return {**result, 'error': {'code': getattr(error, 'code', 'operation-failed'), 'message': str(error)}}
 
@@ -482,19 +525,28 @@ def _restore_reopened_worktree(project: Any, alias: str) -> None:
             raise missing_worktree(worktree, error.message) from error
 
 
-def _resume_locked(project: Any, applied: dict, directory: Path) -> dict:
+def _resume_locked(
+    project: Any,
+    applied: dict,
+    directory: Path,
+    *,
+    freshly_applied: bool = False,
+) -> dict:
     """Serialize retry and send with ordinary input to this same Session."""
     proposal = applied['proposal']
     alias = applied['alias']
     result = {'recovery_status': 'applied', 'applied': True,
               'recovery_event_id': applied['event_id'],
               'changes': _differences(proposal['before'], proposal['after'])}
-    events = read_worldline(project.state_directory, project.harness_root)
-    prior = next((event for event in events if event['event'] == 'recovery-resumed'
-                  and applied['event_id'] in event['caused_by_event_ids']), None)
-    if prior:
-        return {**result, 'recovery_status': 'resumed', 'resumption': prior['resumption']}
-    current, _ = _snapshot(project, alias)
+    if freshly_applied:
+        current, _ = _snapshot(project, alias, events=[])
+    else:
+        events = read_worldline(project.state_directory, project.harness_root)
+        prior = next((event for event in events if event['event'] == 'recovery-resumed'
+                      and applied['event_id'] in event['caused_by_event_ids']), None)
+        if prior:
+            return {**result, 'recovery_status': 'resumed', 'resumption': prior['resumption']}
+        current, _ = _snapshot(project, alias, events=events)
     # Later budget writes (another approved increment, sampled checks) and
     # later Task events are ordinary progress, not a changed repair. Budget
     # permission is rechecked when input is sent, and retry never adds time.

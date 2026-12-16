@@ -219,6 +219,7 @@ def test_configuration_previews_writes_and_keeps_user_keys(tmp_path: Path) -> No
     hooks = material[str(plugin / 'hooks.json')]['graphtraj']
     assert sorted(hooks) == ['PostToolUse', 'PreInvocation', 'PreToolUse', 'SessionStart', 'Stop']
     command = hooks['PreToolUse'][0]['hooks'][0]['command']
+    assert hooks['PreToolUse'][0]['hooks'][0]['timeout'] == 60
     assert (f'-P -m graftling.antigravity.hook --config {config} --plugin graphtraj --server graphtraj '
             '--tool subagents --tool tasks PreToolUse') in command
     assert 'mcp_graphtraj_graphtraj_tasks' in hooks['PreToolUse'][0]['matcher'].split('|')
@@ -478,30 +479,60 @@ def reviewed_change(kind: str, project: Path, home: Path) -> tuple[dict, callabl
 
 
 @pytest.mark.parametrize('kind', ['role_organization', 'runtime_connections'])
-@pytest.mark.parametrize('decision', ['accept', 'decline', 'unsupported'])
-def test_reviewed_change_asks_antigravity_through_elicitation(tmp_path: Path, kind: str, decision: str) -> None:
-    """Only Antigravity's accept applies a reviewed change; a client without elicitation is refused."""
+@pytest.mark.parametrize('decision', ['allow', 'deny', 'no-elicitation'])
+def test_reviewed_change_uses_pretooluse_force_ask_without_elicitation(
+    tmp_path: Path, kind: str, decision: str,
+) -> None:
+    """Antigravity Main approves reviewed changes via PreToolUse force_ask, never MCP elicitation."""
     project, home = graphtraj_project(tmp_path)
     request, applied, shown = reviewed_change(kind, project, home)
-    dialogs = []
+    elicitations = []
 
     def answer(params: dict) -> dict:
-        """Answer the dialog while checking that nothing was applied yet."""
-        dialogs.append(shown(params))
-        return {'action': decision, 'content': {}}
+        """Fail-safe observer confirming MCP elicitation/create is never requested."""
+        elicitations.append(params)
+        return {'action': 'cancel', 'content': {}}
 
-    host = StandInAntigravity(project, home, {} if decision == 'unsupported' else {'elicitation': {}}, answer)
+    def channel_rpc(address: str, document: dict) -> dict:
+        """Send one authenticated hook channel RPC from a child process (matching Antigravity's hook tree)."""
+        code = ('import json, sys; from graftling import connection_operation; '
+                'print(json.dumps(connection_operation(sys.argv[1], json.loads(sys.stdin.read()), authenticate=True)))')
+        finished = subprocess.run([sys.executable, '-c', code, address], input=json.dumps(document),
+                                  capture_output=True, text=True, timeout=60, env=environment(home))
+        assert finished.returncode == 0, finished.stderr
+        return json.loads(finished.stdout)
+
+    capabilities = {'elicitation': {}} if decision != 'no-elicitation' else {}
+    host = StandInAntigravity(project, home, capabilities, answer)
     try:
         conversation = str(uuid4())
         host.hook('SessionStart', {'conversationId': conversation})
-        _, result = host.call(conversation, 'tasks', request)
+        channel = json.loads((project / '.graphtraj' / 'antigravity-host' / 'live' / 'channel.json').read_text())
+        prepare = channel_rpc(channel['address'], {
+            'operation': 'prepare', 'tool': 'tasks', 'session': conversation,
+            'cwd': str(project), 'agent': None, 'request': request, 'prompted': True,
+        })
+        assert prepare['prepared'] is True
+        assert prepare['decision'] == 'force_ask'
+        assert shown({'message': prepare['reason']})
+        assert not applied()
+
+        if decision == 'deny':
+            # User clicked Deny: PostToolUse/Stop discards the preapproval and never runs tools/call.
+            assert channel_rpc(channel['address'], {
+                'operation': 'end', 'tool': 'tasks', 'session': conversation, 'request': request,
+            }) == {'ended': True}
+            replayed = host.reply(host.send('tools/call', {'name': 'tasks', 'arguments': request}))['result']
+            assert replayed['isError'] is True
+            assert replayed['structuredContent']['error']['code'] == 'authority-denied'
+            assert not applied()
+        else:
+            result = host.reply(host.send('tools/call', {'name': 'tasks', 'arguments': request}))['result']
+            assert not result['isError'], result
+            assert applied() is True
     finally:
         host.end()
-    assert dialogs == ([] if decision == 'unsupported' else [True])
-    assert result['isError'] is (decision != 'accept'), result
-    assert applied() is (decision == 'accept')
-    if decision == 'unsupported':
-        assert result['structuredContent']['error']['code'] == 'native-approval-unavailable'
+    assert elicitations == []
 
 
 def test_antigravity_child_runtime_name_is_exact(tmp_path: Path) -> None:

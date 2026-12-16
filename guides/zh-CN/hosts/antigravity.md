@@ -25,7 +25,7 @@ python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/p
 
 - `.agents/plugins/graphtraj/plugin.json`（`name` 为 `graphtraj`）；
 - `.agents/plugins/graphtraj/mcp_config.json`：stdio 模式的 `graphtraj` 服务器，暴露 `subagents` 与 `tasks`（均为 eager 模式），在项目目录下通过当前 Python 以 `-P -m graphtraj.runtimes.antigravity.host serve --config <host configuration>` 启动；
-- `.agents/plugins/graphtraj/hooks.json`：钩子组 `graphtraj`，其中 `SessionStart`、`PreInvocation`、`PreToolUse` 与 `PostToolUse` 分别运行 `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`；`Stop` 则运行[完结检查](#completion-checking) `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host configuration>`（超时 600 秒），检查结束后再将事件移交给同一条 Graftling 钩子命令；
+- `.agents/plugins/graphtraj/hooks.json`：钩子组 `graphtraj`，其中 `SessionStart`、`PreInvocation`、`PreToolUse`（超时 60 秒）与 `PostToolUse` 分别运行 `python -P -m graftling.antigravity.hook --config <host configuration> --plugin graphtraj --server graphtraj --tool subagents --tool tasks <event>`；`Stop` 则运行[完结检查](#completion-checking) `python -P -m graphtraj.runtimes.antigravity.stop_hook --config <host configuration>`（超时 600 秒），检查结束后再将事件移交给同一条 Graftling 钩子命令；
 - `.agents/plugins/graphtraj/register_agentapi.py`（Windows 上不生成）：仅依赖 Python 标准库的辅助脚本，即使指定 `--no-sidecar` 也会一并写入；
 - `.graphtraj/antigravity-host/config.json`：宿主配置文件，包含 `root`、`cwd` 与 `channel_file`，以及你可自行添加的可选字段 `checker`（见[完结检查](#completion-checking)）；
 - 未指定 `--no-sidecar` 时（且非 Windows 平台），还会在 Antigravity 用户配置目录下写入托管 Sidecar：`sidecars/graphtraj-<16 hex digits>/sidecar.json`（仅含 `command`、指向当前 Python `-P -m graphtraj.runtimes.antigravity.host sidecar --project <absolute project>` 的 `args`、取值为 `on-failure` 的 `restart_policy` 以及 `description`），并向 `config.json` 合并 `"sidecars": {"graphtraj-<16 hex digits>": {"enabled": true}}`。该 ID 由项目绝对路径派生，因此每个项目各有一份独立配置。
@@ -82,7 +82,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 **当前验证范围**：本宿主的通知推送、Sidecar 与握手流程目前仅在自动化测试中针对替身进程运行过（服务器在无 `ANTIGRAVITY_*` 变量且 `PATH` 无 `agentapi` 的条件下启动）。Graftling 自身的宿主已在真实 `agy` 会话中验证了该握手协议的底层组件；GraphTraj 侧的串联接线尚未在真实 Antigravity 宿主上实测。
 
-需要人工审批的操作（预算恢复、修改角色、跨归属节点退役或替换，以及保存 Runtime 连接）会通过 Antigravity 的 MCP elicitation 弹窗向你确认，仅在你同意后生效。未声明支持 elicitation 的客户端会收到 `native-approval-unavailable` 且不会发生任何改动。
+需要人工审批的操作（追加正数执行时间的预算恢复、存在实际差异的角色变更、跨归属节点清退或替换，以及存在实际差异的 Runtime 连接保存）通过工作区插件原生的 `PreToolUse` `force_ask` 确认弹窗向你确认，而不使用 MCP elicitation，因此可在 `agy` CLI、Remote Control、Antigravity 2.0 桌面应用与 IDE 中一致工作。在 `PreToolUse` 阶段，宿主以零副作用方式预构建精确的本地化审查摘要，并将已解析请求与目标状态的单次快照绑定到该次调用关联。若你拒绝弹窗，工具调用不会被执行且不会写入任何内容；若你放行，宿主在 `tools/call` 执行时会复核该预批准记录尚未消费、所引用的 `arguments_file` 未被篡改且目标状态未发生漂移，任一条件不符均按 fail-closed 拒绝写入并提示重试。未消费的预批准关联会在 `PostToolUse`、`Stop` 或 `SessionStart` 时直接丢弃。**当前验证范围**：该 `PreToolUse` `force_ask` 审批链路目前仅在自动化测试中针对宿主与钩子替身验证，尚未在真实 Antigravity 宿主上完成端到端实测。
 
 <a id="completion-checking"></a>
 ## 完结检查

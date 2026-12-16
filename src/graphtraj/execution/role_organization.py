@@ -52,24 +52,20 @@ def organize_child_roles(arguments: Mapping[str, Any], *, cwd: Path | None = Non
     return _organize_child_roles(arguments, cwd=cwd, review=True)
 
 
-def _organize_child_roles(
-    arguments: Mapping[str, Any], *, cwd: Path | None, review: bool,
-) -> dict:
-    """Share validation and atomic saving with the identity-checked desktop entry.
-
-    ``review`` is selected by the Python entry point, never from request data.
-    Agent operations always select review; desktop Save is the user's action.
-    """
-    root = discover_project_root(cwd or Path.cwd())
-    path = roles_file(root)
+def _prepare_role_change(
+    arguments: Mapping[str, Any], *, cwd: Path | None,
+) -> tuple[Path, Path, str, dict, ProjectRoles, str, dict | None, ProjectRoles | None]:
+    """Validate a role-organization request without writing; return ``after = None`` when no write is needed."""
+    root        = discover_project_root(cwd or Path.cwd())
+    path        = roles_file(root)
     before_text = _read_text(path)
-    before = _load_document(before_text)
-    current = _validated(before)
-    revision = hashlib.sha256(before_text.encode("utf-8")).hexdigest()
+    before      = _load_document(before_text)
+    current     = _validated(before)
+    revision    = hashlib.sha256(before_text.encode("utf-8")).hexdigest()
 
     change = arguments.get("change")
     if change is None:
-        return {**_view(path, before, current), "revision": revision}
+        return root, path, before_text, before, current, revision, None, None
 
     # The Runner's own process record decides the caller. A supplied role,
     # alias or reviewer field never confers authority over project role settings.
@@ -88,7 +84,7 @@ def _organize_child_roles(
 
     after = _changed(before, change)
     if after == before:
-        return {**_view(path, before, current), "revision": revision, "applied": False}
+        return root, path, before_text, before, current, revision, None, None
     reviewed = _validated(after)
     # Inline dispatch names remain valid. A deleted preset must not silently
     # leave its old dispatch references behind.
@@ -97,6 +93,32 @@ def _organize_child_roles(
         raise RunnerError("invalid-input", "The role tree contains a dangling role reference.")
     for reference in change.get("set_presets", {}):
         reviewed.preset(change.get("rename_presets", {}).get(reference, reference))
+    return root, path, before_text, before, current, revision, after, reviewed
+
+
+def preview_role_proposal(arguments: Mapping[str, Any], *, cwd: Path | None = None) -> dict | None:
+    """Return the exact reviewed role-change proposal without side effects, or ``None`` when no review is needed."""
+    _, _, _, before, _, _, after, _ = _prepare_role_change(arguments, cwd=cwd)
+    if after is None:
+        return None
+    return {"request": dict(arguments), "before": before, "after": after}
+
+
+def _organize_child_roles(
+    arguments: Mapping[str, Any], *, cwd: Path | None, review: bool,
+) -> dict:
+    """Share validation and atomic saving with the identity-checked desktop entry.
+
+    ``review`` is selected by the Python entry point, never from request data.
+    Agent operations always select review; desktop Save is the user's action.
+    """
+    root, path, before_text, before, current, revision, after, reviewed = _prepare_role_change(
+        arguments, cwd=cwd,
+    )
+    if arguments.get("change") is None:
+        return {**_view(path, before, current), "revision": revision}
+    if after is None:
+        return {**_view(path, before, current), "revision": revision, "applied": False}
     if review:
         _approve({"request": dict(arguments), "before": before, "after": after}, root)
     # Serialize the compare/write interval without locking Windows file contents.

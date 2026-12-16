@@ -218,13 +218,51 @@ def manage_connections(arguments: dict, *, cwd: Path) -> dict:
     return _manage_connections(arguments, cwd=cwd, review=True)
 
 
+def _prepare_connection_save(
+    arguments: dict,
+    *,
+    cwd: Path,
+    before: dict,
+    revision: str,
+    path: Path,
+) -> tuple[dict | None, Path, Path]:
+    """Validate a connection save without side effects; return ``(proposal, root, runner)`` or ``proposal = None``."""
+    from graphtraj.execution.runner_status import caller_alias
+
+    if 'changes' in arguments:
+        if 'catalog' in arguments:
+            raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
+        if arguments.get('expected_revision') != revision:
+            raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
+        after = apply_changes(before, arguments['changes'])
+    else:
+        after = validate_catalog(arguments.get('catalog'))
+    root, runner_directory = connection_context(cwd)
+    if caller_alias(runner_directory) is not None:
+        raise RunnerError('authority-denied', 'Only the owning host may save user connections.')
+    if arguments.get('expected_revision') != revision:
+        raise RunnerError('configuration-conflict', 'Connections changed; reload before saving.')
+    if before == after:
+        return None, root, runner_directory
+    return {'scope': 'user', 'path': str(path), 'before': before, 'after': after}, root, runner_directory
+
+
+def preview_connection_proposal(arguments: dict, *, cwd: Path) -> dict | None:
+    """Return the exact reviewed connection-save proposal without side effects, or ``None`` when no review is needed."""
+    if arguments.get('action', 'read') != 'save':
+        return None
+    before, revision = read_catalog()
+    proposal, _, _   = _prepare_connection_save(arguments, cwd=cwd, before=before, revision=revision,
+                                                path=connections_file())
+    return proposal
+
+
 def _manage_connections(arguments: dict, *, cwd: Path, review: bool) -> dict:
     """Share validation and atomic saving with the identity-checked desktop entry.
 
     The entry point selects review; request fields cannot disable authorization.
     """
     from graphtraj.execution.approved_recovery import review_proposal
-    from graphtraj.execution.runner_status import caller_alias
 
     action = arguments.get('action', 'read')
     before, revision = read_catalog()
@@ -256,27 +294,26 @@ def _manage_connections(arguments: dict, *, cwd: Path, review: bool) -> dict:
             **({'provider': provider} if provider is not None else {}),
             **discover_models(runtime, provider),
         }}
-    if 'changes' in arguments:
-        if 'catalog' in arguments:
-            raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
-        if arguments.get('expected_revision') != revision:
-            raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
-        after = apply_changes(before, arguments['changes'])
-    else:
-        after = validate_catalog(arguments.get('catalog'))
     if action == 'preview':
+        if 'changes' in arguments:
+            if 'catalog' in arguments:
+                raise RunnerError('invalid-input', 'Send either a complete catalog or changes, not both.')
+            if arguments.get('expected_revision') != revision:
+                raise RunnerError('configuration-conflict', 'Connections changed; reload before applying changes.')
+            after = apply_changes(before, arguments['changes'])
+        else:
+            after = validate_catalog(arguments.get('catalog'))
         return {**view, 'catalog': after, 'applied': False}
     if action != 'save':
         raise ValueError('Choose read, preview, save or discover.')
-    root, runner_directory = connection_context(cwd)
-    if caller_alias(runner_directory) is not None:
-        raise RunnerError('authority-denied', 'Only the owning host may save user connections.')
-    if arguments.get('expected_revision') != revision:
-        raise RunnerError('configuration-conflict', 'Connections changed; reload before saving.')
-    if before == after:
+    proposal, root, runner_directory = _prepare_connection_save(
+        arguments, cwd=cwd, before=before, revision=revision, path=path,
+    )
+    if proposal is None:
         return {**view, 'applied': False}
+    after = proposal['after']
     if review:
-        decision = review_proposal({'scope': 'user', 'path': str(path), 'before': before, 'after': after}, root, runner_directory)
+        decision = review_proposal(proposal, root, runner_directory)
         if not isinstance(decision, dict) or decision.get('decision') != 'accept':
             raise RunnerError('connection-change-denied','The selected reviewer did not approve this configuration change; nothing was written.')
     path.parent.mkdir(parents=True, exist_ok=True)

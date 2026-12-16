@@ -15,7 +15,9 @@ the Antigravity process that started this server (``verify_hook_caller``). The
 conversation is then a verified Main Session with Runtime ``antigravity``:
 reads never take control, and its first control call in this host process
 continues the project's Main (``main_continuity``), exactly as the Claude Code
-host's calls do. Reviewed changes ask Antigravity through MCP elicitation.
+host's calls do. Reviewed changes prompt through the plugin's ``PreToolUse``
+``force_ask`` confirmation dialog and verify their single-use snapshot when
+``tools/call`` runs.
 
 Notices queued for that conversation (``main_continuity``'s durable queue,
 written by this process or by any Runner worker) are pushed into it while it
@@ -47,6 +49,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -54,9 +57,9 @@ import signal
 import sys
 import threading
 import time
-from typing import Callable, Iterator
+from typing import Callable, Iterable, Iterator
 
-from graftling import AgentsError, exit_if_owned_unconfirmed, stop_owned, worker_connection
+from graftling import AgentsError, AgentsResult, exit_if_owned_unconfirmed, stop_owned, worker_connection
 from graftling.antigravity import (AgentapiEnvironment, AgentapiHandshake, AntigravityCalls, NoticePush,
                                    antigravity_plugin, default_gemini_config_dir, register_agentapi,
                                    registration_command, remove_registration_script, remove_sidecar, run_sidecar,
@@ -64,9 +67,13 @@ from graftling.antigravity import (AgentapiEnvironment, AgentapiHandshake, Antig
 from graftling.claude import (REFUSAL_FILE, claim_channel, kept_host_paths, log_replaced_channel,
                               require_free_channel, write_adoption)
 from graphtraj.configuration.project_configuration import runner_directory
+from graphtraj.execution.runner_models import RunnerError
+from graphtraj.interfaces.gateway import read_arguments_file
 from graphtraj.runtimes.antigravity import RUNTIME
+from graphtraj.runtimes.antigravity.review import prepare_preapproval, proposal_snapshot
 from graphtraj.runtimes.claude.host import ADDED_TOOLS, claim_main_notices, isolate_stdio, main_calls, refuse
 from graphtraj.runtimes.claude.mcp import SERVER, serve as serve_mcp
+from graphtraj.runtimes.runtime_adapter import recovery_review
 
 
 # The plugin's name; with the server key graphtraj, Antigravity shows the tools
@@ -79,8 +86,13 @@ CONFIG_KEYS = frozenset({'root', 'cwd', 'channel_file'})
 HOST_MODULE = 'graphtraj.runtimes.antigravity.host'
 # Seconds between looks at the served conversation's notice queue, and the
 # longest one agentapi send-message may run (graftling's documented default).
-WATCH_INTERVAL = 0.5
-PUSH_TIMEOUT   = 30.0
+WATCH_INTERVAL       = 0.5
+PUSH_TIMEOUT         = 30.0
+# Generous timeout for PreToolUse hook review pre-building on large Worldlines.
+PRE_TOOL_USE_TIMEOUT = 60
+
+# Active (preapproval, resolved_request) bound to the currently executing tools/call.
+_ACTIVE_REVIEW: ContextVar[tuple[dict | None, dict] | None] = ContextVar('antigravity_active_review', default=None)
 
 
 def plugin_directory(project: Path) -> Path:
@@ -158,6 +170,9 @@ def configuration_material(
     }
     # The completion check runs at Stop and then hands the event to graftling's handler, which pokes the push.
     hooks = material[str(plugin_directory(project) / 'hooks.json')][PLUGIN]
+    for group in hooks['PreToolUse']:
+        for handler in group['hooks']:
+            handler['timeout'] = PRE_TOOL_USE_TIMEOUT
     hooks['Stop'] = [stop_handler(config)]
 
     if sidecar and os.name != 'nt':
@@ -182,6 +197,139 @@ def guided_command(project: Path) -> list[str]:
     return host_command('register-agentapi', project)
 
 
+class ReviewingAntigravityCalls(AntigravityCalls):
+    """Associate Antigravity Main calls and bind single-use ``PreToolUse`` ``force_ask`` approvals.
+
+    During ``prepare`` (``PreToolUse``), reviewed Main operations pre-build
+    their proposal without side effects and return ``decision: 'force_ask'``
+    with the localized review text, attaching a single-use preapproval snapshot
+    to that exact ``prepared`` association. Unconsumed preapproved associations
+    are discarded on ``end``, ``stop`` or ``start`` and never moved to
+    ``queued``. When ``tools/call`` runs, :meth:`review` verifies single-use
+    consumption, unchanged ``arguments_file`` contents and unchanged proposal
+    state (fail-closed).
+    """
+
+    def __init__(
+        self,
+        root: Path,
+        make_call: Callable[[str, Path], Callable],
+        cwd: Path,
+        tools: Iterable[str] = (),
+        plugin: str = PLUGIN,
+    ) -> None:
+        """Bind the project root, wrapped Main call factory, workspace and plugin."""
+        self.root = Path(root).resolve()
+
+        def wrapped_make_call(session: str, current: Path) -> Callable[[str, dict], AgentsResult]:
+            inner = make_call(session, current)
+
+            def run(tool: str, request: dict) -> AgentsResult:
+                preapproval = self._claim_preapproval(session, tool, request)
+                # Read arguments_file once here so TOCTOU verification and execution see identical arguments.
+                resolved    = read_arguments_file(request, current)
+                if preapproval is not None and resolved != preapproval['resolved_request']:
+                    preapproval['consumed'] = True
+                    raise RunnerError(
+                        'native-approval-stale',
+                        'The request arguments changed after the Antigravity confirmation dialog; '
+                        'nothing was written. Repeat the call to confirm the current change.',
+                    )
+                token = _ACTIVE_REVIEW.set((preapproval, resolved))
+                try:
+                    with recovery_review(self.review):
+                        return inner(tool, resolved)
+                finally:
+                    _ACTIVE_REVIEW.reset(token)
+
+            return run
+
+        super().__init__(wrapped_make_call, cwd, tools=tools, plugin=plugin)
+
+    def _claim_preapproval(self, session: str, tool: str, request: dict) -> dict | None:
+        """Pop the single-use preapproval attached to the currently running association, if any."""
+        with self.lock:
+            for item in self.running:
+                if (item['session'] == session and item['tool'] == tool
+                        and item['request'] == request and 'preapproval' in item):
+                    return item.pop('preapproval')
+        return None
+
+    def context(self, document: dict) -> dict:
+        """Serve authenticated hook operations, adding ``force_ask`` review pre-build on ``prepare``."""
+        if not isinstance(document, dict) or document.get('operation') != 'prepare':
+            return super().context(document)
+        reply   = super().context(dict(document))
+        tool    = document['tool']
+        session = document['session']
+        request = document['request']
+        with self.lock:
+            matches = [item for item in self.prepared
+                       if item['tool'] == tool and item['session'] == session and item['request'] == request]
+            entry   = matches[-1]
+            entry.pop('preapproval', None)
+            # Replace any prior unconsumed leftover prepared record for this exact (tool, session, request).
+            self.prepared = [
+                item for item in self.prepared
+                if item is entry or not (item['tool'] == tool and item['session'] == session
+                                         and item['request'] == request)
+            ]
+        preapproval = prepare_preapproval(self.root, self.cwd, session, tool, request)
+        if preapproval is None:
+            return reply
+        with self.lock:
+            if not any(item is entry for item in self.prepared):
+                return reply
+            entry['preapproval'] = {
+                'resolved_request': preapproval['resolved_request'],
+                'proposal':         preapproval['proposal'],
+                'consumed':         False,
+            }
+        return {**reply, 'decision': 'force_ask', 'reason': preapproval['reason']}
+
+    def end(self, document: dict) -> dict:
+        """Discard any unconsumed preapproved association directly; never move it to ``queued``."""
+        if set(document) == {'operation'}:
+            self.prepared = [item for item in self.prepared if 'preapproval' not in item]
+        elif set(document) == {'operation', 'tool', 'session', 'request'}:
+            self.prepared = [
+                item for item in self.prepared
+                if not ('preapproval' in item and item['tool'] == document['tool']
+                        and item['session'] == document['session'] and item['request'] == document['request'])
+            ]
+        return super().end(document)
+
+    def review(self, proposal: dict, feature: object = None) -> dict:
+        """Fail-closed single-use reviewer bound to the active Antigravity ``tools/call``."""
+        active = _ACTIVE_REVIEW.get()
+        if active is None:
+            raise RunnerError(
+                'native-approval-unavailable',
+                'This change requires Antigravity PreToolUse confirmation; nothing was written.',
+            )
+        preapproval, resolved = active
+        if preapproval is None or preapproval.get('consumed'):
+            raise RunnerError(
+                'native-approval-unavailable',
+                'This change has no active single-use Antigravity PreToolUse approval; nothing was written. '
+                'Repeat the call to trigger a fresh confirmation dialog.',
+            )
+        preapproval['consumed'] = True
+        if resolved != preapproval['resolved_request']:
+            raise RunnerError(
+                'native-approval-stale',
+                'The request arguments changed after the Antigravity confirmation dialog; nothing was written. '
+                'Repeat the call to confirm the current change.',
+            )
+        if proposal_snapshot(proposal) != preapproval['proposal']:
+            raise RunnerError(
+                'native-approval-stale',
+                'The target state changed after the Antigravity confirmation dialog; nothing was written. '
+                'Repeat the call to confirm the current change.',
+            )
+        return {'decision': 'accept'}
+
+
 def main_host_calls(root: Path, cwd: Path, backend: object, archive: object) -> AntigravityCalls:
     """Return the hook associations serving one verified Antigravity Main's subagents and tasks calls.
 
@@ -193,7 +341,8 @@ def main_host_calls(root: Path, cwd: Path, backend: object, archive: object) -> 
     Antigravity subagent's hook is refused (``AntigravityCalls``), so it never
     reaches Main.
     """
-    return AntigravityCalls(main_calls(root, backend, archive, RUNTIME), cwd, tools=ADDED_TOOLS, plugin=PLUGIN)
+    return ReviewingAntigravityCalls(root, main_calls(root, backend, archive, RUNTIME), cwd,
+                                     tools=ADDED_TOOLS, plugin=PLUGIN)
 
 
 def notice_push(
@@ -435,7 +584,7 @@ def serve(config_file: Path) -> None:
                         log_replaced_channel(channel_file)
                     handshake = start_handshake(channel_file, calls.push, address, parent, started, (cwd, root))
                     with ended_by_antigravity():
-                        serve_mcp(mcp_in, mcp_out, cwd, native_call=calls.call)
+                        serve_mcp(mcp_in, mcp_out, cwd, native_call=calls.call, reviewer=calls.review)
                 finally:
                     if handshake is not None:
                         handshake.close()

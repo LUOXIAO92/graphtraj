@@ -13,7 +13,7 @@ from graphtraj.execution.runner_batch import read_session_task
 from graphtraj.execution.runner_control import _require_project_events, _session_report_paths
 from graphtraj.execution.runner_connection import current_parent_connection, parent_connection
 from graphtraj.execution.runner_models import Project, RunnerError
-from graphtraj.execution.runner_retirement import retire_session, wait_for_worker_exit
+from graphtraj.execution.runner_retirement import preview_retirement_proposal, retire_session, wait_for_worker_exit
 from graphtraj.workspace.runner_project import discover_project, registered_worktrees, run_git
 from graphtraj.execution.runner_status import (
     read_alias_mapping,
@@ -107,8 +107,14 @@ def _replace_stopped_session(
         return _replace_member(alias, caused_by_event_ids, cwd)
 
 
-def _replace_member(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path) -> dict:
-    """Compose retirement and existing registration, allowing a vacant-seat retry."""
+def _prepare_replacement(
+    alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path,
+) -> tuple[dict | None, dict | None]:
+    """Validate replacement preconditions without side effects.
+
+    Returns ``(already_replaced_result, context)``; when ``already_replaced_result``
+    is not ``None``, replacement is already complete and needs no review or write.
+    """
     project = discover_project(cwd, require_clean_integration=False)
     mapping, session_directory = read_alias_mapping(project.runner_directory, alias)
     require_stopped_subtree(project.runner_directory, alias)
@@ -135,7 +141,7 @@ def _replace_member(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path)
         _, successor_directory = read_alias_mapping(project.runner_directory, successor)
         launch = yaml.safe_load((successor_directory / "launch.yml").read_text())
         if launch.get("member_registration", {}).get("replaces") == alias:
-            return {"alias": alias, "replacement_alias": successor, "team_ordinal": generation}
+            return {"alias": alias, "replacement_alias": successor, "team_ordinal": generation}, None
         raise RunnerError("seat-replaced", "Another Session already occupies the retired member seat.")
     if seat is None or task_directory["active_team_ordinal"] != generation:
         raise RunnerError("seat-replaced", "The alias must identify a current Team seat.")
@@ -152,6 +158,40 @@ def _replace_member(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path)
                    requested_skills=())
     if not retirement:
         require_active_session(project, alias)
+    registration = {
+        'role': task.role, 'role_reference': task.role_reference,
+        'parent': mapping['parent'], 'task_id': mapping['task_id'],
+        'team_ordinal': generation, 'member': seat, 'replaces': alias,
+        'worktree_path': str(worktree), 'caused_by_event_ids': list(caused_by_event_ids),
+    }
+    return None, {
+        'project': project, 'mapping': mapping, 'directory': directory, 'generation': generation,
+        'worktree': worktree, 'traces': traces, 'retained': retained, 'task': task,
+        'registration': registration,
+    }
+
+
+def preview_replacement_proposal(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path) -> dict | None:
+    """Return the exact reviewed replacement proposal without side effects, or ``None`` when no review is needed."""
+    already, context = _prepare_replacement(alias, caused_by_event_ids, cwd)
+    if already is not None or context is None:
+        return None
+    return preview_retirement_proposal(alias, cwd, replacement=context['registration'])
+
+
+def _replace_member(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path) -> dict:
+    """Compose retirement and existing registration, allowing a vacant-seat retry."""
+    already, context = _prepare_replacement(alias, caused_by_event_ids, cwd)
+    if already is not None or context is None:
+        return already
+    project    = context['project']
+    mapping    = context['mapping']
+    directory  = context['directory']
+    generation = context['generation']
+    worktree   = context['worktree']
+    traces     = context['traces']
+    retained   = context['retained']
+    task       = context['task']
     current_commit = run_git(worktree, "rev-parse", "HEAD")
     prior_trace = _trace_ref(project, traces, alias)
     reports = "\n\n".join(
@@ -161,12 +201,7 @@ def _replace_member(alias: str, caused_by_event_ids: tuple[str, ...], cwd: Path)
     # Replacing a root seat keeps its original owning host.
     host = (mapping.get("parent_connection") or current_parent_connection()
             or (runtime_adapter.current_host_connection() if mapping["parent"] is None else None))
-    retire_session(alias, cwd, replacement={
-        'role': task.role, 'role_reference': task.role_reference,
-        'parent': mapping['parent'], 'task_id': mapping['task_id'],
-        'team_ordinal': generation, 'member': seat, 'replaces': alias,
-        'worktree_path': str(worktree), 'caused_by_event_ids': list(caused_by_event_ids),
-    })
+    retire_session(alias, cwd, replacement=context['registration'])
     try:
         with parent_connection(host):
             replacement, _ = _run_agent(

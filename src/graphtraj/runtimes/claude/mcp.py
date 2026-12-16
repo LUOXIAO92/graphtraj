@@ -43,15 +43,18 @@ def serve(
     output_stream: TextIO,
     cwd: Path,
     native_call: Callable[..., AgentsResult] | None = None,
+    reviewer: Callable[[dict, object], dict] | None = None,
 ) -> None:
     """Expose the lightweight entries; the actual host retains caller authority.
 
     ``native_call(request, tool)`` serves both ``subagents`` and ``tasks`` for a
-    verified native Main host. Every review that host's call needs (recovery,
-    role organization, retirement or replacement, Runtime connection save)
-    asks Claude Code itself through MCP elicitation: its own dialog shows the
-    exact change, and only its accept applies it in this same call. Calls run
-    concurrently; while a review waits, other calls are still served.
+    verified native Main host. By default every review that host's call needs
+    (recovery, role organization, retirement or replacement, Runtime connection
+    save) asks Claude Code itself through MCP elicitation: its own dialog shows
+    the exact change, and only its accept applies it in this same call. A host
+    may supply ``reviewer(proposal, feature)`` to handle reviews through its own
+    approval channel instead. Calls run concurrently; while a review waits,
+    other calls are still served.
 
     A Runner member's process carries its Session channel in
     ``GRAPHTRAJ_CLI_CONNECTION``. Claude Code may start that process in a
@@ -110,9 +113,12 @@ def serve(
                 arguments = read_arguments_file(arguments, cwd)
             # Only a verified native Main host's own call reaches this reviewer;
             # an operation without review never invokes it.
-            reviewer = (functools.partial(review, feature=arguments.get('feature'))
-                        if native_call is not None else None)
-            with recovery_review(reviewer):
+            selected = reviewer if reviewer is not None else (review if native_call is not None else None)
+            active   = (functools.partial(selected, feature=arguments.get('feature'))
+                        if selected is review
+                        else (lambda proposal, fn=selected, feat=arguments.get('feature'): fn(proposal, feat))
+                        if selected is not None else None)
+            with recovery_review(active):
                 if params['name'] == 'tasks':
                     result = tasks(arguments)
                 elif native_call is not None:

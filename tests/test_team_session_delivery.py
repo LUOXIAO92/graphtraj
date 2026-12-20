@@ -162,13 +162,18 @@ def test_a_ready_task_with_an_unmet_dependency_is_neither_shown_nor_dispatched_a
     )
     state = root / ".graphtraj/state"
     register_task(state, root, {
+        "task_id": "112", "task_name": "stage-summary",
+        "source": "https://github.com/example/project/issues/112", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
+        "title": "Stage Summary", "body": "Group foundation and small team.", "dependencies": [], "dependency_artifacts": {},
+    })
+    register_task(state, root, {
         "task_id": "113", "task_name": "foundation",
-        "source": "https://github.com/example/project/issues/113", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
+        "source": "https://github.com/example/project/issues/113", "schema_version": 2, "parent_id": "112", "disposition": "active", "replaced_by": [], "retirement_reason": None,
         "title": "Foundation", "body": FIXTURE_BUDGET + "Deliver the foundation.", "dependencies": [], "dependency_artifacts": {},
     })
     register_task(state, root, {
         "task_id": "114", "task_name": "small-team",
-        "source": "https://github.com/example/project/issues/114", "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
+        "source": "https://github.com/example/project/issues/114", "schema_version": 2, "parent_id": "112", "disposition": "active", "replaced_by": [], "retirement_reason": None,
         "title": "Deliver a greeting", "body": FIXTURE_BUDGET + "Deliver one complete Team Round.", "dependencies": ["113"],
         "dependency_artifacts": {"113": "foundation module and its tests"},
     })
@@ -181,7 +186,7 @@ def test_a_ready_task_with_an_unmet_dependency_is_neither_shown_nor_dispatched_a
 
     graph = yaml.safe_load(run_process([str(installed_commands.product), "task", "graph"], cwd=root).stdout)
     shown = {task["task_id"]: (task["status"], task["ready"]) for task in graph["tasks"]}
-    assert shown == {"113": ("pending", True), "114": ("ready", False)}
+    assert shown == {"112": ("pending", True), "113": ("pending", True), "114": ("ready", False)}
     task = _launch_leader(installed_commands, root, environment)
     assert task["launch_status"] == "failed", task
     assert task["error"] == {

@@ -415,7 +415,7 @@ def test_cancelled_replacement_acceptance_survives_unrelated_revision(public_pro
     ]))
     api.complete("1", success=False)
     api.complete("1", cancelled_scope={"3": "The replacement scope has been explicitly withdrawn"})
-    api.call("task_register", linked("4"))
+    api.call("task_register", task("4", dependencies=["1"]))
     assert api.graph()["1"]["status"] == "integrated"
     before = api.retained()
     api.call("task_revise", api.revision([linked("3")]), success=False)

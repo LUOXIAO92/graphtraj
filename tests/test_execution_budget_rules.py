@@ -100,7 +100,7 @@ def test_registration_reports_whether_a_task_has_a_budget(project: Path) -> None
     assessed = _operate("task_register", {**_task("1", "assisted", budget=False)})
     assert not assessed.failed, assessed.document
     assert assessed.document["has_execution_budget"] is False
-    budgeted = _operate("task_register", {**_task("2", "dispatched", dependencies=["1"])})
+    budgeted = _operate("task_register", {**_task("2", "dispatched"), "parent_id": "1"})
     assert budgeted.document["has_execution_budget"] is True
 
     graph = _operate("task_graph", {"view": "full"}).document
@@ -146,9 +146,12 @@ def test_planned_roles_must_name_configured_roles(project: Path) -> None:
 def test_doctor_warns_only_about_active_unfinished_tasks_planning_missing_roles(
     project: Path,
 ) -> None:
+    summary = _operate("task_register", _task("10", "stage-summary", budget=False))
+    assert not summary.failed, summary.document
     for task_id, name in (("1", "open"), ("2", "retired")):
         result = _operate("task_register", {
             **_task(task_id, name, dependencies=["1"] if task_id == "2" else []),
+            "parent_id": "10",
             "body": _budget("{engineer: 1}") + "Deliver it.",
         })
         assert not result.failed, result.document
@@ -158,6 +161,7 @@ def test_doctor_warns_only_about_active_unfinished_tasks_planning_missing_roles(
     retired = _operate("task_revise", {
         "product_preserving": True, "caused_by_event_ids": [], "evidence_refs": ["evidence.md"],
         "tasks": [{**_task("2", "retired", dependencies=["1"]),
+                   "parent_id": "10",
                    "body": _budget("{engineer: 1}") + "Deliver it.",
                    "disposition": "cancelled", "retirement_reason": "Not needed.",
                    "current_definition": node["current_definition"]}],

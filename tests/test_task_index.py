@@ -64,7 +64,7 @@ def _complete(state: Path, root: Path, task_id: str, cancelled: dict | None = No
 
 
 def _child(task_id: str, parent: str | None, dependencies: list[str] | None = None) -> dict:
-    return {**_task(task_id, "task-" + task_id, dependencies=dependencies), "parent_id": parent}
+    return {**_task(task_id, "task-" + task_id, dependencies=dependencies, budget=False), "parent_id": parent}
 
 
 def _opened(action) -> list[str]:

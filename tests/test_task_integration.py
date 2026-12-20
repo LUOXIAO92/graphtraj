@@ -38,7 +38,7 @@ def accepted_task(
                           replaced_by=[], retirement_reason=None)
     _register(installed_commands, root, definition)
     for identifier, dependencies in (("84", ["83"]), ("85", ["83"]), ("86", ["83", "84"])):
-        _register(installed_commands, root, _task(identifier, "dependent", dependencies=dependencies))
+        _register(installed_commands, root, _task(identifier, "dependent", dependencies=dependencies, budget=False))
     if getattr(request, "param", None) == "legacy":
         # Every Task as stored before dependency artifacts; 85 kept a null and 86 one entry.
         _strip_dependency_artifacts(root / ".graphtraj/state",
@@ -368,7 +368,7 @@ def accepted_document(
     roles['role_tree']['editor'] = {}
     roles_file.write_text(yaml.safe_dump(roles))
     _register(installed_commands, root, _task('83', 'integration'))
-    _register(installed_commands, root, _task('84', 'dependent', dependencies=['83']))
+    _register(installed_commands, root, _task('84', 'dependent', dependencies=['83'], budget=False))
     _change_status(installed_commands, root, '83', 'ready')
     batch = root / 'document.yml'
     batch.write_text(yaml.safe_dump({'tasks': [{'task_id': '83', 'role': 'editor'}]}))

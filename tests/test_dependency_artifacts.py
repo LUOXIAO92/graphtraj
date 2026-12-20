@@ -18,8 +18,8 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     _configure(tmp_path)
     (tmp_path / "evidence.md").write_text("Main checked the result.\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    _execute("task_register", _task("1", "foundation"))
-    _execute("task_register", _task("2", "feature", dependencies=["1"]))
+    _execute("task_register", _task("1", "foundation", budget=False))
+    _execute("task_register", _task("2", "feature", dependencies=["1"], budget=False))
     return tmp_path
 
 
@@ -93,7 +93,7 @@ def test_register_and_revise_refuse_an_artifact_that_names_no_deliverable(
     assert reason in refused["arguments.dependency_artifacts.1"]
     assert "concrete deliverable consumed from Task 1" in refused["arguments.dependency_artifacts.1"]
 
-    revised = _revision(project, {**_task("2", "feature", dependencies=["1"]),
+    revised = _revision(project, {**_task("2", "feature", dependencies=["1"], budget=False),
                                   "dependency_artifacts": {"1": artifact}})
     assert list(_refused_paths(_execute("task_revise", revised, success=False))) == [
         "arguments.tasks[0].dependency_artifacts.1"]
@@ -111,7 +111,7 @@ def test_artifact_keys_must_equal_the_dependencies(project: Path) -> None:
     assert refused["arguments.dependency_artifacts.9"].startswith("is not a dependency")
 
     refused = _refused_paths(_execute("task_revise", _revision(project, {
-        **_task("1", "foundation"), "dependency_artifacts": {"2": "feature.py render()"}}), success=False))
+        **_task("1", "foundation", budget=False), "dependency_artifacts": {"2": "feature.py render()"}}), success=False))
     assert list(refused) == ["arguments.tasks[0].dependency_artifacts.2"]
 
     # The field itself is required; the schema names it.
@@ -131,9 +131,9 @@ def test_artifact_keys_must_equal_the_dependencies(project: Path) -> None:
 def test_accepted_artifacts_are_stored_and_projected_on_nodes_details_and_edges(project: Path) -> None:
     """Boundary lengths and ideographs are accepted and shown wherever the Task is read."""
     shortest, longest = "a.py", "y" * 79 + "z"
-    _execute("task_register", {**_task("3", "report", dependencies=["1", "2"]),
+    _execute("task_register", {**_task("3", "report", dependencies=["1", "2"], budget=False),
                                "dependency_artifacts": {"1": f"  {shortest}  ", "2": longest}})
-    _execute("task_register", {**_task("4", "notes", dependencies=["3"]),
+    _execute("task_register", {**_task("4", "notes", dependencies=["3"], budget=False),
                                "dependency_artifacts": {"3": "协议校验"}})
 
     full = {task["task_id"]: task for task in _graph(project, view="full", details=["3"])["tasks"]}
@@ -147,7 +147,7 @@ def test_accepted_artifacts_are_stored_and_projected_on_nodes_details_and_edges(
                      ("2", "3"): longest, ("3", "4"): "协议校验"}
 
     # A revision may change only what an edge carries.
-    _execute("task_revise", _revision(project, {**_task("4", "notes", dependencies=["3"]),
+    _execute("task_revise", _revision(project, {**_task("4", "notes", dependencies=["3"], budget=False),
                                                 "dependency_artifacts": {"3": "report.md summary"}}))
     assert {(edge["source"], edge["target"]): edge["artifact"]
             for edge in _graph(project)["edges"]}[("3", "4")] == "report.md summary"
@@ -166,7 +166,7 @@ def test_folded_edges_join_distinct_artifacts_and_legacy_tasks_stay_usable(tmp_p
         return {**_child(task_id, parent, list(artifacts)), "dependency_artifacts": artifacts}
 
     for definition in (
-        _child("1", None), _child("2", "1"), _child("3", "1"),                 # open summary
+        _child("1", None), _child("2", "1"), _child("3", "1", ["2"]),           # open summary
         _child("4", None),                                                       # open summary
         consuming("5", "4", {"2": "schema.py loader"}),
         consuming("6", "4", {"3": "schema.py loader"}),

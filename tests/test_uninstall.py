@@ -557,7 +557,7 @@ def test_global_yes_cleans_all_graphtraj_user_data_and_leaves_projects_untouched
 
 
 def test_user_maintained_files_are_reminders_only_never_modified(tmp_path: Path) -> None:
-    """User-managed Codex and Claude config files appear in reminders and stay byte-identical with --yes."""
+    """User-level ~/.codex and ~/.claude config files stay reminders-only while project .codex entries are cleaned."""
     home    = tmp_path / "home"
     gemini  = home / ".gemini" / "config"
     project = tmp_path / "proj"
@@ -567,38 +567,56 @@ def test_user_maintained_files_are_reminders_only_never_modified(tmp_path: Path)
         home / ".codex" / "config.toml":    f'[mcp_servers.graphtraj]\ncommand = "graphtraj-mcp"\ncwd = "{project}"\n',
         home / ".codex" / "hooks.json":     '{"Stop": [{"command": "python -m graphtraj.runtimes.codex.stop_hook"}]}\n',
         home / ".claude" / "settings.json": '{"hooks": {"Stop": [{"command": "graphtraj stop_hook"}]}}\n',
-        project / ".codex" / "config.toml": '[mcp_servers.graphtraj]\ncommand = "graphtraj-mcp"\n',
-        project / ".codex" / "hooks.json":  '{"Stop": [{"command": "graphtraj.runtimes.codex.stop_hook"}]}\n',
     }
     for path, content in user_files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
-    # --project --yes reports all 5 user files as reminders and modifies none of them.
+    # Project-local .codex files hold GraphTraj entries alongside user entries.
+    proj_toml = project / ".codex" / "config.toml"
+    proj_toml.parent.mkdir(parents=True, exist_ok=True)
+    proj_toml.write_text(
+        'model = "keep"\n\n[mcp_servers.graphtraj]\ncommand = "graphtraj-mcp"\n',
+        encoding="utf-8",
+    )
+    proj_hooks = project / ".codex" / "hooks.json"
+    proj_hooks.write_text(
+        json.dumps({
+            "hooks": {
+                "Stop": [{"hooks": [
+                    {"type": "command", "command": "echo keep-user"},
+                    {"type": "command", "command": "python -m graphtraj.runtimes.codex.stop_hook"},
+                ]}],
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    # --project --yes reports the 3 user-level files as reminders and modifies none of them,
+    # while stripping GraphTraj entries from project-local .codex/config.toml and hooks.json.
     code, stdout, stderr = _invoke("--project", str(project), "--yes", home=home, gemini=gemini)
     assert code == 0, stderr
     doc = yaml.safe_load(stdout)
     reminded_paths = {item["path"] for item in doc["reminders"]}
-    expected_project_reminders = {
+    expected_user_reminders = {
         str(home / ".codex" / "config.toml"),
         str(home / ".codex" / "hooks.json"),
         str(home / ".claude" / "settings.json"),
-        str(project.resolve() / ".codex" / "config.toml"),
-        str(project.resolve() / ".codex" / "hooks.json"),
     }
-    assert reminded_paths == expected_project_reminders
+    assert reminded_paths == expected_user_reminders
     for path, content in user_files.items():
         assert path.read_text(encoding="utf-8") == content
+    assert "[mcp_servers.graphtraj]" not in proj_toml.read_text(encoding="utf-8")
+    assert 'model = "keep"' in proj_toml.read_text(encoding="utf-8")
+    assert json.loads(proj_hooks.read_text(encoding="utf-8")) == {
+        "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "echo keep-user"}]}]},
+    }
 
     # --global --yes reports the 3 global user files and modifies none of them.
     code2, stdout2, stderr2 = _invoke("--global", "--yes", home=home, gemini=gemini)
     assert code2 == 0, stderr2
     doc2 = yaml.safe_load(stdout2)
-    assert {item["path"] for item in doc2["reminders"]} == {
-        str(home / ".codex" / "config.toml"),
-        str(home / ".codex" / "hooks.json"),
-        str(home / ".claude" / "settings.json"),
-    }
+    assert {item["path"] for item in doc2["reminders"]} == expected_user_reminders
     for path, content in user_files.items():
         assert path.read_text(encoding="utf-8") == content
 

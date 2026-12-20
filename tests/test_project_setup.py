@@ -420,12 +420,14 @@ def test_same_root_setup_reuses_primary_documents_when_dev_is_older(
     user_home = tmp_path / "operator-home"
     install_user_skills(user_home)
 
-    result = run_setup(
-        installed_commands,
-        harness_root=repository,
-        user_home=user_home,
-        fake_codex=fake_codex,
-        answers="",
+    result = subprocess.run(
+        [str(installed_commands.product), "setup", "--no-sync-dev"],
+        cwd=repository,
+        env=setup_environment(user_home, fake_codex),
+        input="",
+        check=False,
+        text=True,
+        capture_output=True,
     )
 
     integration = repository / ".graphtraj" / ".agent-worktrees" / "dev"
@@ -437,6 +439,19 @@ def test_same_root_setup_reuses_primary_documents_when_dev_is_older(
     assert not os.path.lexists(integration / "docs")
     assert {path: path.read_bytes() for path in documents_before} == documents_before
     assert git_output(repository, "ls-files", "CONTEXT.md", "docs") == "CONTEXT.md\ndocs/decision.md"
+
+    # Default setup (--sync-dev) fast-forwards clean dev to match main cleanly.
+    synced = run_setup(
+        installed_commands,
+        harness_root=repository,
+        user_home=user_home,
+        fake_codex=fake_codex,
+        answers="",
+    )
+    assert synced.returncode == 0, synced.stdout + synced.stderr
+    assert git_output(repository, "rev-parse", "dev") == git_output(repository, "rev-parse", "HEAD")
+    assert (integration / "CONTEXT.md").read_bytes() == documents_before[context]
+    assert (integration / "docs" / "decision.md").read_bytes() == documents_before[documents]
 
 
 

@@ -2,12 +2,13 @@
 
 Ownership boundaries:
 
-- Only files and JSON keys written by GraphTraj (``setup``, host
-  ``configuration --write``, ``runtime_connections``, desktop project index and
-  usage cache) are modified or deleted.
+- Only files and keys written by GraphTraj (``setup``, host wiring,
+  ``runtime_connections``, desktop project index and usage cache) are modified
+  or deleted, including GraphTraj entries in project-local
+  ``<project>/.codex/config.toml`` and ``<project>/.codex/hooks.json`` and
+  GraphTraj-managed ``<project>/.agents/skills/graphtraj/``.
 - ``<project>/.graphtraj/`` is never touched.
-- User-maintained host configuration files (``~/.codex/*``,
-  ``<project>/.codex/config.toml``, ``<project>/.codex/hooks.json``,
+- User-level host configuration files (``~/.codex/*``,
   ``~/.claude/settings.json``) are scanned read-only and reported in
   ``reminders``; they are never modified even with ``--yes``.
 """
@@ -41,6 +42,11 @@ from graphtraj.runtimes.claude.host import (
 )
 from graphtraj.runtimes.claude.mcp import SERVER as CLAUDE_SERVER
 from graphtraj.runtimes.codex.codex_project import CodexProjectFiles
+from graphtraj.workspace.host_setup import (
+    AGENTS_ENTRY_SKILL,
+    CODEX_STOP_HOOK_MODULE,
+    strip_codex_config_toml,
+)
 
 
 # The product writes graphtraj.runtimes.claude.stop_hook (HOOK_MODULE);
@@ -71,6 +77,15 @@ class _JsonRewrite:
 
 
 @dataclass
+class _TextRewrite:
+    """One validated partial update to an existing UTF-8 text file (such as TOML)."""
+
+    path: Path
+    content: str
+    remove_keys: list[str]
+
+
+@dataclass
 class _GitExcludeRestore:
     """Planned restoration of a Worktree's ``core.excludesFile`` Git setting."""
 
@@ -89,6 +104,7 @@ class _UninstallPlan:
     delete_paths: list[Path] = field(default_factory=list)
     prune_dirs: list[Path] = field(default_factory=list)
     json_rewrites: list[_JsonRewrite] = field(default_factory=list)
+    text_rewrites: list[_TextRewrite] = field(default_factory=list)
     git_restore: _GitExcludeRestore | None = None
     reminders: list[dict[str, str]] = field(default_factory=list)
     live_processes: list[dict[str, str]] = field(default_factory=list)
@@ -192,6 +208,12 @@ def _format_plan(plan: _UninstallPlan, *, applied: bool) -> dict[str, Any]:
             "remove_keys": list(rewrite.remove_keys),
         })
 
+    for rewrite in sorted(plan.text_rewrites, key=lambda item: str(item.path)):
+        config_updates.append({
+            "path":        str(rewrite.path),
+            "remove_keys": list(rewrite.remove_keys),
+        })
+
     if plan.git_restore is not None:
         entry: dict[str, Any] = {
             "path":        str(plan.git_restore.exclude_file.parent / "config.worktree"),
@@ -238,7 +260,9 @@ def _plan_project(target: Path, home: Path, gemini_dir: Path) -> _UninstallPlan:
     if abspath.is_dir():
         plan.live_processes.extend(_detect_live_processes(resolved))
         _plan_antigravity_plugin(plan, resolved)
+        _plan_agents_entry_skill(plan, resolved)
         _plan_claude_host(plan, resolved)
+        _plan_project_codex(plan, resolved)
         _plan_git_document_exclude(plan, resolved)
         _plan_legacy_codex_guard(plan, resolved)
 
@@ -540,6 +564,107 @@ def _plan_antigravity_plugin(plan: _UninstallPlan, project: Path) -> None:
         plan.prune_dirs.extend([plugin_dir.parent, plugin_dir.parent.parent])
 
 
+def _plan_agents_entry_skill(plan: _UninstallPlan, project: Path) -> None:
+    """Queue removal of GraphTraj-managed ``<project>/.agents/skills/graphtraj/``."""
+    skill_dir = project / AGENTS_ENTRY_SKILL
+    if managed_entry_skill(skill_dir):
+        plan.delete_paths.extend([skill_dir / "SKILL.md", skill_dir / CLAUDE_ENTRY_MARKER])
+        plan.prune_dirs.extend([skill_dir, skill_dir.parent, project / ".agents"])
+    elif (skill_dir / CLAUDE_ENTRY_MARKER).is_file():
+        plan.reminders.append({
+            "path":   str(skill_dir / "SKILL.md"),
+            "reason": "Entry Skill changed after GraphTraj wrote it; kept—remove it manually if desired.",
+        })
+
+
+def _plan_project_codex(plan: _UninstallPlan, project: Path) -> None:
+    """Strip GraphTraj entries from project-local ``.codex/config.toml`` and ``.codex/hooks.json``."""
+    codex_dir   = project / ".codex"
+    config_file = codex_dir / "config.toml"
+    if config_file.exists() or config_file.is_symlink():
+        try:
+            text = config_file.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            raise ValueError(f"{config_file}: unreadable TOML ({error}); left unchanged.") from None
+        remaining, removed = strip_codex_config_toml(text, config_file)
+        if removed:
+            if remaining is None:
+                plan.delete_paths.append(config_file)
+                plan.prune_dirs.append(codex_dir)
+            else:
+                plan.text_rewrites.append(_TextRewrite(
+                    path=config_file,
+                    content=remaining,
+                    remove_keys=["mcp_servers.graphtraj"],
+                ))
+
+    hooks_file = codex_dir / "hooks.json"
+    if hooks_file.exists() or hooks_file.is_symlink():
+        _plan_project_codex_hooks(plan, hooks_file, codex_dir)
+
+
+def _is_codex_graphtraj_hook(hook: object) -> bool:
+    """Return whether one Codex hook command runs GraphTraj's stop_hook module."""
+    return (
+        isinstance(hook, dict)
+        and isinstance(hook.get("command"), str)
+        and CODEX_STOP_HOOK_MODULE in hook["command"]
+    )
+
+
+def _plan_project_codex_hooks(plan: _UninstallPlan, hooks_file: Path, codex_dir: Path) -> None:
+    """Strip GraphTraj ``stop_hook`` entries from project ``.codex/hooks.json``."""
+    document = _load_json_object(hooks_file)
+    hooks    = document.get("hooks")
+    if not isinstance(hooks, dict):
+        return
+
+    updated      = dict(document)
+    new_hooks    = dict(hooks)
+    removed_keys: list[str] = []
+
+    for event in ("SessionStart", "Stop", "SessionEnd"):
+        entries = new_hooks.get(event)
+        if not isinstance(entries, list):
+            continue
+        kept_entries: list[Any] = []
+        removed = False
+        for entry in entries:
+            if isinstance(entry, dict) and isinstance(entry.get("hooks"), list):
+                kept_items = [item for item in entry["hooks"] if not _is_codex_graphtraj_hook(item)]
+                if len(kept_items) != len(entry["hooks"]):
+                    removed = True
+                    if kept_items:
+                        kept_entries.append({**entry, "hooks": kept_items})
+                    continue
+            kept_entries.append(entry)
+
+        if removed:
+            removed_keys.append(f"hooks.{event}[graphtraj]")
+            if kept_entries:
+                new_hooks[event] = kept_entries
+            else:
+                del new_hooks[event]
+
+    if not removed_keys:
+        return
+
+    if new_hooks:
+        updated["hooks"] = new_hooks
+    else:
+        del updated["hooks"]
+
+    if not updated:
+        plan.delete_paths.append(hooks_file)
+        plan.prune_dirs.append(codex_dir)
+    else:
+        plan.json_rewrites.append(_JsonRewrite(
+            path=hooks_file,
+            document=updated,
+            remove_keys=removed_keys,
+        ))
+
+
 def _plan_claude_host(plan: _UninstallPlan, project: Path) -> None:
     """Queue removal of GraphTraj's Claude Code plugin, entry Skill, settings keys, and MCP entry."""
     claude_dir = project / ".claude"
@@ -749,11 +874,6 @@ def _collect_reminders(
         home / ".codex" / "hooks.json",
         home / ".claude" / "settings.json",
     ]
-    if project is not None:
-        user_files.extend([
-            project / ".codex" / "config.toml",
-            project / ".codex" / "hooks.json",
-        ])
 
     for path in user_files:
         if not path.is_file():
@@ -835,8 +955,8 @@ def _detect_live_processes(project: Path) -> list[dict[str, str]]:
     return live
 
 
-def _write_json_atomically(path: Path, document: dict[str, Any], *, mode: int | None = None) -> None:
-    """Write ``document`` as UTF-8 JSON to ``path`` via an atomic temp-file replace."""
+def _write_text_atomically(path: Path, content: str, *, mode: int | None = None) -> None:
+    """Write UTF-8 text to ``path`` via an atomic temp-file replace."""
     existing_mode: int | None = mode
     if existing_mode is None:
         try:
@@ -848,7 +968,7 @@ def _write_json_atomically(path: Path, document: dict[str, Any], *, mode: int | 
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(document, indent=2, ensure_ascii=False) + "\n")
+            stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
         if existing_mode is not None:
@@ -857,6 +977,15 @@ def _write_json_atomically(path: Path, document: dict[str, Any], *, mode: int | 
     except BaseException:
         tmp_path.unlink(missing_ok=True)
         raise
+
+
+def _write_json_atomically(path: Path, document: dict[str, Any], *, mode: int | None = None) -> None:
+    """Write ``document`` as UTF-8 JSON to ``path`` via an atomic temp-file replace."""
+    _write_text_atomically(
+        path,
+        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
+        mode=mode,
+    )
 
 
 def _remove_path(path: Path) -> None:
@@ -869,9 +998,11 @@ def _remove_path(path: Path) -> None:
 
 def _apply_plan(plan: _UninstallPlan) -> None:
     """Apply every planned rewrite, Git config restoration, deletion, and empty-dir prune."""
-    # 1. Partial JSON rewrites first.
+    # 1. Partial JSON and text rewrites first.
     for rewrite in plan.json_rewrites:
         _write_json_atomically(rewrite.path, rewrite.document, mode=rewrite.mode)
+    for rewrite in plan.text_rewrites:
+        _write_text_atomically(rewrite.path, rewrite.content)
 
     # 2. Restore Git worktree core.excludesFile before removing the exclude file.
     if plan.git_restore is not None:

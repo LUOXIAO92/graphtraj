@@ -365,7 +365,8 @@ def test_sub_issues_follow_mappings_not_local_ids_and_repeat_without_writes(
     body = _issues(remote)[44]["body"]
     assert "Integrated required children: 0 / 2" in body
     assert '  T2 -->|"delivered module of Task 2"| T3' in body
-    assert "Legend:" in body and "#43" not in body
+    assert "Legend:" in body and 'T2["⏳ 2 (#43) First<br/>pending"]' in body
+    assert "| `2` | #43 | ⏳ `pending` | First |" in body
     _operate("task_revise", {
         "product_preserving": True, "caused_by_event_ids": [], "evidence_refs": ["README.md"],
         "tasks": [{**_task(task_id="3", task_name="second", title="Second", parent_id="1",
@@ -377,7 +378,7 @@ def test_sub_issues_follow_mappings_not_local_ids_and_repeat_without_writes(
     assert _backup_task("1")["outcome"] == "updated"
     body = _issues(remote)[44]["body"]
     assert "Integrated required children: 0 / 1" in body
-    assert 'T3["➖ 3 Second<br/>cancelled"]' in body
+    assert 'T3["➖ 3 (#45) Second<br/>cancelled"]' in body
 
 
 def test_other_remote_parent_is_reported_and_never_moved_or_imported(
@@ -535,8 +536,8 @@ def test_cross_repository_sub_issues_link_once_and_mark_the_summary(
         ("repos/owner/other/issues/1/sub_issues", {"sub_issue_id": 9045}),
     ]
 
-    # The summary node of a child in another repository names it; unmapped nodes stay plain.
-    assert _backup_task("1", repository="owner/other")["outcome"] == "updated"
+    # Auto-cascade already refreshed summary 1 in owner/other when child 3 was created.
+    assert _backup_task("1", repository="owner/other")["outcome"] == "unchanged"
     body = _issue(remote, "owner/other", 1)["body"]
     assert 'T2["⏳ 2 First<br/>pending<br/>owner/repo#43"]' in body
     assert 'T3["⏳ 3 Second<br/>pending<br/>owner/repo#44"]' in body

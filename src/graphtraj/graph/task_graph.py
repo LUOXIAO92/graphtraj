@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from graphtraj.configuration.project_configuration import runner_directory as project_runner_directory
 
+import copy
+import json
+import math
 import os
 import re
 import shutil
@@ -16,12 +19,14 @@ import yaml
 from graphtraj import file_lock
 from graphtraj.graph import task_protocol as protocol
 from graphtraj.graph.task_protocol import validate_definition as _validate_issue
-from graphtraj.graph.delivery_worldline import append_project_worldline_event
+from graphtraj.graph.delivery_worldline import (
+    append_project_worldline_event, read_worldline,
+)
 from graphtraj.configuration.project_roles import (
     ProjectRolesError, configured_role_name, load_project_roles, roles_exist,
 )
 from graphtraj.execution.execution_budget import (
-    read_execution_budget, unplanned_session_roles,
+    read_execution_budget, split_execution_budget_front_matter, unplanned_session_roles,
 )
 from graphtraj.workspace.git_repository import is_full_commit_oid
 
@@ -74,6 +79,85 @@ def _validate_revision(revision: Any) -> None:
         raise ValueError("; ".join(error["reason"] for error in errors))
 
 
+_EXPORT_TASK_FIELDS = (
+    "schema_version",
+    "task_id",
+    "task_name",
+    "parent_id",
+    "disposition",
+    "replaced_by",
+    "retirement_reason",
+    "source",
+    "title",
+    "dependencies",
+    "dependency_artifacts",
+    "current_definition",
+    "body",
+)
+
+
+def _budget_patch_errors(
+    definition: dict[str, Any],
+    item_path: str,
+) -> list[dict[str, str]]:
+    """Return stateless validation problems for ``execution_budget_patch``."""
+    if "execution_budget_patch" not in definition:
+        return []
+    errors: list[dict[str, str]] = []
+    if "body" in definition:
+        errors.append({
+            "path":   f"{item_path}.execution_budget_patch",
+            "reason": "cannot be combined with body in the same revision item",
+        })
+    patch = definition["execution_budget_patch"]
+    if not isinstance(patch, dict):
+        return errors
+    additional = patch.get("additional_minutes")
+    if (
+        isinstance(additional, (int, float))
+        and not isinstance(additional, bool)
+        and (not math.isfinite(additional) or additional <= 0)
+    ):
+        errors.append({
+            "path":   f"{item_path}.execution_budget_patch.additional_minutes",
+            "reason": "must be a finite positive number",
+        })
+    reason = patch.get("revision_reason")
+    if isinstance(reason, str) and not reason.strip():
+        errors.append({
+            "path":   f"{item_path}.execution_budget_patch.revision_reason",
+            "reason": "must be nonempty text",
+        })
+    return errors
+
+
+def _apply_execution_budget_patch(
+    task_id: str,
+    old_body: str,
+    patch: dict[str, Any],
+) -> str:
+    """Increment ``estimated_minutes.total`` and set ``revision_reason`` preserving body text."""
+    budget = read_execution_budget(old_body)
+    split  = split_execution_budget_front_matter(old_body)
+    if budget is None or split is None:
+        raise ValueError("Task {0} has no execution_budget to patch".format(task_id))
+
+    _, raw_yaml, markdown_tail = split
+    document  = yaml.safe_load(raw_yaml)
+    estimated = document["execution_budget"]["estimated_minutes"]
+    new_total = estimated["total"] + patch["additional_minutes"]
+    if isinstance(new_total, float) and new_total.is_integer():
+        new_total = int(new_total)
+    estimated["total"]                              = new_total
+    document["execution_budget"]["revision_reason"] = patch["revision_reason"]
+    return (
+        "---\n"
+        + yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+        + "---\n"
+        + markdown_tail
+    )
+
+
 def revision_errors(revision: Any, path: str) -> list[dict[str, str]]:
     """Return every definition-level problem of a revision as ``{"path", "reason"}``.
 
@@ -93,16 +177,49 @@ def revision_errors(revision: Any, path: str) -> list[dict[str, str]]:
             except ValueError as error:
                 errors.append({"path": f"{path}.{field}", "reason": str(error)})
 
-    identifiers = []
+    identifiers: list[str] = []
     tasks = revision.get("tasks")
     for index, definition in enumerate(tasks if isinstance(tasks, list) else []):
-        # A definition missing fields is reported by the schema.
-        if not isinstance(definition, dict) or not set(protocol.TASK_PROPERTIES) <= set(definition):
+        if not isinstance(definition, dict):
             continue
-        errors += protocol.definition_errors(
-            {key: definition[key] for key in protocol.TASK_PROPERTIES}, f"{path}.tasks[{index}]")
-        identifiers.append(definition["task_id"])
-    if len(identifiers) != len(set(map(str, identifiers))):
+        item_path = f"{path}.tasks[{index}]"
+        task_id   = definition.get("task_id")
+        if isinstance(task_id, str):
+            identifiers.append(task_id)
+
+        has_current = "current_definition" in definition
+        current_def = definition.get("current_definition")
+        present     = {key: definition[key] for key in protocol.TASK_PROPERTIES if key in definition}
+
+        if has_current and current_def is None:
+            for field in protocol.TASK_PROPERTIES:
+                if field not in definition:
+                    errors.append({
+                        "path":   f"{item_path}.{field}",
+                        "reason": "required when current_definition is null (new Task)",
+                    })
+            if "execution_budget_patch" in definition:
+                errors.append({
+                    "path":   f"{item_path}.execution_budget_patch",
+                    "reason": "cannot be used when registering a new Task (current_definition is null)",
+                })
+            errors += protocol.definition_errors(present, item_path, partial=False)
+        elif has_current and isinstance(current_def, str):
+            if not current_def.strip():
+                errors.append({
+                    "path":   f"{item_path}.current_definition",
+                    "reason": "must be nonempty text or null",
+                })
+            errors += protocol.definition_errors(present, item_path, partial=True)
+            errors += _budget_patch_errors(definition, item_path)
+        else:
+            # Missing or wrong-type current_definition is reported by the schema;
+            # still report semantic errors on present Task fields together (556).
+            partial = not (set(protocol.TASK_PROPERTIES) <= set(definition))
+            errors += protocol.definition_errors(present, item_path, partial=partial)
+            errors += _budget_patch_errors(definition, item_path)
+
+    if len(identifiers) != len(set(identifiers)):
         errors.append({"path": f"{path}.tasks", "reason": "Task revision repeats a Task"})
     return errors
 
@@ -456,25 +573,55 @@ def revise_tasks(
         raise ValueError("no Tasks are registered")
     lock = _lock(tasks, exclusive=True)
     try:
-        current = _load_states(tasks)
-        revised = {item["task_id"]: item for item in revision["tasks"]}
+        current     = _load_states(tasks)
+        raw_revised = {item["task_id"]: item for item in revision["tasks"]}
+        revised: dict[str, dict[str, Any]] = {}
         proposed = {
             task_id: dict(record) for task_id, (_, record) in current.items()
         }
         meaningful = False
-        for task_id, definition in revised.items():
+        for task_id, item in raw_revised.items():
             if task_id in current:
                 directory, old = current[task_id]
+                if item["current_definition"] != old["current_definition"]:
+                    raise ValueError("Task current_definition changed; inspect the current definition")
+
+                definition = {
+                    key: (copy.deepcopy(item[key]) if key in item else copy.deepcopy(old[key]))
+                    for key in protocol.TASK_PROPERTIES
+                }
+                definition["current_definition"] = item["current_definition"]
+
+                if "dependencies" in item:
+                    new_deps = list(item["dependencies"])
+                    retained = {
+                        key: old["dependency_artifacts"][key]
+                        for key in new_deps
+                        if key in old["dependency_artifacts"]
+                    }
+                    if "dependency_artifacts" in item:
+                        definition["dependency_artifacts"] = {**retained, **item["dependency_artifacts"]}
+                    else:
+                        definition["dependency_artifacts"] = retained
+
+                if "execution_budget_patch" in item:
+                    if "body" in item:
+                        raise ValueError("execution_budget_patch cannot be combined with body")
+                    definition["body"] = _apply_execution_budget_patch(
+                        task_id, old["body"], item["execution_budget_patch"]
+                    )
+
+                complete_definition = {key: definition[key] for key in protocol.TASK_PROPERTIES}
+                _validate_issue(complete_definition)
+                artifact_errors = protocol.dependency_artifact_errors(complete_definition)
+                if artifact_errors:
+                    raise ValueError("; ".join("{0} {1}".format(*error) for error in artifact_errors))
+
                 if old["task_name"] != definition["task_name"]:
                     raise ValueError("a stable Task identity cannot change")
-                if definition["current_definition"] != old["current_definition"]:
-                    raise ValueError("Task current_definition changed; inspect the current definition")
-                previous_budget = read_execution_budget(
-                    (directory / old["current_definition"]).read_text(
-                        encoding="utf-8"
-                    )
-                )
-                revised_budget = read_execution_budget(definition["body"])
+                old_snapshot    = (directory / old["current_definition"]).read_text(encoding="utf-8")
+                previous_budget = read_execution_budget(old_snapshot)
+                revised_budget  = read_execution_budget(definition["body"])
                 if previous_budget is not None and revised_budget is None:
                     raise ValueError("a Task execution budget cannot be removed")
                 if (
@@ -491,12 +638,7 @@ def revise_tasks(
                     )
                 if previous_budget != revised_budget:
                     _require_planned_roles(harness_root, definition["body"])
-                meaningful = meaningful or (
-                    (directory / old["current_definition"]).read_text(
-                        encoding="utf-8"
-                    )
-                    != _render_definition(definition)
-                )
+                meaningful = meaningful or (old_snapshot != _render_definition(definition))
                 record = dict(old)
                 record.update(
                     active=definition["disposition"] == "active",
@@ -504,6 +646,16 @@ def revise_tasks(
                     dependencies=definition["dependencies"],
                 )
             else:
+                if item["current_definition"] is not None:
+                    raise ValueError(
+                        "Unknown Task {0} cannot specify a non-null current_definition".format(task_id)
+                    )
+                definition          = dict(item)
+                complete_definition = {key: definition[key] for key in protocol.TASK_PROPERTIES}
+                _validate_issue(complete_definition)
+                artifact_errors = protocol.dependency_artifact_errors(complete_definition)
+                if artifact_errors:
+                    raise ValueError("; ".join("{0} {1}".format(*error) for error in artifact_errors))
                 meaningful = True
                 _require_planned_roles(harness_root, definition["body"])
                 directory = tasks / "{0}-{1}".format(
@@ -525,9 +677,8 @@ def revise_tasks(
                     "branch": None,
                     "current_candidate": None,
                 }
-            if task_id not in current and definition["current_definition"] is not None:
-                raise ValueError("A new Task requires current_definition: null")
             record.update({key: definition[key] for key in protocol.TASK_PROPERTIES})
+            revised[task_id]  = definition
             proposed[task_id] = record
         reopened = revision.get("reopen_task_ids", [])
         for task_id in reopened:
@@ -645,11 +796,114 @@ def revise_tasks(
         _unlock(lock)
 
 
+def _validate_export_path(harness_root: Path, output_path: str | Path) -> Path:
+    """Resolve ``output_path`` inside ``harness_root`` and outside ``.graphtraj``."""
+    if not isinstance(output_path, (str, Path)) or not str(output_path).strip():
+        raise ValueError("export_file must be a non-empty workspace path")
+
+    root      = harness_root.resolve()
+    raw       = Path(output_path)
+    candidate = raw if raw.is_absolute() else root / raw
+    if candidate.is_symlink():
+        raise ValueError("export_file cannot target a symbolic link")
+
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(root) or resolved == root:
+        raise ValueError("export_file must resolve to a file inside the project workspace")
+    if ".graphtraj" in resolved.relative_to(root).parts:
+        raise ValueError("export_file must lie outside GraphTraj private state (.graphtraj)")
+    if resolved.is_symlink():
+        raise ValueError("export_file cannot target a symbolic link")
+    if resolved.is_dir():
+        raise ValueError("export_file cannot target a directory")
+    return resolved
+
+
+def export_revision_document(
+    state: Path,
+    harness_root: Path,
+    task_ids: list[str],
+    output_path: str | Path,
+) -> Path:
+    """Export one clean ``task_revise``-compatible JSON document to ``output_path``.
+
+    Only ``REVISION_SCHEMA`` Task definition fields are written (excluding
+    read-only execution fields such as ``status`` or ``worktree``), so the file
+    can be edited locally and passed directly as ``task_revise`` input.
+
+    Parameters
+    ----------
+    state : Path
+        Project state directory containing ``tasks/`` and ``worldline/``.
+    harness_root : Path
+        Harness Project Root defining the allowed workspace boundary.
+    task_ids : list of str
+        Non-empty list of registered Task IDs to export (deduplicated in order).
+    output_path : str or Path
+        Target JSON file path inside ``harness_root`` and outside ``.graphtraj``.
+
+    Returns
+    -------
+    Path
+        The resolved written JSON file path.
+    """
+    from graphtraj.graph.task_index import read_index, task_directory
+
+    ordered_ids = list(dict.fromkeys(task_ids))
+    if not ordered_ids:
+        raise ValueError("export_revision_document requires at least one task_id")
+
+    resolved_output = _validate_export_path(harness_root, output_path)
+    root            = harness_root.resolve()
+    index           = read_index(state)
+    records         = index["tasks"]
+    for tid in ordered_ids:
+        if tid not in records:
+            raise ValueError("Task {0} is not registered".format(tid))
+
+    exported_tasks: list[dict[str, Any]] = []
+    evidence_refs:  list[str]            = []
+    for tid in ordered_ids:
+        directory = task_directory(state, index, tid)
+        _, record = _load_state(directory / "task.yml")
+        exported_tasks.append({field: record[field] for field in _EXPORT_TASK_FIELDS})
+        definition_path = (directory / record["current_definition"]).resolve()
+        evidence_ref    = definition_path.relative_to(root).as_posix()
+        if evidence_ref not in evidence_refs:
+            evidence_refs.append(evidence_ref)
+
+    target_set      = set(ordered_ids)
+    latest_event_id = next(
+        (
+            event["event_id"]
+            for event in reversed(read_worldline(state))
+            if event.get("task_id") in target_set
+            or bool(target_set.intersection(event.get("affected_task_ids", ())))
+        ),
+        None,
+    )
+    document = {
+        "product_preserving":  True,
+        "caused_by_event_ids": [latest_event_id] if latest_event_id is not None else [],
+        "evidence_refs":       evidence_refs,
+        "reopen_task_ids":     [],
+        "tasks":               exported_tasks,
+    }
+    resolved_output.parent.mkdir(parents=True, exist_ok=True)
+    resolved_output.write_text(
+        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return resolved_output
+
+
 def read_graph(
     state: Path,
     view: str = "current",
     task_id: str | None = None,
     details: list[str] | tuple[str, ...] = (),
+    harness_root: Path | None = None,
+    export_file: str | Path | None = None,
 ) -> dict[str, Any]:
     """Project the light Task Graph from its current index.
 
@@ -672,6 +926,12 @@ def read_graph(
         uses the whole project.
     details : list of str
         Tasks whose full definitions and execution facts are read from disk.
+    harness_root : Path or None
+        Harness Project Root required when ``export_file`` is supplied.
+    export_file : str or Path or None
+        Optional workspace path outside ``.graphtraj`` to write a clean
+        ``task_revise``-compatible JSON document for ``details`` or
+        ``[task_id]``.
 
     Returns
     -------
@@ -680,12 +940,24 @@ def read_graph(
         ``current`` view adds ``edges`` between visible endpoints (a
         dependency edge names the deliverables it carries in ``artifact``), each full
         entry's ``folded`` outcome counts and ``history``: the number and
-        outcomes of the finished top-level Tasks it leaves out.
+        outcomes of the finished top-level Tasks it leaves out. When
+        ``export_file`` is supplied, ``exported_file`` gives its written path.
     """
     from graphtraj.graph.task_index import read_index, task_directory
 
     if view not in {"current", "full"}:
         raise ValueError("Task graph view must be current or full")
+
+    export_ids: list[str] = []
+    if export_file is not None:
+        if harness_root is None:
+            raise ValueError("export_file requires harness_root")
+        export_ids = list(details) if details else ([task_id] if task_id is not None else [])
+        if not export_ids:
+            raise ValueError(
+                "export_file requires task_id or non-empty details naming the Task(s) to export"
+            )
+
     index   = read_index(state)
     records = index["tasks"]
     for key in [*([task_id] if task_id is not None else []), *details]:
@@ -739,6 +1011,9 @@ def read_graph(
             key: _load_state(task_directory(state, index, key) / "task.yml")[1]
             for key in details
         }
+    if export_file is not None:
+        exported_path = export_revision_document(state, harness_root, export_ids, export_file)
+        graph["exported_file"] = str(exported_path)
     return graph
 
 

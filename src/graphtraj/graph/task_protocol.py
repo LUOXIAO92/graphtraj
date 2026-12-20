@@ -65,17 +65,49 @@ _BODY_DESCRIPTION = (
 )
 
 
+_REVISION_BODY_DESCRIPTION = (
+    _BODY_DESCRIPTION + " Adding or changing a budget also sets "
+    "execution_budget.revision_reason; a budget cannot be removed."
+)
+
+EXECUTION_BUDGET_PATCH_SCHEMA = object_schema({
+    "additional_minutes": {
+        "type":        "number",
+        "description": "Positive increment in minutes to add to execution_budget.estimated_minutes.total.",
+    },
+    "revision_reason": {
+        "type":        "string",
+        "description": "Concrete reason recorded in execution_budget.revision_reason.",
+    },
+}, {"additional_minutes", "revision_reason"})
+
+REVISION_TASK_SCHEMA = object_schema({
+    **TASK_PROPERTIES,
+    "body": {
+        "type":        "string",
+        "description": _REVISION_BODY_DESCRIPTION,
+    },
+    "current_definition": {
+        "type":        ["string", "null"],
+        "description": "Current definition version for an existing Task patch, or null to register a new Task.",
+    },
+    "execution_budget_patch": {
+        **EXECUTION_BUDGET_PATCH_SCHEMA,
+        "description": (
+            "Optional budget increment patch for an existing Task; increments "
+            "execution_budget.estimated_minutes.total and sets revision_reason "
+            "without re-sending body (cannot be combined with body)."
+        ),
+    },
+}, {"task_id", "current_definition"})
+
+
 def definition_schema(*, revision: bool = False) -> dict:
-    """Describe one complete Task definition, optionally with its revision base."""
-    properties = dict(TASK_PROPERTIES)
-    properties["body"] = {"type": "string", "description": _BODY_DESCRIPTION}
+    """Describe one Task definition, or a revision item when ``revision=True``."""
     if revision:
-        properties["current_definition"] = {"type": ["string", "null"]}
-        properties["body"] = {
-            "type": "string",
-            "description": _BODY_DESCRIPTION + " Adding or changing a budget also sets "
-                           "execution_budget.revision_reason; a budget cannot be removed.",
-        }
+        return REVISION_TASK_SCHEMA
+    properties         = dict(TASK_PROPERTIES)
+    properties["body"] = {"type": "string", "description": _BODY_DESCRIPTION}
     return object_schema(properties)
 
 
@@ -102,7 +134,7 @@ REVISION_SCHEMA = object_schema({
     "product_preserving": {"const": True},
     "caused_by_event_ids": {"type": "array", "items": {"type": "string"}},
     "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string"}},
-    "tasks": {"type": "array", "minItems": 1, "items": definition_schema(revision=True)},
+    "tasks": {"type": "array", "minItems": 1, "items": REVISION_TASK_SCHEMA},
     "dry_run": {"type": "boolean", "default": False},
     "reopen_task_ids": {"type": "array", "items": {"type": "string"}},
     "completed_input_corrections": {
@@ -176,15 +208,22 @@ _ARTIFACT_GUIDANCE = (
 )
 
 
-def dependency_artifact_errors(issue: dict[str, Any]) -> list[tuple[str, str]]:
+def dependency_artifact_errors(
+    issue: dict[str, Any],
+    *,
+    require_all: bool = True,
+) -> list[tuple[str, str]]:
     """Return ``(field, reason)`` for every invalid dependency artifact of a written definition.
 
     Applies only to definitions being registered or revised; stored
-    definitions keep whatever they recorded. ``dependencies`` must already be
-    a list of Task IDs. Keys must equal ``dependencies`` exactly, and each
-    value must be one line whose stripped text has 4 to 80 characters, at
-    least one letter or ideograph, and is not a placeholder, a bare Task
-    reference or an ordering excuse.
+    definitions keep whatever they recorded. When ``require_all`` is True
+    (default), ``dependencies`` must already be a list of Task IDs and keys
+    must equal ``dependencies`` exactly. When ``require_all`` is False (for
+    stateless partial-patch checks before inherited entries are merged),
+    missing dependency keys are deferred while every supplied key and value is
+    still checked. Each value must be one line whose stripped text has 4 to 80
+    characters, at least one letter or ideograph, and is not a placeholder, a
+    bare Task reference or an ordering excuse.
 
     Examples
     --------
@@ -195,18 +234,19 @@ def dependency_artifact_errors(issue: dict[str, Any]) -> list[tuple[str, str]]:
     'dependency_artifacts.7'
     """
     artifacts    = issue["dependency_artifacts"]
-    dependencies = issue["dependencies"]
+    dependencies = issue["dependencies"] if require_all else issue.get("dependencies")
     if not isinstance(artifacts, dict):
         return [("dependency_artifacts", "must map each dependency to its consumed deliverable")]
 
     errors = []
-    for key in dependencies:
-        if key not in artifacts:
-            errors.append(("dependency_artifacts.{0}".format(key),
-                           "is missing: " + _ARTIFACT_GUIDANCE.format(key)))
+    if require_all:
+        for key in dependencies:
+            if key not in artifacts:
+                errors.append(("dependency_artifacts.{0}".format(key),
+                               "is missing: " + _ARTIFACT_GUIDANCE.format(key)))
     for key, value in artifacts.items():
         field = "dependency_artifacts.{0}".format(key)
-        if key not in dependencies:
+        if dependencies is not None and key not in dependencies:
             errors.append((field, "is not a dependency: dependency_artifacts keys must equal dependencies"))
             continue
         if not isinstance(value, str):
@@ -254,11 +294,19 @@ TASK_SCHEMA = object_schema({
 })
 
 
-def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
+def definition_errors(
+    issue: Any,
+    path: str,
+    *,
+    partial: bool = False,
+) -> list[dict[str, str]]:
     """Return every invalid field of one Task definition as ``{"path", "reason"}`` (556).
 
     Fields the schema reports as missing or of the wrong type are skipped
-    when absent; nothing here reads project state.
+    when absent; nothing here reads project state. When ``partial`` is True,
+    cross-field checks that depend on omitted inherited values (such as
+    ``replaced_by`` without ``disposition`` or omitted retained
+    ``dependency_artifacts``) are deferred until merge time.
     """
     if not isinstance(issue, dict):
         return [{"path": path, "reason": "must be a Task definition object"}]
@@ -291,8 +339,11 @@ def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
         elif task_id in dependencies:
             bad("dependencies", "must not include the Task itself")
         elif "dependency_artifacts" in issue:
-            for field, reason in dependency_artifact_errors(issue):
+            for field, reason in dependency_artifact_errors(issue, require_all=not partial):
                 bad(field, reason)
+    elif partial and "dependency_artifacts" in issue:
+        for field, reason in dependency_artifact_errors(issue, require_all=False):
+            bad(field, reason)
     if "schema_version" in issue and type(issue["schema_version"]) is not int:
         bad("schema_version", "must be an integer")
     parent = issue.get("parent_id")
@@ -305,13 +356,24 @@ def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
     if "replaced_by" in issue:
         if not task_ids(replacements):
             bad("replaced_by", "must be a list of unique Task IDs")
-        elif (disposition == "superseded") != bool(replacements):
+        elif (not partial or "disposition" in issue) and (disposition == "superseded") != bool(replacements):
             bad("replaced_by", "must be nonempty exactly when the disposition is superseded")
     reason = issue.get("retirement_reason")
     if disposition == "active" and reason is not None:
         bad("retirement_reason", "must be null for an active Task")
-    if disposition in {"superseded", "cancelled"} and (not isinstance(reason, str) or not reason.strip()):
+    elif (
+        disposition in {"superseded", "cancelled"}
+        and "retirement_reason" in issue
+        and (not isinstance(reason, str) or not reason.strip())
+    ):
         bad("retirement_reason", "must be nonempty text for a retired Task")
+    elif (
+        partial
+        and "retirement_reason" in issue
+        and reason is not None
+        and (not isinstance(reason, str) or not reason.strip())
+    ):
+        bad("retirement_reason", "must be nonempty text or null")
     if "body" in issue:
         if not isinstance(issue["body"], str):
             bad("body", "must be text")

@@ -595,3 +595,105 @@ def test_single_backup_task_auto_cascades_ancestors_neighbors_and_configured_ove
     gp_again, failed_gp2 = backup_task(state, "1", "owner/other")
     assert not failed_gp2 and "overview" not in gp_again
     assert _issue(remote, "owner/other", 1)["title"] == "Grandparent"
+
+
+def test_render_displays_live_approved_minutes_and_preserves_zero_extension_output() -> None:
+    """Positive approved_minutes shows effective total and extension row; 0 leaves output unchanged."""
+    budgeted_body = (
+        "---\n"
+        "difficulty: medium\n"
+        "difficulty_reason: Benchmark run.\n"
+        "execution_budget:\n"
+        "  estimated_minutes:\n"
+        "    implementation: 40\n"
+        "    review: 20\n"
+        "    total: 60\n"
+        "  planned_sessions:\n"
+        "    engineer: 1\n"
+        "  correction_rounds: 2\n"
+        "  estimation_note: Baseline.\n"
+        "  on_exceed: Inspect progress.\n"
+        "---\n"
+        "Run benchmark.\n"
+    )
+    records = {"7": _record("7", title="Benchmark", status="implementing")}
+    task    = {**_task("7", title="Benchmark", body=budgeted_body), "status": "implementing", "active": True}
+
+    baseline_default = _render(task, "m7", records)["body"]
+    baseline_zero    = _render(task, "m7", records, approved_minutes=0.0)["body"]
+    assert baseline_default == baseline_zero
+    assert "| Budget | `60 min` · `2` correction rounds |" in baseline_zero
+    assert "Approved extension" not in baseline_zero
+
+    # Whole-number float approved_minutes drops trailing .0 cleanly.
+    extended_int = _render(task, "m7", records, approved_minutes=30.0)["body"]
+    assert "| Budget | `90 min` (`60 min` + `30 min` approved) · `2` correction rounds |" in extended_int
+    lines = extended_int.splitlines()
+    est_idx = next(i for i, line in enumerate(lines) if line.startswith("| Estimated minutes |"))
+    assert lines[est_idx + 1] == "| Approved extension | +`30 min` (effective total `90 min`) |"
+
+    # Fractional approved_minutes preserves clean decimal display.
+    extended_frac = _render(task, "m7", records, approved_minutes=15.5)["body"]
+    assert "| Budget | `75.5 min` (`60 min` + `15.5 min` approved) · `2` correction rounds |" in extended_frac
+    assert "| Approved extension | +`15.5 min` (effective total `75.5 min`) |" in extended_frac
+
+
+def test_backup_reads_live_execution_budget_approved_minutes_and_ignores_invalid_files(
+    project: Path, remote: Path,
+) -> None:
+    """backup_task and backup_tasks reflect live execution-budget.yml approved_minutes safely."""
+    state = project / ".graphtraj" / "state"
+    budgeted_body = (
+        "---\n"
+        "difficulty: medium\n"
+        "difficulty_reason: Long task.\n"
+        "execution_budget:\n"
+        "  estimated_minutes:\n"
+        "    total: 45\n"
+        "  planned_sessions:\n"
+        "    engineer: 1\n"
+        "  correction_rounds: 1\n"
+        "  estimation_note: Initial.\n"
+        "  on_exceed: Investigate.\n"
+        "---\n"
+        "Deliver task 1.\n"
+    )
+    _operate("task_register", _task("1", title="Budgeted Work", body=budgeted_body))
+
+    # Initially no execution-budget.yml exists -> renders baseline 45 min.
+    created, failed = backup_task(state, "1", "owner/repo", update_overview=False)
+    assert not failed and created["outcome"] == "created"
+    issue_num = created["backup"]["issue"]["number"]
+    assert "| Budget | `45 min` · `1` correction rounds |" in _issues(remote)[issue_num]["body"]
+    assert "Approved extension" not in _issues(remote)[issue_num]["body"]
+
+    # Live execution-budget.yml with approved_minutes: 25 updates the backed-up Issue.
+    budget_file = state / "tasks" / "1-task-1" / "execution-budget.yml"
+    budget_file.write_text(yaml.safe_dump({"approved_minutes": 25}), encoding="utf-8")
+    updated, failed = backup_task(state, "1", "owner/repo", update_overview=False)
+    assert not failed and updated["outcome"] == "updated"
+    body = _issues(remote)[issue_num]["body"]
+    assert "| Budget | `70 min` (`45 min` + `25 min` approved) · `1` correction rounds |" in body
+    assert "| Approved extension | +`25 min` (effective total `70 min`) |" in body
+
+    # Batch backup_tasks also picks up updated live approved_minutes.
+    budget_file.write_text(yaml.safe_dump({"approved_minutes": 40.5}), encoding="utf-8")
+    batch_doc, batch_failed = backup_tasks(state, "owner/repo", task_ids=["1"], include_overview=False)
+    assert not batch_failed and batch_doc["summary"]["updated"] == 1
+    body_batch = _issues(remote)[issue_num]["body"]
+    assert "| Budget | `85.5 min` (`45 min` + `40.5 min` approved) · `1` correction rounds |" in body_batch
+    assert "| Approved extension | +`40.5 min` (effective total `85.5 min`) |" in body_batch
+
+    # Boolean / non-positive / symlink execution-budget.yml falls back safely to 0.
+    budget_file.write_text(yaml.safe_dump({"approved_minutes": True}), encoding="utf-8")
+    _, failed = backup_task(state, "1", "owner/repo", update_overview=False)
+    assert not failed
+    assert "| Budget | `45 min` · `1` correction rounds |" in _issues(remote)[issue_num]["body"]
+
+    external = project / "external-budget.yml"
+    external.write_text(yaml.safe_dump({"approved_minutes": 99}), encoding="utf-8")
+    budget_file.unlink()
+    budget_file.symlink_to(external)
+    unchanged, failed = backup_task(state, "1", "owner/repo", update_overview=False)
+    assert not failed and unchanged["outcome"] == "unchanged"
+    assert "| Budget | `45 min` · `1` correction rounds |" in _issues(remote)[issue_num]["body"]

@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -323,8 +324,9 @@ def backup_task(
             _save(state, backups)
 
         def render_desired(marker: str) -> dict[str, str]:
-            refs = _issue_refs(backups, host, repository, records)
-            return _render(task, marker, records, issue_refs=refs)
+            refs     = _issue_refs(backups, host, repository, records)
+            approved = _read_approved_minutes(state, task["task_id"], task["task_name"])
+            return _render(task, marker, records, issue_refs=refs, approved_minutes=approved)
 
         try:
             outcome, conflict = _publish_with_recreate(
@@ -489,8 +491,10 @@ def backup_tasks(
             mappings[tid] = mapping
 
             def render_pass1(marker: str, current_tid: str = tid) -> dict[str, str]:
-                refs = _issue_refs(backups, host, repository, records)
-                return _render(details[current_tid], marker, records, issue_refs=refs)
+                refs     = _issue_refs(backups, host, repository, records)
+                current  = details[current_tid]
+                approved = _read_approved_minutes(state, current["task_id"], current["task_name"])
+                return _render(current, marker, records, issue_refs=refs, approved_minutes=approved)
 
             try:
                 _, conflict = _publish_with_recreate(
@@ -536,8 +540,10 @@ def backup_tasks(
             mapping = mappings[tid]
 
             def render_pass2(marker: str, current_tid: str = tid) -> dict[str, str]:
-                refs = _issue_refs(backups, host, repository, records)
-                return _render(details[current_tid], marker, records, issue_refs=refs)
+                refs     = _issue_refs(backups, host, repository, records)
+                current  = details[current_tid]
+                approved = _read_approved_minutes(state, current["task_id"], current["task_name"])
+                return _render(current, marker, records, issue_refs=refs, approved_minutes=approved)
 
             try:
                 if tid in pass1_created or tid in pass1_recreated:
@@ -604,8 +610,12 @@ def backup_tasks(
             refs           = _issue_refs(backups, host, repository, records)
             results_by_tid = {item["task_id"]: item for item in results}
             for tid in pass2_succeeded:
-                mapping = mappings[tid]
-                desired = _render(details[tid], mapping["marker"], records, issue_refs=refs)
+                mapping  = mappings[tid]
+                current  = details[tid]
+                approved = _read_approved_minutes(state, current["task_id"], current["task_name"])
+                desired  = _render(
+                    current, mapping["marker"], records, issue_refs=refs, approved_minutes=approved,
+                )
                 if desired == mapping["published"]:
                     continue
                 try:
@@ -763,9 +773,17 @@ def _cascade_refresh(
     cascaded: list[dict[str, Any]] = []
 
     for other_id, other_mapping in targets:
-        other_repo    = other_mapping["repository"]
-        other_refs    = _issue_refs(backups, host, other_repo, records)
-        other_desired = _render(details[other_id], other_mapping["marker"], records, issue_refs=other_refs)
+        other_repo     = other_mapping["repository"]
+        other_refs     = _issue_refs(backups, host, other_repo, records)
+        other_task     = details[other_id]
+        other_approved = _read_approved_minutes(state, other_task["task_id"], other_task["task_name"])
+        other_desired  = _render(
+            other_task,
+            other_mapping["marker"],
+            records,
+            issue_refs=other_refs,
+            approved_minutes=other_approved,
+        )
         if other_desired == other_mapping["published"]:
             continue
         try:
@@ -1111,11 +1129,40 @@ def _find_created(mapping: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
+def _read_approved_minutes(state: Path, task_id: str, task_name: str) -> float:
+    """Return live approved budget extension minutes for one Task, or ``0.0``."""
+    path = state / "tasks" / "{0}-{1}".format(task_id, task_name) / "execution-budget.yml"
+    if path.is_symlink() or not path.is_file():
+        return 0.0
+    try:
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return 0.0
+    if not isinstance(document, dict):
+        return 0.0
+    value = document.get("approved_minutes", 0)
+    if (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        and value > 0
+    ):
+        return float(value)
+    return 0.0
+
+
+def _format_minutes(value: int | float) -> str:
+    """Format minute counts without trailing ``.0`` for whole numbers."""
+    rounded = round(float(value), 2)
+    return str(int(rounded)) if rounded.is_integer() else str(rounded)
+
+
 def _render(
     task: dict[str, Any],
     marker: str,
     records: dict[str, dict[str, Any]],
     issue_refs: dict[str, str] | None = None,
+    approved_minutes: float = 0.0,
 ) -> dict[str, str]:
     """Build the remote copy from explicit Task definition and state fields only.
 
@@ -1123,7 +1170,8 @@ def _render(
     ``owner/name#N``) for metadata rows and Mermaid diagrams. An execution
     budget is shown in the metadata table and a collapsed details block instead
     of as raw front matter, so no ``---`` line follows text and turns it into a
-    heading.
+    heading. When ``approved_minutes`` is positive, the Budget row and budget
+    details card show the effective total alongside the live approved increment.
     """
     refs = issue_refs or {}
 
@@ -1152,10 +1200,21 @@ def _render(
     ]
     if budget is not None:
         definition = budget["execution_budget"]
+        initial    = definition["estimated_minutes"]["total"]
+        if approved_minutes > 0:
+            budget_cell = "`{0} min` (`{1} min` + `{2} min` approved) · `{3}` correction rounds".format(
+                _format_minutes(initial + approved_minutes),
+                _format_minutes(initial),
+                _format_minutes(approved_minutes),
+                definition["correction_rounds"],
+            )
+        else:
+            budget_cell = "`{0} min` · `{1}` correction rounds".format(
+                initial, definition["correction_rounds"],
+            )
         rows += [
             ("Difficulty", budget["difficulty"]),
-            ("Budget",     "`{0} min` · `{1}` correction rounds".format(
-                definition["estimated_minutes"]["total"], definition["correction_rounds"])),
+            ("Budget",     budget_cell),
         ]
     if task["replaced_by"]:
         rows.append(("Replaced by", ", ".join(_ref_id(key, refs) for key in task["replaced_by"])))
@@ -1170,7 +1229,7 @@ def _render(
         "| --- | --- |",
         *("| {0} | {1} |".format(name, _cell(value)) for name, value in rows),
         *_progress(records, children, refs),
-        *(_budget_details(budget) if budget is not None else []),
+        *(_budget_details(budget, approved_minutes=approved_minutes) if budget is not None else []),
         *_micro_neighborhood(task, records, refs),
         "",
         "---",
@@ -1415,7 +1474,10 @@ def _budget_and_text(body: str) -> tuple[dict[str, Any] | None, str]:
     return budget.definition, split_execution_budget_front_matter(body)[2]
 
 
-def _budget_details(budget: dict[str, Any]) -> list[str]:
+def _budget_details(
+    budget: dict[str, Any],
+    approved_minutes: float = 0.0,
+) -> list[str]:
     """Render one execution budget as a collapsed field table."""
     definition = budget["execution_budget"]
     minutes    = definition["estimated_minutes"]
@@ -1426,6 +1488,16 @@ def _budget_details(budget: dict[str, Any]) -> list[str]:
             "{0} `{1}`".format(name, value)
             for name, value in [("total", minutes["total"]),
                                 *((name, value) for name, value in minutes.items() if name != "total")])),
+    ]
+    if approved_minutes > 0:
+        rows.append((
+            "Approved extension",
+            "+`{0} min` (effective total `{1} min`)".format(
+                _format_minutes(approved_minutes),
+                _format_minutes(minutes["total"] + approved_minutes),
+            ),
+        ))
+    rows += [
         ("Planned sessions",  " · ".join(
             "`{0}` × {1}".format(role, count)
             for role, count in definition["planned_sessions"].items()) or "none"),

@@ -5,7 +5,15 @@
 <a id="configure"></a>
 ## 配置
 
-在你的全局 `config.toml` 或已信任项目的 `.codex/config.toml` 中，将 `graphtraj-mcp` 注册为 `cwd` 指向项目根目录的 stdio 服务器：
+在项目初始化时可直接一键挂载 Codex：
+
+```bash
+graphtraj setup --yes --host codex
+```
+
+该命令会将 `[mcp_servers.graphtraj]`（绑定当前 `graphtraj-mcp` 绝对路径）幂等合入 `.codex/config.toml`，将指向 `python -m graphtraj.runtimes.codex.stop_hook` 的 `SessionStart`、`Stop`、`SessionEnd` 钩子合入 `.codex/hooks.json`，复制入口 Skill 至 `.agents/skills/graphtraj/SKILL.md`，并将这些本地文件加入根目录 `.gitignore`，同时保留其他 Codex 配置与自定义钩子。执行 `graphtraj uninstall --project <dir>`（加 `--yes` 应用）会对称移除项目级 `.codex/config.toml`、`.codex/hooks.json` 中由 GraphTraj 写入的条目（文件变空时删除）及 `.agents/skills/graphtraj/`，绝不触碰 `~/.codex/`。
+
+如需手动配置，请在你的全局 `config.toml` 或已信任项目的 `.codex/config.toml` 中，将 `graphtraj-mcp` 注册为 `cwd` 指向项目根目录的 stdio 服务器：
 
 ```toml
 [mcp_servers.graphtraj]

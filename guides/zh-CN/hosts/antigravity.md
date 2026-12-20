@@ -12,7 +12,13 @@
 <a id="configure"></a>
 ## 配置
 
-使用 GraphTraj 安装环境中的 Python 预览（或传入 `--write` 写入）工作区插件（所安装的 `graftling` 必须包含 `graftling.antigravity` 模块）：
+可在项目初始化时一键接入 Google Antigravity——同时写入工作区插件、复制入口 Skill 至 `.agents/skills/graphtraj/SKILL.md` 并更新根目录 `.gitignore`：
+
+```bash
+graphtraj setup --yes --host antigravity          # 如需跳过托管 Sidecar 可加 --no-sidecar
+```
+
+也可直接使用 GraphTraj 安装环境中的 Python 预览（或传入 `--write` 写入）工作区插件（所安装的 `graftling` 必须包含 `graftling.antigravity` 模块）：
 
 ```bash
 python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project

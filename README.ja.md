@@ -18,7 +18,7 @@ GraphTraj は、プロジェクトの記憶をディスク上の連動する 4 �
 
 要約されたチャット履歴に頼る代わりに、GraphTraj は相互に紐づいた 4 つのプロジェクト記録をディスク上に保持します。
 
-- **タスクグラフ（Task Graph, `.graphtraj/`）**：未完了の作業、依存関係、計算資源を投じる前に却下された `cancelled`（却下済み）の提案、および `integrated`（統合済み）の成果物を追跡します。完了した履歴はデフォルト表示では折りたたまれるため、アクティブなコンテキストを小さく保ちつつ、`graphtraj task graph --view full` でいつでも全履歴を照会できます。
+- **タスクグラフ（Task Graph, `.graphtraj/`）**：未完了の作業、依存関係、計算資源を投じる前に却下された `cancelled`（却下済み）の提案、および `integrated`（統合済み）の成果物を追跡します。複数タスクから成る段階はローカルのサマリータスク（Summary Task）配下にまとめられ（`task_register` で単体またはアトミックに一括登録可能）、探索フェーズの並列フロンティアを許容しつつ段階完了・次段階遷移時の収束を保証します。完了した履歴はデフォルト表示では折りたたまれるため、アクティブなコンテキストを小さく保ちつつ、`graphtraj task graph --view full` でいつでも全履歴を照会でき、`graphtraj task backup` により 3 階層のマルチスケール GitHub Issues DAG（マクロ総覧、メゾ・ローカルサマリー DAG、ミクロ 1 ホップ近傍図）へ一方向同期できます。
 - **プロジェクト・ワールドライン（Project Worldline）**：グラフの改訂、ディスパッチ、成果物の提出、検収判定、統合を追記専用（append-only）のタイムラインとして記録します。
 - **統合セッショントレース（Unified Session Trace）**：対応ランタイム（Claude Code、Codex、Antigravity、Pi、DSH）の会話を単一の `Session v5` イベントログに正規化します（[インターフェース仕様](https://github.com/LUOXIAO92/graftling/blob/main/PUBLIC_API.md)、[ランタイム別の対応状況](https://github.com/LUOXIAO92/graftling/blob/main/docs/ja/status-and-limits.md)）。ネイティブで記録されたメッセージ／ツールの因果順序、`native` の出所情報、明示的な `missing` 理由、フォーク時のプレフィックス切断、コンテキスト圧縮境界、重複のないトークン／キャッシュ使用量、および `encrypted` な推論・署名ブロックをそのまま保持します。さらに、別形式のトラジェクトリを用意することなく、同じイベントログ上に **RL 事後学習（post-training）および On-Policy Distillation (OPD)** 向けの追記専用フィールドを保持できます。
   - `score` — 出所（`native`、`recomputed`、`supplemented`）を明示したイベント単位・試行単位・トークン単位の報酬およびルーブリック評価。
@@ -90,7 +90,7 @@ GraphTraj は、プロジェクトの記憶をディスク上の連動する 4 �
 <a id="get-started"></a>
 ## はじめに
 
-Python 3.12 以上、Git、および [uv](https://docs.astral.sh/uv/getting-started/installation/) が必要です。少なくとも 1 つのコミットが存在し、プライマリワークツリーが `main` ブランチにある既存の Git リポジトリから開始してください。
+Python 3.12 以上、Git、および [uv](https://docs.astral.sh/uv/getting-started/installation/) が必要です。`main` ブランチにある既存の Git リポジトリから始められるほか、空ディレクトリに `--init-git` を渡して初期コミット付きで `main` と揃った `dev` 統合ワークツリーを 1 コマンドで構築することもできます。
 
 <a id="let-your-agent-set-it-up-for-you"></a>
 ### エージェントに初期設定を任せる
@@ -116,27 +116,27 @@ uv tool install --managed-python \
   --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git" \
   "git+https://github.com/LUOXIAO92/graphtraj.git"
 cd /path/to/your-project
-graphtraj setup
-graphtraj doctor
+graphtraj setup --yes --init-git --host auto --backup-repo auto \
+  --role researcher=codex:your-selected-model@write
 graphtraj task graph
 ```
 
 デフォルトでは、両リポジトリの最新 `main` ブランチが単一の uv ツール環境にインストールされます（`graftling` のインストールも 1 つにまとまります）。特定のバージョンに固定する場合は、`.git` の後ろに `@<tag>` を付与してください（Graftling のバージョンは GraphTraj の [`pyproject.toml`](pyproject.toml) で宣言されている `graftling` の範囲内に収めます）。Graftling 側のホスト向けドキュメントで `$AGENTS_PYTHON` が参照されている箇所では、この環境の Python（`"$(uv tool dir)/graphtraj/bin/python"`）を使用してください。両リポジトリのローカルチェックアウトからインストールする場合は、`uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj` を実行します。
 
-`graphtraj setup` は実行プランをプレビューし、確認を取ってから `dev` ブランチを作成します。分離された統合ワークツリーを作成または登録し、設定とタスク履歴を `.graphtraj/` 配下に配置するため、プライマリワークツリーは `main` のまま保たれます。新規プロジェクトは空のグラフから始まります。セットアップを再実行しても既存の設定や履歴は保持されます。その他のディレクトリ構成については[セットアップガイド](manuals/setup-project/guide.md)を参照してください。
+`--yes` を省くと `graphtraj setup` は実行プランをプレビューし、`dev` ブランチ作成前に確認を求めます。上記フラグを指定すると、必要に応じた Git 初期化（`--init-git`）、`dev` 統合ワークツリーの整列（`--sync-dev`）、初期 `AGENTS.md` の生成（既存ファイルは上書きしません）、子ロールの雛形生成（`--role` 未指定時は `~/.graphtraj/default-roles.yml` があれば適用）、選択した Main ホスト（`--host auto|claude|antigravity|codex|dsh|pi`）とルート `.gitignore` の設定、任意の GitHub バックアップ設定（`--backup-repo`）、および `graphtraj doctor` の自動診断まで 1 回で完了します。再実行しても既存の設定や履歴は保持されます。詳細オプションとレイアウトについては[セットアップガイド](manuals/setup-project/guide.md)を参照してください。
 
 <a id="connect-your-main-agent"></a>
 ## メインエージェントを接続する
 
-メインエージェントは、普段使っているホスト上でそのまま動作します。シンプルな `graphtraj-mcp` エントリだけで接続するのは Codex のみで、その他のホストは各ガイドに記載された設定ファイルや拡張機能を使用します。
+メインエージェントは、普段使っているホスト上でそのまま動作します。`graphtraj setup --yes --host <host>`（または `--host auto`）で任意の対応ホストの接続・エントリ Skill コピー・ルート `.gitignore` 更新を 1 コマンドで完了できます。各ホストの直接コマンドや詳細は個別ガイドを参照してください。
 
-| ホスト | GraphTraj Main にする方法 | ガイド |
+| ホスト | ワンコマンド設定／直接ホスト接続 | ガイド |
 | --- | --- | --- |
-| Codex | Codex の `config.toml` に `graphtraj` MCP サーバーを設定。Codex の共有バックグラウンドサーバー上で動く対話型 `codex` がホストイベントとして通知を受信 | [Codex](guides/ja/hosts/codex.md) |
-| Claude Code | `graphtraj claude-host --write` で `.mcp.json`、プロジェクトプラグイン、エントリ Skill を生成 | [Claude Code](guides/ja/hosts/claude-code.md) |
-| Google Antigravity | `python -m graphtraj.runtimes.antigravity.host configuration --write` で `.agents/plugins/graphtraj/` 配下のワークスペースプラグインと、`--no-sidecar` を指定しない限り Antigravity の設定ディレクトリ（デフォルト `~/.gemini/config`）内の GraphTraj Sidecar を生成 | [Antigravity](guides/ja/hosts/antigravity.md) |
-| Pi | GraphTraj の Pi 拡張機能を読み込む（例：`pi -e <extension.mjs>`） | [Pi](guides/ja/hosts/pi.md) |
-| DSH | `python -m graphtraj.runtimes.dsh.main_entry patch --write ...` を実行後、`dsh --patch` で起動 | [DSH](guides/ja/hosts/dsh.md) |
+| Codex | `graphtraj setup --yes --host codex` で `.codex/config.toml` に `[mcp_servers.graphtraj]`、`.codex/hooks.json` にフックをマージ。Codex の共有バックグラウンドサーバー上で動く対話型 `codex` がホストイベントとして通知を受信 | [Codex](guides/ja/hosts/codex.md) |
+| Claude Code | `graphtraj setup --yes --host claude`（または `graphtraj claude-host --write`）で `.mcp.json`、プロジェクトプラグイン、エントリ Skill を生成 | [Claude Code](guides/ja/hosts/claude-code.md) |
+| Google Antigravity | `graphtraj setup --yes --host antigravity`（または `python -m graphtraj.runtimes.antigravity.host configuration --write`）で `.agents/plugins/graphtraj/` 配下のワークスペースプラグインと、`--no-sidecar` を指定しない限り Antigravity の設定ディレクトリ（デフォルト `~/.gemini/config`）内の GraphTraj Sidecar を生成 | [Antigravity](guides/ja/hosts/antigravity.md) |
+| Pi | `graphtraj setup --yes --host pi` でエントリ Skill をコピーし、`pi -e <extension.mjs> --graphtraj-finish-check` 起動コマンドを表示 | [Pi](guides/ja/hosts/pi.md) |
+| DSH | `graphtraj setup --yes --host dsh`（または `python -m graphtraj.runtimes.dsh.main_entry patch --finish-check --write ...`）で `.graphtraj/dsh-main.patch.yml` を生成後、`dsh --patch` で起動 | [DSH](guides/ja/hosts/dsh.md) |
 
 ここでの `python` は GraphTraj 環境内の Python を指します。1 つのプロジェクトで同時にアクティブになる Main は 1 つであり、対応しているどのホストからでもその状態を[引き継ぐ](guides/ja/hosts/README.md#continuing-main-from-any-runtime)ことができます。任意の [GraphTraj Skill](skills/graphtraj/SKILL.md) はワークフローを案内するためのもので、Skill のインストールだけではツールは登録されません。
 
@@ -178,6 +178,7 @@ GraphTraj は元の入力、レポート、ネイティブセッション記録�
 
 ```sh
 graphtraj task graph      # Open work with folded history
+graphtraj task backup     # One-way sync of Task Graph & Macro Overview to configured GitHub repo
 graphtraj runtimes        # Probe local Runtimes and project host integration
 graphtraj worldline read  # Recorded project events
 graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)

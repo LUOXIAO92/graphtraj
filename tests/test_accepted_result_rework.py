@@ -202,6 +202,7 @@ def test_explicit_reopening_of_integrated_file_task_requires_new_result_acceptan
     configuration = tmp_path / '.graphtraj/config.yml'
     config = yaml.safe_load(configuration.read_text())
     config['paths'].update(project_root='source', agent_worktrees='worktrees')
+    config['task_graph'] = {'exempt_tasks': ['149']}
     configuration.write_text(yaml.safe_dump(config))
     for args in [('worktree', 'add', '--detach', str(tmp_path / 'source')),
                  ('worktree', 'add', '-b', 'dev', str(tmp_path / 'worktrees/dev'))]:
@@ -226,7 +227,15 @@ def test_explicit_reopening_of_integrated_file_task_requires_new_result_acceptan
     original = old_report.read_bytes()
     current = tools.read_current_graph({'details': [task_id]}, cwd=tmp_path).document['details'][task_id]
     definition['current_definition'] = current['current_definition']
-    revision.update(tasks=[definition, {**task('149', '148'), 'current_definition': None}],
+    definition['dependencies'] = ['149']
+    definition['dependency_artifacts'] = {'149': 'added scope requirement for reopened task'}
+    added_scope = {
+        **task('149', None),
+        'dependencies': [],
+        'dependency_artifacts': {},
+        'current_definition': None,
+    }
+    revision.update(tasks=[definition, added_scope],
                     reopen_task_ids=['148'])
     with runtime_caller(runner, 'research@x1'), pytest.raises(RunnerError):
         tools.revise_current_tasks(revision)

@@ -46,9 +46,21 @@ the file and call again; `describe` repeats this usage.
 The `graphtraj-tool` JSON-lines process is an internal host bridge for the
 desktop app and event delivery, not another model tool.
 
-## Register a missing Task
+## Register a missing Task (single or atomic batch)
 
-Execute MCP `task_register` with:
+Execute MCP `task_register` with either **one Task definition** (returning
+`{"task_directory", "has_execution_budget"}`) or an **atomic batch**
+`{"tasks": [<Task definition>, ...]}` (returning `{"tasks": [{"task_id",
+"task_directory", "has_execution_budget"}, ...]}`). Batch registration validates
+the full combined graph—including intra-batch `parent_id` and `dependencies`
+references, duplicate `task_id` checks, `dependency_artifacts`, local Summary
+hierarchy rules, causal connectivity, and cross-stage convergence—and rolls back
+every directory and Worldline event if any check or write fails. CLI fallback
+`graphtraj task register --task-file <path>` accepts either a single-Task YAML
+mapping (echoing the registered directory) or a `{"tasks": [...]}` YAML mapping
+(echoing the batch result as YAML).
+
+Each Task definition provides:
 
 - `task_id`: stable Task ID.
 - `task_name`: Task name.
@@ -57,8 +69,9 @@ Execute MCP `task_register` with:
 - `title` and `body`: complete accepted Task, including acceptance criteria.
   A Task that Agents will execute starts its `body` with the execution budget
   front matter below; a Task completed with the user's assistance, without
-  dispatched Agents, may omit it. Swarm dispatch onto a registered Task
-  without a budget is refused before any Session starts.
+  dispatched Agents, may omit it. A Summary Task that owns children must NOT
+  carry an `execution_budget`. Swarm dispatch onto a registered Task without a
+  budget is refused before any Session starts.
 
   ```yaml
   ---
@@ -210,16 +223,27 @@ retirement and scope changes. Cancelling a Task whose Team has started follows
 newer work. Apply confirmed relations through the native revision, preserving
 original definitions and delivery history.
 
-### Causal inputs and connection
+<a id="causal-inputs-and-connection"></a>
+### Local Summary hierarchy, causal inputs, and convergence
 
 Once a project has a Task, `task_register` and `task_revise` (including
 `dry_run`) refuse a change before writing any file or Worldline event when:
 
+- a Task with children carries an `execution_budget` (or a child attaches to a
+  parent that carries an `execution_budget`);
+- a second unfinished standalone top-level budgeted Task (`parent_id: null`,
+  `status != "integrated"`) is added, or a top-level budgeted Task depends on
+  another unfinished top-level Task, instead of grouping multi-task work under
+  a local Summary Task (`parent_id`);
 - a Task it adds or revises has empty `dependencies`, whether top-level, a
-  summary, or a starting child inside a summary; or
+  summary, or a starting child inside a summary;
 - such a Task is not connected to the existing graph, counting
-  `dependencies`, `parent_id` and `replaced_by` in either direction; or
-- the revision removes edges so that Tasks connected before become separate.
+  `dependencies`, `parent_id` and `replaced_by` in either direction;
+- the revision removes edges so that Tasks connected before become separate; or
+- a new top-level stage branches sideways from an older Task behind a completed
+  unconsumed frontier stage, or consumes one completed sibling stage while
+  leaving a parallel completed sibling stage forked from the same frontier
+  unconsumed.
 
 The error names the Task and the reason. Only the start of a graph may omit
 `dependencies`: the first Task of an empty project, the first chain of children
@@ -281,7 +305,11 @@ nonempty `reason`, `caused_by_event_ids`, existing `evidence_refs`, and
 scope is no longer required, or `{}` when none applies.
 
 The operation checks required child and dependency results through replacement
-chains. Child completion alone does not accept the parent. Tasks with a Team,
+chains. Child completion alone does not accept the parent. For a non-exempt
+Summary Task with children, at most one active direct child may remain
+unconsumed within that Summary when `task_complete` runs: active parallel
+branches must converge into a single terminal synthesis, verification, or
+acceptance child (or withdrawn branches must be `cancelled`). Tasks with a Team,
 worktree, branch, candidate or file-delivery history continue through submission,
 acceptance and integration below; `complete` cannot replace those steps.
 
@@ -477,35 +505,90 @@ and optionally `push_worktree` (CLI `--push-worktree <path>`). Both default to
 ## Back up Tasks to Issues
 
 The local Task is the original, authoritative record. Backing it up to an Issue
-platform is optional and one-way. The current adapter is GitHub. Use MCP `tasks`
-feature `task_backup` with the local Task ID and `repository` as `owner/name`;
-`host` defaults to `github.com`. Requests go through the installed `gh` login or
-`GH_TOKEN` / `GITHUB_TOKEN`. Registering a Task needs no Issue, an Issue number is
-not the Task ID, and closing an Issue is not local acceptance or integration.
+platform is optional and one-way. The current adapter is GitHub. Requests go
+through the installed `gh` login or `GH_TOKEN` / `GITHUB_TOKEN`. Registering a
+Task needs no Issue, an Issue number is not the Task ID, and closing an Issue is
+not local acceptance or integration.
 
-Choose the repository per Task and call. The project's state keeps one mapping
-per Task, host and repository with a creation marker in the Issue body; repeat
-the call to retry or update the same Issue, including one whose creation response
-was lost. The Issue holds the Task title, explicit definition and state fields
-only, and is closed when the Task is integrated, superseded or cancelled. A Task
-with children also shows integrated / required child counts and a dependency
-diagram with a legend; a child kept in another repository shows `owner/name#N`.
-The `Dependencies` row shows each recorded dependency artifact in parentheses,
-and the diagram labels each arrow that has one.
+### Default backup configuration and invocation modes
 
-The result `outcome` is `created`, `recreated`, `updated`, `unchanged`, `conflict`
-or `failed`. `recreated` means GitHub answered that the mapped Issue was deleted
-(HTTP 410): a new Issue was created, the mapping now names it, and
-`replaced_issue` gives the deleted Issue's `number` and `url`. The intent is
-recorded before creating, so repeating a call whose response was lost adopts that
-Issue instead of creating another. Any other error on the mapped Issue (not
-found, no permission, network, a number that now names another object) is
-`failed` and changes nothing remote. `failed` records the error in the mapping
-and leaves local Tasks unchanged; repeat the call. `conflict` means the Issue changed since the last backup: remote
-edits are reported in `differences` with a `remote_digest` and never imported.
-Revise the local Task through Task operations when the evidence warrants it, then
-repeat with `confirm_remote` set to that digest. It applies only to that exact
-remote copy.
+Configure an optional default target in `.graphtraj/config.yml` (or
+`.graphtraj/core/config.yml`), or via `graphtraj setup --backup-repo
+<owner/name|auto>`:
+
+```yaml
+backup:
+  repository: owner/name       # optional default repository
+  host: github.com             # optional host (default: github.com)
+  overview_issue: true         # optional boolean (default: true)
+```
+
+Use MCP `tasks` feature `task_backup` (or CLI `graphtraj task backup`):
+
+- **Zero-arg or batch mode** (omit `task_id`, or pass `all: true` / CLI
+  `--all`, or `task_ids: [...]` in MCP): synchronizes all eligible local Tasks
+  in two passes—Pass 1 assigns `#N` to unmapped Tasks, Pass 2 publishes final
+  cross-linked bodies and Sub-issue links—and updates the standing Macro
+  Overview Issue unless `overview: false` / `--no-overview` (or
+  `backup.overview_issue: false`). Tasks already uniquely mapped to another
+  repository on the same host are skipped automatically unless named in
+  `task_ids`, preserving dual-repository isolation.
+- **Single-Task mode** (`task_id` / `--task-id <id>`, with optional
+  `repository` / `--repository` defaulting to `backup.repository`, optional
+  `host` / `--host` defaulting to `backup.host` or `github.com`, optional
+  `confirm_remote`, and optional `overview` / `--overview` / `--no-overview`):
+  publishes that Task, links Sub-issues, silently cascades updates to
+  already-mapped ancestor Summary Issues (and, after creation or recreation, to
+  already-mapped 1-hop neighbors whose `#N` links changed), and refreshes the
+  standing Overview Issue when `overview: true`, when an overview mapping
+  already exists for `(host, repository)`, or when targeting the configured
+  primary `backup.repository` with `overview_issue: true`.
+- Conflicting argument combinations (`task_id` with `all: true` or `task_ids`,
+  `all: true` with `task_ids`, or `confirm_remote` without a single `task_id`)
+  are rejected as `invalid-input`.
+
+### Three-scale DAG rendering and clickable `#N` links
+
+Mapped Issues render at three complementary scales, with clickable `#N` (or
+`owner/name#N` across repositories) links in `Parent`, `Dependencies`,
+`Replaced by` rows, index tables, and Mermaid nodes:
+
+1. **Macro Project Overview Issue** (`[GraphTraj] Project Task Graph Overview`,
+   stored under reserved `task_id: "__overview__"`, always `open`): summary
+   metrics table, `## Macro Task Graph` (`flowchart LR`) folding each top-level
+   Summary into one node with child progress and folding older history beyond
+   25 top-level units into a single `Earlier History` node, plus a clickable
+   `## Stage & Top-Level Index`.
+2. **Meso Local Summary DAG** (on every Task with `children`): integrated /
+   required child counts, `## Local Summary DAG` (`flowchart LR`) with `#N`
+   references, nested sub-Summary progress, dependency artifact arrow labels,
+   and a clickable Children Table.
+3. **Micro 1-Hop Neighborhood** (on leaf Tasks with at least one direct
+   neighbor): default-collapsed `<details><summary>Local Dependency Subgraph
+   (1-hop)</summary>` diagram highlighting the current Task and its immediate
+   upstream/downstream neighbors.
+
+The project's state keeps one mapping per Task, host and repository with a
+creation marker in the Issue body; repeat the call to retry or update the same
+Issue, including one whose creation response was lost. Each Task Issue holds
+only the explicit definition and state fields, and is closed when the Task is
+integrated, superseded or cancelled.
+
+Single-Task `outcome` is `created`, `recreated`, `updated`, `unchanged`,
+`conflict` or `failed` (batch mode returns `outcome: completed | partial` with
+`summary`, `results`, and `overview`). `recreated` means GitHub answered that
+the mapped Issue was deleted (HTTP 410): a new Issue was created, the mapping
+now names it, and `replaced_issue` gives the deleted Issue's `number` and
+`url`. The intent is recorded before creating, so repeating a call whose
+response was lost adopts that Issue instead of creating another. Any other
+error on the mapped Issue (not found, no permission, network, a number that now
+names another object) is `failed` and changes nothing remote. `failed` records
+the error in the mapping and leaves local Tasks unchanged; repeat the call.
+`conflict` means the Issue changed since the last backup: remote edits are
+reported in `differences` with a `remote_digest` and never imported. Revise the
+local Task through Task operations when the evidence warrants it, then repeat
+with `confirm_remote` set to that digest. It applies only to that exact remote
+copy.
 
 Parent-child relations become GitHub Sub-issues between mapped Issues, reported
 in `hierarchy`:
@@ -524,8 +607,8 @@ Issue; both sides must resolve each other this way. A Task mapped only on
 another host, or in two or more other repositories, is not resolved, so keep each
 Task backed up to one repository. An Issue number in another repository comes
 with `parent_repository`, `child_repository`, `previous_parent_repository` or
-`remote_parent_repository`. Unmapped children are not published automatically and
-unresolved children are omitted from a parent's `hierarchy`. Read `hierarchy`
-rather than inferring links from the Issue body. A recreated Issue is linked
-under its mapped parent and its mapped children under it the same way; back up a
-parent kept in another repository again to refresh the `owner/name#N` it shows.
+`remote_parent_repository`. Unmapped children are not published automatically
+in single-Task mode and unresolved children are omitted from a parent's
+`hierarchy`. Read `hierarchy` rather than inferring links from the Issue body.
+A recreated Issue is linked under its mapped parent and its mapped children
+under it the same way.

@@ -46,13 +46,87 @@ for its setup and doctor options, and `graphtraj --version` for the installed
 version. Preserve established layouts and user files; initialization does not
 require or install a fixed set of Skills.
 
+### One-command project initialization
+
+`graphtraj setup` (and the `project_setup` MCP feature on `tasks`) can
+initialize a repository, wire one or more Main hosts, scaffold initial child
+roles, write a starter `AGENTS.md`, record default GitHub backup settings, align
+`dev`, and run `graphtraj doctor` in a single command:
+
+```bash
+graphtraj setup --yes --init-git \
+  --host auto \
+  --role researcher=codex:your-selected-model@write \
+  --backup-repo auto
+```
+
+Key options (all repeatable/optional; rerun safely on existing projects):
+
+- `--project <dir>` / `--source-repository <dir>`: target Harness root and
+  Source Repository (defaults to the current directory).
+- `--yes` / `-y`: apply without interactive `dev` confirmation prompts (MCP
+  `project_setup` uses `apply: true, create_dev: true`).
+- `--init-git`: when the target directory has no `.git` or no commits yet,
+  initializes Git on `main`, stages initial project files (`.graphtraj/`,
+  starter `AGENTS.md`, and host `.gitignore` rules), and creates the initial
+  commit on `main` before creating `dev` so both branches start aligned
+  (requires Git `user.name` and `user.email`). Without `--init-git`, setup
+  requires an existing Git repository with at least one commit.
+- `--host auto|claude|antigravity|codex|dsh|pi` (repeatable): configures the
+  selected Main host(s) deterministically, copies the entry Skill
+  `SKILL.md` to `.agents/skills/graphtraj/SKILL.md` (or
+  `.claude/skills/graphtraj/SKILL.md` for Claude Code), and idempotently adds
+  local host files to the repository root `.gitignore`:
+  - `auto`: inspects host environment markers (`ANTIGRAVITY_*`, `CLAUDECODE` /
+    `CLAUDE_CODE_*`, `CODEX_*`, `DSH_*`, `PI_*`); in a plain terminal without
+    markers it reports a notice without failing setup.
+  - `claude`: writes `.mcp.json`, `.claude/settings.local.json`, plugin files,
+    entry Skill, and `.graphtraj/claude-host/config.json`.
+  - `antigravity`: writes `.agents/plugins/graphtraj/`, entry Skill, and
+    managed Sidecar unless `--no-sidecar` (or on platforms without Sidecars).
+  - `codex`: merges `[mcp_servers.graphtraj]` into `.codex/config.toml`,
+    merges `SessionStart`/`Stop`/`SessionEnd` completion-check hooks into
+    `.codex/hooks.json`, and copies the entry Skill.
+  - `dsh`: writes `.graphtraj/dsh-main.patch.yml` with `finishCheck: true` by
+    default (`--no-dsh-finish-check` to disable), copies the entry Skill, and
+    prints the `dsh --patch` launch command.
+  - `pi`: copies the entry Skill and prints the `pi -e <extension.mjs>
+    --graphtraj-finish-check` launch command.
+- `--role <name>=<spec>` (repeatable): declares or merges child role presets in
+  `roles.yml` and adds each role at the root of `role_tree` (`<name>` may be a
+  top-level name or `<group>.<role>`). Supported forms are
+  `<name>=<runtime>/<provider>/<model_key>[@read|@write]` (sets `connection`)
+  and `<name>=<runtime>:<model_id>[@read|@write]` (sets `runtime` and `model`;
+  default access is `write`). When no `--role` is given and `roles.yml` is
+  missing or empty, setup copies a valid `${HOME}/.graphtraj/default-roles.yml`
+  if present.
+- `--agents-md / --no-agents-md` (default `--agents-md`): writes an editable
+  starter `<harness_root>/AGENTS.md` when absent; never overwrites an existing
+  file or symlink.
+- `--backup-repo <owner/name|auto>` and `--backup-host <host>`: persists an
+  optional top-level `backup:` block (`repository`, `host`, `overview_issue`)
+  in `config.yml` for one-way GitHub Issue backup. Passing `auto` parses
+  `git remote get-url origin` (SSH or HTTPS) and records a non-fatal warning if
+  no suitable `origin` remote is configured.
+- `--sync-dev / --no-sync-dev` (default `--sync-dev`): after setup applies,
+  fast-forwards a clean `dev` Integration Worktree when `dev` is strictly
+  behind Source Repository `HEAD`, and reports `fast-forwarded`,
+  `already-up-to-date`, or `skipped` (when `dev` is dirty or has diverged).
+
+After applying, `graphtraj setup` runs `graphtraj doctor` automatically and
+includes its summary in the output. `graphtraj uninstall --project <dir>`
+symmetrically removes GraphTraj-managed `.agents/skills/graphtraj/` and
+GraphTraj entries in project `.codex/config.toml` and `.codex/hooks.json`
+(never touching `~/.codex/`).
+
 Commit the initial documents and configuration on the Source Repository's main
-branch before running `graphtraj setup`: Agents start from the `dev`
-Integration Worktree, which does not see main-branch commits made after setup
-until they are fast-forwarded or merged into `dev` (for example
-`git -C <dev worktree> merge --ff-only main`). `graphtraj doctor` warns, without
-failing, while the checked-out or default branch has commits `dev` does not
-contain.
+branch before running `graphtraj setup` (or use `--init-git` on a fresh
+directory): Agents start from the `dev` Integration Worktree, which does not
+see main-branch commits made after setup until they are fast-forwarded or
+merged into `dev` (for example `git -C <dev worktree> merge --ff-only main`, or
+re-running `graphtraj setup --yes` with `--sync-dev`). `graphtraj doctor`
+warns, without failing, while the checked-out or default branch has commits
+`dev` does not contain.
 
 The document location (`paths.docs`) holds Main's Project Documents, such as
 specifications, which delegated Agents read but cannot change. Setup creates

@@ -32,9 +32,14 @@ connected project records on disk:
 
 - **Task Graph (`.graphtraj/`)** tracks open work, dependencies, `cancelled`
   proposals that were ruled out before spending compute, and `integrated`
-  deliverables. Completed history folds out of the default view so active
-  context stays small, while remaining queryable anytime with
-  `graphtraj task graph --view full`.
+  deliverables. Multi-task stages group under local Summary Tasks (registered
+  individually or atomically in a batch via `task_register`), allowing parallel
+  frontier exploration while enforcing convergence when a stage completes or
+  advances. Completed history folds out of the default view so active context
+  stays small, while remaining queryable anytime with
+  `graphtraj task graph --view full` and optionally mirrored one-way to GitHub
+  Issues at three scales (Macro Overview, Meso Local Summary DAG, and Micro
+  1-hop neighborhood) via `graphtraj task backup`.
 - **Project Worldline** records an append-only timeline of graph revisions,
   dispatches, submissions, acceptance decisions and integrations.
 - **Unified Session Trace** normalizes conversations across supported Runtimes
@@ -165,8 +170,9 @@ without collapsing visual grounding:
 ## Get started
 
 You need Python 3.12+, Git, and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-Start with an existing Git repository that has at least one commit and whose
-primary worktree is on `main`.
+Start from an existing Git repository on `main`, or pass `--init-git` to
+bootstrap a brand-new directory with an initial commit on `main` and an aligned
+`dev` Integration Worktree.
 
 ### Let your Agent set it up for you
 
@@ -195,8 +201,8 @@ uv tool install --managed-python \
   --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git" \
   "git+https://github.com/LUOXIAO92/graphtraj.git"
 cd /path/to/your-project
-graphtraj setup
-graphtraj doctor
+graphtraj setup --yes --init-git --host auto --backup-repo auto \
+  --role researcher=codex:your-selected-model@write
 graphtraj task graph
 ```
 
@@ -210,26 +216,31 @@ within the `graftling` range declared in GraphTraj's
 both repositories instead, run
 `uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj`.
 
-`graphtraj setup` previews its plan and asks before creating the `dev` branch.
-It creates or registers a separate integration worktree and keeps configuration
-and task history under `.graphtraj/`, leaving your primary worktree on `main`.
-A new project starts with an empty graph. Re-running setup preserves existing
+Without `--yes`, `graphtraj setup` previews its plan and asks before creating
+the `dev` branch. With the flags above it initializes Git on `main` if needed
+(`--init-git`), creates an aligned `dev` Integration Worktree (`--sync-dev`),
+writes starter `AGENTS.md` (never overwriting an existing one), scaffolds child
+roles (or copies `~/.graphtraj/default-roles.yml` when present), wires the
+selected Main host (`--host auto|claude|antigravity|codex|dsh|pi`) and root
+`.gitignore` rules, records optional GitHub backup settings (`--backup-repo`),
+and runs `graphtraj doctor` automatically. Re-running setup preserves existing
 configuration and history; see the [setup guide](manuals/setup-project/guide.md)
-for other layouts.
+for all options and layouts.
 
 ## Connect your main Agent
 
-Your main Agent runs in the host you already use. Only Codex connects via a
-plain `graphtraj-mcp` entry; the other hosts use the files or extension
-described in their guides.
+Your main Agent runs in the host you already use. `graphtraj setup --yes
+--host <host>` (or `--host auto`) wires any supported host, copies the entry
+Skill, and maintains root `.gitignore` rules; each host also has direct
+commands and details in its guide:
 
-| Host | How it becomes GraphTraj Main | Guide |
+| Host | One-command setup / direct host integration | Guide |
 | --- | --- | --- |
-| Codex | `graphtraj` MCP server in Codex's `config.toml`; an interactive `codex` on Codex's shared background server receives notices as host events | [Codex](guides/hosts/codex.md) |
-| Claude Code | `graphtraj claude-host --write` writes `.mcp.json`, a project plugin and the entry Skill | [Claude Code](guides/hosts/claude-code.md) |
-| Google Antigravity | `python -m graphtraj.runtimes.antigravity.host configuration --write` writes the workspace plugin under `.agents/plugins/graphtraj/` and, unless `--no-sidecar`, GraphTraj's Sidecar in Antigravity's config directory (default `~/.gemini/config`) | [Antigravity](guides/hosts/antigravity.md) |
-| Pi | Load GraphTraj's Pi extension, for example `pi -e <extension.mjs>` | [Pi](guides/hosts/pi.md) |
-| DSH | `python -m graphtraj.runtimes.dsh.main_entry patch --write ...`, then `dsh --patch` | [DSH](guides/hosts/dsh.md) |
+| Codex | `graphtraj setup --yes --host codex` merges `[mcp_servers.graphtraj]` into `.codex/config.toml` and hooks into `.codex/hooks.json`; an interactive `codex` on Codex's shared background server receives notices as host events | [Codex](guides/hosts/codex.md) |
+| Claude Code | `graphtraj setup --yes --host claude` (or `graphtraj claude-host --write`) writes `.mcp.json`, a project plugin and the entry Skill | [Claude Code](guides/hosts/claude-code.md) |
+| Google Antigravity | `graphtraj setup --yes --host antigravity` (or `python -m graphtraj.runtimes.antigravity.host configuration --write`) writes the workspace plugin under `.agents/plugins/graphtraj/` and, unless `--no-sidecar`, GraphTraj's Sidecar in Antigravity's config directory (default `~/.gemini/config`) | [Antigravity](guides/hosts/antigravity.md) |
+| Pi | `graphtraj setup --yes --host pi` copies the entry Skill and prints `pi -e <extension.mjs> --graphtraj-finish-check` | [Pi](guides/hosts/pi.md) |
+| DSH | `graphtraj setup --yes --host dsh` (or `python -m graphtraj.runtimes.dsh.main_entry patch --finish-check --write ...`) writes `.graphtraj/dsh-main.patch.yml`, then run `dsh --patch` | [DSH](guides/hosts/dsh.md) |
 
 Here, `python` is the Python inside GraphTraj's environment. A project has one
 Main at a time, and any supported host can
@@ -290,6 +301,7 @@ project event history so you can inspect or continue work from any terminal:
 
 ```sh
 graphtraj task graph      # Open work with folded history
+graphtraj task backup     # One-way sync of Task Graph & Macro Overview to configured GitHub repo
 graphtraj runtimes        # Probe local Runtimes and project host integration
 graphtraj worldline read  # Recorded project events
 graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)

@@ -12,7 +12,13 @@ Main として動作する際、GraphTraj が新しく Antigravity の会話を�
 <a id="configure"></a>
 ## 設定
 
-GraphTraj インストール環境（インストール済みの `graftling` が `graftling.antigravity` を提供している必要があります）から、ワークスペースプラグインをプレビュー（`--write` で書き込み）します。
+プロジェクト初期化と同時に Google Antigravity を接続し、ワークスペースプラグイン生成・エントリ Skill（`.agents/skills/graphtraj/SKILL.md`）コピー・ルート `.gitignore` 更新をまとめて行うには、次を実行します。
+
+```bash
+graphtraj setup --yes --host antigravity          # 管理対象 Sidecar を省く場合は --no-sidecar を追加
+```
+
+あるいは、GraphTraj インストール環境（インストール済みの `graftling` が `graftling.antigravity` を提供している必要があります）からワークスペースプラグインを直接プレビュー／書き込みできます。
 
 ```bash
 python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project

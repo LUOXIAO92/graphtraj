@@ -22,6 +22,17 @@ page. See also
 [completion checking](../../manuals/task-delivery/guide.md#main-completion-checking)
 and [recovery](../../manuals/task-delivery/references/recovery.md).
 
+## One-command host setup
+
+You can initialize a project and wire any supported Main host in one command
+with `graphtraj setup --yes --host <host>` (repeatable; `--host auto` detects
+the active host environment). Setup copies the entry Skill, maintains root
+`.gitignore` entries for local host files, optionally initializes Git
+(`--init-git`), scaffolds roles (`--role`), writes starter `AGENTS.md`,
+configures GitHub backup (`--backup-repo`), aligns `dev` (`--sync-dev`), and
+runs `graphtraj doctor`. Use `graphtraj uninstall --project <dir>` (`--yes` to
+apply) to remove GraphTraj-managed host files cleanly.
+
 ## Probe installed Runtimes and host integration
 
 To check which Runtimes are installed on this machine, inspect a project's

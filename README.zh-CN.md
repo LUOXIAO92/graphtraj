@@ -18,7 +18,7 @@ GraphTraj 将项目记忆外化到磁盘上的四类关联本地记录中——*
 
 GraphTraj 不依赖摘要压缩后的聊天记录，而是在磁盘上维护四类相互关联的项目记录：
 
-- **任务图（Task Graph，`.graphtraj/`）**：追踪待办工作、依赖边、在消耗算力前即被否决的 `cancelled` 提案，以及已合入的 `integrated` 交付物。已完成的历史节点默认折叠，既保持活跃上下文精简，又可随时通过 `graphtraj task graph --view full` 完整查询。
+- **任务图（Task Graph，`.graphtraj/`）**：追踪待办工作、依赖边、在消耗算力前即被否决的 `cancelled` 提案，以及已合入的 `integrated` 交付物。多任务阶段统一挂载在局部汇总任务（Summary Task）之下（支持通过 `task_register` 单条或原子批量注册），探索期允许并行前沿，收口与跨阶段推进时强制收敛。已完成的历史节点默认折叠，既保持活跃上下文精简，又可随时通过 `graphtraj task graph --view full` 完整查询，并可通过 `graphtraj task backup` 一键单向同步为三层多尺度 GitHub Issues DAG（宏观总览、中观局部 Summary DAG 与微观 1 跳邻域图）。
 - **项目世界线（Project Worldline）**：以只追加（append-only）时间线记录任务图修订、任务派发、结果提交、验收裁定与集成事件。
 - **统一会话轨迹（Unified Session Trace）**：将各受支持 Runtime（Claude Code、Codex、Antigravity、Pi、DSH）的对话归一化为统一的 `Session v5` 事件日志（[接口规范](https://github.com/LUOXIAO92/graftling/blob/main/PUBLIC_API.md)、[各 Runtime 支持状态](https://github.com/LUOXIAO92/graftling/blob/main/docs/zh-CN/status-and-limits.md)）——完整保留原生记录的消息与工具调用因果顺序、`native` 来源溯源、显式 `missing` 缺失原因、分叉前缀切点、上下文压缩边界、互不重叠的输入/缓存 token 计数，以及 `encrypted` 推理/签名密文块。无需额外转换轨迹格式，同一份事件日志即内置了面向 **强化学习（RL）后训练与在线策略蒸馏（On-Policy Distillation, OPD）** 的只追加字段：
   - `score` —— 事件级、尝试级或 token 级奖励与评分准则（rubric）评估，附带显式生成来源（`native`、`recomputed`、`supplemented`）；
@@ -90,7 +90,7 @@ Agent 结束单轮回复并不等于任务完成：
 <a id="get-started"></a>
 ## 快速上手
 
-需准备 Python 3.12+、Git 以及 [uv](https://docs.astral.sh/uv/getting-started/installation/)。请从一个至少包含一次提交、且主工作树位于 `main` 分支的现有 Git 仓库开始。
+需准备 Python 3.12+、Git 以及 [uv](https://docs.astral.sh/uv/getting-started/installation/)。既可从位于 `main` 分支的现有 Git 仓库开始，也可在空目录中传入 `--init-git` 一键完成 Git 初始化、首个 `main` 提交与对齐的 `dev` 集成工作树创建。
 
 <a id="let-your-agent-set-it-up-for-you"></a>
 ### 让你的 Agent 帮你完成初始化与配置
@@ -116,27 +116,27 @@ uv tool install --managed-python \
   --with "graftling @ git+https://github.com/LUOXIAO92/graftling.git" \
   "git+https://github.com/LUOXIAO92/graphtraj.git"
 cd /path/to/your-project
-graphtraj setup
-graphtraj doctor
+graphtraj setup --yes --init-git --host auto --backup-repo auto \
+  --role researcher=codex:your-selected-model@write
 graphtraj task graph
 ```
 
 默认情况下，上述命令会将两个仓库的最新 `main` 分支安装进同一个 uv 工具环境（确保只有一份 `graftling` 安装）。如需锁定特定版本，可在 `.git` 后追加 `@<tag>`（需确保 Graftling 版本满足 GraphTraj [`pyproject.toml`](pyproject.toml) 中声明的 `graftling` 版本范围）。凡是 Graftling 宿主文档提及 `$AGENTS_PYTHON` 之处，均请使用该环境内的 Python（`"$(uv tool dir)/graphtraj/bin/python"`）。若要从两个仓库的本地检出目录安装，请运行 `uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj`。
 
-`graphtraj setup` 会先预览执行计划，并在创建 `dev` 分支前征询确认。它会创建或注册独立的集成工作树，将配置与任务历史保存在 `.graphtraj/` 下，使主工作树始终保持在 `main` 分支。新建项目初始为空任务图；重复运行 `setup` 会保留现有配置与历史记录，其他目录布局参见[项目初始化指南](manuals/setup-project/guide.md)。
+不带 `--yes` 时，`graphtraj setup` 会先预览执行计划并在创建 `dev` 分支前征询确认；配合上述参数可在单条命令内完成 Git 初始化（`--init-git`）、对齐 `dev` 集成工作树（`--sync-dev`）、生成初始 `AGENTS.md`（绝不覆盖已有文件）、脚手架生成子角色（未传 `--role` 时若存在 `~/.graphtraj/default-roles.yml` 则自动沿用）、挂载所选 Main 宿主（`--host auto|claude|antigravity|codex|dsh|pi`）与根目录 `.gitignore` 规则、写入可选 GitHub 备份配置（`--backup-repo`），并在末尾自动运行 `graphtraj doctor`。重复运行 `setup` 会保留现有配置与历史记录，完整参数与目录布局参见[项目初始化指南](manuals/setup-project/guide.md)。
 
 <a id="connect-your-main-agent"></a>
 ## 连接你的 Main Agent
 
-Main Agent 直接运行在你现有的宿主中。仅 Codex 通过普通 `graphtraj-mcp` 条目接入；其余宿主均使用各自指南中说明的配置文件或扩展组件。
+Main Agent 直接运行在你现有的宿主中。通过 `graphtraj setup --yes --host <host>`（或 `--host auto`）可一键完成任意受支持宿主的接入、入口 Skill 复制与根目录 `.gitignore` 维护；各宿主亦支持单独命令配置，详见对应指南：
 
-| 宿主 | 如何接入为 GraphTraj Main | 指南 |
+| 宿主 | 一键初始化／独立宿主接入方式 | 指南 |
 | --- | --- | --- |
-| Codex | 在 Codex 的 `config.toml` 中注册 `graphtraj` MCP 服务器；运行在 Codex 共享后台服务上的交互式 `codex` 以宿主事件接收通知 | [Codex](guides/zh-CN/hosts/codex.md) |
-| Claude Code | 运行 `graphtraj claude-host --write` 生成 `.mcp.json`、项目插件与入口 Skill | [Claude Code](guides/zh-CN/hosts/claude-code.md) |
-| Google Antigravity | 运行 `python -m graphtraj.runtimes.antigravity.host configuration --write`，在 `.agents/plugins/graphtraj/` 下写入工作区插件，并在未指定 `--no-sidecar` 时向 Antigravity 配置目录（默认 `~/.gemini/config`）写入 GraphTraj Sidecar | [Antigravity](guides/zh-CN/hosts/antigravity.md) |
-| Pi | 加载 GraphTraj 的 Pi 扩展，例如 `pi -e <extension.mjs>` | [Pi](guides/zh-CN/hosts/pi.md) |
-| DSH | 运行 `python -m graphtraj.runtimes.dsh.main_entry patch --write ...`，随后以 `dsh --patch` 启动 | [DSH](guides/zh-CN/hosts/dsh.md) |
+| Codex | `graphtraj setup --yes --host codex` 将 `[mcp_servers.graphtraj]` 合入 `.codex/config.toml` 并写入 `.codex/hooks.json` 钩子；运行在 Codex 共享后台服务上的交互式 `codex` 以宿主事件接收通知 | [Codex](guides/zh-CN/hosts/codex.md) |
+| Claude Code | `graphtraj setup --yes --host claude`（或 `graphtraj claude-host --write`）生成 `.mcp.json`、项目插件与入口 Skill | [Claude Code](guides/zh-CN/hosts/claude-code.md) |
+| Google Antigravity | `graphtraj setup --yes --host antigravity`（或 `python -m graphtraj.runtimes.antigravity.host configuration --write`）在 `.agents/plugins/graphtraj/` 下写入工作区插件，并在未指定 `--no-sidecar` 时向 Antigravity 配置目录（默认 `~/.gemini/config`）写入 GraphTraj Sidecar | [Antigravity](guides/zh-CN/hosts/antigravity.md) |
+| Pi | `graphtraj setup --yes --host pi` 复制入口 Skill 并打印 `pi -e <extension.mjs> --graphtraj-finish-check` 启动命令 | [Pi](guides/zh-CN/hosts/pi.md) |
+| DSH | `graphtraj setup --yes --host dsh`（或 `python -m graphtraj.runtimes.dsh.main_entry patch --finish-check --write ...`）写入 `.graphtraj/dsh-main.patch.yml`，随后以 `dsh --patch` 启动 | [DSH](guides/zh-CN/hosts/dsh.md) |
 
 表中的 `python` 指 GraphTraj 环境内的 Python 解释器。每个项目同一时刻只有一个活跃 Main，且任何受支持的宿主均可[接续](guides/zh-CN/hosts/README.md#continuing-main-from-any-runtime)该状态。可选的 [GraphTraj Skill](skills/graphtraj/SKILL.md) 用于向模型介绍工作流约定；仅安装 Skill 本身不会注册工具。
 
@@ -177,6 +177,7 @@ GraphTraj 完整保留原始输入、报告、原生 Session 记录与项目事�
 
 ```sh
 graphtraj task graph      # Open work with folded history
+graphtraj task backup     # One-way sync of Task Graph & Macro Overview to configured GitHub repo
 graphtraj runtimes        # Probe local Runtimes and project host integration
 graphtraj worldline read  # Recorded project events
 graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)

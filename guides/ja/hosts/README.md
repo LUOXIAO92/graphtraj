@@ -14,6 +14,11 @@ GraphTraj Main は、あなたが直接対話するメインエージェント�
 
 CLI や単なる MCP 接続だけでは、バックグラウンドイベントや完了フックをアクティブな会話へ繋ぎ込むことはできません。それには各ページで説明するホスト統合が必要です。あわせて[完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)および[リカバリー](../../../manuals/task-delivery/references/recovery.md)も参照してください。
 
+<a id="one-command-host-setup"></a>
+## ワンコマンドでのホスト初期設定
+
+`graphtraj setup --yes --host <host>`（複数指定可、`--host auto` は現在のホスト環境を自動検出）を使うと、1 コマンドでプロジェクトの初期化と任意の対応 Main ホスト接続をまとめて完了できます。エントリ Skill のコピーやローカルホスト設定のルート `.gitignore` への追記を冪等に行い、必要に応じて Git 初期化（`--init-git`）、ロール作成（`--role`）、初期 `AGENTS.md` 作成、GitHub バックアップ設定（`--backup-repo`）、`dev` の自動早送り（`--sync-dev`）、および `graphtraj doctor` 検証まで一括実行します。GraphTraj が管理するホストファイルをきれいに削除するには `graphtraj uninstall --project <dir>`（適用時は `--yes`）を使用します。
+
 <a id="probe-installed-runtimes-and-host-integration"></a>
 ## インストール済みランタイムとホスト統合の診断
 

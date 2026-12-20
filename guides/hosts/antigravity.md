@@ -25,8 +25,17 @@ name is exact: `Antigravity` in another letter case names no Runtime.
 
 ## Configure
 
-Preview (or write with `--write`) the workspace plugin from your GraphTraj
-installation (the installed `graftling` must provide `graftling.antigravity`):
+To wire Google Antigravity during one-command project setup—writing the
+workspace plugin, copying the entry Skill to
+`.agents/skills/graphtraj/SKILL.md`, and adding local files to the root
+`.gitignore`—run:
+
+```bash
+graphtraj setup --yes --host antigravity          # add --no-sidecar to skip managed Sidecar
+```
+
+Or preview/write the workspace plugin directly from your GraphTraj installation
+(the installed `graftling` must provide `graftling.antigravity`):
 
 ```bash
 python -m graphtraj.runtimes.antigravity.host configuration --project /path/to/project

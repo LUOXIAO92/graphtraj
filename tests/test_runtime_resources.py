@@ -48,8 +48,9 @@ def test_installed_setup_leaves_main_configuration_to_the_user(
         assert not config.exists()
     else:
         assert config.read_bytes() == user_config.encode()
-    assert not (harness / "AGENTS.md").exists()
-    assert not (temporary_git_repository / "AGENTS.md").exists()
+    assert (harness / "AGENTS.md").is_file()
+    if not same_root:
+        assert not (temporary_git_repository / "AGENTS.md").exists()
     assert not (harness / ".codex" / "hooks" / "worktree_guard.py").exists()
 
 

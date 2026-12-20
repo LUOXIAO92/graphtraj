@@ -5,7 +5,9 @@
 <a id="configure"></a>
 ## 配置
 
-定位 GraphTraj 安装环境内的扩展脚本路径并传给 `pi`：
+运行 `graphtraj setup --yes --host pi` 会将入口 Skill 复制至 `.agents/skills/graphtraj/SKILL.md`、将 `.agents/skills/graphtraj/` 加入根目录 `.gitignore`，并直接打印适配当前安装环境的 `pi -e <extension.mjs> --graphtraj-finish-check` 启动命令。
+
+也可手动定位 GraphTraj 安装环境内的扩展脚本路径并传给 `pi`：
 
 ```sh
 GT_PI_EXTENSION="$(python -c 'import graphtraj.runtimes.pi, pathlib; print(pathlib.Path(graphtraj.runtimes.pi.__file__).parent / "extension.mjs")')"

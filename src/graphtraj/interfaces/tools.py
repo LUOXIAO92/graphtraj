@@ -8,7 +8,6 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from graphtraj.configuration.project_configuration import (
-    configuration_exists,
     load_project_configuration,
 )
 from graphtraj.configuration.project_diagnosis import diagnose_project
@@ -27,6 +26,7 @@ from graphtraj.graph.delivery_worldline import (
 from graphtraj.graph.task_graph import (
     read_graph,
     register_task,
+    register_tasks,
     revise_tasks,
     revision_errors,
     state_change_errors,
@@ -36,12 +36,10 @@ from graphtraj.graph.task_graph import (
 )
 from graphtraj.teams.task_integration import integrate_task, push_input_errors
 from graphtraj.workspace.git_repository import GitRepositoryError
+from graphtraj.workspace.host_setup import HOST_CHOICES
 from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
-    existing_source_repository,
-    plan_project_setup,
-    refuse_derived_worktree,
-    require_source_repository,
+    execute_project_setup,
 )
 from graphtraj.workspace.runner_project import resolve_project_root
 
@@ -49,9 +47,9 @@ from graphtraj.graph.task_protocol import (
     REGISTER_SCHEMA as _ISSUE_SCHEMA,
     REVISION_SCHEMA as _REVISION_SCHEMA,
     COMPLETE_SCHEMA,
-    definition_errors,
     TASK_SCHEMA,
     STATE_CHANGE_SCHEMA as _STATE_CHANGE_SCHEMA,
+    register_input_errors,
 )
 
 _EMPTY_SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
@@ -92,9 +90,63 @@ _CONTINUE_SCHEMA = {
 _PROJECT_SETUP_SCHEMA = {
     "type": "object",
     "properties": {
-        "source_repository": {"type": ["string", "null"]},
-        "apply":             {"type": "boolean", "default": False},
-        "create_dev":        {"type": "boolean", "default": False},
+        "source_repository": {
+            "type": ["string", "null"],
+            "description": "Source Repository directory (Harness root or direct Git child).",
+        },
+        "apply": {
+            "type": "boolean",
+            "default": False,
+            "description": "Apply setup when true; return a read-only preview when false.",
+        },
+        "create_dev": {
+            "type": "boolean",
+            "default": False,
+            "description": "Explicitly confirm creating the dev branch when apply is true.",
+        },
+        "init_git": {
+            "type": "boolean",
+            "default": False,
+            "description": "Initialize a Git repository on main and create an initial commit when absent.",
+        },
+        "hosts": {
+            "type": "array",
+            "items": {"type": "string", "enum": list(HOST_CHOICES)},
+            "description": "Configure one or more Main hosts (repeatable: auto, claude, antigravity, codex, dsh, pi).",
+        },
+        "no_sidecar": {
+            "type": "boolean",
+            "default": False,
+            "description": "Skip Antigravity managed Sidecar registration when configuring --host antigravity.",
+        },
+        "dsh_finish_check": {
+            "type": "boolean",
+            "default": True,
+            "description": "Enable or disable config.finishCheck in generated DSH Main patch.",
+        },
+        "roles": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Declare or merge a child role preset (repeatable: <name>=<runtime>/<provider>/<model>[@read|@write] or <name>=<runtime>:<model>[@read|@write]).",
+        },
+        "backup_repo": {
+            "type": ["string", "null"],
+            "description": "Set config.yml backup.repository to owner/name or 'auto' (detected from origin remote).",
+        },
+        "backup_host": {
+            "type": ["string", "null"],
+            "description": "Optional GitHub host for backup.host (default: github.com).",
+        },
+        "write_agents_md": {
+            "type": "boolean",
+            "default": True,
+            "description": "Write starter AGENTS.md template when absent (never overwrites existing file).",
+        },
+        "sync_dev": {
+            "type": "boolean",
+            "default": True,
+            "description": "Fast-forward clean dev Integration Worktree when strictly behind HEAD.",
+        },
     },
     "additionalProperties": False,
 }
@@ -249,11 +301,16 @@ def read_current_graph(arguments: Mapping[str, Any], *, cwd: Path | None = None)
 def register_current_task(
     arguments: Mapping[str, Any], *, cwd: Path | None = None
 ) -> ToolResult:
-    """Register one accepted Task definition in the project graph."""
+    """Register one accepted Task definition or an atomic batch of Tasks."""
 
     configuration = load_project_configuration(resolve_project_root(cwd))
+    if "tasks" in arguments:
+        registered = register_tasks(
+            configuration.state, configuration.harness_root, list(arguments["tasks"])
+        )
+        return ToolResult({"tasks": registered})
     directory = register_task(
-        configuration.state, configuration.harness_root, arguments
+        configuration.state, configuration.harness_root, dict(arguments)
     )
     return ToolResult({
         "task_directory":       str(directory),
@@ -294,17 +351,61 @@ def update_current_task_state(
 
 
 def backup_current_task(arguments: Mapping[str, Any], *, cwd: Path | None = None) -> ToolResult:
-    """Publish one local Task to its explicitly mapped GitHub Issue."""
-    from graphtraj.graph.github_backup import backup_task
+    """Publish one local Task or a batch of Tasks to GitHub Issues."""
+    from graphtraj.graph.github_backup import (
+        backup_task,
+        backup_tasks,
+        resolve_backup_target,
+    )
+
+    task_id        = _optional_string_argument(arguments, "task_id")
+    repository_arg = _optional_string_argument(arguments, "repository")
+    host_arg       = _optional_string_argument(arguments, "host")
+    confirm_remote = _optional_string_argument(arguments, "confirm_remote")
+    sync_all       = _boolean_argument(arguments, "all")
+
+    raw_task_ids = arguments.get("task_ids")
+    if raw_task_ids is not None and (
+        not isinstance(raw_task_ids, list)
+        or any(not isinstance(item, str) for item in raw_task_ids)
+    ):
+        raise ValueError("task_ids must be a list of strings or null")
+
+    overview = arguments.get("overview")
+    if overview is not None and not isinstance(overview, bool):
+        raise ValueError("overview must be a boolean or null")
+
+    if task_id is not None and sync_all:
+        raise ValueError("task_id cannot be combined with all=true")
+    if task_id is not None and raw_task_ids is not None:
+        raise ValueError("task_id cannot be combined with task_ids")
+    if sync_all and raw_task_ids is not None:
+        raise ValueError("all=true cannot be combined with task_ids")
+    if task_id is None and confirm_remote is not None:
+        raise ValueError("confirm_remote requires a single task_id")
 
     configuration = load_project_configuration(resolve_project_root(cwd))
-    document, failed = backup_task(
-        configuration.state,
-        _string_argument(arguments, "task_id"),
-        _string_argument(arguments, "repository"),
-        arguments.get("host") or "github.com",
-        arguments.get("confirm_remote"),
+    repository, host, cfg_overview = resolve_backup_target(
+        configuration.harness_root, repository_arg, host_arg
     )
+    if task_id is not None:
+        document, failed = backup_task(
+            configuration.state,
+            task_id,
+            repository,
+            host,
+            confirm_remote,
+            update_overview=overview,
+        )
+    else:
+        include_overview = cfg_overview if overview is None else overview
+        document, failed = backup_tasks(
+            configuration.state,
+            repository,
+            host,
+            task_ids=list(raw_task_ids) if raw_task_ids is not None else None,
+            include_overview=include_overview,
+        )
     return ToolResult(document, failed=failed)
 
 
@@ -313,50 +414,37 @@ def preview_or_apply_project_setup(
 ) -> ToolResult:
     """Preview or apply setup from explicit inputs instead of CLI prompts."""
 
-    root = (cwd or Path.cwd()).resolve()
-    supplied = arguments.get("source_repository")
-    if supplied is not None and not isinstance(supplied, str):
-        raise ValueError("source_repository must be a string or null")
-    apply_setup = _boolean_argument(arguments, "apply")
-    create_dev = _boolean_argument(arguments, "create_dev")
+    root              = (cwd or Path.cwd()).resolve()
+    source_repository = _optional_string_argument(arguments, "source_repository")
+    apply_setup       = _boolean_argument(arguments, "apply")
+    create_dev        = _boolean_argument(arguments, "create_dev")
+    init_git          = _boolean_argument(arguments, "init_git")
+    hosts             = _string_list_argument(arguments, "hosts")
+    no_sidecar        = _boolean_argument(arguments, "no_sidecar")
+    dsh_finish_check  = _boolean_argument(arguments, "dsh_finish_check", default=True)
+    roles             = _string_list_argument(arguments, "roles")
+    backup_repo       = _optional_string_argument(arguments, "backup_repo")
+    backup_host       = _optional_string_argument(arguments, "backup_host")
+    write_agents_md   = _boolean_argument(arguments, "write_agents_md", default=True)
+    sync_dev          = _boolean_argument(arguments, "sync_dev", default=True)
     try:
-        refuse_derived_worktree(root)
-        source_repository = None
-        if not configuration_exists(root):
-            source_repository = (
-                require_source_repository(root, Path(supplied))
-                if supplied is not None
-                else existing_source_repository(root)
-            )
-            if source_repository is None:
-                raise ProjectSetupError("Setup could not select a Source Repository.")
-        plan = plan_project_setup(root, source_repository)
-        preview = plan.preflight()
-        document = {
-            "actions": [
-                {"disposition": action.disposition, "description": action.description}
-                for action in preview.actions
-            ],
-            "proposed_base": plan.proposed_base,
-            "applied":       False,
-        }
-        if not apply_setup:
-            return ToolResult(document)
-        if plan.proposed_base is not None and not create_dev:
-            raise ProjectSetupError(
-                "Applying setup must explicitly confirm creating dev from {0}.".format(
-                    plan.proposed_base
-                )
-            )
-        result = plan.apply()
+        document = execute_project_setup(
+            root,
+            source_repository=source_repository,
+            apply=apply_setup,
+            create_dev=create_dev,
+            init_git=init_git,
+            hosts=hosts,
+            no_sidecar=no_sidecar,
+            dsh_finish_check=dsh_finish_check,
+            roles=roles,
+            backup_repo=backup_repo,
+            backup_host=backup_host,
+            write_agents_md=write_agents_md,
+            sync_dev=sync_dev,
+        )
     except (ProjectSetupError, GitRepositoryError) as error:
         raise ValueError(str(error)) from error
-    document.update({
-        "applied":              True,
-        "integration_worktree": str(result.integration_worktree),
-        "integration_action":   result.integration_action,
-        "completed_actions":    list(result.completed_actions),
-    })
     return ToolResult(document)
 
 
@@ -585,10 +673,12 @@ def _string_list_argument(
     return tuple(value)
 
 
-def _boolean_argument(arguments: Mapping[str, Any], name: str) -> bool:
+def _boolean_argument(
+    arguments: Mapping[str, Any], name: str, *, default: bool = False
+) -> bool:
     """Return one optional flag, defaulting to the operation's plain behavior."""
 
-    value = arguments.get(name, False)
+    value = arguments.get(name, default)
     if not isinstance(value, bool):
         raise ValueError("{0} must be a boolean".format(name))
     return value
@@ -742,8 +832,8 @@ register_tool(
 )
 register_tool(
     "task_register",
-    "Register one accepted Task definition with its dependencies. Equivalent to "
-    "`graphtraj task register --task-file`.",
+    "Register one accepted Task definition or an atomic batch (`{\"tasks\": [...]}`) "
+    "with its dependencies. Equivalent to `graphtraj task register --task-file`.",
     _ISSUE_SCHEMA,
     register_current_task,
     manual_ref="manuals/task-breakdown/guide.md",
@@ -762,8 +852,40 @@ register_tool(
             "dependencies": [],
             "dependency_artifacts": {},
         },
+        {
+            "tasks": [
+                {
+                    "schema_version": 2,
+                    "task_id": "1",
+                    "parent_id": None,
+                    "disposition": "active",
+                    "replaced_by": [],
+                    "retirement_reason": None,
+                    "task_name": "stage-summary",
+                    "source": "local:stage-1",
+                    "title": "Stage 1 summary",
+                    "body": "Coordinate stage 1 child Tasks.",
+                    "dependencies": [],
+                    "dependency_artifacts": {},
+                },
+                {
+                    "schema_version": 2,
+                    "task_id": "2",
+                    "parent_id": "1",
+                    "disposition": "active",
+                    "replaced_by": [],
+                    "retirement_reason": None,
+                    "task_name": "stage-work",
+                    "source": "local:stage-1",
+                    "title": "Implement stage 1 deliverable",
+                    "body": "Deliver the stage 1 implementation.",
+                    "dependencies": [],
+                    "dependency_artifacts": {},
+                },
+            ],
+        },
     ),
-    check=lambda arguments: definition_errors(arguments, "arguments"),
+    check=lambda arguments: register_input_errors(arguments, "arguments"),
 )
 register_tool(
     "task_revise",
@@ -791,37 +913,107 @@ register_tool(
     manual_ref="manuals/task-delivery/guide.md",
     check=lambda arguments: state_change_errors(arguments, "arguments"),
 )
+def _backup_input_errors(arguments: Any) -> list[dict[str, str]]:
+    """Return stateless argument problems for ``task_backup``."""
+    if not isinstance(arguments, dict):
+        return []
+    errors: list[dict[str, str]] = []
+    task_id        = arguments.get("task_id")
+    sync_all       = arguments.get("all") is True
+    task_ids       = arguments.get("task_ids")
+    confirm_remote = arguments.get("confirm_remote")
+    if task_id is not None and sync_all:
+        errors.append({
+            "path":   "arguments.all",
+            "reason": "task_id cannot be combined with all=true",
+        })
+    if task_id is not None and task_ids is not None:
+        errors.append({
+            "path":   "arguments.task_ids",
+            "reason": "task_id cannot be combined with task_ids",
+        })
+    if sync_all and task_ids is not None:
+        errors.append({
+            "path":   "arguments.task_ids",
+            "reason": "all=true cannot be combined with task_ids",
+        })
+    if task_id is None and confirm_remote is not None:
+        errors.append({
+            "path":   "arguments.confirm_remote",
+            "reason": "confirm_remote requires a single task_id",
+        })
+    return errors
+
+
 register_tool(
     "task_backup",
-    "Back up one local Task to its mapped GitHub Issue, creating the Issue once "
-    "(and again only when GitHub answers that the mapped Issue was deleted). "
-    "Publishing is one-way: remote edits are reported as a conflict with their "
-    "differences and never change the local Task. Equivalent to `graphtraj task backup`.",
+    "Back up one local Task or synchronize the project Task Graph in two passes "
+    "to mapped GitHub Issues, creating each Issue once (and again only when GitHub "
+    "answers HTTP 410 deleted). When task_id is omitted (or all=true / task_ids is "
+    "supplied), runs batch synchronization and refreshes the standing Macro Project "
+    "Overview Issue. When repository is omitted, uses config.yml backup.repository. "
+    "Publishing is one-way: remote edits are reported as a conflict and never change "
+    "the local Task. Equivalent to `graphtraj task backup`.",
     {"type": "object", "properties": {
-        "task_id":    {"type": "string"},
-        "repository": {"type": "string", "description": "GitHub repository as owner/name."},
-        "host":       {"type": "string", "default": "github.com",
-                       "description": "GitHub host used by the installed gh login."},
+        "task_id":    {
+            "type": ["string", "null"],
+            "description": "Local Task ID to back up; omit (or set all=true) for batch graph sync.",
+        },
+        "repository": {
+            "type": ["string", "null"],
+            "description": "GitHub repository as owner/name; omit to use config.yml backup.repository.",
+        },
+        "host":       {
+            "type": ["string", "null"],
+            "description": "GitHub host used by the installed gh login (defaults to config.yml backup.host or github.com).",
+        },
         "confirm_remote": {
             "type": ["string", "null"],
-            "description": "remote_digest from a reported conflict. Supply it after reviewing "
+            "description": "remote_digest from a reported conflict (single-Task mode only). Supply it after reviewing "
                            "the differences and revising the local Task through Task operations "
                            "when needed; publishes the local Task over exactly that remote copy.",
         },
-    }, "required": ["task_id", "repository"], "additionalProperties": False},
+        "all": {
+            "type": "boolean",
+            "default": False,
+            "description": "Synchronize all eligible local Tasks in two passes and update the project overview.",
+        },
+        "task_ids": {
+            "type": ["array", "null"],
+            "items": {"type": "string"},
+            "description": "Optional explicit list of Task IDs to synchronize in batch mode.",
+        },
+        "overview": {
+            "type": ["boolean", "null"],
+            "description": "Create or refresh the standing [GraphTraj] Project Task Graph Overview Issue; omit to use config.yml backup.overview_issue.",
+        },
+    }, "additionalProperties": False},
     backup_current_task,
     manual_ref="manuals/task-delivery/guide.md",
-    examples=({"task_id": "42", "repository": "owner/name"},),
+    examples=(
+        {},
+        {"task_id": "42"},
+        {"task_id": "42", "repository": "owner/name"},
+    ),
+    check=_backup_input_errors,
 )
 register_tool(
     "project_setup",
-    "Initialize GraphTraj in the current existing Git repository. Equivalent to "
-    "`graphtraj setup`.",
+    "Initialize GraphTraj in a project directory, optionally initializing Git, "
+    "wiring Main hosts, scaffolding roles, starter AGENTS.md, and GitHub backup. "
+    "Equivalent to `graphtraj setup`.",
     _PROJECT_SETUP_SCHEMA,
     preview_or_apply_project_setup,
     manual_ref="manuals/setup-project/guide.md",
     examples=(
         {"source_repository": "./source", "apply": False, "create_dev": False},
+        {
+            "init_git": True,
+            "hosts": ["auto"],
+            "backup_repo": "auto",
+            "apply": True,
+            "create_dev": True,
+        },
     ),
 )
 register_tool(
@@ -1344,7 +1536,7 @@ _CLI = {
     "task_revise": (("graphtraj", "task", "revise"), {"revision_file": ("", "yaml")}),
     "task_complete": (("graphtraj", "task", "complete"), {"completion_file": ("", "yaml")}),
     "task_update": (("graphtraj", "task", "update"), {"state_file": ("", "yaml")}),
-    "task_backup": (("graphtraj", "task", "backup"), {}),
+    "task_backup": (("graphtraj", "task", "backup"), {"sync_all": ("all", "value")}),
     "project_setup": (("graphtraj", "setup"), {}),
     "project_doctor": (("graphtraj", "doctor"), {}),
     "project_runtimes": (("graphtraj", "runtimes"), {}),

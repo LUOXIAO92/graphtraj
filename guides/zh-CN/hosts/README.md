@@ -14,6 +14,11 @@ GraphTraj Main 是直接与你对话的主 Agent，也是单个项目的唯一�
 
 仅靠 CLI 或裸 MCP 接入无法将后台事件推送或完结检查钩子挂载到活跃对话中；这些能力必须完成对应宿主页面所述的宿主集成。另见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)与[恢复机制](../../../manuals/task-delivery/references/recovery.md)。
 
+<a id="one-command-host-setup"></a>
+## 一键宿主初始化
+
+可通过单条命令 `graphtraj setup --yes --host <host>`（可重复指定；`--host auto` 自动识别当前宿主环境）同时完成项目初始化与任意受支持 Main 宿主接入。该命令会复制入口 Skill、幂等维护仓库根目录 `.gitignore` 中的本地宿主规则，并可选地执行 Git 初始化（`--init-git`）、生成子角色（`--role`）、写入初始 `AGENTS.md`、配置 GitHub 备份（`--backup-repo`）、自动快进 `dev`（`--sync-dev`）以及运行 `graphtraj doctor`。使用 `graphtraj uninstall --project <dir>`（加 `--yes` 执行）可对称清理 GraphTraj 托管的宿主文件。
+
 <a id="probe-installed-runtimes-and-host-integration"></a>
 ## 探测已安装的 Runtime 与宿主集成状态
 

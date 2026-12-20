@@ -7,7 +7,7 @@ Claude Code 宿主通过单一项目级 MCP 服务器同时暴露 `subagents` �
 
 请先在主分支提交项目的初始文档与配置，再运行 `graphtraj setup`。setup 之后才在主分支提交的内容不会出现在 Agent 工作所基于的 `dev` 集成工作树中，需将其快进或合并到 `dev`，例如 `git -C <dev worktree> merge --ff-only main`；只要主分支存在 `dev` 尚未包含的提交，`graphtraj doctor` 就会给出告警。
 
-先用 `graphtraj --version` 确认已安装版本，再预览（或传入 `--write` 写入）宿主配置文件：
+先用 `graphtraj --version` 确认已安装版本。可在项目初始化时直接通过 `graphtraj setup --yes --host claude` 一键接入（同步维护根目录 `.gitignore`），或单独预览／写入宿主配置文件：
 
 ```bash
 graphtraj claude-host --project /path/to/project --write

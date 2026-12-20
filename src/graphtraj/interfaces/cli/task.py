@@ -25,11 +25,11 @@ def task() -> None:
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
 )
 def register_command(task_file: Path) -> None:
-    """Register one accepted Task definition from a YAML file."""
+    """Register one accepted Task definition or an atomic batch from a YAML file."""
 
     try:
         issue = yaml.safe_load(task_file.read_text(encoding="utf-8"))
-        directory = invoke_tool("task_register", issue).document["task_directory"]
+        document = invoke_tool("task_register", issue).document
     except (
         OSError,
         UnicodeError,
@@ -38,7 +38,10 @@ def register_command(task_file: Path) -> None:
         ProjectConfigurationError,
     ) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(directory)
+    if "tasks" in document:
+        click.echo(yaml.safe_dump(document, sort_keys=False, allow_unicode=True), nl=False)
+    else:
+        click.echo(document["task_directory"])
 
 
 @task.command("revise", cls=OperationCommand, feature="task_revise")
@@ -142,20 +145,37 @@ def update_command(state_file: Path) -> None:
 
 
 @task.command("backup", cls=OperationCommand, feature="task_backup")
-@click.option("--task-id", required=True)
-@click.option("--repository", required=True)
-@click.option("--host")
-@click.option("--confirm-remote")
+@click.option("--task-id", default=None)
+@click.option("--repository", default=None)
+@click.option("--host", default=None)
+@click.option("--confirm-remote", default=None)
+@click.option("--all", "sync_all", is_flag=True, default=False)
+@click.option("--overview/--no-overview", default=None)
 def backup_command(
-    task_id: str, repository: str, host: str, confirm_remote: str | None,
+    task_id: str | None,
+    repository: str | None,
+    host: str | None,
+    confirm_remote: str | None,
+    sync_all: bool,
+    overview: bool | None,
 ) -> None:
-    """Back up one local Task to its mapped GitHub Issue."""
+    """Back up one local Task or synchronize the project Task Graph to GitHub Issues."""
 
+    payload: dict[str, object] = {}
+    if task_id is not None:
+        payload["task_id"] = task_id
+    if repository is not None:
+        payload["repository"] = repository
+    if host is not None:
+        payload["host"] = host
+    if confirm_remote is not None:
+        payload["confirm_remote"] = confirm_remote
+    if sync_all:
+        payload["all"] = True
+    if overview is not None:
+        payload["overview"] = overview
     try:
-        result = invoke_tool("task_backup", {
-            "task_id": task_id, "repository": repository,
-            "host": host, "confirm_remote": confirm_remote,
-        })
+        result = invoke_tool("task_backup", payload)
     except (OSError, ValueError, ProjectConfigurationError) as error:
         raise click.ClickException(str(error)) from error
     click.echo(yaml.safe_dump(result.document, sort_keys=False, allow_unicode=True), nl=False)

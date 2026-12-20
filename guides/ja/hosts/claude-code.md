@@ -7,7 +7,7 @@ Claude Code ホストは、単一のプロジェクト MCP サーバーから `s
 
 プロジェクトの初期ドキュメントと設定は、`graphtraj setup` の前にメインブランチへコミットしてください。setup 後にメインブランチへ追加したコミットは、エージェントが作業の起点とする `dev` 統合ワークツリーには含まれないため、`git -C <dev worktree> merge --ff-only main` などで `dev` へ早送りまたはマージします。`dev` に含まれていないコミットがメインブランチにある間、`graphtraj doctor` が警告します。
 
-`graphtraj --version` でインストール済みのバージョンを確認してから、ホスト設定ファイルをプレビュー（`--write` で書き込み）します。
+`graphtraj --version` でインストール済みのバージョンを確認してください。プロジェクト初期化時に `graphtraj setup --yes --host claude` で一括接続（ルート `.gitignore` 更新込み）するか、ホスト設定ファイルを直接プレビュー／書き込みできます。
 
 ```bash
 graphtraj claude-host --project /path/to/project --write

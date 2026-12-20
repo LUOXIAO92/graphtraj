@@ -118,6 +118,46 @@ The organization tree records who can dispatch whom; the task DAG records
 required results. Neither graph determines the other, and task decomposition
 does not override configured dispatch depth or permissions.
 
+### Multi-scale Summary hierarchy, atomic batch registration, and convergence
+
+Keep multi-task stages organized under local Summary Tasks so every stage has
+its own readable local DAG and clear completion boundary:
+
+- **Summary Tasks carry no `execution_budget`.** A Task that owns children
+  (`parent_id` pointing to it) is a non-dispatched Summary / Milestone Task
+  completed with `task_complete`. `task_register` and `task_revise` refuse to
+  attach a child to a parent that carries an `execution_budget`, or to add an
+  `execution_budget` to a Task that already has children.
+- **Multi-task top-level stages require a local Summary parent.** Outside
+  `task_graph.exempt_tasks`, at most one unfinished standalone top-level
+  budgeted executable Task (`parent_id: null`, `status != "integrated"`) may
+  exist at a time, and a top-level budgeted Task cannot depend directly on
+  another unfinished top-level Task or be batch-registered alongside another
+  top-level budgeted Task. For any multi-task stage, register a top-level
+  Summary Task (without `execution_budget`) first and attach its executable
+  child Tasks via `parent_id`.
+- **Atomic batch registration.** `task_register` (and `graphtraj task register
+  --task-file`) accepts either a single Task definition or
+  `{"tasks": [<Task definition>, ...]}` so a Summary Task and its initial child
+  DAG validate and commit atomically in one call (supporting intra-batch
+  `parent_id` and `dependencies` references and rolling back completely on any
+  error).
+- **Frontier parallelism with convergence at stage completion and advancement.**
+  - *During an open stage*: multiple active parallel frontier children under a
+    Summary Task are allowed to remain open with zero downstream consumers while
+    parallel exploration or implementation is underway.
+  - *At local Summary completion (`task_complete`)*: before a Summary Task with
+    children can complete, at most one active direct child may remain
+    unconsumed within that Summary. Converge parallel active branches into a
+    single terminal synthesis, verification, or acceptance Task (budgeted or
+    non-budgeted), or explicitly mark withdrawn branches `cancelled`.
+  - *At cross-stage advancement (`task_register` / `task_revise`)*: new
+    top-level stage work must build from the current completed frontier rather
+    than branching sideways from an older ancestor behind a completed
+    unconsumed frontier stage, and when parallel sibling top-level stages forked
+    from the same frontier have completed, new stage work must consume all of
+    them rather than leaving a completed sibling stranded.
+
 ## Draw only required result dependencies
 
 For each edge A → C, name the result C directly needs from A. Check whether an

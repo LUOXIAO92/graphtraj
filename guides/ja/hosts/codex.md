@@ -5,7 +5,15 @@
 <a id="configure"></a>
 ## 設定
 
-ユーザーの `config.toml` または信頼済みプロジェクトの `.codex/config.toml` に、`cwd` をプロジェクトルートへ設定した stdio サーバーとして `graphtraj-mcp` を登録します。
+プロジェクト初期化と同時に Codex を自動接続するには、次を実行します。
+
+```bash
+graphtraj setup --yes --host codex
+```
+
+これにより、`.codex/config.toml` に `[mcp_servers.graphtraj]`（有効な `graphtraj-mcp` の絶対パス）を冪等にマージし、`.codex/hooks.json` に `python -m graphtraj.runtimes.codex.stop_hook` 向けの `SessionStart`・`Stop`・`SessionEnd` フックをマージして、`.agents/skills/graphtraj/SKILL.md` をコピーし、これらのローカルファイルをルート `.gitignore` に追記します（既存の Codex 設定やユーザー定義フックは保持されます）。`graphtraj uninstall --project <dir>`（適用時は `--yes`）はプロジェクト内の `.codex/config.toml`・`.codex/hooks.json` から GraphTraj のエントリのみを除去し（空になった場合のみファイルを削除）、`.agents/skills/graphtraj/` を削除します（`~/.codex/` には一切触れません）。
+
+手動で設定する場合は、ユーザーの `config.toml` または信頼済みプロジェクトの `.codex/config.toml` に、`cwd` をプロジェクトルートへ設定した stdio サーバーとして `graphtraj-mcp` を登録します。
 
 ```toml
 [mcp_servers.graphtraj]

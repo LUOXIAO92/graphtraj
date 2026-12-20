@@ -7,7 +7,13 @@ all hosts.
 
 ## Configure
 
-Locate the extension inside your GraphTraj installation and pass it to `pi`:
+Running `graphtraj setup --yes --host pi` copies the entry Skill to
+`.agents/skills/graphtraj/SKILL.md`, adds `.agents/skills/graphtraj/` to the
+root `.gitignore`, and prints the ready-to-run `pi -e <extension.mjs>
+--graphtraj-finish-check` launch command for your installation.
+
+You can also locate the extension manually inside your GraphTraj installation
+and pass it to `pi`:
 
 ```sh
 GT_PI_EXTENSION="$(python -c 'import graphtraj.runtimes.pi, pathlib; print(pathlib.Path(graphtraj.runtimes.pi.__file__).parent / "extension.mjs")')"

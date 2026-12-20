@@ -16,8 +16,10 @@ merge them, for example `git -C <dev worktree> merge --ff-only main`;
 `graphtraj doctor` warns while the main branch has commits `dev` does not
 contain.
 
-Check the installed version with `graphtraj --version`, then preview (or write
-with `--write`) the host setup files:
+Check the installed version with `graphtraj --version`. You can wire Claude
+Code during one-command project setup (`graphtraj setup --yes --host claude`,
+which also updates the root `.gitignore`), or preview/write the host files
+directly:
 
 ```bash
 graphtraj claude-host --project /path/to/project --write

@@ -5,10 +5,17 @@
 <a id="configure"></a>
 ## 配置
 
-使用 GraphTraj 安装环境生成补丁文件，随后在项目目录下携带该补丁启动 DSH：
+可在项目初始化时一键接入 DSH——自动写入默认开启 `finishCheck: true` 的 `.graphtraj/dsh-main.patch.yml`（可传 `--no-dsh-finish-check` 关闭）、复制入口 Skill 至 `.agents/skills/graphtraj/SKILL.md`、维护根目录 `.gitignore` 并打印启动命令：
+
+```bash
+graphtraj setup --yes --host dsh
+```
+
+也可单独使用 GraphTraj 安装环境生成补丁文件，随后在项目目录下携带该补丁启动 DSH：
 
 ```bash
 /path/to/graphtraj-venv/bin/python -m graphtraj.runtimes.dsh.main_entry patch \
+  --finish-check \
   --write /path/to/project/.graphtraj/dsh-main.patch.yml
 cd /path/to/project
 dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
@@ -21,7 +28,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 <a id="completion-checking"></a>
 ### 完成检查
 
-生成的补丁默认不启用 Main 完成检查。如需启用，请在 `graphtraj-main` 记录的 `config` 中加入 `finishCheck: true`：
+`graphtraj setup --yes --host dsh` 默认在生成的补丁中写入 `finishCheck: true`（传入 `--no-dsh-finish-check` 可关闭）。直接调用 `dsh.main_entry` 模块 CLI 时默认不启用 `finishCheck`，传入 `--finish-check` 即可在 `graphtraj-main` 的 `config` 中自动写入该项：
 
 ```yaml
 - insert:
@@ -32,7 +39,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
       finishCheck: true
 ```
 
-重新生成补丁时写出的记录不含 `finishCheck`，生成后请重新加入。启用后，回合结束时检查会先等待项目的静默延迟；详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)与[完成检查静默延迟](README.md#完成检查静默延迟)。
+启用后，回合结束时检查会先等待项目的静默延迟；详见[Main 完结检查](../../../manuals/task-delivery/guide.md#main-completion-checking)与[完成检查静默延迟](README.md#完成检查静默延迟)。
 
 <a id="start-it"></a>
 ## 启动

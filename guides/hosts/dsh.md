@@ -7,11 +7,22 @@ rules shared across all hosts.
 
 ## Configure
 
-Generate the patch from your GraphTraj installation, then start DSH with it
-from the project directory:
+To wire DSH during one-command project setup—writing
+`.graphtraj/dsh-main.patch.yml` with `finishCheck: true` enabled by default
+(`--no-dsh-finish-check` to disable), copying the entry Skill to
+`.agents/skills/graphtraj/SKILL.md`, updating the root `.gitignore`, and
+printing the launch command—run:
+
+```bash
+graphtraj setup --yes --host dsh
+```
+
+Or generate the patch directly from your GraphTraj installation, then start DSH
+with it from the project directory:
 
 ```bash
 /path/to/graphtraj-venv/bin/python -m graphtraj.runtimes.dsh.main_entry patch \
+  --finish-check \
   --write /path/to/project/.graphtraj/dsh-main.patch.yml
 cd /path/to/project
 dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
@@ -32,8 +43,10 @@ not yet been run on a real host.
 
 ### Completion checking
 
-The generated patch leaves Main completion checking off. To turn it on, add
-`finishCheck: true` to the `config` of the `graphtraj-main` row:
+`graphtraj setup --yes --host dsh` enables `finishCheck: true` in the generated
+patch by default (use `--no-dsh-finish-check` to omit it). When calling the
+`dsh.main_entry` module CLI directly, `finishCheck` stays off by default; pass
+`--finish-check` to include it in the `config` of the `graphtraj-main` row:
 
 ```yaml
 - insert:
@@ -44,8 +57,7 @@ The generated patch leaves Main completion checking off. To turn it on, add
       finishCheck: true
 ```
 
-Regenerating the patch writes the row without `finishCheck`, so add it again
-afterwards. With it on, the check waits for the project's quiet delay after a
+With `finishCheck: true`, the check waits for the project's quiet delay after a
 turn ends; see
 [Main completion checking](../../manuals/task-delivery/guide.md#main-completion-checking)
 and [Completion check quiet delay](README.md#completion-check-quiet-delay).

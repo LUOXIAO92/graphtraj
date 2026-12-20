@@ -21,7 +21,20 @@ def test_project_definitions_name_the_cli_inputs() -> None:
     """Every project command exposes one schema for its CLI form."""
 
     setup = tools.TOOLS["project_setup"].input_schema
-    assert set(setup["properties"]) == {"source_repository", "apply", "create_dev"}
+    assert set(setup["properties"]) == {
+        "source_repository",
+        "apply",
+        "create_dev",
+        "init_git",
+        "hosts",
+        "no_sidecar",
+        "dsh_finish_check",
+        "roles",
+        "backup_repo",
+        "backup_host",
+        "write_agents_md",
+        "sync_dev",
+    }
     assert set(setup.get("required", ())) == set()
     assert setup["properties"]["apply"]["type"] == "boolean"
 

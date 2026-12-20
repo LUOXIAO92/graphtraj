@@ -5,10 +5,17 @@ GraphTraj の DSH プラグインを読み込む単発パッチを指定して�
 <a id="configure"></a>
 ## 設定
 
-GraphTraj インストール環境からパッチを生成し、プロジェクトディレクトリからそのパッチを指定して DSH を起動します。
+プロジェクト初期化と同時に DSH を接続するには、次を実行します（既定で `finishCheck: true` 付きの `.graphtraj/dsh-main.patch.yml` を生成し、`--no-dsh-finish-check` で無効化可、エントリ Skill コピー・ルート `.gitignore` 更新・起動コマンド表示まで一括実行します）。
+
+```bash
+graphtraj setup --yes --host dsh
+```
+
+あるいは GraphTraj インストール環境からパッチを直接生成し、プロジェクトディレクトリからそのパッチを指定して DSH を起動します。
 
 ```bash
 /path/to/graphtraj-venv/bin/python -m graphtraj.runtimes.dsh.main_entry patch \
+  --finish-check \
   --write /path/to/project/.graphtraj/dsh-main.patch.yml
 cd /path/to/project
 dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
@@ -21,7 +28,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
 <a id="completion-checking"></a>
 ### 完了チェック
 
-生成されたパッチでは Main の完了チェックは無効です。有効にするには、`graphtraj-main` 行の `config` に `finishCheck: true` を追加します。
+`graphtraj setup --yes --host dsh` では生成されるパッチに既定で `finishCheck: true` が設定されます（省く場合は `--no-dsh-finish-check`）。`dsh.main_entry` モジュール CLI を直接実行する場合は既定で無効なので、`--finish-check` を指定して `graphtraj-main` 行の `config` に含めます。
 
 ```yaml
 - insert:
@@ -32,7 +39,7 @@ dsh --profile headless --patch .graphtraj/dsh-main.patch.yml "<task>"
       finishCheck: true
 ```
 
-パッチを再生成すると `finishCheck` のない行が書き出されるため、再生成後に改めて追加してください。有効にすると、チェックはターン終了後にプロジェクトの静粛待機を待ってから行われます。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)と[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
+有効にすると、チェックはターン終了後にプロジェクトの静粛待機を待ってから行われます。詳しくは[Main の完了チェック](../../../manuals/task-delivery/guide.md#main-completion-checking)と[完了チェックの静粛待機](README.md#完了チェックの静粛待機)を参照してください。
 
 <a id="start-it"></a>
 ## 起動方法

@@ -7,8 +7,26 @@ all hosts.
 
 ## Configure
 
-Register `graphtraj-mcp` as a stdio server with `cwd` set to the project root,
-either in your `config.toml` or in the trusted project's `.codex/config.toml`:
+To wire Codex automatically during project setup, run:
+
+```bash
+graphtraj setup --yes --host codex
+```
+
+This merges `[mcp_servers.graphtraj]` (using the active `graphtraj-mcp`
+absolute path) into `.codex/config.toml`, merges `SessionStart`, `Stop`, and
+`SessionEnd` hooks for `python -m graphtraj.runtimes.codex.stop_hook` into
+`.codex/hooks.json`, copies the entry Skill to
+`.agents/skills/graphtraj/SKILL.md`, and adds those local files to the root
+`.gitignore` while preserving any other Codex settings or user hooks.
+`graphtraj uninstall --project <dir>` (`--yes` to apply) removes GraphTraj's
+project `.codex/config.toml` and `.codex/hooks.json` entries (deleting either
+file only when empty) and `.agents/skills/graphtraj/`, never touching
+`~/.codex/`.
+
+To configure manually instead, register `graphtraj-mcp` as a stdio server with
+`cwd` set to the project root, either in your `config.toml` or in the trusted
+project's `.codex/config.toml`:
 
 ```toml
 [mcp_servers.graphtraj]

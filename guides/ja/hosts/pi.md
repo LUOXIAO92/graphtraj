@@ -5,7 +5,9 @@ GraphTraj インストール環境内の Pi 拡張機能（`graphtraj/runtimes/p
 <a id="configure"></a>
 ## 設定
 
-GraphTraj インストール環境内の拡張機能のパスを取得し、`pi` に渡します。
+`graphtraj setup --yes --host pi` を実行すると、エントリ Skill が `.agents/skills/graphtraj/SKILL.md` にコピーされ、`.agents/skills/graphtraj/` がルート `.gitignore` に追記されたうえで、現在の環境向けの `pi -e <extension.mjs> --graphtraj-finish-check` 起動コマンドが表示されます。
+
+手動で GraphTraj インストール環境内の拡張機能のパスを取得して `pi` に渡すこともできます。
 
 ```sh
 GT_PI_EXTENSION="$(python -c 'import graphtraj.runtimes.pi, pathlib; print(pathlib.Path(graphtraj.runtimes.pi.__file__).parent / "extension.mjs")')"

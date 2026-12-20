@@ -16,6 +16,10 @@ from graphtraj.execution.runner_control import (
     submit_session_report,
 )
 from graphtraj.execution.execution_budget import read_execution_budget
+from graphtraj.execution.budget_extension import (
+    budget_extension_input_errors,
+    extend_task_budget,
+)
 from graphtraj.execution.runner_launch import launch_swarm, launch_swarm_file
 from graphtraj.graph.delivery_state import apply_delivery_state_request, delivery_request_errors
 from graphtraj.graph.delivery_worldline import (
@@ -74,6 +78,35 @@ _SWARM_SCHEMA = {
     "type": "object",
     "properties": {"tasks": {"type": "array", "items": _SWARM_TASK_SCHEMA}},
     "required":             ["tasks"],
+    "additionalProperties": False,
+}
+_BUDGET_EXTENSION_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "task_id": {
+            "type": "string",
+            "description": "Active, non-integrated Task ID whose execution budget to extend.",
+        },
+        "additional_minutes": {
+            "type": "number",
+            "description": "Positive finite increment in minutes to add to the budget (never a new total).",
+        },
+        "reason": {
+            "type": "string",
+            "description": "Concrete investigation summary of observed member progress and remaining work (>= 8 chars, no bare placeholders).",
+        },
+        "caused_by_event_ids": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Optional unique retained Project Worldline event IDs explaining the extension.",
+        },
+        "resume": {
+            "type": "boolean",
+            "default": False,
+            "description": "When true on a live dispatched Task, resume stopped root Sessions while leaving already-running roots undisturbed.",
+        },
+    },
+    "required":             ["task_id", "additional_minutes", "reason"],
     "additionalProperties": False,
 }
 _CONTINUE_SCHEMA = {
@@ -293,8 +326,14 @@ def read_current_graph(arguments: Mapping[str, Any], *, cwd: Path | None = None)
             # Helper and checker forks act for a caller without their own Task.
             if error.code != "alias-not-found":
                 raise
+    export_file = _optional_string_argument(arguments, "export_file")
     return ToolResult(read_graph(
-        configuration.state, view, task_id, arguments.get("details", []),
+        configuration.state,
+        view,
+        task_id,
+        arguments.get("details", []),
+        harness_root=configuration.harness_root,
+        export_file=export_file,
     ))
 
 
@@ -348,6 +387,13 @@ def update_current_task_state(
         configuration.state, configuration.harness_root, arguments
     )
     return ToolResult(recorded)
+
+
+def extend_current_task_budget(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
+    """Extend a Task's execution budget by a positive increment in minutes."""
+    return ToolResult(extend_task_budget(arguments, cwd=cwd))
 
 
 def backup_current_task(arguments: Mapping[str, Any], *, cwd: Path | None = None) -> ToolResult:
@@ -804,6 +850,10 @@ register_tool(
                     "description": "Scope of the current view; defaults to the caller's own Task."},
         "details": {"type": "array", "items": {"type": "string"},
                     "description": "Tasks whose full definitions and execution facts to include."},
+        "export_file": {
+            "type": ["string", "null"],
+            "description": "Export clean task_revise-compatible JSON for task_id / details to this workspace path outside .graphtraj.",
+        },
     }, "additionalProperties": False},
     read_current_graph,
     manual_ref="manuals/task-breakdown/guide.md",
@@ -945,6 +995,25 @@ def _backup_input_errors(arguments: Any) -> list[dict[str, str]]:
     return errors
 
 
+register_tool(
+    "task_extend_budget",
+    "Extend an active Task's execution budget by a positive increment in minutes "
+    "(live hot-extension without disrupting running workers, optional resume of "
+    "stopped root Sessions, or pre-dispatch front-matter extension preserving "
+    "Markdown prose byte-for-byte). Main only; inspect member progress before "
+    "extending and supply a concrete reason. Equivalent to `graphtraj task extend-budget`.",
+    _BUDGET_EXTENSION_SCHEMA,
+    extend_current_task_budget,
+    manual_ref="manuals/task-delivery/guide.md",
+    examples=(
+        {
+            "task_id":            "15",
+            "additional_minutes": 30,
+            "reason":             "Observed active evaluation progress in session_read; needs 30 more minutes to finish and write metrics.",
+        },
+    ),
+    check=budget_extension_input_errors,
+)
 register_tool(
     "task_backup",
     "Back up one local Task or synchronize the project Task Graph in two passes "
@@ -1530,12 +1599,16 @@ register_tool(*_agents_row(), run_agents)
 _CAUSED_BY = {"caused_by_event_ids": ("caused_by_event_ids", "json"),
               "legacy_caused_by_event_ids": ("caused_by_event_ids", "value")}
 _CLI = {
-    "task_graph": (("graphtraj", "task", "graph"), {}),
+    "task_graph": (("graphtraj", "task", "graph"), {"export_revision": ("export_file", "value")}),
     "task_members": (("graphtraj", "task", "members"), {}),
     "task_register": (("graphtraj", "task", "register"), {"task_file": ("", "yaml")}),
     "task_revise": (("graphtraj", "task", "revise"), {"revision_file": ("", "yaml")}),
     "task_complete": (("graphtraj", "task", "complete"), {"completion_file": ("", "yaml")}),
     "task_update": (("graphtraj", "task", "update"), {"state_file": ("", "yaml")}),
+    "task_extend_budget": (
+        ("graphtraj", "task", "extend-budget"),
+        {"caused_by": ("caused_by_event_ids", "value")},
+    ),
     "task_backup": (("graphtraj", "task", "backup"), {"sync_all": ("all", "value")}),
     "project_setup": (("graphtraj", "setup"), {}),
     "project_doctor": (("graphtraj", "doctor"), {}),

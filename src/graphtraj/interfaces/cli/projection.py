@@ -14,6 +14,13 @@ from graphtraj.interfaces.gateway import _validate, argument_errors, handle_requ
 from graphtraj.interfaces.tools import TOOLS, ToolResult
 
 
+def format_document(document: Any, *, as_json: bool = False) -> str:
+    """Render one structured CLI result document as formatted UTF-8 JSON or YAML."""
+    if as_json:
+        return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+    return yaml.safe_dump(document, sort_keys=False, allow_unicode=True)
+
+
 def invoke_tool(feature: str, arguments: dict[str, Any], **context: Any) -> ToolResult:
     """Validate decoded CLI arguments before invoking the existing business handler.
 
@@ -134,7 +141,8 @@ class OperationCommand(click.Command):
             elif name:
                 parameter.required = name in required
             if isinstance(parameter, click.Option) and encoding != "json":
-                parameter.help = schema.get("description", "")
+                if not (encoding == "yaml" and parameter.help):
+                    parameter.help = schema.get("description") or parameter.help or ""
                 parameter.show_default = True
             parameters.append(parameter)
         return parameters
@@ -158,7 +166,7 @@ class OperationCommand(click.Command):
         tool = TOOLS[self.feature]
         with formatter.section("Parameters"):
             for parameter in self.get_params(ctx):
-                if parameter.name == "help" or getattr(parameter, "hidden", False):
+                if parameter.name in {"help", "as_json"} or getattr(parameter, "hidden", False):
                     continue
                 name, encoding = tool.cli_parameters.get(parameter.name, (parameter.name, "value"))
                 form = ", ".join(parameter.opts)

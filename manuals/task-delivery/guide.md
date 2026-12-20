@@ -61,7 +61,9 @@ paths are the repository's. In a single repository the default
 
 ## Receive and decide results
 
-Wait for completion, failure and budget events. Apply the project's polling limit
+Wait for completion, failure and budget events. When host notice push is active,
+end the turn after dispatching child Agents and await pushed notifications
+rather than scheduling background polling timers. Apply the project's polling limit
 when an additional observation is necessary. Public status gives cross-level
 summaries; private reports stay within the direct relationship. Send changed
 instructions through the existing execution rather than waking another copy.
@@ -218,8 +220,16 @@ Agents are dispatched only onto a Task with an execution budget; see
 Runner applies that budget as follows:
 
 - Time is wall-clock time from the first observed execution of the Task. After
-  an approved recovery grants more minutes, counting resumes when the new window
-  starts, so time spent waiting for approval is not counted.
+  `task_extend_budget` or an approved recovery grants more minutes, counting
+  resumes when the new window starts, so time spent waiting while stopped is not
+  counted.
+- To add minutes incrementally without interrupting a running worker (or before
+  dispatch), Main uses MCP `task_extend_budget` after inspecting member
+  `status`, `session_reports`, or recent `session_read` events to confirm
+  genuine progress; diagnose or replace stuck or looping executions instead of
+  stacking blind extensions. By default `execution_budget.require_human_approval`
+  is `false` in `config.yml` for unattended runs; set it to `true` to require
+  native host approval for live budget extensions.
 - On reaching `estimated_minutes.total` plus any approved minutes, the parent
   receives the planned-end notice.
 - Each Task draws one additional allowance once:

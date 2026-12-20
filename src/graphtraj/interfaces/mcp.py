@@ -246,6 +246,8 @@ REVIEW_TEXT = {
     'en': {
         'approved_recovery':   ('add execution time to', 'add {minutes} min of execution time{resume}{restore}',
                                 'apply the added time and repair'),
+        'task_extend_budget':  ('extend execution budget of', 'add {minutes} min of execution time{resume}',
+                                'apply the budget extension'),
         'role_organization':   ('change child roles in', 'remove {removed}, add {added}, change {changed}: {fields}',
                                 'save this change'),
         'runtime_connections': ('save Runtime connections in',
@@ -270,6 +272,8 @@ REVIEW_TEXT = {
     'zh': {
         'approved_recovery':   ('追加执行时间', '追加 {minutes} 分钟{resume}{restore}',
                                 '应用追加时间与修复'),
+        'task_extend_budget':  ('延长任务预算', '追加 {minutes} 分钟{resume}',
+                                '应用预算延长'),
         'role_organization':   ('修改子角色配置', '删除 {removed} 项、新增 {added} 项、修改 {changed} 项：{fields}',
                                 '保存此变更'),
         'runtime_connections': ('保存 Runtime 连接',
@@ -361,6 +365,8 @@ def review_message(proposal: dict, operation: str, summary: dict) -> tuple[str, 
         short  = _short(target)
         if proposal.get('parent'):
             target += text['parent'].format(proposal['parent'])
+    elif operation == 'task_extend_budget':
+        target = short = f"Task {request.get('task_id', '')}"
     elif operation == 'role_organization':
         target = short = text['roles']
     else:
@@ -461,7 +467,8 @@ def format_review_message(proposal: dict, feature: str) -> tuple[str, str]:
     return review_message(
         proposal,
         operation if operation in ('retire', 'replace')
-        else feature if feature in ('role_organization', 'runtime_connections') else 'approved_recovery',
+        else feature if feature in ('task_extend_budget', 'role_organization', 'runtime_connections')
+        else 'approved_recovery',
         summary,
     )
 
@@ -625,7 +632,7 @@ def serve(input_stream: TextIO, output_stream: TextIO) -> None:
         elicitation = capabilities.get('elicitation') if isinstance(capabilities, dict) else None
         if (message.get('method') == 'tools/call' and params.get('name') == 'tasks'
                 and isinstance(arguments, dict) and arguments.get('action') == 'execute'
-                and arguments.get('feature') in {'approved_recovery', 'role_organization'}
+                and arguments.get('feature') in {'approved_recovery', 'task_extend_budget', 'role_organization'}
                 and isinstance(metadata, dict) and isinstance(metadata.get('threadId'), str)
                 and isinstance(elicitation, dict) and (not elicitation or 'form' in elicitation)
                 and 'GRAPHTRAJ_CLI_CONNECTION' not in os.environ):

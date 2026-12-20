@@ -300,19 +300,28 @@ GraphTraj keeps the original inputs, reports, native Session records and
 project event history so you can inspect or continue work from any terminal:
 
 ```sh
-graphtraj task graph      # Open work with folded history
-graphtraj task backup     # One-way sync of Task Graph & Macro Overview to configured GitHub repo
-graphtraj runtimes        # Probe local Runtimes and project host integration
-graphtraj worldline read  # Recorded project events
-graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
+graphtraj task graph          # Open work with folded history (add --json or --export-revision <path>)
+graphtraj task extend-budget  # Add minutes incrementally to an active Task after inspecting progress
+graphtraj task backup         # One-way sync of Task Graph & Macro Overview to configured GitHub repo
+graphtraj runtimes --json     # Probe local Runtimes and project host integration as structured JSON
+graphtraj worldline read      # Recorded project events (JSONL, or --json for one JSON document)
+graphtraj uninstall           # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
 ```
 
 ![Host prompts alongside YAML and JSONL CLI state inspection](guides/assets/04-terminal-workflow-blueprint.svg)
 
 To inspect the Agent tree and current activity, use the `subagents` tool (or
 the `subagents` CLI). Pass `--view full` to `graphtraj task graph` to list every
-Task, `--task-id <id>` to narrow the scope, or `--details <id>` for definitions
-and execution facts (see `--help` for all options). `graphtraj uninstall` supports `--project <dir>` (default: current
+Task, `--task-id <id>` to narrow the scope, `--details <id>` for definitions
+and execution facts, or `--export-revision <path>` (MCP `export_file`) to write
+a clean `task_revise`-compatible JSON file for local `python`/`sed` edits;
+`task_revise` also supports partial-field patches on existing Tasks, and CLI
+`--*-file` options accept both `.json` and `.yml`/`.yaml` while `--json`
+emits structured JSON across core commands (see `--help` for all options).
+`task_extend_budget` adds minutes incrementally without interrupting running
+workers (unattended by default; set `execution_budget.require_human_approval:
+true` in `config.yml` to opt into native host review) and requires a concrete
+progress reason after inspecting member status or reports. `graphtraj uninstall` supports `--project <dir>` (default: current
 directory, including already-deleted paths), `--orphans` (missing projects) and
 `--global` (all GraphTraj Sidecars and `~/.graphtraj/`). It previews without
 writing unless `--yes` is passed, leaves `<project>/.graphtraj/` untouched, and

@@ -11,6 +11,7 @@ from graphtraj.execution.runner_models import RunnerError
 from graphtraj.interfaces.cli.projection import (
     OperationCommand,
     OperationGroup,
+    format_document,
     invoke_tool,
 )
 
@@ -41,8 +42,16 @@ def roles() -> None:
 @click.option(
     "--change-file",
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help="Role preset and dispatch-edge change file. Accepts both .json and .yml/.yaml files.",
 )
-def organize_command(change_file: Path | None) -> None:
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    default=False,
+    help="Emit structured JSON output instead of YAML.",
+)
+def organize_command(change_file: Path | None, as_json: bool) -> None:
     """Preview the declared roles, or write one change the reviewer approves."""
 
     arguments: dict = {}
@@ -52,7 +61,7 @@ def organize_command(change_file: Path | None) -> None:
         result = invoke_tool("role_organization", arguments).document
     except (OSError, UnicodeError, ValueError, yaml.YAMLError, RunnerError) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(result, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(result, as_json=as_json), nl=False)
 
 
 main.add_command(setup)
@@ -291,9 +300,16 @@ def migrate_task_definitions_command(preview: bool) -> None:
 
 @main.command("connections", cls=OperationCommand, feature="runtime_connections")
 @click.option("--action", type=click.Choice(["read", "preview", "save", "discover"]), default="read")
-@click.option("--catalog-file", type=click.Path(path_type=Path, exists=True, dir_okay=False))
-@click.option("--changes-file", type=click.Path(path_type=Path, exists=True, dir_okay=False),
-              help="YAML runtimes changes to apply at --expected-revision instead of a complete catalog.")
+@click.option(
+    "--catalog-file",
+    type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help="Complete connections catalog file. Accepts both .json and .yml/.yaml files.",
+)
+@click.option(
+    "--changes-file",
+    type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help="Partial runtimes changes file to apply at --expected-revision. Accepts both .json and .yml/.yaml files.",
+)
 @click.option("--expected-revision")
 @click.option("--runtime")
 @click.option("--provider", help="Discovery only: list this provider of the --runtime entry.")

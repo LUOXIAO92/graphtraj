@@ -20,7 +20,7 @@ server working directory). It works in ordinary directories that have not run
 and checks native login markers by file existence only without reading
 credential contents.
 
-The structured YAML output covers all five supported Runtimes (`antigravity`,
+The structured YAML output (pass `--json` for formatted JSON) covers all five supported Runtimes (`antigravity`,
 `claude`, `codex`, `dsh`, `pi`) together with the project's `.graphtraj` setup
 and `roles.yml` state:
 
@@ -101,8 +101,10 @@ Key options (all repeatable/optional; rerun safely on existing projects):
   missing or empty, setup copies a valid `${HOME}/.graphtraj/default-roles.yml`
   if present.
 - `--agents-md / --no-agents-md` (default `--agents-md`): writes an editable
-  starter `<harness_root>/AGENTS.md` when absent; never overwrites an existing
-  file or symlink.
+  starter `<harness_root>/AGENTS.md` when absent (including guidance to await
+  pushed host notices instead of scheduling polling timers, and to inspect
+  member progress before calling `task_extend_budget`); never overwrites an
+  existing file or symlink.
 - `--backup-repo <owner/name|auto>` and `--backup-host <host>`: persists an
   optional top-level `backup:` block (`repository`, `host`, `overview_issue`)
   in `config.yml` for one-way GitHub Issue backup. Passing `auto` parses
@@ -161,6 +163,10 @@ question again or make an optional preference a prerequisite for setup.
   budgets and Runtime settings. Record the roles and allowed dispatch tree the
   user actually selects, including a single participant when appropriate. No
   leader, coder, reviewer or dedicated acceptance role is universally required.
+  Optional `execution_budget.require_human_approval` in `config.yml` defaults to
+  `false` so unattended runs can extend budgets incrementally via
+  `task_extend_budget` without modal popups; set it to `true` to require native
+  host review on live budget extensions and positive-minute `approved_recovery`.
 - **Instructions and Skills:** reference selected external role instructions and
   use the Runtime's supported Skill discovery or explicit selection. GraphTraj's
   general methods may be selected independently. Professional methods are the

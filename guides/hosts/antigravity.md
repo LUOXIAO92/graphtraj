@@ -223,9 +223,12 @@ run only against stand-ins in automated tests (server started without any
 host has shown the handshake's building blocks on a real `agy` session;
 GraphTraj's wiring has not been tried on a real Antigravity host yet.
 
-Operations requiring review (budget recovery with positive added minutes,
-role changes with a diff, retirement or replacement across owners, and saving
-Runtime connections with a diff) prompt you through the workspace plugin's
+Operations requiring review (role changes with a diff, retirement or
+replacement across owners, saving Runtime connections with a diff, and—when
+`execution_budget.require_human_approval: true` is opted into in `config.yml`,
+default `false` for unattended runs—live `task_extend_budget` calls and
+`approved_recovery` calls with positive `additional_minutes`) prompt you
+through the workspace plugin's
 native `PreToolUse` `force_ask` confirmation dialog instead of MCP elicitation,
 so the same confirmation flow works across the `agy` CLI, Remote Control, the
 Antigravity 2.0 desktop app and the IDE. During `PreToolUse`, the host builds

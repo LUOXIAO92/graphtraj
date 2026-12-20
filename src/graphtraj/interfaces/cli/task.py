@@ -10,7 +10,15 @@ from graphtraj.configuration.project_configuration import (
 )
 from graphtraj.workspace.git_repository import GitRepositoryError
 from graphtraj.execution.runner_models import RunnerError
-from graphtraj.interfaces.cli.projection import OperationCommand, OperationGroup, invoke_tool
+from graphtraj.interfaces.cli.projection import (
+    OperationCommand,
+    OperationGroup,
+    format_document,
+    invoke_tool,
+)
+
+_JSON_OPTION_HELP = "Emit structured JSON output instead of YAML."
+_FILE_FORMAT_NOTE = "Accepts both .json and .yml/.yaml files."
 
 
 @click.group(cls=OperationGroup)
@@ -23,9 +31,10 @@ def task() -> None:
     "--task-file",
     required=True,
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Task definition or atomic batch file. {_FILE_FORMAT_NOTE}",
 )
 def register_command(task_file: Path) -> None:
-    """Register one accepted Task definition or an atomic batch from a YAML file."""
+    """Register one accepted Task definition or an atomic batch from a JSON or YAML file."""
 
     try:
         issue = yaml.safe_load(task_file.read_text(encoding="utf-8"))
@@ -49,9 +58,11 @@ def register_command(task_file: Path) -> None:
     "--revision-file",
     required=True,
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Task graph revision file. {_FILE_FORMAT_NOTE}",
 )
 @click.option("--dry-run", is_flag=True)
-def revise_command(revision_file: Path, dry_run: bool) -> None:
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def revise_command(revision_file: Path, dry_run: bool, as_json: bool) -> None:
     """Apply one validated product-preserving Task Graph revision."""
 
     try:
@@ -67,7 +78,7 @@ def revise_command(revision_file: Path, dry_run: bool) -> None:
         ProjectConfigurationError,
     ) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(recorded, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(recorded, as_json=as_json), nl=False)
 
 
 @task.command("graph", cls=OperationCommand, feature="task_graph")
@@ -75,14 +86,25 @@ def revise_command(revision_file: Path, dry_run: bool) -> None:
 @click.option("--view", type=click.Choice(["current", "full"]), default="current")
 @click.option("--task-id", default=None)
 @click.option("--details", multiple=True)
-def graph_command(schema: bool, view: str, task_id: str | None, details: tuple[str, ...]) -> None:
-    """Generate the current Task DAG and readiness view as YAML."""
+@click.option("--export-revision", "export_revision", default=None)
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def graph_command(
+    schema: bool,
+    view: str,
+    task_id: str | None,
+    details: tuple[str, ...],
+    export_revision: str | None,
+    as_json: bool,
+) -> None:
+    """Generate the current Task DAG and readiness view as YAML or JSON."""
 
-    arguments = {"schema": schema, "view": view, "details": list(details)}
+    arguments: dict[str, object] = {"schema": schema, "view": view, "details": list(details)}
     if task_id is not None:
         arguments["task_id"] = task_id
+    if export_revision is not None:
+        arguments["export_file"] = export_revision
     try:
-        view = invoke_tool("task_graph", arguments).document
+        graph = invoke_tool("task_graph", arguments).document
     except (
         OSError,
         UnicodeError,
@@ -91,12 +113,13 @@ def graph_command(schema: bool, view: str, task_id: str | None, details: tuple[s
         ProjectConfigurationError,
     ) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(view, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(graph, as_json=as_json), nl=False)
 
 
 @task.command("members", cls=OperationCommand, feature="task_members")
 @click.option("--summary-task-id", default=None)
-def members_command(summary_task_id: str | None) -> None:
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def members_command(summary_task_id: str | None, as_json: bool) -> None:
     """List member Agents of current summary Tasks or of one chosen summary."""
 
     arguments = {} if summary_task_id is None else {"summary_task_id": summary_task_id}
@@ -105,20 +128,25 @@ def members_command(summary_task_id: str | None) -> None:
     except (OSError, UnicodeError, ValueError, yaml.YAMLError,
             ProjectConfigurationError, RunnerError) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(members, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(members, as_json=as_json), nl=False)
 
 
 @task.command("complete", cls=OperationCommand, feature="task_complete")
-@click.option("--completion-file", required=True,
-              type=click.Path(path_type=Path, exists=True, dir_okay=False))
-def complete_command(completion_file: Path) -> None:
+@click.option(
+    "--completion-file",
+    required=True,
+    type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Task completion payload file. {_FILE_FORMAT_NOTE}",
+)
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def complete_command(completion_file: Path, as_json: bool) -> None:
     """Accept a task's own non-file result after its necessary children finish."""
     try:
         request = yaml.safe_load(completion_file.read_text(encoding="utf-8"))
         result = invoke_tool("task_complete", request).document
     except (OSError, UnicodeError, ValueError, yaml.YAMLError, ProjectConfigurationError, RunnerError) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(result, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(result, as_json=as_json), nl=False)
 
 
 @task.command("update", cls=OperationCommand, feature="task_update")
@@ -126,8 +154,10 @@ def complete_command(completion_file: Path) -> None:
     "--state-file",
     required=True,
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Task state transition file. {_FILE_FORMAT_NOTE}",
 )
-def update_command(state_file: Path) -> None:
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def update_command(state_file: Path, as_json: bool) -> None:
     """Apply one evidence-backed current Task state transition."""
 
     try:
@@ -141,7 +171,51 @@ def update_command(state_file: Path) -> None:
         ProjectConfigurationError,
     ) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(recorded, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(recorded, as_json=as_json), nl=False)
+
+
+@task.command("extend-budget", cls=OperationCommand, feature="task_extend_budget")
+@click.option("--task-id", required=True)
+@click.option("--additional-minutes", required=True, type=float)
+@click.option("--reason", required=True)
+@click.option("--caused-by", multiple=True)
+@click.option("--resume/--no-resume", default=False)
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
+def extend_budget_command(
+    task_id: str,
+    additional_minutes: float,
+    reason: str,
+    caused_by: tuple[str, ...],
+    resume: bool,
+    as_json: bool,
+) -> None:
+    """Extend a Task's execution budget by a positive increment in minutes."""
+
+    minutes: int | float = (
+        int(additional_minutes)
+        if additional_minutes.is_integer()
+        else additional_minutes
+    )
+    arguments: dict[str, object] = {
+        "task_id":            task_id,
+        "additional_minutes": minutes,
+        "reason":             reason,
+        "resume":             resume,
+    }
+    if caused_by:
+        arguments["caused_by_event_ids"] = list(caused_by)
+    try:
+        recorded = invoke_tool("task_extend_budget", arguments).document
+    except (
+        OSError,
+        UnicodeError,
+        ValueError,
+        yaml.YAMLError,
+        ProjectConfigurationError,
+        RunnerError,
+    ) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(format_document(recorded, as_json=as_json), nl=False)
 
 
 @task.command("backup", cls=OperationCommand, feature="task_backup")
@@ -151,6 +225,7 @@ def update_command(state_file: Path) -> None:
 @click.option("--confirm-remote", default=None)
 @click.option("--all", "sync_all", is_flag=True, default=False)
 @click.option("--overview/--no-overview", default=None)
+@click.option("--json", "as_json", is_flag=True, default=False, help=_JSON_OPTION_HELP)
 def backup_command(
     task_id: str | None,
     repository: str | None,
@@ -158,6 +233,7 @@ def backup_command(
     confirm_remote: str | None,
     sync_all: bool,
     overview: bool | None,
+    as_json: bool,
 ) -> None:
     """Back up one local Task or synchronize the project Task Graph to GitHub Issues."""
 
@@ -178,7 +254,7 @@ def backup_command(
         result = invoke_tool("task_backup", payload)
     except (OSError, ValueError, ProjectConfigurationError) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(result.document, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(result.document, as_json=as_json), nl=False)
     if result.failed:
         raise click.ClickException("Backup was not published; see the reported result")
 
@@ -192,10 +268,12 @@ def delivery_state() -> None:
 @click.option(
     "--request-file",
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Semantic state request file. {_FILE_FORMAT_NOTE}",
 )
 @click.option(
     "--facts-file",
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help=f"Authoritative state facts file. {_FILE_FORMAT_NOTE}",
 )
 def apply_command(request_file: Path, facts_file: Path) -> None:
     """Validate and atomically apply one semantic state request."""

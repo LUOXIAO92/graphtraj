@@ -115,11 +115,6 @@ def prepare_preapproval(
             if 'action' in arguments:
                 return None
             validate_request({'action': feature, **arguments})
-        elif feature == 'task_extend_budget':
-            from graphtraj.execution.budget_extension import budget_extension_input_errors
-
-            if budget_extension_input_errors(arguments):
-                return None
         elif argument_errors(feature, arguments):
             return None
     except (ValidationErrors, AgentsError, KeyError, TypeError, ValueError):

@@ -6,12 +6,15 @@ from pathlib import Path
 from typing import Tuple
 
 import click
-import yaml
 
 from graphtraj.configuration.project_configuration import configuration_exists
 from graphtraj.configuration.project_diagnosis import DoctorError
 from graphtraj.configuration.project_roles import ProjectRolesError
-from graphtraj.interfaces.cli.projection import OperationCommand, invoke_tool
+from graphtraj.interfaces.cli.projection import (
+    OperationCommand,
+    format_document,
+    invoke_tool,
+)
 from graphtraj.workspace.host_setup import HOST_CHOICES
 from graphtraj.workspace.project_initialization import (
     ProjectSetupError,
@@ -240,11 +243,18 @@ def doctor() -> None:
     default=None,
     help="Project directory to probe (default: current working directory).",
 )
-def runtimes(project: str | None) -> None:
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    default=False,
+    help="Emit structured JSON output instead of YAML.",
+)
+def runtimes(project: str | None, as_json: bool) -> None:
     """Probe local Agent Runtimes and this project's integration status."""
     arguments = {"project": project} if project is not None else {}
     try:
         result = invoke_tool("project_runtimes", arguments, allow_outside_cwd=True)
     except (OSError, ValueError) as error:
         raise click.ClickException(str(error)) from error
-    click.echo(yaml.safe_dump(result.document, sort_keys=False, allow_unicode=True), nl=False)
+    click.echo(format_document(result.document, as_json=as_json), nl=False)

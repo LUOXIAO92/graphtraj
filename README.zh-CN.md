@@ -176,16 +176,17 @@ role_tree:
 GraphTraj 完整保留原始输入、报告、原生 Session 记录与项目事件历史，便于你随时在任意终端中检视或接续工作：
 
 ```sh
-graphtraj task graph      # Open work with folded history
-graphtraj task backup     # One-way sync of Task Graph & Macro Overview to configured GitHub repo
-graphtraj runtimes        # Probe local Runtimes and project host integration
-graphtraj worldline read  # Recorded project events
-graphtraj uninstall       # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
+graphtraj task graph          # Open work with folded history (add --json or --export-revision <path>)
+graphtraj task extend-budget  # Add minutes incrementally to an active Task after inspecting progress
+graphtraj task backup         # One-way sync of Task Graph & Macro Overview to configured GitHub repo
+graphtraj runtimes --json     # Probe local Runtimes and project host integration as structured JSON
+graphtraj worldline read      # Recorded project events (JSONL, or --json for one JSON document)
+graphtraj uninstall           # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
 ```
 
 ![宿主交互提示词与 YAML / JSONL 命令行状态检视](guides/assets/04-terminal-workflow-blueprint.svg)
 
-如需查看 Agent 层级树与当前活动状态，请使用 `subagents` 工具（或 `subagents` CLI）。运行 `graphtraj task graph` 时，传入 `--view full` 可列出全部任务，传入 `--task-id <id>` 可收窄查看范围，传入 `--details <id>` 可查看任务定义与执行事实（完整参数见 `--help`）。`graphtraj uninstall` 支持 `--project <dir>`（默认当前目录，也支持已删除的项目路径）、`--orphans`（清理目录已不存在的残留项目）与 `--global`（清理全部 GraphTraj Sidecar 及 `~/.graphtraj/`）。未传入 `--yes` 时仅做无写入预览，不会触碰 `<project>/.graphtraj/`，对用户自行维护的宿主配置文件也仅作只读提示列出。
+如需查看 Agent 层级树与当前活动状态，请使用 `subagents` 工具（或 `subagents` CLI）。运行 `graphtraj task graph` 时，传入 `--view full` 可列出全部任务，传入 `--task-id <id>` 可收窄查看范围，传入 `--details <id>` 可查看任务定义与执行事实，传入 `--export-revision <path>`（MCP `export_file`）可导出可直接供 `python`/`sed` 局部修改的 `task_revise` JSON 文件；`task_revise` 亦支持仅传变更字段的局部修订，CLI 的 `--*-file` 选项统一支持 `.json` 与 `.yml`/`.yaml`，核心命令均可通过 `--json` 输出结构化 JSON（完整参数见 `--help`）。`task_extend_budget` 支持在不打断运行中子 Agent 的前提下按增量分钟数热续时（默认免弹窗以适配无人值守长程运行，亦可在 `config.yml` 中配置 `execution_budget.require_human_approval: true` 开启原生审批），并要求在核查成员状态或报告后写明具体进展与剩余工作。`graphtraj uninstall` 支持 `--project <dir>`（默认当前目录，也支持已删除的项目路径）、`--orphans`（清理目录已不存在的残留项目）与 `--global`（清理全部 GraphTraj Sidecar 及 `~/.graphtraj/`）。未传入 `--yes` 时仅做无写入预览，不会触碰 `<project>/.graphtraj/`，对用户自行维护的宿主配置文件也仅作只读提示列出。
 
 每个 GraphTraj 项目对应管理一个源码仓库，不内置后台作业队列、崩溃自动恢复或从 `dev` 到 `main` 的自动晋升。
 

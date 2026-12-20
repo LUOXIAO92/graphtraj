@@ -32,6 +32,43 @@ checks and reviews, verify only the affected correction and submit the new
 version through the common result protocol. A new Round or Session does not
 reset project-specific validation limits or expand the task's budget.
 
+## Extend a Task budget (incremental, unattended by default)
+
+When an active, non-integrated Task needs more execution time—including while a
+worker is actively running—use MCP `task_extend_budget` (CLI fallback:
+`graphtraj task extend-budget --task-id <id> --additional-minutes <min> --reason <text> [--caused-by <event_id>...] [--resume/--no-resume] [--json]`).
+
+- **Main-only incremental extension.** Only top-level Main may extend a Task
+  budget; bound child Agents are refused with `authority-denied`. Supply a
+  positive finite increment `additional_minutes` (minutes to add, never a new
+  total).
+- **Inspect before extending.** Before calling `task_extend_budget`, inspect
+  member `status`, `session_reports`, or recent `session_read` events to confirm
+  genuine progress rather than a stuck or looping execution. `reason` must state
+  the observed progress and remaining work (at least 8 trimmed characters; bare
+  placeholders such as `timeout`, `more time`, `continue`, or `加时` are
+  rejected). Check the returned `extension_count` to guard against repeated
+  extensions without diagnosis.
+- **Live and pre-dispatch modes.**
+  - For a live dispatched Task (`execution-budget.yml` present),
+    `task_extend_budget` updates `approved_minutes`, clears `stopped`, and starts
+    the approved window under the Task and budget locks without locking any
+    running child's launch record or disturbing active workers, preserving
+    concurrent `notifications`, `stopping_checks`, and `sessions` updates. Pass
+    `resume: true` (`--resume`) to resume currently stopped root Sessions while
+    leaving already-running roots untouched.
+  - For a pre-dispatch budgeted Task (`execution-budget.yml` absent), it
+    increments `execution_budget.estimated_minutes.total` and records
+    `revision_reason` in a new immutable definition while preserving the Markdown
+    prose below the front matter byte-for-byte.
+- **Unattended default with opt-in human approval.** By default,
+  `execution_budget.require_human_approval` is `false` in `config.yml`, so
+  unattended runs are not blocked on modal approval dialogs while Worldline
+  `task-budget-extended` auditing and Main-only authority remain enforced. Set
+  `execution_budget.require_human_approval: true` in `config.yml` when you want
+  native host review to gate live `task_extend_budget` calls and positive-minute
+  `approved_recovery` calls.
+
 ## Recover with the selected reviewer
 
 Use MCP `approved_recovery`
@@ -61,8 +98,11 @@ and ordinary swarm dispatch with explicit first instructions for a new member.
 Original accounting, stops and identities remain retained.
 
 Recovery within existing spending authority does not need another approval
-merely because a parent interrupted the Session. Additional spending requires
-the selected human or automatic reviewer. The same recovery operation requests
+merely because a parent interrupted the Session. Additional spending invokes
+the selected human or automatic reviewer when `execution_budget.require_human_approval: true`
+is enabled in `config.yml` (default `false`, allowing unattended extensions
+while retaining direct-parent authority, stopped-subtree checks, and Worldline
+`recovery-applied` auditing). When enabled, the same recovery operation requests
 that decision and executes after approval; callers do not transport a proposal
 or invoke a second apply command. A rejected or failed review leaves the
 unapproved repair unapplied. Causal references and caller-supplied claims are

@@ -88,7 +88,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 **当前验证范围**：本宿主的通知推送、Sidecar 与握手流程目前仅在自动化测试中针对替身进程运行过（服务器在无 `ANTIGRAVITY_*` 变量且 `PATH` 无 `agentapi` 的条件下启动）。Graftling 自身的宿主已在真实 `agy` 会话中验证了该握手协议的底层组件；GraphTraj 侧的串联接线尚未在真实 Antigravity 宿主上实测。
 
-需要人工审批的操作（追加正数执行时间的预算恢复、存在实际差异的角色变更、跨归属节点清退或替换，以及存在实际差异的 Runtime 连接保存）通过工作区插件原生的 `PreToolUse` `force_ask` 确认弹窗向你确认，而不使用 MCP elicitation，因此可在 `agy` CLI、Remote Control、Antigravity 2.0 桌面应用与 IDE 中一致工作。在 `PreToolUse` 阶段，宿主以零副作用方式预构建精确的本地化审查摘要，并将已解析请求与目标状态的单次快照绑定到该次调用关联。若你拒绝弹窗，工具调用不会被执行且不会写入任何内容；若你放行，宿主在 `tools/call` 执行时会复核该预批准记录尚未消费、所引用的 `arguments_file` 未被篡改且目标状态未发生漂移，任一条件不符均按 fail-closed 拒绝写入并提示重试。未消费的预批准关联会在 `PostToolUse`、`Stop` 或 `SessionStart` 时直接丢弃。**当前验证范围**：该 `PreToolUse` `force_ask` 审批链路目前仅在自动化测试中针对宿主与钩子替身验证，尚未在真实 Antigravity 宿主上完成端到端实测。
+需要人工审批的操作（存在实际差异的角色变更、跨归属节点清退或替换、存在实际差异的 Runtime 连接保存，以及仅在 `config.yml` 中显式启用 `execution_budget.require_human_approval: true` 时的运行期 `task_extend_budget` 与追加正数执行时间的 `approved_recovery`——该开关默认 `false` 以支持无人值守增量续时）通过工作区插件原生的 `PreToolUse` `force_ask` 确认弹窗向你确认，而不使用 MCP elicitation，因此可在 `agy` CLI、Remote Control、Antigravity 2.0 桌面应用与 IDE 中一致工作。在 `PreToolUse` 阶段，宿主以零副作用方式预构建精确的本地化审查摘要，并将已解析请求与目标状态的单次快照绑定到该次调用关联。若你拒绝弹窗，工具调用不会被执行且不会写入任何内容；若你放行，宿主在 `tools/call` 执行时会复核该预批准记录尚未消费、所引用的 `arguments_file` 未被篡改且目标状态未发生漂移，任一条件不符均按 fail-closed 拒绝写入并提示重试。未消费的预批准关联会在 `PostToolUse`、`Stop` 或 `SessionStart` 时直接丢弃。**当前验证范围**：该 `PreToolUse` `force_ask` 审批链路目前仅在自动化测试中针对宿主与钩子替身验证，尚未在真实 Antigravity 宿主上完成端到端实测。
 
 <a id="completion-checking"></a>
 ## 完结检查

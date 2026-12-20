@@ -12,6 +12,7 @@ block-style YAML for fallback files.
 | Outcome | MCP feature |
 | --- | --- |
 | Register / inspect / revise Tasks | `task_register` / `task_graph` / `task_revise` |
+| Extend a Task execution budget | `task_extend_budget` |
 | Record readiness / complete a non-file Task | `task_update` / `task_complete` |
 | Dispatch Task participation | `tasks`: `swarm` |
 | Communicate / observe Agent hierarchy | `subagents`: `send` / `status` |
@@ -42,6 +43,14 @@ refused with only the path named.
 A rejected call returns `invalid-input` with every schema and feature-level
 input problem listed together in `error.errors` as `{path, reason}` items. Fix
 the file and call again; `describe` repeats this usage.
+
+CLI `--*-file` options (`--task-file`, `--revision-file`, `--completion-file`,
+`--state-file`, `--event-file`, `--request-file`, `--facts-file`,
+`--change-file`, `--catalog-file`, `--changes-file`) uniformly accept both
+`.json` and `.yml`/`.yaml` files. Pass `--json` to `graphtraj task`
+subcommands (`graph`, `members`, `revise`, `complete`, `update`, `backup`,
+`extend-budget`), `graphtraj runtimes`, `graphtraj roles organize`, or
+`graphtraj worldline read` to emit structured JSON instead of YAML or JSONL.
 
 The `graphtraj-tool` JSON-lines process is an internal host bridge for the
 desktop app and event delivery, not another model tool.
@@ -119,8 +128,14 @@ reaches is a coarse node with only `task_id`, `title`, `status`, `outcome` and
 `dependency_artifacts`;
 the other finished top-level Tasks are only counted, by outcome, in
 `history`. Use `--view full` to list
-all Tasks, `--task-id <id>` to select another scope, or `--details <id>` to include
-full definitions and execution facts. Each dependency edge of the default graph
+all Tasks, `--task-id <id>` to select another scope, `--details <id>` to include
+full definitions and execution facts, or `export_file` (CLI `--export-revision <path>`)
+together with `details` or `task_id` to write a clean `task_revise`-compatible
+JSON file inside the workspace and outside `.graphtraj` (omitting read-only
+runtime fields such as `status` and `worktree`). The returned document includes
+`exported_file` with the resolved path so you can edit it locally with `python`
+or `sed` and pass it directly back to `task_revise(arguments_file=...)` or
+`graphtraj task revise --revision-file <path>`. Each dependency edge of the default graph
 has `artifact`: the recorded deliverable, or for an edge folded from several
 dependencies their distinct deliverables in Task ID order joined by ` · `;
 `null` when none is recorded.
@@ -192,9 +207,27 @@ Execute MCP `task_revise` with:
 
 - `product_preserving: true`.
 - `caused_by_event_ids` and Harness-root-relative `evidence_refs`.
-- `tasks`: every affected full definition. Supply the registration
-  fields above plus the observed `current_definition` (`null` only for a new
-  task). Preserve stable IDs and direct replacement history.
+- `tasks`: every affected Task item:
+  - **Existing Task (partial or full patch)**: supply `task_id`, the observed
+    non-null `current_definition` (optimistic-concurrency check), and only the
+    fields that change. Omitted definition fields—including `body`—are inherited
+    from the verified stored definition inside the revision lock. When
+    `dependencies` changes and `dependency_artifacts` is omitted, artifact
+    descriptions for retained dependencies are inherited automatically (supply
+    entries for newly added dependencies). Optional `execution_budget_patch`
+    (`{"additional_minutes": <positive number>, "revision_reason": "<text>"}`)
+    increments `estimated_minutes.total` and updates `revision_reason` in front
+    matter while preserving the Markdown prose below `---` byte-for-byte
+    (cannot be combined with `body` in the same item).
+  - **New Task inside a revision**: set `current_definition: null` and supply
+    all 12 registration fields (`execution_budget_patch` is not allowed when
+    `current_definition` is `null`).
+  - **Zero-retype local edit workflow**: export selected Tasks with
+    `task_graph(details=[...], export_file="tmp/rev.json")` (or
+    `graphtraj task graph --details <id> --export-revision tmp/rev.json`), apply
+    targeted local edits via `python` or `sed`, and submit with
+    `task_revise(arguments_file="tmp/rev.json")` (or
+    `graphtraj task revise --revision-file tmp/rev.json --json`).
 - `reopen_task_ids`: explicitly include completed tasks and affected ancestors
   that must reopen when required work or relationships change.
 - Optional `dry_run: true` (or CLI `--dry-run`) validates without writing.
@@ -371,6 +404,38 @@ Timeout and observation errors are returned as failures, not successful idle
 observations. Main and children without a recorded Runtime host parent cannot
 use this operation to choose another Session to observe.
 
+## Extend a Task execution budget
+
+Use MCP `task_extend_budget` (Main only) to add a positive increment of minutes
+to an active, non-integrated Task without retyping its definition or interrupting
+a running worker. CLI fallback:
+
+```text
+graphtraj task extend-budget --task-id <id> --additional-minutes <minutes> --reason <reason> [--caused-by <event_id>...] [--resume/--no-resume] [--json]
+```
+
+Arguments:
+
+- `task_id`: active, non-integrated Task ID.
+- `additional_minutes`: positive finite increment in minutes (`> 0`), added on
+  top of existing budget—never a new total.
+- `reason`: concrete investigation summary of observed member progress and
+  remaining work (trimmed length at least 8 characters; bare placeholders are
+  rejected). Inspect `status`, `session_reports`, or `session_read` first.
+- `caused_by_event_ids` (optional; CLI repeatable `--caused-by`): unique
+  retained Project Worldline event IDs.
+- `resume` (optional boolean, default `false`; CLI `--resume/--no-resume`): on a
+  live dispatched Task, resume stopped root Sessions while leaving already-running
+  roots undisturbed.
+
+Returns `task_id`, `mode` (`"live"` or `"pre_dispatch"`), `initial_minutes`,
+`previous_approved_minutes`, `added_minutes`, `total_budget_minutes`,
+`elapsed_minutes`, `extension_count`, `stopped_cleared`, `resumed_aliases`,
+`already_running_aliases`, and `event_id`. By default
+`execution_budget.require_human_approval` is `false` in `config.yml`; set it to
+`true` to gate live extensions behind native host review. See
+[recovery decisions](recovery.md#extend-a-task-budget-incremental-unattended-by-default).
+
 ## Approved recovery
 
 Use MCP `approved_recovery` with the original Session alias, exact repair
@@ -391,8 +456,12 @@ must leave the original execution stopped.
 This one operation obtains any required human or automatic review and then
 executes the approved repair. Recovery within existing spending authority,
 including an ordinary parent interruption, does not require another approval.
-Additional spending requires the selected reviewer; refusal or review failure
-does not apply the unapproved repair. There is no separate `recover-apply`
+Additional spending invokes the selected reviewer when
+`execution_budget.require_human_approval: true` is configured in `config.yml`
+(default `false`, keeping unattended extensions non-blocking while retaining
+direct-parent authority, stopped-subtree checks, and Worldline auditing); when
+enabled, refusal or review failure does not apply the unapproved repair. There
+is no separate `recover-apply`
 command, caller-supplied approval flag or proposal execution step. Codex HTTP
 review reuses `codex.approval`. Managed Codex executions configured for human
 review use the existing request/reply channel. Plain CLI calls require the
@@ -571,8 +640,10 @@ Mapped Issues render at three complementary scales, with clickable `#N` (or
 The project's state keeps one mapping per Task, host and repository with a
 creation marker in the Issue body; repeat the call to retry or update the same
 Issue, including one whose creation response was lost. Each Task Issue holds
-only the explicit definition and state fields, and is closed when the Task is
-integrated, superseded or cancelled.
+only the explicit definition and state fields (including live approved budget
+extensions rendered as `<effective total> min (<initial> min + <approved> min approved)`
+when `execution-budget.yml` has positive `approved_minutes`), and is closed when
+the Task is integrated, superseded or cancelled.
 
 Single-Task `outcome` is `created`, `recreated`, `updated`, `unchanged`,
 `conflict` or `failed` (batch mode returns `outcome: completed | partial` with

@@ -7,7 +7,12 @@ import click
 import yaml
 
 from graphtraj.configuration.project_configuration import ProjectConfigurationError
-from graphtraj.interfaces.cli.projection import OperationCommand, OperationGroup, invoke_tool
+from graphtraj.interfaces.cli.projection import (
+    OperationCommand,
+    OperationGroup,
+    format_document,
+    invoke_tool,
+)
 
 
 @click.group(cls=OperationGroup)
@@ -19,11 +24,12 @@ def worldline() -> None:
 @click.option(
     "--event-file",
     type=click.Path(path_type=Path, exists=True, dir_okay=False),
+    help="Durable Worldline event file. Accepts both .json and .yml/.yaml files.",
 )
 def append_command(
     event_file: Path,
 ) -> None:
-    """Append one explicit durable fact from a YAML file."""
+    """Append one explicit durable fact from a JSON or YAML file."""
 
     try:
         event = yaml.safe_load(event_file.read_text(encoding="utf-8"))
@@ -44,8 +50,8 @@ def _slice_arguments(start: int | None, stop: int | None) -> dict[str, int]:
     return {name: value for name, value in (("start", start), ("stop", stop)) if value is not None}
 
 
-def _read_events(feature: str, start: int | None, stop: int | None) -> list[dict]:
-    """Read the selected events through the shared operation.
+def _read_document(feature: str, start: int | None, stop: int | None) -> dict:
+    """Read the selected Worldline slice document through the shared operation.
 
     Printing never reaches an MCP frame, so the CLI asks for the unbounded
     form: without options it prints every event, as it always has. A command
@@ -61,17 +67,24 @@ def _read_events(feature: str, start: int | None, stop: int | None) -> list[dict
             f"events [{document['start']}, {document['stop']}) of {document['total']}. Page with "
             "--start/--stop to read the whole Worldline."
         )
-    return document["events"]
+    return document
 
 
 @worldline.command("read", cls=OperationCommand, feature="worldline_read")
 @click.option("--start", type=int, default=None)
 @click.option("--stop", type=int, default=None)
-def read_command(start: int | None, stop: int | None) -> None:
-    """Read Worldline events as chronological JSONL; without options, every event."""
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    default=False,
+    help="Emit one structured JSON document instead of JSONL.",
+)
+def read_command(start: int | None, stop: int | None, as_json: bool) -> None:
+    """Read Worldline events as chronological JSONL (or JSON with --json); without options, every event."""
 
     try:
-        events = _read_events("worldline_read", start, stop)
+        document = _read_document("worldline_read", start, stop)
     except (
         OSError,
         UnicodeError,
@@ -80,7 +93,10 @@ def read_command(start: int | None, stop: int | None) -> None:
         ProjectConfigurationError,
     ) as error:
         raise click.ClickException(str(error)) from error
-    for event in events:
+    if as_json:
+        click.echo(format_document(document, as_json=True), nl=False)
+        return
+    for event in document["events"]:
         click.echo(json.dumps(event, ensure_ascii=False, separators=(",", ":")))
 
 
@@ -91,7 +107,7 @@ def render_command(start: int | None, stop: int | None) -> None:
     """Render a ledger-shaped YAML view without persisting it; without options, the whole trajectory."""
 
     try:
-        events = _read_events("worldline_render", start, stop)
+        events = _read_document("worldline_render", start, stop)["events"]
     except (
         OSError,
         UnicodeError,

@@ -235,11 +235,12 @@ def test_configured_parent_dispatch_and_ordinary_resume_keep_actual_authority(
     )
     fake_codex.executable.write_text(code)
     first_child = None
-    # Both dispatched Tasks consume one accepted start.
+    # Both dispatched Tasks consume one accepted start under one local Summary.
     _register(installed_commands, root, _task('1', 'project-start'))
     _complete(installed_commands, root, '1')
+    _register(installed_commands, root, _task('149', 'dispatch-summary', dependencies=['1'], budget=False))
     for task_id in ('150', '151'):
-        _register(installed_commands, root, _task(task_id, 'dispatch', dependencies=['1']))
+        _register(installed_commands, root, {**_task(task_id, 'dispatch', dependencies=['1']), 'parent_id': '149'})
         _change_status(installed_commands, root, task_id, 'ready')
         if first_child:
             env.update(FOREIGN_CHILD=first_child, CAUSE=events[-1]['event_id'])

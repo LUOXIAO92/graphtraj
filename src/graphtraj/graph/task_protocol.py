@@ -344,9 +344,7 @@ def register_input_errors(payload: Any, path: str = "arguments") -> list[dict[st
         ``{"path", "reason"}`` entries for every semantic field violation and
         any duplicate ``task_id`` within a batch.
     """
-    if not isinstance(payload, dict):
-        return definition_errors(payload, path)
-    if "tasks" not in payload:
+    if not isinstance(payload, dict) or "tasks" not in payload:
         return definition_errors(payload, path)
 
     tasks = payload.get("tasks")

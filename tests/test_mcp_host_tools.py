@@ -392,8 +392,9 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
         project.mkdir()
         _configure(project)
         (project / "evidence.md").write_text("Validated.\n", encoding="utf-8")
-    issue = _task("73", "shared-graph")
-    dependent = _task("74", "second-graph", dependencies=["73"])
+    summary = _task("72", "shared-summary", budget=False)
+    issue = {**_task("73", "shared-graph"), "parent_id": "72"}
+    dependent = {**_task("74", "second-graph", dependencies=["73"]), "parent_id": "72"}
     revision = {
         "product_preserving":  True,
         "caused_by_event_ids": [],
@@ -416,7 +417,7 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
 
     host_directories = []
     with _started_mcp(mcp_executable, host_project) as server:
-        for definition in (issue, dependent):
+        for definition in (summary, issue, dependent):
             registered = server.call("task_register", definition)["result"]
             assert registered["isError"] is False
             host_directories.append(
@@ -429,7 +430,7 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
         assert updated["isError"] is False
         host_graph = server.call("task_graph", {})["result"]["structuredContent"]
 
-    for definition, host_directory in zip((issue, dependent), host_directories):
+    for definition, host_directory in zip((summary, issue, dependent), host_directories):
         cli_registered = _cli(
             installed_commands,
             cli_project,
@@ -482,7 +483,7 @@ def test_installed_mcp_server_submits_the_same_graph_operations_as_the_cli(
             cli_project / directory / cli_node["current_definition"]
         ).read_bytes()
     assert [task["status"] for task in host_graph["tasks"]] == [
-        "pending", "ready",
+        "pending", "pending", "ready",
     ]
 
 
@@ -1758,14 +1759,28 @@ def test_installed_mcp_server_returns_each_caller_its_own_stop(
         installed_commands, temporary_git_repository, fake_codex, tmp_path,
     )
     require_no_retro_skill(harness)
-    # Both dispatched Tasks consume one accepted start.
+    # Both dispatched Tasks consume one accepted start under one local Summary.
     _register(installed_commands, harness, _task("75", "project-start"))
     _complete(installed_commands, harness, "75")
-    _register_ready_task(installed_commands, harness, body=_budget_body(total=1), dependencies=["75"])
+    _register(installed_commands, harness, _task("74", "mcp-stage-summary", dependencies=["75"], budget=False))
     _register(
         installed_commands,
         harness,
-        {**_task("77", "mcp-cross-caller", dependencies=["75"]), "body": _budget_body(total=1)},
+        {
+            **_task("76", "session-alias-control", dependencies=["75"]),
+            "parent_id": "74",
+            "body":      _budget_body(total=1),
+        },
+    )
+    _change_status(installed_commands, harness, "76", "ready")
+    _register(
+        installed_commands,
+        harness,
+        {
+            **_task("77", "mcp-cross-caller", dependencies=["75"]),
+            "parent_id": "74",
+            "body":      _budget_body(total=1),
+        },
     )
     _change_status(installed_commands, harness, "77", "ready")
     clock = tmp_path / "mcp-cross-clock"

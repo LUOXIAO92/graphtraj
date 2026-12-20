@@ -415,6 +415,13 @@ def _rollback_worldline_batch(
     original_index: bytes | None,
 ) -> None:
     """Restore Worldline shards and cached index after a mid-batch failure."""
+    def restore_index() -> None:
+        if original_index is None:
+            if index_path.exists():
+                index_path.unlink()
+        else:
+            _restore(index_path, original_index)
+
     if worldline_dir.is_dir():
         lock_descriptor = os.open(
             str(worldline_dir / ".lock"), os.O_RDWR | os.O_CREAT, 0o600
@@ -429,15 +436,12 @@ def _rollback_worldline_batch(
                     original_size = original_shards[shard]
                     if shard.exists() and shard.stat().st_size != original_size:
                         os.truncate(shard, original_size)
+            restore_index()
         finally:
             file_lock.flock(lock_descriptor, file_lock.LOCK_UN)
             os.close(lock_descriptor)
-
-    if original_index is None:
-        if index_path.exists():
-            index_path.unlink()
     else:
-        _restore(index_path, original_index)
+        restore_index()
 
 
 def revise_tasks(
@@ -1298,6 +1302,11 @@ def _exempt_tasks(harness_root: Path) -> frozenset[str]:
     return load_project_configuration(harness_root).exempt_tasks
 
 
+_BUDGETED_SUMMARY_CONTAINER = (
+    "Summary Task {0} has children and must not carry an execution_budget; "
+    "omit execution_budget on the Summary parent and place budgets on "
+    "executable child Tasks"
+)
 _LOCAL_SUMMARY_GUIDANCE = (
     "Multi-task work must be grouped under a local Summary Task (parent_id): "
     "register a Summary Task (without execution_budget) first and set parent_id "
@@ -1421,11 +1430,7 @@ def _require_local_summary_hierarchy(
             child not in before or before[child].get("parent_id") != parent
         )
         if attached and _has_execution_budget(records[parent]):
-            raise ValueError(
-                "Summary Task {0} has children and must not carry an execution_budget; "
-                "omit execution_budget on the Summary parent and place budgets on "
-                "executable child Tasks".format(parent)
-            )
+            raise ValueError(_BUDGETED_SUMMARY_CONTAINER.format(parent))
 
     for parent in sorted(touched, key=int):
         if not children_now[parent] or not _has_execution_budget(records[parent]):
@@ -1438,11 +1443,7 @@ def _require_local_summary_hierarchy(
             and not records[parent]["active"]
         )
         if not legacy_retiring:
-            raise ValueError(
-                "Summary Task {0} has children and must not carry an execution_budget; "
-                "omit execution_budget on the Summary parent and place budgets on "
-                "executable child Tasks".format(parent)
-            )
+            raise ValueError(_BUDGETED_SUMMARY_CONTAINER.format(parent))
 
     # 2. Enforce at most one unfinished standalone top-level budgeted executable Task.
     def unfinished_top_budgeted(key: str) -> bool:

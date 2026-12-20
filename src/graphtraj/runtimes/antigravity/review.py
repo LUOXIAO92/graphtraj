@@ -3,7 +3,7 @@
 Antigravity's workspace plugin runs ``PreToolUse`` synchronously before a tool
 call executes and supports ``{"decision": "force_ask", "reason": <text>}``
 across CLI, Remote Control, Desktop App and IDE. This module builds the exact
-review proposal for all five human-reviewed Main operations without claiming
+review proposal for all six human-reviewed Main operations without claiming
 ``main_continuity``, consuming ``main_notices`` or writing any file, and
 normalizes proposals for fail-closed comparison at ``tools/call`` time.
 """
@@ -26,9 +26,10 @@ from graphtraj.runtimes.antigravity import RUNTIME
 from graphtraj.runtimes.runtime_adapter import RuntimeAdapterError
 
 
-# The five (tool, feature) pairs whose Main execution can require human review.
+# The six (tool, feature) pairs whose Main execution can require human review.
 REVIEWED_OPERATIONS = frozenset({
     ('tasks', 'approved_recovery'),
+    ('tasks', 'task_extend_budget'),
     ('tasks', 'role_organization'),
     ('tasks', 'runtime_connections'),
     ('subagents', 'retire'),
@@ -58,6 +59,10 @@ def _build_proposal(root: Path, tool: str, feature: str, arguments: dict[str, An
         from graphtraj.execution.approved_recovery import preview_recovery_proposal
 
         return preview_recovery_proposal(arguments, root)
+    if tool == 'tasks' and feature == 'task_extend_budget':
+        from graphtraj.execution.budget_extension import preview_budget_extension_proposal
+
+        return preview_budget_extension_proposal(arguments, root)
     if tool == 'tasks' and feature == 'role_organization':
         from graphtraj.execution.role_organization import preview_role_proposal
 
@@ -110,6 +115,11 @@ def prepare_preapproval(
             if 'action' in arguments:
                 return None
             validate_request({'action': feature, **arguments})
+        elif feature == 'task_extend_budget':
+            from graphtraj.execution.budget_extension import budget_extension_input_errors
+
+            if budget_extension_input_errors(arguments):
+                return None
         elif argument_errors(feature, arguments):
             return None
     except (ValidationErrors, AgentsError, KeyError, TypeError, ValueError):

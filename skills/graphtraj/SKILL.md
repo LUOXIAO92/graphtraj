@@ -26,3 +26,10 @@ A feature may provide guidance without an executable action. Read its selected
 guide and follow the project's requirements, roles, resources and authorization.
 The host supplies project and caller context. This workflow introduces no extra
 per-call approval role; native permission checks remain effective.
+
+When host notice push is active, end the turn after dispatching child Agents
+and await pushed notifications rather than scheduling background polling timers.
+Before calling `task_extend_budget` with a positive increment
+`additional_minutes`, inspect member `status`, `session_reports`, or recent
+`session_read` events to confirm genuine progress; diagnose or replace stuck or
+looping executions instead of stacking blind extensions.

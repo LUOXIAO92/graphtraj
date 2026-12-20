@@ -48,8 +48,17 @@ def integrated_target(accepted_task: tuple, installed_commands: InstalledCommand
     return _recovery_target(root, state, monkeypatch)
 
 
+def _enable_budget_approval(root: Path) -> None:
+    """Opt the test fixture into ``execution_budget.require_human_approval: true``."""
+    path = root / '.graphtraj/config.yml'
+    config = yaml.safe_load(path.read_text(encoding='utf-8'))
+    config['execution_budget'] = {'require_human_approval': True}
+    path.write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
+
+
 def _recovery_target(root: Path, state: Path, monkeypatch: pytest.MonkeyPatch) -> tuple:
     """Return Task 83's root Session and a complete recovery request for it."""
+    _enable_budget_approval(root)
     mappings = [yaml.safe_load(path.read_text())
                 for path in (root / '.graphtraj/runner/sessions').glob('*/mapping.yml')]
     mapping = next(value for value in mappings if value['task_id'] == '83' and value['parent'] is None)
@@ -362,6 +371,7 @@ def test_recovery_after_expired_budget_resumes_and_retries_without_new_minutes(
 ) -> None:
     """The applied approval window admits continuation and preserves retry accounting."""
     root, _, state, _ = accepted_task
+    _enable_budget_approval(root)
     task = state / 'tasks/83-integration'
     mappings = [yaml.safe_load(path.read_text())
                 for path in (root / '.graphtraj/runner/sessions').glob('*/mapping.yml')]
@@ -412,6 +422,7 @@ def test_expired_budget_recovery_resumes_in_the_same_call_and_repeats_without_ne
 ) -> None:
     """The approval window a call starts is not a stale change for that same call."""
     root, _, state, _ = accepted_task
+    _enable_budget_approval(root)
     task = state / 'tasks/83-integration'
     mappings = [yaml.safe_load(path.read_text())
                 for path in (root / '.graphtraj/runner/sessions').glob('*/mapping.yml')]
@@ -1590,6 +1601,7 @@ def test_failed_confirmation_still_refuses_recovery(target: tuple, monkeypatch: 
 def accepted_target(accepted_task: tuple, monkeypatch: pytest.MonkeyPatch) -> tuple:
     """Use the accepted, not yet integrated Task and its original root Session."""
     root, _, state, _ = accepted_task
+    _enable_budget_approval(root)
     mappings = [yaml.safe_load(path.read_text())
                 for path in (root / '.graphtraj/runner/sessions').glob('*/mapping.yml')]
     mapping = next(item for item in mappings if item['parent'] is None)

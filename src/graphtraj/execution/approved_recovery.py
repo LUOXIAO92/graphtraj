@@ -14,6 +14,7 @@ from typing import Any
 import yaml
 
 from graphtraj import file_lock
+from graphtraj.configuration.project_configuration import load_project_configuration
 from graphtraj.execution.runner_control import (
     _confirm_termination, _send_session_locked, missing_worktree,
 )
@@ -127,7 +128,11 @@ def _prepare_recovery_state(arguments: dict, cwd: Path) -> tuple[str, Any, dict,
 def preview_recovery_proposal(arguments: dict, cwd: Path) -> dict | None:
     """Return the exact reviewed recovery proposal without side effects, or ``None`` when no review is needed."""
     kind, project, payload, _ = _prepare_recovery_state(arguments, cwd)
-    if kind != 'proposal' or not payload['request'].get('additional_minutes', 0):
+    if (
+        kind != 'proposal'
+        or not payload['request'].get('additional_minutes', 0)
+        or not load_project_configuration(project.harness_root).require_budget_approval
+    ):
         return None
     if _changes_execution(payload['request']) or payload['before']['mapping'] != payload['after']['mapping']:
         require_stopped_subtree(project.runner_directory, payload['request']['alias'], operation='recovery')
@@ -137,7 +142,8 @@ def preview_recovery_proposal(arguments: dict, cwd: Path) -> dict | None:
 def approved_recovery(arguments: dict, cwd: Path) -> dict:
     """Prepare a reviewable repair, or retry continuation of an applied repair.
 
-    Only new spending requires review; interruption does not revoke authority.
+    Only new spending with ``execution_budget.require_human_approval`` enabled
+    requires native review; interruption does not revoke authority.
     Explicit user directives still constrain the authorized task. The decision
     stays inside this call; supplied authority references are never approval.
     Retry references the applied Worldline event and cannot extend time again.
@@ -151,7 +157,10 @@ def approved_recovery(arguments: dict, cwd: Path) -> dict:
     _confirm_unconfirmed_target(project.runner_directory, alias)
     if _changes_execution(request) or proposal['before']['mapping'] != proposal['after']['mapping']:
         require_stopped_subtree(project.runner_directory, alias, operation='recovery')
-    if request.get('additional_minutes', 0):
+    if (
+        request.get('additional_minutes', 0)
+        and load_project_configuration(project.harness_root).require_budget_approval
+    ):
         decision = review_proposal(proposal, cwd, project.runner_directory)
         if decision != {'decision': 'accept'}:
             rationale = decision.get('rationale')

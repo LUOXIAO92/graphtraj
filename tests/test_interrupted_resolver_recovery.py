@@ -498,8 +498,12 @@ def test_restore_active_refuses_a_resolver_outside_a_reopenable_integration(inte
 def test_additional_minutes_on_a_reopened_resolver_still_needs_the_reviewer(
     installed_commands: InstalledCommands, stopped_committed_integration: tuple,
 ) -> None:
-    """A plain caller with no selected reviewer applies nothing, and the budget stop stays."""
+    """With ``require_human_approval: true``, a plain caller with no selected reviewer applies nothing."""
     root, _, state, _, _ = stopped_committed_integration
+    config_path = root / '.graphtraj/config.yml'
+    config = yaml.safe_load(config_path.read_text(encoding='utf-8'))
+    config['execution_budget'] = {'require_human_approval': True}
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
     task = state / 'tasks/83-integration'
     resolver = next(path.parent.name for path in (root / '.graphtraj/runner/sessions').glob('*/mapping.yml')
                     if yaml.safe_load(path.read_text())['role'] == 'merge-resolver')

@@ -55,6 +55,9 @@ class ProjectConfiguration:
     ``quiet_seconds`` (``main_finalize.quiet_seconds``) is how long, in
     seconds, a Main stays quiet after its turn ends before its completion
     check runs; ``0`` checks at the turn end itself.
+    ``require_budget_approval`` (``execution_budget.require_human_approval``)
+    controls whether live budget extensions and positive-minute recoveries
+    require native human/host approval; defaults to ``False``.
     """
 
     harness_root: Path
@@ -70,6 +73,7 @@ class ProjectConfiguration:
     backup_repository: str | None = None
     backup_host: str = DEFAULT_BACKUP_HOST
     backup_overview_issue: bool = True
+    require_budget_approval: bool = False
 
     @property
     def integration_worktree(self) -> Path:
@@ -141,33 +145,45 @@ def render_configuration_content(
     backup_repository: str | None = None,
     backup_host: str = DEFAULT_BACKUP_HOST,
     backup_overview_issue: bool = True,
+    require_budget_approval: bool | None = None,
 ) -> str:
-    """Render project configuration YAML with optional ``backup`` settings.
+    """Render project configuration YAML with optional ``backup`` and ``execution_budget`` settings.
 
     When ``backup_repository`` is ``None``, ``backup_host`` is the default
-    ``github.com``, and ``backup_overview_issue`` is ``True``, the rendered
-    text matches :func:`default_configuration_content` byte-for-byte.
+    ``github.com``, ``backup_overview_issue`` is ``True``, and
+    ``require_budget_approval`` is ``None``, the rendered text matches
+    :func:`default_configuration_content` byte-for-byte.
     """
     repository, host, overview_issue = _validate_backup_values(
         backup_repository, backup_host, backup_overview_issue,
     )
+    if require_budget_approval is not None and not isinstance(require_budget_approval, bool):
+        raise ProjectConfigurationError(
+            "GraphTraj Config execution_budget.require_human_approval must be a boolean."
+        )
     base_content = default_configuration_content(harness_root, project_root)
-    if (
-        repository is None
-        and host == DEFAULT_BACKUP_HOST
-        and overview_issue is True
-    ):
+    has_backup = (
+        repository is not None
+        or host != DEFAULT_BACKUP_HOST
+        or overview_issue is not True
+    )
+    if not has_backup and require_budget_approval is None:
         return base_content
 
     document = yaml.safe_load(base_content)
-    backup: dict[str, Any] = {}
-    if repository is not None:
-        backup["repository"] = repository
-    if host != DEFAULT_BACKUP_HOST:
-        backup["host"] = host
-    if not overview_issue:
-        backup["overview_issue"] = False
-    document["backup"] = backup
+    if has_backup:
+        backup: dict[str, Any] = {}
+        if repository is not None:
+            backup["repository"] = repository
+        if host != DEFAULT_BACKUP_HOST:
+            backup["host"] = host
+        if not overview_issue:
+            backup["overview_issue"] = False
+        document["backup"] = backup
+    if require_budget_approval is not None:
+        document["execution_budget"] = {
+            "require_human_approval": require_budget_approval,
+        }
     return yaml.safe_dump(document, sort_keys=False)
 
 
@@ -182,8 +198,8 @@ def update_configuration_backup(
     """Idempotently update the ``backup`` section in an existing ``config.yml``.
 
     Preserves all existing top-level sections (``paths``, ``agent_runner``,
-    ``task_graph``, ``main_finalize``, ``codex``) and any unchanged ``backup``
-    fields. Validates the updated document before writing.
+    ``task_graph``, ``main_finalize``, ``codex``, ``execution_budget``) and any
+    unchanged ``backup`` fields. Validates the updated document before writing.
 
     Returns
     -------
@@ -363,13 +379,37 @@ def _parse_backup_section(document: Mapping[str, Any]) -> tuple[str | None, str,
     return _validate_backup_values(repository, host, overview_issue)
 
 
+def _parse_execution_budget_section(document: Mapping[str, Any]) -> bool:
+    """Validate and extract ``execution_budget.require_human_approval`` (default ``False``)."""
+    if "execution_budget" not in document:
+        return False
+    raw = document["execution_budget"]
+    if not isinstance(raw, dict):
+        raise ProjectConfigurationError(
+            "GraphTraj Config execution_budget must be a mapping."
+        )
+    unknown = set(raw) - {"require_human_approval"}
+    if unknown:
+        raise ProjectConfigurationError(
+            "GraphTraj Config execution_budget contains unsupported keys: {0}.".format(
+                ", ".join(sorted(unknown))
+            )
+        )
+    require_approval = raw["require_human_approval"] if "require_human_approval" in raw else False
+    if not isinstance(require_approval, bool):
+        raise ProjectConfigurationError(
+            "GraphTraj Config execution_budget.require_human_approval must be a boolean."
+        )
+    return require_approval
+
+
 def _configuration_from_document(
     harness_root: Path,
     document: Any,
 ) -> ProjectConfiguration:
     invalid = "GraphTraj Config is invalid."
     if not isinstance(document, dict) or set(document) - {
-        "codex", "task_graph", "main_finalize", "backup",
+        "codex", "task_graph", "main_finalize", "backup", "execution_budget",
     } != {
         "version",
         "paths",
@@ -429,6 +469,7 @@ def _configuration_from_document(
     backup_repository, backup_host, backup_overview_issue = _parse_backup_section(
         document
     )
+    require_budget_approval = _parse_execution_budget_section(document)
 
     try:
         project_root = _resolve_configured_path(
@@ -468,6 +509,7 @@ def _configuration_from_document(
         backup_repository=backup_repository,
         backup_host=backup_host,
         backup_overview_issue=backup_overview_issue,
+        require_budget_approval=require_budget_approval,
     )
 
 

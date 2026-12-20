@@ -464,9 +464,10 @@ def test_backup_tasks_preserves_conflict_protection_and_recreates_http_410(
     partial, is_failed = backup_tasks(state, "owner/repo")
     assert is_failed and partial["outcome"] == "partial"
     assert partial["summary"] == {
-        "created": 0, "recreated": 1, "updated": 0, "unchanged": 2, "conflict": 1, "failed": 0,
+        "created": 0, "recreated": 1, "updated": 1, "unchanged": 1, "conflict": 1, "failed": 0,
     }
     by_id = {item["task_id"]: item for item in partial["results"]}
+    assert by_id["1"]["outcome"] == "updated"
     assert by_id["2"]["outcome"] == "conflict"
     assert _issues(remote)[num["2"]]["title"] == "Remote Manual Edit"
 
@@ -475,10 +476,48 @@ def test_backup_tasks_preserves_conflict_protection_and_recreates_http_410(
     assert by_id["3"]["replaced_issue"]["number"] == num["3"]
     assert _parents(remote)[str(new_3)] == num["1"]
 
-    # Earlier Task 1 in the same batch was refreshed to reference recreated #new_3.
+    # Earlier Task 1 AND recreated connected leaf Task 3 both carry the new #new_3 reference.
     assert "#{0}".format(new_3) in _issues(remote)[num["1"]]["body"]
+    assert '  T3["⏳ 3 (#{0}) Child B<br/>pending"]'.format(new_3) in _issues(remote)[new_3]["body"]
     assert partial["overview"]["outcome"] == "recreated"
     assert partial["overview"]["replaced_issue"]["number"] == ov_num
+
+    # Immediate repeat run on all non-conflicting tasks is idempotent with zero writes.
+    writes_before = [req for req in _requests(remote) if req["method"] in ("POST", "PATCH", "DELETE")]
+    repeat, repeat_failed = backup_tasks(state, "owner/repo", task_ids=["1", "3", "10"])
+    writes_after = [req for req in _requests(remote) if req["method"] in ("POST", "PATCH", "DELETE")]
+    assert not repeat_failed and repeat["outcome"] == "completed"
+    assert repeat["summary"] == {
+        "created": 0, "recreated": 0, "updated": 0, "unchanged": 3, "conflict": 0, "failed": 0,
+    }
+    assert repeat["overview"]["outcome"] == "unchanged"
+    assert writes_after == writes_before
+
+
+def test_backup_tasks_handles_empty_selection_and_syncs_overview(
+    project: Path, remote: Path,
+) -> None:
+    """Empty task_ids or all Tasks uniquely mapped elsewhere succeed without KeyError and sync overview."""
+    state = project / ".graphtraj" / "state"
+    _operate("task_register", _task("1", title="Elsewhere Only"))
+
+    # Explicit empty selection syncs overview cleanly.
+    empty_doc, empty_failed = backup_tasks(state, "owner/repo", task_ids=[])
+    assert not empty_failed and empty_doc["outcome"] == "completed"
+    assert empty_doc["results"] == []
+    assert empty_doc["summary"] == {
+        "created": 0, "recreated": 0, "updated": 0, "unchanged": 0, "conflict": 0, "failed": 0,
+    }
+    assert empty_doc["overview"]["outcome"] == "created"
+
+    # When every local Task is uniquely mapped to another repo, default selection is empty too.
+    _, sec_failed = backup_task(state, "1", "owner/other")
+    assert not sec_failed
+    filtered_doc, filtered_failed = backup_tasks(state, "owner/repo")
+    assert not filtered_failed and filtered_doc["outcome"] == "completed"
+    assert filtered_doc["results"] == []
+    assert filtered_doc["overview"]["outcome"] == "updated"
+    assert "owner/other#1" in _issues(remote)[filtered_doc["overview"]["backup"]["issue"]["number"]]["body"]
 
 
 def test_single_backup_task_auto_cascades_ancestors_neighbors_and_configured_overview(
@@ -500,7 +539,7 @@ def test_single_backup_task_auto_cascades_ancestors_neighbors_and_configured_ove
     config_doc["backup"] = {"repository": "owner/repo", "host": "github.com", "overview_issue": True}
     config_path.write_text(yaml.safe_dump(config_doc, sort_keys=False), encoding="utf-8")
 
-    # Map grandparent in owner/other, parent and child 3 in owner/repo.
+    # Map grandparent in owner/other; root base 10, parent 2 and child 3 in owner/repo.
     gp, failed_gp = backup_task(state, "1", "owner/other")
     assert not failed_gp and "overview" not in gp  # Secondary repo must not get an overview Issue!
     assert [
@@ -509,18 +548,25 @@ def test_single_backup_task_auto_cascades_ancestors_neighbors_and_configured_ove
         and issue["title"] == "[GraphTraj] Project Task Graph Overview"
     ] == []
 
+    base, failed_base = backup_task(state, "10", "owner/repo")
+    assert not failed_base
+    assert base["overview"]["outcome"] == "created"
+    ov_num = base["overview"]["backup"]["issue"]["number"]
+
     p, failed_p = backup_task(state, "2", "owner/repo")
     assert not failed_p
-    assert p["overview"]["outcome"] == "created"
-    ov_num = p["overview"]["backup"]["issue"]["number"]
 
     c3, failed_c3 = backup_task(state, "3", "owner/repo")
     assert not failed_c3
-    # Creating child 3 cascaded to parent 2 (in owner/repo), plus refreshed overview.
+    # Creating child 3 cascaded to ancestor 2 AND non-conflicting 1-hop neighbor 10, plus refreshed overview.
     cascaded_ids = {item["task_id"]: item for item in c3["cascaded"]}
     assert cascaded_ids["2"]["outcome"] == "updated"
+    assert cascaded_ids["10"]["outcome"] == "updated"
     assert c3["overview"]["outcome"] in ("updated", "unchanged")
     assert "#{0}".format(c3["backup"]["issue"]["number"]) in _issues(remote)[p["backup"]["issue"]["number"]]["body"]
+    assert '  T3["⏳ 3 (#{0}) Child Leaf<br/>pending"]'.format(
+        c3["backup"]["issue"]["number"],
+    ) in _issues(remote)[base["backup"]["issue"]["number"]]["body"]
 
     # Updating child 3's status cascades into parent 2 and overview.
     update_task_state(state, project, {

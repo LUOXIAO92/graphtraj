@@ -465,8 +465,8 @@ def backup_tasks(
                     continue
                 selected.append(tid)
 
-        graph   = read_graph(state, "full", details=selected)
-        details = graph["details"]
+        graph   = read_graph(state, "full", details=selected) if selected else base_graph
+        details = graph.get("details", {})
         records = {record["task_id"]: record for record in graph["tasks"]}
 
         pass1_created:   set[str]                    = set()
@@ -598,22 +598,23 @@ def backup_tasks(
                 entry["replaced_issue"] = replaced_info
             results.append(entry)
 
-        # If an existing Issue was recreated during Pass 2, update earlier Tasks
-        # in the same batch whose rendered #N references now point to the new number.
+        # If an existing Issue was recreated during Pass 2, refresh any succeeded
+        # Task in the batch (including recreated leaf self-links) whose #N changed.
         if pass2_recreated:
-            refs = _issue_refs(backups, host, repository, records)
+            refs           = _issue_refs(backups, host, repository, records)
+            results_by_tid = {item["task_id"]: item for item in results}
             for tid in pass2_succeeded:
-                if tid in pass2_recreated:
-                    continue
                 mapping = mappings[tid]
                 desired = _render(details[tid], mapping["marker"], records, issue_refs=refs)
                 if desired == mapping["published"]:
                     continue
                 try:
-                    _, conflict = _publish(mapping, desired, False, None)
+                    outcome, conflict = _publish(mapping, desired, False, None)
                     if conflict is None:
                         mapping.update(last_error=None, last_published_at=_now())
                         _save(state, backups)
+                        if outcome == "updated" and results_by_tid[tid]["outcome"] == "unchanged":
+                            results_by_tid[tid]["outcome"] = "updated"
                 except RemoteError:
                     pass
 
@@ -1110,40 +1111,21 @@ def _find_created(mapping: dict[str, Any]) -> dict[str, Any] | None:
     return None
 
 
-def _elsewhere(
-    backups: list[dict[str, Any]],
-    mapping: dict[str, Any],
-    records: dict[str, dict[str, Any]],
-) -> dict[str, str]:
-    """Return ``owner/name#N`` of each related child Issue in another repository than ``mapping``."""
-    if mapping["task_id"] == _OVERVIEW_TASK_ID:
-        return {}
-    marks = {}
-    for child_id in records[mapping["task_id"]]["children"]:
-        child = _partner(backups, child_id, mapping)
-        if child is not None and child["repository"] != mapping["repository"]:
-            marks[child_id] = "{0}#{1}".format(child["repository"], child["issue"]["number"])
-    return marks
-
-
 def _render(
     task: dict[str, Any],
     marker: str,
     records: dict[str, dict[str, Any]],
-    elsewhere: dict[str, str] | None = None,
     issue_refs: dict[str, str] | None = None,
 ) -> dict[str, str]:
     """Build the remote copy from explicit Task definition and state fields only.
 
-    ``elsewhere`` and ``issue_refs`` supply clickable GitHub Issue references
-    (``#N`` or ``owner/name#N``) for metadata rows and Mermaid diagrams. An
-    execution budget is shown in the metadata table and a collapsed details
-    block instead of as raw front matter, so no ``---`` line follows text and
-    turns it into a heading.
+    ``issue_refs`` supplies clickable GitHub Issue references (``#N`` or
+    ``owner/name#N``) for metadata rows and Mermaid diagrams. An execution
+    budget is shown in the metadata table and a collapsed details block instead
+    of as raw front matter, so no ``---`` line follows text and turns it into a
+    heading.
     """
-    refs = dict(issue_refs or {})
-    if elsewhere:
-        refs.update(elsewhere)
+    refs = issue_refs or {}
 
     budget, text = _budget_and_text(task["body"])
     status       = task["status"]
@@ -1187,7 +1169,7 @@ def _render(
         "| Field | Value |",
         "| --- | --- |",
         *("| {0} | {1} |".format(name, _cell(value)) for name, value in rows),
-        *_progress(records, children, elsewhere, refs),
+        *_progress(records, children, refs),
         *(_budget_details(budget) if budget is not None else []),
         *_micro_neighborhood(task, records, refs),
         "",
@@ -1304,6 +1286,14 @@ def _render_overview(
     if not top_units:
         lines.append("No non-exempt top-level Tasks are registered yet.")
     else:
+        child_counts: dict[str, tuple[int, int]] = {}
+        for unit in visible_units:
+            children = records[unit].get("children") or []
+            if children:
+                required   = [child for child in children if child in records and records[child]["disposition"] == "active"]
+                integrated = [child for child in required if records[child]["status"] == "integrated"]
+                child_counts[unit] = (len(integrated), len(required))
+
         lines += ["```mermaid", "flowchart LR"]
         if folded_units:
             folded_integrated = sum(
@@ -1316,13 +1306,11 @@ def _render_overview(
                 )
             )
         for unit in visible_units:
-            record   = records[unit]
-            state    = record["status"] if record["disposition"] == "active" else record["disposition"]
-            children = record.get("children") or []
-            if children:
-                required   = [child for child in children if child in records and records[child]["disposition"] == "active"]
-                integrated = [child for child in required if records[child]["status"] == "integrated"]
-                detail     = "{0} · {1}/{2} children".format(state, len(integrated), len(required))
+            record = records[unit]
+            state  = record["status"] if record["disposition"] == "active" else record["disposition"]
+            if unit in child_counts:
+                done, req = child_counts[unit]
+                detail    = "{0} · {1}/{2} children".format(state, done, req)
             else:
                 detail = state
             lines.append(_mermaid_node(unit, record, detail, refs.get(unit)))
@@ -1362,14 +1350,12 @@ def _render_overview(
             "| --- | --- | --- | --- | --- |",
         ]
         for unit in visible_units:
-            record   = records[unit]
-            state    = record["status"] if record["disposition"] == "active" else record["disposition"]
-            mark     = _MARKS.get(state, "🔄") if record["disposition"] == "active" else "➖"
-            children = record.get("children") or []
-            if children:
-                required   = [child for child in children if child in records and records[child]["disposition"] == "active"]
-                integrated = [child for child in required if records[child]["status"] == "integrated"]
-                unit_type  = "Summary ({0}/{1})".format(len(integrated), len(required))
+            record = records[unit]
+            state  = record["status"] if record["disposition"] == "active" else record["disposition"]
+            mark   = _MARKS.get(state, "🔄") if record["disposition"] == "active" else "➖"
+            if unit in child_counts:
+                done, req = child_counts[unit]
+                unit_type = "Summary ({0}/{1})".format(done, req)
             else:
                 unit_type = "Task"
             lines.append("| `{0}` | {1} | {2} | {3} `{4}` | {5} |".format(
@@ -1487,19 +1473,16 @@ def _cell(value: object) -> str:
 def _progress(
     records: dict[str, dict[str, Any]],
     children: list[str],
-    elsewhere: dict[str, str] | None = None,
     issue_refs: dict[str, str] | None = None,
 ) -> list[str]:
     """Render a summary's child progress, local DAG and clickable child index table.
 
-    ``elsewhere`` (legacy cross-repo child map) and ``issue_refs`` supply
-    ``#N`` or ``owner/name#N`` references for nodes and the child table.
+    ``issue_refs`` supplies ``#N`` or ``owner/name#N`` references for nodes and
+    the child table.
     """
     if not children:
         return []
-    refs = dict(issue_refs or {})
-    if elsewhere:
-        refs.update(elsewhere)
+    refs = issue_refs or {}
 
     # Required children are the active ones; superseded or cancelled children
     # are shown but not counted, and their replacements are counted instead.

@@ -205,72 +205,243 @@ def register_task(state: Path, harness_root: Path, issue: dict[str, Any]) -> Pat
     Invalid definitions or graph changes raise ValueError before registration.
     The snapshot, current state and causal Worldline event are committed together.
     """
-    _validate_issue(issue)
-    artifact_errors = protocol.dependency_artifact_errors(issue)
-    if artifact_errors:
-        raise ValueError("; ".join("{0} {1}".format(*error) for error in artifact_errors))
-    _require_planned_roles(harness_root, issue["body"])
+    registered = register_tasks(state, harness_root, [issue])
+    return Path(registered[0]["task_directory"])
+
+
+def register_tasks(
+    state: Path,
+    harness_root: Path,
+    issues: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Validate and atomically register one or more accepted Task definitions.
+
+    All definitions in ``issues`` are validated together as one proposed graph
+    update (including batch-internal ``parent_id`` and ``dependencies``
+    references, local Summary hierarchy constraints, causal input connectivity
+    and cross-stage convergence) under a single exclusive ``tasks`` lock. Any
+    write failure rolls back every created Task directory, Worldline event and
+    index update before re-raising.
+
+    Parameters
+    ----------
+    state : Path
+        Project state directory containing ``tasks/`` and ``worldline/``.
+    harness_root : Path
+        Harness Project Root used to resolve configuration and evidence paths.
+    issues : list of dict
+        Non-empty ordered list of accepted v2 Task definitions.
+
+    Returns
+    -------
+    list of dict
+        One ``{"task_id", "task_directory", "has_execution_budget"}`` mapping
+        per registered Task, in the caller's input order.
+
+    Raises
+    ------
+    ValueError
+        If the batch is empty, repeats a ``task_id``, collides with existing
+        state, or violates any schema, budget, hierarchy or convergence rule.
+    """
+    if not isinstance(issues, list) or not issues:
+        raise ValueError("Task registration batch must be a non-empty list")
+
+    entries: list[tuple[dict[str, Any], Path, dict[str, Any], str, bool]] = []
+    seen_ids: set[str] = set()
+    tasks = state / "tasks"
+    for issue in issues:
+        _validate_issue(issue)
+        artifact_errors = protocol.dependency_artifact_errors(issue)
+        if artifact_errors:
+            raise ValueError("; ".join("{0} {1}".format(*error) for error in artifact_errors))
+        task_id = issue["task_id"]
+        if task_id in seen_ids:
+            raise ValueError("Task {0} is repeated in the registration batch".format(task_id))
+        seen_ids.add(task_id)
+        _require_planned_roles(harness_root, issue["body"])
+        directory = tasks / "{0}-{1}".format(task_id, issue["task_name"])
+        # The initial definition is named by its registration event, assigned
+        # when the event is appended; this placeholder only passes graph checks.
+        state_record = {
+            **issue,
+            "current_definition":  None,
+            "active":              issue["disposition"] == "active",
+            "status":              "pending",
+            "active_team_ordinal": None,
+            "worktree":            None,
+            "branch":              None,
+            "current_candidate":   None,
+        }
+        snapshot   = protocol.render_definition(issue)
+        has_budget = read_execution_budget(issue["body"]) is not None
+        entries.append((issue, directory, state_record, snapshot, has_budget))
+
     exempt = _exempt_tasks(harness_root)
-    tasks  = state / "tasks"
-    directory = tasks / "{0}-{1}".format(issue["task_id"], issue["task_name"])
-    if directory.exists():
-        raise ValueError("Task {0} is already registered".format(issue["task_id"]))
-    if tasks.is_dir() and any(tasks.glob("{0}-*".format(issue["task_id"]))):
-        raise ValueError("Task {0} is already registered".format(issue["task_id"]))
-    # The initial definition is named by its registration event, assigned
-    # when the event is appended; this placeholder only passes graph checks.
-    state_record = {
-        **issue,
-        "current_definition": None,
-        "active": issue["disposition"] == "active",
-        "status": "pending",
-        "active_team_ordinal": None,
-        "worktree": None,
-        "branch": None,
-        "current_candidate": None,
-    }
-    snapshot = protocol.render_definition(issue)
+    if tasks.is_dir():
+        for issue, directory, _, _, _ in entries:
+            task_id = issue["task_id"]
+            if directory.exists() or any(tasks.glob("{0}-*".format(task_id))):
+                raise ValueError("Task {0} is already registered".format(task_id))
+
     tasks.mkdir(parents=True, exist_ok=True)
     lock = _lock(tasks, exclusive=True)
     try:
-        if directory.exists() or any(tasks.glob("{0}-*".format(issue["task_id"]))):
-            raise ValueError(
-                "Task {0} is already registered".format(issue["task_id"])
-            )
-        current = _load_states(tasks)
-        proposed = {task_id: record for task_id, (_, record) in current.items()}
-        proposed[issue["task_id"]] = state_record
+        for issue, directory, _, _, _ in entries:
+            task_id = issue["task_id"]
+            if directory.exists() or any(tasks.glob("{0}-*".format(task_id))):
+                raise ValueError("Task {0} is already registered".format(task_id))
+
+        current   = _load_states(tasks)
+        before    = {key: record for key, (_, record) in current.items()}
+        proposed  = dict(before)
+        batch_ids = set(seen_ids)
+        for issue, _, state_record, _, _ in entries:
+            proposed[issue["task_id"]] = state_record
+
         _validate_graph(proposed)
-        before = {key: record for key, (_, record) in current.items()}
         _require_reopened_ancestors(proposed, before)
-        _require_causal_inputs(before, proposed, {issue["task_id"]}, exempt)
+        _require_local_summary_hierarchy(before, proposed, batch_ids, exempt)
+        _require_causal_inputs(before, proposed, batch_ids, exempt)
+        _require_cross_stage_convergence(before, proposed, batch_ids, exempt)
 
-        def mutation(recorded: dict[str, Any]):
-            state_record["current_definition"] = definition_name(recorded["event_id"])
-            try:
-                _create_task_directory(directory, snapshot, state_record)
-            except Exception:
-                _remove_task_directory(directory)
-                raise
-            snapshot_path = directory / state_record["current_definition"]
-            recorded["evidence_refs"] = [snapshot_path.relative_to(harness_root).as_posix()]
-            return lambda: _remove_task_directory(directory)
-
-        append_project_worldline_event(
-            state,
-            harness_root,
-            {
-                "event": "task-registered",
-                "caused_by_event_ids": [],
-                "evidence_refs": [],
-                "task_id": issue["task_id"],
-                "dependencies": issue["dependencies"],
-            },
-            mutation,
+        ordered         = _registration_order(entries)
+        worldline_dir   = state / "worldline"
+        original_shards = (
+            {path: path.stat().st_size for path in worldline_dir.glob("*.jsonl")}
+            if worldline_dir.is_dir() else {}
         )
+        index_path      = state / "task-index.json"
+        original_index  = index_path.read_bytes() if index_path.is_file() else None
+        created_dirs: list[Path] = []
+        try:
+            for issue, directory, state_record, snapshot, _ in ordered:
+                def mutation(
+                    recorded: dict[str, Any],
+                    target_dir: Path = directory,
+                    target_snapshot: str = snapshot,
+                    target_record: dict[str, Any] = state_record,
+                ):
+                    target_record["current_definition"] = definition_name(recorded["event_id"])
+                    try:
+                        _create_task_directory(target_dir, target_snapshot, target_record)
+                    except Exception:
+                        _remove_task_directory(target_dir)
+                        raise
+                    snapshot_path = target_dir / target_record["current_definition"]
+                    recorded["evidence_refs"] = [snapshot_path.relative_to(harness_root).as_posix()]
+                    return lambda: _remove_task_directory(target_dir)
+
+                append_project_worldline_event(
+                    state,
+                    harness_root,
+                    {
+                        "event":               "task-registered",
+                        "caused_by_event_ids": [],
+                        "evidence_refs":       [],
+                        "task_id":             issue["task_id"],
+                        "dependencies":        issue["dependencies"],
+                    },
+                    mutation,
+                )
+                created_dirs.append(directory)
+        except Exception:
+            for directory in reversed(created_dirs):
+                _remove_task_directory(directory)
+            _rollback_worldline_batch(worldline_dir, original_shards, index_path, original_index)
+            raise
     finally:
         _unlock(lock)
-    return directory
+
+    return [
+        {
+            "task_id":              issue["task_id"],
+            "task_directory":       str(directory),
+            "has_execution_budget": has_budget,
+        }
+        for issue, directory, _, _, has_budget in entries
+    ]
+
+
+def _registration_order(
+    entries: list[tuple[dict[str, Any], Path, dict[str, Any], str, bool]],
+) -> list[tuple[dict[str, Any], Path, dict[str, Any], str, bool]]:
+    """Order batch entries so batch-internal parents and dependencies write first.
+
+    Preserves the caller's input order whenever entries are already ordered or
+    independent.
+    """
+    if len(entries) <= 1:
+        return list(entries)
+
+    by_id      = {entry[0]["task_id"]: entry for entry in entries}
+    input_rank = {entry[0]["task_id"]: index for index, entry in enumerate(entries)}
+    prereqs: dict[str, set[str]] = {task_id: set() for task_id in by_id}
+    dependents: dict[str, list[str]] = {task_id: [] for task_id in by_id}
+    for issue, _, _, _, _ in entries:
+        task_id = issue["task_id"]
+        refs = list(issue["dependencies"]) + list(issue["replaced_by"])
+        if issue.get("parent_id") is not None:
+            refs.append(issue["parent_id"])
+        for ref in refs:
+            if ref in by_id and ref != task_id and ref not in prereqs[task_id]:
+                prereqs[task_id].add(ref)
+                dependents[ref].append(task_id)
+
+    indegree = {task_id: len(items) for task_id, items in prereqs.items()}
+    ready    = sorted((task_id for task_id, count in indegree.items() if count == 0),
+                      key=input_rank.__getitem__)
+    ordered: list[str] = []
+    while ready:
+        current = ready.pop(0)
+        ordered.append(current)
+        for child in dependents[current]:
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+                ready.sort(key=input_rank.__getitem__)
+
+    # Append any remaining entries in input order if parent/replacement edges cross.
+    if len(ordered) < len(entries):
+        placed = set(ordered)
+        ordered.extend(entry[0]["task_id"] for entry in entries if entry[0]["task_id"] not in placed)
+    return [by_id[task_id] for task_id in ordered]
+
+
+def _rollback_worldline_batch(
+    worldline_dir: Path,
+    original_shards: dict[Path, int],
+    index_path: Path,
+    original_index: bytes | None,
+) -> None:
+    """Restore Worldline shards and cached index after a mid-batch failure."""
+    def restore_index() -> None:
+        if original_index is None:
+            if index_path.exists():
+                index_path.unlink()
+        else:
+            _restore(index_path, original_index)
+
+    if worldline_dir.is_dir():
+        lock_descriptor = os.open(
+            str(worldline_dir / ".lock"), os.O_RDWR | os.O_CREAT, 0o600
+        )
+        try:
+            file_lock.flock(lock_descriptor, file_lock.LOCK_EX)
+            for shard in list(worldline_dir.glob("*.jsonl")):
+                if shard not in original_shards:
+                    if shard.exists():
+                        shard.unlink()
+                else:
+                    original_size = original_shards[shard]
+                    if shard.exists() and shard.stat().st_size != original_size:
+                        os.truncate(shard, original_size)
+            restore_index()
+        finally:
+            file_lock.flock(lock_descriptor, file_lock.LOCK_UN)
+            os.close(lock_descriptor)
+    else:
+        restore_index()
 
 
 def revise_tasks(
@@ -387,7 +558,9 @@ def revise_tasks(
         corrections = revision.get("completed_input_corrections", {})
         _validate_completed_input_corrections(proposed, before, revised, corrections)
         _require_reopened_ancestors(proposed, before, set(corrections))
+        _require_local_summary_hierarchy(before, proposed, set(revised), exempt)
         _require_causal_inputs(before, proposed, set(revised), exempt)
+        _require_cross_stage_convergence(before, proposed, set(revised), exempt)
         if revision.get("dry_run", False):
             from graphtraj.graph.delivery_worldline import _validate_evidence, _validate_causes, read_worldline
 
@@ -802,6 +975,7 @@ def complete_task(state: Path, harness_root: Path, request: dict[str, Any]) -> d
         raise ValueError("Completion requires the task's own acceptance reason")
     if caller_alias(project_runner_directory(harness_root)) is not None:
         raise ValueError("Completion without a Team requires the owning top-level caller")
+    exempt = _exempt_tasks(harness_root)
     tasks = state / "tasks"
     if not tasks.is_dir():
         raise ValueError("no Tasks are registered")
@@ -834,6 +1008,7 @@ def complete_task(state: Path, harness_root: Path, request: dict[str, Any]) -> d
             not reason.strip() for reason in request["cancelled_scope"].values()
         ):
             raise ValueError("Completion must explicitly confirm every cancelled child's withdrawn scope")
+        _require_summary_convergence(records, task_id, exempt)
         updated = {**record, "status": "integrated"}
         event = {
             "event": "task-completed", "task_id": task_id,
@@ -1125,6 +1300,363 @@ def _exempt_tasks(harness_root: Path) -> frozenset[str]:
     if not configuration_exists(harness_root):
         return frozenset()
     return load_project_configuration(harness_root).exempt_tasks
+
+
+_BUDGETED_SUMMARY_CONTAINER = (
+    "Summary Task {0} has children and must not carry an execution_budget; "
+    "omit execution_budget on the Summary parent and place budgets on "
+    "executable child Tasks"
+)
+_LOCAL_SUMMARY_GUIDANCE = (
+    "Multi-task work must be grouped under a local Summary Task (parent_id): "
+    "register a Summary Task (without execution_budget) first and set parent_id "
+    "on its child Tasks so the stage maintains a local summary DAG."
+)
+
+
+def _has_execution_budget(record: dict[str, Any]) -> bool:
+    """Return whether a Task record carries an execution budget in its body."""
+    return read_execution_budget(record["body"]) is not None
+
+
+def _children_map(records: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
+    """Map every Task ID to its sorted list of direct child Task IDs."""
+    children: dict[str, list[str]] = {key: [] for key in records}
+    for key in sorted(records, key=int):
+        parent = records[key].get("parent_id")
+        if parent is not None and parent in children:
+            children[parent].append(key)
+    return children
+
+
+def _subtree(children_map: dict[str, list[str]], root_id: str) -> set[str]:
+    """Return ``root_id`` and all of its recursive descendants."""
+    seen, pending = {root_id}, list(children_map.get(root_id, ()))
+    while pending:
+        node = pending.pop()
+        if node not in seen:
+            seen.add(node)
+            pending.extend(children_map.get(node, ()))
+    return seen
+
+
+def _unconsumed_active_children(
+    records: dict[str, dict[str, Any]],
+    children_map: dict[str, list[str]],
+    summary_id: str,
+) -> list[str]:
+    """Return active direct children of ``summary_id`` not consumed inside its subtree."""
+    active_children = [
+        child for child in children_map.get(summary_id, ())
+        if records[child]["disposition"] == "active"
+    ]
+    if not active_children:
+        return []
+
+    summary_descendants = _subtree(children_map, summary_id) - {summary_id}
+    unconsumed: list[str] = []
+    for child in active_children:
+        child_subtree = _subtree(children_map, child)
+        targets       = _terminal_targets(records, children_map, child)
+        consumed      = any(
+            records[other]["disposition"] != "cancelled"
+            and bool(targets.intersection(records[other]["dependencies"]))
+            for other in summary_descendants - child_subtree
+        )
+        if not consumed:
+            unconsumed.append(child)
+    return sorted(unconsumed, key=int)
+
+
+def _terminal_targets(
+    records: dict[str, dict[str, Any]],
+    children_map: dict[str, list[str]],
+    node_id: str,
+) -> set[str]:
+    """Return ``node_id`` and its unconsumed active terminal descendants."""
+    targets = {node_id}
+    for child in _unconsumed_active_children(records, children_map, node_id):
+        targets |= _terminal_targets(records, children_map, child)
+    return targets
+
+
+def _terminal_sinks(
+    records: dict[str, dict[str, Any]],
+    children_map: dict[str, list[str]],
+    node_id: str,
+) -> list[str]:
+    """Return the deepest unconsumed active terminal deliverables of ``node_id``."""
+    unconsumed = _unconsumed_active_children(records, children_map, node_id)
+    if not unconsumed:
+        return [node_id]
+    sinks: list[str] = []
+    for child in unconsumed:
+        sinks.extend(_terminal_sinks(records, children_map, child))
+    return sorted(dict.fromkeys(sinks), key=int)
+
+
+def _format_frontier(
+    records: dict[str, dict[str, Any]],
+    children_map: dict[str, list[str]],
+    unit_id: str,
+) -> str:
+    """Format a completed top-level frontier unit and its active terminal sink."""
+    sinks = _terminal_sinks(records, children_map, unit_id)
+    if sinks == [unit_id]:
+        return unit_id
+    return "{0} (active terminal sink: {1})".format(unit_id, ", ".join(sinks))
+
+
+def _require_local_summary_hierarchy(
+    before: dict[str, dict[str, Any]],
+    records: dict[str, dict[str, Any]],
+    touched: set[str],
+    exempt: frozenset[str],
+) -> None:
+    """Enforce local Summary container rules on registrations and revisions.
+
+    Summary parents with children must not carry an ``execution_budget``.
+    Outside ``exempt``, at most one unfinished standalone top-level budgeted
+    executable Task may exist at any moment, and a touched top-level budgeted
+    executable Task cannot depend directly on another unfinished top-level Task.
+    """
+    children_now    = _children_map(records)
+    children_before = _children_map(before)
+
+    # 1. Refuse attaching a child to a budgeted parent or budgeting a parent with children.
+    for child in sorted(touched, key=int):
+        parent = records[child].get("parent_id")
+        attached = parent is not None and (
+            child not in before or before[child].get("parent_id") != parent
+        )
+        if attached and _has_execution_budget(records[parent]):
+            raise ValueError(_BUDGETED_SUMMARY_CONTAINER.format(parent))
+
+    for parent in sorted(touched, key=int):
+        if not children_now[parent] or not _has_execution_budget(records[parent]):
+            continue
+        # Retiring an untouched legacy budgeted container remains allowed.
+        legacy_retiring = (
+            parent in before
+            and _has_execution_budget(before[parent])
+            and bool(children_before.get(parent))
+            and not records[parent]["active"]
+        )
+        if not legacy_retiring:
+            raise ValueError(_BUDGETED_SUMMARY_CONTAINER.format(parent))
+
+    # 2. Enforce at most one unfinished standalone top-level budgeted executable Task.
+    def unfinished_top_budgeted(key: str) -> bool:
+        record = records[key]
+        return (
+            key not in exempt
+            and record.get("parent_id") is None
+            and record["disposition"] == "active"
+            and record["status"] != "integrated"
+            and _has_execution_budget(record)
+        )
+
+    touched_top_budgeted = [key for key in sorted(touched - exempt, key=int) if unfinished_top_budgeted(key)]
+    if not touched_top_budgeted:
+        return
+
+    all_top_budgeted = [key for key in sorted(set(records) - exempt, key=int) if unfinished_top_budgeted(key)]
+    if len(all_top_budgeted) > 1:
+        raise ValueError(_LOCAL_SUMMARY_GUIDANCE)
+
+    for key in touched_top_budgeted:
+        for dependency in records[key]["dependencies"]:
+            dep_record = records[dependency]
+            if (
+                dependency not in exempt
+                and dep_record.get("parent_id") is None
+                and dep_record["disposition"] == "active"
+                and dep_record["status"] != "integrated"
+            ):
+                raise ValueError(_LOCAL_SUMMARY_GUIDANCE)
+
+
+def _require_summary_convergence(
+    records: dict[str, dict[str, Any]],
+    task_id: str,
+    exempt: frozenset[str],
+) -> None:
+    """Require a non-exempt Summary Task's active children to converge before completion."""
+    if task_id in exempt:
+        return
+    children_map = _children_map(records)
+    if not children_map.get(task_id):
+        return
+    unconsumed = _unconsumed_active_children(records, children_map, task_id)
+    if len(unconsumed) > 1:
+        raise ValueError(
+            "Summary Task {0} cannot complete with multiple unconsumed active terminal "
+            "children ({1}): active parallel branches must converge into a single "
+            "terminal synthesis, verification or acceptance Task (or withdrawn branches "
+            "must be cancelled).".format(task_id, ", ".join(unconsumed))
+        )
+
+
+def _top_unit(records: dict[str, dict[str, Any]], task_id: str) -> str:
+    """Return the top-level ancestor (``parent_id is None``) of ``task_id``."""
+    current = task_id
+    parent  = records[current].get("parent_id")
+    while parent is not None:
+        current = parent
+        parent  = records[current].get("parent_id")
+    return current
+
+
+def _externally_consumed_units(
+    records: dict[str, dict[str, Any]],
+    unit_of: dict[str, str],
+) -> set[str]:
+    """Return every top-level unit consumed by a non-cancelled Task in another unit."""
+    consumed: set[str] = set()
+    for key, record in records.items():
+        if record["disposition"] == "cancelled":
+            continue
+        consumer_unit = unit_of[key]
+        for dependency in record["dependencies"]:
+            dep_unit = unit_of[dependency]
+            if dep_unit != consumer_unit:
+                consumed.add(dep_unit)
+    return consumed
+
+
+def _reachable_nodes(adjacency: dict[str, set[str]], start: str) -> set[str]:
+    """Return all nodes strictly reachable from ``start`` along directed edges."""
+    seen: set[str] = set()
+    pending = list(adjacency.get(start, ()))
+    while pending:
+        node = pending.pop()
+        if node != start and node not in seen:
+            seen.add(node)
+            pending.extend(adjacency.get(node, ()))
+    return seen
+
+
+def _require_cross_stage_convergence(
+    before: dict[str, dict[str, Any]],
+    records: dict[str, dict[str, Any]],
+    touched: set[str],
+    exempt: frozenset[str],
+) -> None:
+    """Prevent new top-level stages from bypassing or stranding completed frontiers.
+
+    Only newly introduced active non-exempt top-level units (``parent_id is None``
+    and not in ``before``) are checked, so open exploration inside a Summary and
+    pre-existing historical orphan leaves remain unaffected.
+    """
+    if not before:
+        return
+
+    new_top_units = [
+        key for key in sorted(touched - set(before) - exempt, key=int)
+        if records[key].get("parent_id") is None and records[key]["disposition"] == "active"
+    ]
+    if not new_top_units:
+        return
+
+    before_unit     = {key: _top_unit(before, key) for key in before}
+    before_children = _children_map(before)
+    before_members: dict[str, set[str]] = {}
+    for key, unit in before_unit.items():
+        before_members.setdefault(unit, set()).add(key)
+
+    completed_before = {
+        unit for unit, members in before_members.items()
+        if unit not in exempt
+        and before[unit]["disposition"] == "active"
+        and before[unit]["status"] == "integrated"
+        and all(
+            before[member]["status"] == "integrated"
+            for member in members
+            if before[member]["disposition"] == "active"
+        )
+    }
+    if not completed_before:
+        return
+
+    records_unit        = {key: _top_unit(records, key) for key in records}
+    consumed_before     = _externally_consumed_units(before, before_unit)
+    consumed_records    = _externally_consumed_units(records, records_unit)
+    unconsumed_proposed = completed_before - consumed_records
+    if not unconsumed_proposed:
+        return
+
+    unit_forward: dict[str, set[str]]     = {}
+    unit_dep_parents: dict[str, set[str]] = {}
+    for key, record in before.items():
+        dst_unit = before_unit[key]
+        if record["disposition"] != "cancelled":
+            for dependency in record["dependencies"]:
+                src_unit = before_unit[dependency]
+                if src_unit != dst_unit:
+                    unit_forward.setdefault(src_unit, set()).add(dst_unit)
+                    unit_dep_parents.setdefault(dst_unit, set()).add(src_unit)
+        for replacement in record["replaced_by"]:
+            if before[replacement]["disposition"] != "cancelled":
+                rep_unit = before_unit[replacement]
+                if rep_unit != dst_unit:
+                    unit_forward.setdefault(dst_unit, set()).add(rep_unit)
+
+    unconsumed_both = unconsumed_proposed - consumed_before
+    for new_unit in new_top_units:
+        new_members = [
+            key for key in sorted(records, key=int)
+            if records_unit[key] == new_unit and records[key]["disposition"] != "cancelled"
+        ]
+        consumed_completed_by_new: set[str] = set()
+        for member in new_members:
+            for dependency in records[member]["dependencies"]:
+                if dependency not in before:
+                    continue
+                dep_unit = before_unit[dependency]
+                if dep_unit in completed_before:
+                    consumed_completed_by_new.add(dep_unit)
+                reachable = _reachable_nodes(unit_forward, dep_unit)
+                bypassed  = sorted(reachable & unconsumed_proposed, key=int)
+                if bypassed:
+                    frontier = _format_frontier(before, before_children, bypassed[0])
+                    raise ValueError(
+                        "Task {0} branches from {1} behind completed unconsumed frontier "
+                        "{2}; connect new stage work from the current frontier deliverable "
+                        "instead of leaving completed work unconsumed.".format(
+                            member, dependency, frontier
+                        )
+                    )
+
+        if not unconsumed_both or not consumed_completed_by_new:
+            continue
+
+        for frontier_one in sorted(consumed_completed_by_new, key=int):
+            direct_upstream = {
+                unit for unit in unit_dep_parents.get(frontier_one, set())
+                if unit not in exempt
+            }
+            if not direct_upstream:
+                continue
+            cutoff       = max(int(unit) for unit in direct_upstream)
+            f1_ancestors = {
+                unit for unit in _reachable_nodes(unit_dep_parents, frontier_one)
+                if unit not in exempt
+            }
+            for frontier_two in sorted(unconsumed_both - {frontier_one}, key=int):
+                f2_ancestors = {
+                    unit for unit in _reachable_nodes(unit_dep_parents, frontier_two)
+                    if unit not in exempt
+                }
+                common = f1_ancestors & f2_ancestors
+                if any(int(ancestor) >= cutoff for ancestor in common):
+                    frontier_label = _format_frontier(before, before_children, frontier_two)
+                    raise ValueError(
+                        "Task {0} advances from completed frontier {1} while leaving "
+                        "parallel completed frontier {2} unconsumed; consume all completed "
+                        "parallel frontier deliverables before starting the next stage.".format(
+                            new_unit, frontier_one, frontier_label
+                        )
+                    )
 
 
 def _require_causal_inputs(

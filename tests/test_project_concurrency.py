@@ -19,6 +19,7 @@ def ready_batch(commands, root, ids, name):
     if not (root / ".graphtraj/state/tasks/1-project-start").is_dir():
         _register(commands, root, _task("1", "project-start"))
         _complete(commands, root, "1")
+        _register(commands, root, _task("900", "parallel-stage", dependencies=["1"], budget=False))
     (root / "readiness.md").write_text("No unmet dependencies.\n")
     tasks = []
     for task_id in ids:
@@ -26,7 +27,7 @@ def ready_batch(commands, root, ids, name):
         source = root / "task-input.yml"
         source.write_text(yaml.safe_dump({
             "task_id": task_id, "task_name": "parallel",
-            "source": "https://github.com/example/project/issues/" + task_id, "schema_version": 2, "parent_id": None, "disposition": "active", "replaced_by": [], "retirement_reason": None,
+            "source": "https://github.com/example/project/issues/" + task_id, "schema_version": 2, "parent_id": "900", "disposition": "active", "replaced_by": [], "retirement_reason": None,
             "title": "Parallel delivery", "body": FIXTURE_BUDGET + "Deliver this Task.", "dependencies": ["1"],
             "dependency_artifacts": {"1": "foundation module of the project"},
         }))

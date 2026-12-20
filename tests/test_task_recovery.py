@@ -617,10 +617,11 @@ def test_task_continuation_requires_active_ready_task_before_first_session(
     )
     # Readiness follows dependencies, so the uncancelled Task waits on one; the
     # cancelled Task's input is accepted, leaving only its cancellation in the way.
-    _register(installed_commands, root, _task('159', 'prerequisite'))
+    _register(installed_commands, root, _task('158', 'continuation-summary', budget=False))
+    _register(installed_commands, root, {**_task('159', 'prerequisite'), 'parent_id': '158'})
     if cancelled:
         _complete(installed_commands, root, '159')
-    definition = _task('160', 'first-session', dependencies=['159'])
+    definition = {**_task('160', 'first-session', dependencies=['159']), 'parent_id': '158'}
     definition['body'] = BODY.replace('researcher: 1', 'team-leader: 1') + definition['body']
     _register(installed_commands, root, definition)
     task = root / '.graphtraj/state/tasks/160-first-session'

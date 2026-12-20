@@ -9,7 +9,7 @@ import yaml
 
 from conftest import app_server_peer, current_definition, run_process, runner_command
 from test_project_setup import install_user_skills, run_setup, setup_environment
-from test_task_graph import FIXTURE_BUDGET, _change_status, _register, _revised, _task
+from test_task_graph import FIXTURE_BUDGET, _change_status, _complete, _register, _revised, _task
 
 
 # Controlled Team decisions at the installed Runtime boundary. Main's decisions
@@ -114,14 +114,16 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
         assert result.returncode == 0, result.stderr
         return [json.loads(line) for line in result.stdout.splitlines()]
 
-    first = {**_task("1", "renderer"), "body": FIXTURE_BUDGET + "Deliver render.py importing greeting from settings. Defer settings.py to Task 2."}
-    second = {**_task("2", "settings", dependencies=["1"]), "body": FIXTURE_BUDGET + "Deliver settings.py with greeting hello."}
-    dependent = {**_task("3", "cli", dependencies=["1", "2"]), "body": FIXTURE_BUDGET + "Deliver cli.py printing hello world using render()."}
-    for task in (first, second, dependent):
+    summary = {**_task("10", "delivery-stage", budget=False), "source": "local:task/10"}
+    first = {**_task("1", "renderer"), "parent_id": "10", "body": FIXTURE_BUDGET + "Deliver render.py importing greeting from settings. Defer settings.py to Task 2."}
+    second = {**_task("2", "settings", dependencies=["1"]), "parent_id": "10", "body": FIXTURE_BUDGET + "Deliver settings.py with greeting hello."}
+    dependent = {**_task("3", "cli", dependencies=["1", "2"]), "parent_id": "10", "body": FIXTURE_BUDGET + "Deliver cli.py printing hello world using render()."}
+    for task in (summary, first, second, dependent):
         task["source"] = f"local:task/{task['task_id']}"
         _register(installed_commands, root, task)
+    _change_status(installed_commands, root, "10", "blocked")
     original_definitions = {path: path.read_bytes() for path in state.glob("tasks/*/definitions/*.md")}
-    assert len(original_definitions) == 3
+    assert len(original_definitions) == 4
     assert [item["task_id"] for item in product("task", "graph")["tasks"] if item["ready"]] == ["1"]
     _change_status(installed_commands, root, "1", "ready")
     batch = root / "frontier.yml"
@@ -187,8 +189,9 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
     decide(delivered["tasks"][0]["alias"], "accepted")
     product("task", "integrate", "--task-id", "3", "--", sys.executable, "-c", "import subprocess, sys; assert subprocess.check_output([sys.executable, 'cli.py'], text=True) == 'hello world\\n'")
     runner("cleanup", "--task-id", "3")
+    _complete(installed_commands, root, "10")
     graph = product("task", "graph", "--view", "full")["tasks"]
-    assert {item["task_id"] for item in graph if item["active"]} == {"1", "3"}
+    assert {item["task_id"] for item in graph if item["active"]} == {"1", "3", "10"}
     assert all(item["status"] == "integrated" for item in graph if item["active"])
     assert not any(item["ready"] for item in graph)
     assert not (worktrees / "1-renderer").exists()

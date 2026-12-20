@@ -79,7 +79,25 @@ def definition_schema(*, revision: bool = False) -> dict:
     return object_schema(properties)
 
 
-REGISTER_SCHEMA = definition_schema()
+_SINGLE_REGISTER_SCHEMA = definition_schema()
+_BATCH_REGISTER_SCHEMA = object_schema({
+    "tasks": {
+        "type":        "array",
+        "minItems":    1,
+        "items":       definition_schema(),
+        "description": "Ordered list of Task definitions to validate and register atomically.",
+    },
+})
+# Keep top-level properties alongside anyOf so both single-task and batch
+# payloads validate through graftling.schema.schema_errors and CLI projection.
+REGISTER_SCHEMA = {
+    "type":       "object",
+    "properties": {
+        **_SINGLE_REGISTER_SCHEMA["properties"],
+        "tasks": _BATCH_REGISTER_SCHEMA["properties"]["tasks"],
+    },
+    "anyOf": [_SINGLE_REGISTER_SCHEMA, _BATCH_REGISTER_SCHEMA],
+}
 REVISION_SCHEMA = object_schema({
     "product_preserving": {"const": True},
     "caused_by_event_ids": {"type": "array", "items": {"type": "string"}},
@@ -302,6 +320,53 @@ def definition_errors(issue: Any, path: str) -> list[dict[str, str]]:
                 read_execution_budget(issue["body"])
             except ExecutionBudgetError as error:
                 bad("body", f"execution budget is invalid: {error}")
+    return errors
+
+
+def register_input_errors(payload: Any, path: str = "arguments") -> list[dict[str, str]]:
+    """Return every definition-level problem of a single or batch registration payload.
+
+    Accepts either one Task definition object or ``{"tasks": [...]}``. Items
+    missing required fields or of the wrong type are left to schema validation,
+    matching :func:`graphtraj.graph.task_graph.revision_errors`. Nothing here
+    reads project state.
+
+    Parameters
+    ----------
+    payload : Any
+        Decoded single Task definition or batch registration payload.
+    path : str, optional
+        Dotted location prefix reported in each error item.
+
+    Returns
+    -------
+    list of dict
+        ``{"path", "reason"}`` entries for every semantic field violation and
+        any duplicate ``task_id`` within a batch.
+    """
+    if not isinstance(payload, dict) or "tasks" not in payload:
+        return definition_errors(payload, path)
+
+    tasks = payload.get("tasks")
+    if not isinstance(tasks, list):
+        return []
+
+    errors: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    for index, item in enumerate(tasks):
+        # A definition missing fields is reported by the schema.
+        if not isinstance(item, dict) or not set(TASK_PROPERTIES) <= set(item):
+            continue
+        item_path = f"{path}.tasks[{index}]"
+        errors += definition_errors(item, item_path)
+        task_id = item.get("task_id")
+        if isinstance(task_id, str):
+            if task_id in seen_ids:
+                errors.append({
+                    "path":   f"{item_path}.task_id",
+                    "reason": f"duplicate task_id {task_id} in registration batch",
+                })
+            seen_ids.add(task_id)
     return errors
 
 

@@ -123,7 +123,8 @@ def managed_project(
         'reason': 'The project start is accepted.', 'cancelled_scope': {},
         'caused_by_event_ids': [], 'evidence_refs': ['start-evidence.md'],
     })
-    register_task(state, root, _task('113', 'managed-probe', dependencies=['112']))
+    register_task(state, root, _task('111', 'probe-summary', dependencies=['112'], budget=False))
+    register_task(state, root, {**_task('113', 'managed-probe', dependencies=['112']), 'parent_id': '111'})
     from test_task_graph import _change_status
     _change_status(installed_commands, root, '113', 'ready')
     role_file = root / '.graphtraj/roles.yml'
@@ -553,7 +554,10 @@ def test_each_registered_task_keeps_its_role_context(managed_project: ManagedPro
     from graphtraj.graph.task_graph import register_task
 
     root, cause, call, _ = managed_project
-    register_task(root / '.graphtraj/state', root, _task('114', 'other-probe', dependencies=['112']))
+    register_task(
+        root / '.graphtraj/state', root,
+        {**_task('114', 'other-probe', dependencies=['112']), 'parent_id': '111'},
+    )
     from graphtraj.graph.task_graph import update_task_state
     update_task_state(root / '.graphtraj/state', root, {
         'task_id': '114', 'status': 'ready', 'active_team_ordinal': None,

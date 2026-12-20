@@ -5,9 +5,38 @@ from __future__ import annotations
 import os
 import subprocess
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 
 from graphtraj.configuration.project_configuration import links_worktree_documents
+
+
+# Project-local host integration paths that hold absolute machine paths or
+# generated Skill copies and belong in the repository's root .gitignore.
+HOST_GITIGNORE_RULES: dict[str, tuple[str, ...]] = {
+    "claude": (
+        ".mcp.json",
+        ".claude/settings.local.json",
+        ".claude/skills/graphtraj-claude-host/",
+        ".claude/skills/graphtraj/",
+        ".graphtraj/claude-host/",
+    ),
+    "antigravity": (
+        ".agents/plugins/graphtraj/",
+        ".agents/skills/graphtraj/",
+        ".graphtraj/antigravity-host/",
+    ),
+    "codex": (
+        ".codex/config.toml",
+        ".codex/hooks.json",
+        ".agents/skills/graphtraj/",
+    ),
+    "dsh": (
+        ".agents/skills/graphtraj/",
+    ),
+    "pi": (
+        ".agents/skills/graphtraj/",
+    ),
+}
 
 
 # When the Harness Project Root is itself the Source Repository, .graphtraj/
@@ -263,3 +292,50 @@ def ignore_worktree_documents(worktree: Path, created: list[str]) -> None:
     if content != previous:
         exclude.write_text(content, encoding="utf-8")
     git("config", "--worktree", "core.excludesFile", str(exclude))
+
+
+def host_gitignore_rules(hosts: Sequence[str]) -> tuple[str, ...]:
+    """Return deduplicated repository-root ``.gitignore`` rules for ``hosts``."""
+    ordered: list[str] = []
+    for host in hosts:
+        for rule in HOST_GITIGNORE_RULES.get(host, ()):
+            if rule not in ordered:
+                ordered.append(rule)
+    return tuple(ordered)
+
+
+def missing_gitignore_rules(gitignore_path: Path, rules: Sequence[str]) -> list[str]:
+    """Return ordered deduplicated rules not already present in ``gitignore_path``."""
+    existing_lines: set[str] = set()
+    if gitignore_path.is_file():
+        existing_lines = {
+            line.strip()
+            for line in gitignore_path.read_text(encoding="utf-8").splitlines()
+        }
+    missing: list[str] = []
+    for rule in rules:
+        normalized = rule.strip()
+        if normalized and normalized not in existing_lines and normalized not in missing:
+            missing.append(normalized)
+    return missing
+
+
+def ensure_gitignore_rules(gitignore_path: Path, rules: Sequence[str]) -> list[str]:
+    """Idempotently append missing ``rules`` to ``gitignore_path``.
+
+    Existing lines and user comments are preserved untouched. Returns the exact
+    list of rules appended (empty when already present).
+    """
+    missing = missing_gitignore_rules(gitignore_path, rules)
+    if not missing:
+        return []
+    existing = (
+        gitignore_path.read_text(encoding="utf-8")
+        if gitignore_path.is_file()
+        else ""
+    )
+    separator = "" if not existing or existing.endswith("\n") else "\n"
+    gitignore_path.parent.mkdir(parents=True, exist_ok=True)
+    with gitignore_path.open("a", encoding="utf-8") as stream:
+        stream.write("{0}{1}\n".format(separator, "\n".join(missing)))
+    return missing

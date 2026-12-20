@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -15,6 +16,9 @@ from graphtraj.graph import task_protocol as protocol
 CONFIG_DIRECTORY = ".graphtraj"
 CONFIG_FILE = "config.yml"
 CONFIG_PATH = Path(CONFIG_DIRECTORY) / CONFIG_FILE
+DEFAULT_BACKUP_HOST = "github.com"
+BACKUP_REPOSITORY_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+BACKUP_HOST_PATTERN       = re.compile(r"^[A-Za-z0-9.-]+(?::\d+)?\Z")
 # The single-repository default. Its Project Documents live under .graphtraj,
 # so the repository's own docs/ stays an ordinary deliverable directory.
 DEFAULT_CONFIG_CONTENT = """version: 1
@@ -63,6 +67,9 @@ class ProjectConfiguration:
     stop_instruction: str | None = None
     exempt_tasks: frozenset[str] = frozenset()
     quiet_seconds: float = DEFAULT_QUIET_SECONDS
+    backup_repository: str | None = None
+    backup_host: str = DEFAULT_BACKUP_HOST
+    backup_overview_issue: bool = True
 
     @property
     def integration_worktree(self) -> Path:
@@ -125,6 +132,106 @@ def default_configuration_content(harness_root: Path, project_root: Path) -> str
         },
         sort_keys=False,
     )
+
+
+def render_configuration_content(
+    harness_root: Path,
+    project_root: Path,
+    *,
+    backup_repository: str | None = None,
+    backup_host: str = DEFAULT_BACKUP_HOST,
+    backup_overview_issue: bool = True,
+) -> str:
+    """Render project configuration YAML with optional ``backup`` settings.
+
+    When ``backup_repository`` is ``None``, ``backup_host`` is the default
+    ``github.com``, and ``backup_overview_issue`` is ``True``, the rendered
+    text matches :func:`default_configuration_content` byte-for-byte.
+    """
+    repository, host, overview_issue = _validate_backup_values(
+        backup_repository, backup_host, backup_overview_issue,
+    )
+    base_content = default_configuration_content(harness_root, project_root)
+    if (
+        repository is None
+        and host == DEFAULT_BACKUP_HOST
+        and overview_issue is True
+    ):
+        return base_content
+
+    document = yaml.safe_load(base_content)
+    backup: dict[str, Any] = {}
+    if repository is not None:
+        backup["repository"] = repository
+    if host != DEFAULT_BACKUP_HOST:
+        backup["host"] = host
+    if not overview_issue:
+        backup["overview_issue"] = False
+    document["backup"] = backup
+    return yaml.safe_dump(document, sort_keys=False)
+
+
+def update_configuration_backup(
+    config_path: Path,
+    harness_root: Path,
+    *,
+    backup_repository: str | None = None,
+    backup_host: str | None = None,
+    backup_overview_issue: bool | None = None,
+) -> bool:
+    """Idempotently update the ``backup`` section in an existing ``config.yml``.
+
+    Preserves all existing top-level sections (``paths``, ``agent_runner``,
+    ``task_graph``, ``main_finalize``, ``codex``) and any unchanged ``backup``
+    fields. Validates the updated document before writing.
+
+    Returns
+    -------
+    bool
+        ``True`` if ``config_path`` was modified, ``False`` when already up to date.
+    """
+    try:
+        document = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, yaml.YAMLError) as error:
+        raise ProjectConfigurationError(
+            "GraphTraj Config is not readable valid YAML."
+        ) from error
+    if not isinstance(document, dict):
+        raise ProjectConfigurationError("GraphTraj Config is invalid.")
+
+    # Validate the existing document first so invalid files are never rewritten.
+    current = _configuration_from_document(harness_root, document)
+    existing_backup = document.get("backup")
+    updated_backup  = dict(existing_backup) if isinstance(existing_backup, dict) else {}
+
+    if backup_repository is not None:
+        updated_backup["repository"] = backup_repository
+    if backup_host is not None:
+        if backup_host == DEFAULT_BACKUP_HOST and "host" not in updated_backup:
+            pass
+        else:
+            updated_backup["host"] = backup_host
+    if backup_overview_issue is not None:
+        updated_backup["overview_issue"] = backup_overview_issue
+
+    if not updated_backup:
+        return False
+
+    updated_document = {**document, "backup": updated_backup}
+    validated = _configuration_from_document(harness_root, updated_document)
+    if (
+        validated.backup_repository == current.backup_repository
+        and validated.backup_host == current.backup_host
+        and validated.backup_overview_issue == current.backup_overview_issue
+        and existing_backup == updated_backup
+    ):
+        return False
+
+    config_path.write_text(
+        yaml.safe_dump(updated_document, sort_keys=False),
+        encoding="utf-8",
+    )
+    return True
 
 
 def links_worktree_documents(harness_root: Path, documents: Path) -> bool:
@@ -212,12 +319,58 @@ def configuration_exists(harness_root: Path) -> bool:
     return os.path.lexists(str(configuration_file(harness_root)))
 
 
+def _validate_backup_values(
+    repository: object,
+    host: object,
+    overview_issue: object,
+) -> tuple[str | None, str, bool]:
+    """Validate normalized ``backup`` fields and return ``(repository, host, overview_issue)``."""
+    if repository is not None and (
+        not isinstance(repository, str)
+        or BACKUP_REPOSITORY_PATTERN.fullmatch(repository) is None
+    ):
+        raise ProjectConfigurationError(
+            "GraphTraj Config backup.repository must match owner/name."
+        )
+    if not isinstance(host, str) or BACKUP_HOST_PATTERN.fullmatch(host) is None:
+        raise ProjectConfigurationError(
+            "GraphTraj Config backup.host must be a valid hostname (optional :port)."
+        )
+    if not isinstance(overview_issue, bool):
+        raise ProjectConfigurationError(
+            "GraphTraj Config backup.overview_issue must be a boolean."
+        )
+    return repository, host, overview_issue
+
+
+def _parse_backup_section(document: Mapping[str, Any]) -> tuple[str | None, str, bool]:
+    """Validate and extract the optional top-level ``backup`` mapping."""
+    if "backup" not in document:
+        return None, DEFAULT_BACKUP_HOST, True
+    raw = document["backup"]
+    if not isinstance(raw, dict):
+        raise ProjectConfigurationError("GraphTraj Config backup must be a mapping.")
+    unknown = set(raw) - {"repository", "host", "overview_issue"}
+    if unknown:
+        raise ProjectConfigurationError(
+            "GraphTraj Config backup contains unsupported keys: {0}.".format(
+                ", ".join(sorted(unknown))
+            )
+        )
+    repository     = raw.get("repository", None)
+    host           = raw["host"] if "host" in raw else DEFAULT_BACKUP_HOST
+    overview_issue = raw["overview_issue"] if "overview_issue" in raw else True
+    return _validate_backup_values(repository, host, overview_issue)
+
+
 def _configuration_from_document(
     harness_root: Path,
     document: Any,
 ) -> ProjectConfiguration:
     invalid = "GraphTraj Config is invalid."
-    if not isinstance(document, dict) or set(document) - {"codex", "task_graph", "main_finalize"} != {
+    if not isinstance(document, dict) or set(document) - {
+        "codex", "task_graph", "main_finalize", "backup",
+    } != {
         "version",
         "paths",
         "agent_runner",
@@ -273,6 +426,10 @@ def _configuration_from_document(
             "GraphTraj Config main_finalize.quiet_seconds must be a non-negative number of seconds."
         )
 
+    backup_repository, backup_host, backup_overview_issue = _parse_backup_section(
+        document
+    )
+
     try:
         project_root = _resolve_configured_path(
             harness_root, paths["project_root"]
@@ -308,6 +465,9 @@ def _configuration_from_document(
         stop_instruction=stop_instruction,
         exempt_tasks=frozenset(exempt_tasks),
         quiet_seconds=quiet_seconds,
+        backup_repository=backup_repository,
+        backup_host=backup_host,
+        backup_overview_issue=backup_overview_issue,
     )
 
 

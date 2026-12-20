@@ -4,25 +4,39 @@ from __future__ import annotations
 
 from graphtraj.configuration.project_configuration import runner_directory as project_runner_directory
 
+import copy
 import os
+import re
 import stat
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import List, Literal, Optional, Tuple
+from typing import Any, List, Literal, Optional, Sequence, Tuple
+from urllib.parse import urlparse
+
+import yaml
 
 from graphtraj.runtimes.codex.codex_project import (
     CodexProjectError,
     CodexProjectFiles,
 )
+from graphtraj.workspace.host_setup import configure_hosts
 from graphtraj.workspace.project_files import (
     GRAPHTRAJ_IGNORE,
     PREVIOUS_GRAPHTRAJ_IGNORE,
     ProjectFiles,
     WorkspaceProjectError,
+    ensure_gitignore_rules,
+    host_gitignore_rules,
+    ignore_worktree_documents,
+    missing_gitignore_rules,
 )
 from graphtraj.workspace.git_repository import GitRepositoryError, GitTreeEntry, SourceRepository
 from graphtraj.configuration.project_configuration import (
+    BACKUP_HOST_PATTERN,
+    BACKUP_REPOSITORY_PATTERN,
     CONFIG_DIRECTORY,
+    DEFAULT_BACKUP_HOST,
     ProjectConfiguration,
     ProjectConfigurationError,
     configuration_exists,
@@ -31,10 +45,16 @@ from graphtraj.configuration.project_configuration import (
     default_project_configuration,
     links_worktree_documents,
     load_project_configuration,
+    render_configuration_content,
+    update_configuration_backup,
 )
+from graphtraj.configuration.project_diagnosis import DoctorError, diagnose_project
 from graphtraj.configuration.project_roles import (
+    ROLE_REFERENCE,
     ProjectRoles,
     ProjectRolesError,
+    _UniqueKeyLoader,
+    _roles_from_document,
     default_project_roles,
     default_roles_content,
     load_project_roles,
@@ -43,7 +63,13 @@ from graphtraj.configuration.project_roles import (
 )
 
 
-INTEGRATION_BRANCH = "dev"
+INTEGRATION_BRANCH        = "dev"
+SUPPORTED_ROLE_RUNTIMES   = frozenset({"antigravity", "claude", "codex", "dsh", "pi"})
+_CONNECTION_REFERENCE     = re.compile(r"^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\Z")
+_SCP_REMOTE_PATTERN       = re.compile(
+    r"^(?:[^@\s/:]+@)?([A-Za-z0-9.-]+):([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?\Z"
+)
+_INIT_GIT_HINT            = " Pass --init-git (for example `graphtraj setup --init-git --yes`) to initialize a new Git repository and initial commit on main."
 
 
 class ProjectSetupError(Exception):
@@ -251,6 +277,433 @@ def _preflight_link(
         )
 
 
+def _agents_md_action(path: Path) -> str:
+    return "Project Guidance Template: {0}".format(path)
+
+
+def render_starter_agents_md(
+    harness_root: Path,
+    docs_directory: Path,
+    integration_worktree: Path,
+) -> str:
+    """Render a concise editable starter ``AGENTS.md`` for a new project."""
+    root = harness_root.resolve()
+    try:
+        docs_rel = docs_directory.resolve().relative_to(root).as_posix()
+    except ValueError:
+        docs_rel = str(docs_directory)
+    try:
+        dev_rel = integration_worktree.resolve().relative_to(root).as_posix()
+    except ValueError:
+        dev_rel = str(integration_worktree)
+
+    return (
+        "# Project Guidance (`AGENTS.md`)\n"
+        "\n"
+        "<!-- Edit this template freely to match your project's domain "
+        "(engineering, research, writing, or data work). -->\n"
+        "\n"
+        "## Project Overview & Goals\n"
+        "\n"
+        "- **Goal**: _Describe the project's purpose, target deliverables, and constraints._\n"
+        "- **Scope**: _Note key directories, data sources, or non-goals._\n"
+        "\n"
+        "## GraphTraj Workflow & Responsibilities\n"
+        "\n"
+        "- **Main Agent**: Clarifies requirements, maintains the Task Graph via MCP "
+        "`tasks` (grouping multi-task stages under a local Summary Task with explicit "
+        "dependencies), dispatches and coordinates child Agents via MCP `subagents`, "
+        "reviews/decides submitted results, and integrates accepted work into `dev`.\n"
+        "- **Child Agents**: Execute assigned Tasks inside isolated Task Worktrees, "
+        "run relevant checks, commit deliverables on their Task branch, and return "
+        "evidence via `submit_result` / `submit_report`.\n"
+        "\n"
+        "## Key Project Paths\n"
+        "\n"
+        "- `.graphtraj/config.yml` — Project paths, concurrency, and optional GitHub backup settings.\n"
+        "- `.graphtraj/roles.yml` — Reusable child role presets and `role_tree` dispatch edges.\n"
+        f"- `{docs_rel}` — Project Documents directory (specs, decisions, and shared references).\n"
+        f"- `{dev_rel}` — `dev` Integration Worktree.\n"
+        "\n"
+        "## Verification & Conventions\n"
+        "\n"
+        "- **Checks**: _Document build, test, lint, or validation commands here._\n"
+        "- **Conventions**: _Add coding, citation, formatting, or review rules here._\n"
+    )
+
+
+def parse_role_spec(spec: str) -> tuple[str, dict[str, Any]]:
+    """Parse one ``--role`` specification into ``(role_ref, preset_mapping)``.
+
+    Supported forms:
+    - ``<role_name>=<runtime>/<provider>/<model_key>[@read|@write]``
+    - ``<role_name>=<runtime>:<model_id>[@read|@write]``
+    """
+    if "=" not in spec:
+        raise ProjectSetupError(
+            f"Invalid --role '{spec}': expected '<role>=<runtime>/<provider>/<model>[@read|@write]' "
+            "or '<role>=<runtime>:<model>[@read|@write]'."
+        )
+    role_ref, raw_target = spec.split("=", 1)
+    role_ref   = role_ref.strip()
+    raw_target = raw_target.strip()
+    if ROLE_REFERENCE.fullmatch(role_ref) is None:
+        raise ProjectSetupError(
+            f"Invalid role name '{role_ref}' in --role '{spec}': expected lowercase "
+            "name or '<group>.<role>'."
+        )
+
+    worktree_access = "write"
+    target          = raw_target
+    if "@" in raw_target:
+        target, access = raw_target.rsplit("@", 1)
+        if access not in ("read", "write"):
+            raise ProjectSetupError(
+                f"Invalid access suffix '@{access}' in --role '{spec}': use '@read' or '@write'."
+            )
+        worktree_access = access
+
+    if _CONNECTION_REFERENCE.fullmatch(target):
+        return role_ref, {"connection": target, "worktree_access": worktree_access}
+
+    if ":" in target:
+        runtime, model = target.split(":", 1)
+        runtime = runtime.strip()
+        model   = model.strip()
+        if runtime not in SUPPORTED_ROLE_RUNTIMES:
+            raise ProjectSetupError(
+                f"Unsupported runtime '{runtime}' in --role '{spec}'; choose from: "
+                f"{', '.join(sorted(SUPPORTED_ROLE_RUNTIMES))}."
+            )
+        if not model:
+            raise ProjectSetupError(
+                f"Missing model identifier in --role '{spec}'."
+            )
+        return role_ref, {
+            "runtime":         runtime,
+            "model":           model,
+            "worktree_access": worktree_access,
+        }
+
+    raise ProjectSetupError(
+        f"Invalid --role target '{raw_target}' in --role '{spec}': expected "
+        "'<runtime>/<provider>/<model>[@read|@write]' or '<runtime>:<model>[@read|@write]'."
+    )
+
+
+def _is_group_mapping(value: object) -> bool:
+    """Return whether a ``roles`` entry represents a role group mapping."""
+    return isinstance(value, dict) and bool(value) and all(
+        isinstance(item, dict) for item in value.values()
+    )
+
+
+def _normalized_role_entry(entry: dict[str, Any]) -> dict[str, Any]:
+    """Normalize default ``worktree_access`` for idempotent role comparison."""
+    normalized = dict(entry)
+    normalized.setdefault("worktree_access", "write")
+    return normalized
+
+
+def _load_default_user_roles(warnings: List[str]) -> tuple[ProjectRoles, str] | None:
+    """Load ``${HOME}/.graphtraj/default-roles.yml`` when present and valid."""
+    default_path = Path.home() / ".graphtraj" / "default-roles.yml"
+    if not os.path.lexists(str(default_path)):
+        return None
+    if default_path.is_symlink() or not default_path.is_file():
+        return None
+    try:
+        text     = default_path.read_text(encoding="utf-8")
+        document = yaml.load(text, Loader=_UniqueKeyLoader)
+        parsed   = _roles_from_document(document)
+    except (OSError, UnicodeError, yaml.YAMLError, ProjectRolesError) as error:
+        warnings.append(
+            f"Ignored invalid default roles at {default_path}: {error}"
+        )
+        return None
+    return parsed, text
+
+
+def _prepare_roles_plan(
+    root: Path,
+    role_specs: Sequence[str],
+    warnings: List[str],
+) -> tuple[ProjectRoles, str | None, str]:
+    """Compute validated roles, optional YAML text to write, and preflight disposition."""
+    path = roles_file(root)
+    existing_doc: dict[str, Any] | None = None
+    existing_roles: ProjectRoles | None = None
+
+    if roles_exist(root):
+        existing_roles = load_project_roles(root)
+        existing_doc   = yaml.load(path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+    else:
+        parent_kind = _entry_kind(path.parent)
+        if parent_kind not in {None, "directory"}:
+            raise ProjectSetupError(
+                "GraphTraj Roles is blocked by a non-directory path: {0}".format(
+                    path.parent
+                )
+            )
+
+    if role_specs:
+        document = copy.deepcopy(existing_doc) if existing_doc is not None else {"roles": {}}
+        roles_map = document.setdefault("roles", {})
+        role_tree = document.setdefault("role_tree", {})
+        if not isinstance(roles_map, dict) or not isinstance(role_tree, dict):
+            raise ProjectSetupError("GraphTraj Roles is invalid.")
+
+        for spec in role_specs:
+            role_ref, entry = parse_role_spec(spec)
+            if "." in role_ref:
+                group_name, member_name = role_ref.split(".", 1)
+                current_group = roles_map.get(group_name)
+                if current_group is not None and not (
+                    current_group == {} or _is_group_mapping(current_group)
+                ):
+                    raise ProjectSetupError(
+                        f"Role '{role_ref}' conflicts with existing flat role '{group_name}' in roles.yml."
+                    )
+                group_map = roles_map.setdefault(group_name, {})
+                if member_name in group_map:
+                    if _normalized_role_entry(group_map[member_name]) != _normalized_role_entry(entry):
+                        raise ProjectSetupError(
+                            f"Role '{role_ref}' already exists in roles.yml with different settings."
+                        )
+                else:
+                    group_map[member_name] = entry
+            else:
+                if role_ref in roles_map:
+                    current_entry = roles_map[role_ref]
+                    if _is_group_mapping(current_entry):
+                        raise ProjectSetupError(
+                            f"Role '{role_ref}' conflicts with existing role group '{role_ref}' in roles.yml."
+                        )
+                    if _normalized_role_entry(current_entry) != _normalized_role_entry(entry):
+                        raise ProjectSetupError(
+                            f"Role '{role_ref}' already exists in roles.yml with different settings."
+                        )
+                else:
+                    roles_map[role_ref] = entry
+
+            if role_ref not in role_tree:
+                role_tree[role_ref] = {}
+
+        validated = _roles_from_document(document)
+        if existing_doc is None:
+            return validated, yaml.safe_dump(document, sort_keys=False), "CREATE"
+        if document == existing_doc:
+            return validated, None, "ALREADY CONFIGURED"
+        return validated, yaml.safe_dump(document, sort_keys=False), "UPDATE"
+
+    # No --role flags: check global ~/.graphtraj/default-roles.yml when roles.yml is missing or empty.
+    is_empty = existing_doc is None or (
+        existing_doc.get("roles") == {} and not existing_doc.get("role_tree")
+    )
+    if is_empty:
+        fallback = _load_default_user_roles(warnings)
+        if fallback is not None:
+            fallback_roles, fallback_text = fallback
+            if fallback_roles.presets or existing_doc is None:
+                if existing_doc is None:
+                    return fallback_roles, fallback_text, "CREATE"
+                fallback_doc = yaml.load(fallback_text, Loader=_UniqueKeyLoader)
+                if fallback_doc == existing_doc:
+                    return fallback_roles, None, "ALREADY CONFIGURED"
+                return fallback_roles, fallback_text, "UPDATE"
+
+    if existing_roles is not None:
+        return existing_roles, None, "ALREADY CONFIGURED"
+    return default_project_roles(), default_roles_content(), "CREATE"
+
+
+def parse_git_remote_repository(url: str) -> tuple[str, str] | None:
+    """Parse ``(owner/name, host)`` from a standard Git SSH or HTTPS remote URL.
+
+    Returns ``None`` for local filesystem paths or non-standard URLs.
+    """
+    raw = url.strip()
+    if not raw or raw.startswith(("/", ".", "~", "file://")):
+        return None
+
+    scp_match = _SCP_REMOTE_PATTERN.fullmatch(raw)
+    if scp_match is not None:
+        host, repository = scp_match.group(1), scp_match.group(2)
+        if (
+            BACKUP_HOST_PATTERN.fullmatch(host) is not None
+            and BACKUP_REPOSITORY_PATTERN.fullmatch(repository) is not None
+        ):
+            return repository, host
+        return None
+
+    parsed = urlparse(raw)
+    if parsed.scheme not in {"https", "http", "ssh", "git"} or not parsed.hostname:
+        return None
+    host = parsed.hostname
+    if parsed.port is not None:
+        host = f"{host}:{parsed.port}"
+    path = parsed.path.strip("/")
+    if path.endswith(".git"):
+        path = path[:-4]
+    if (
+        BACKUP_HOST_PATTERN.fullmatch(host) is not None
+        and BACKUP_REPOSITORY_PATTERN.fullmatch(path) is not None
+    ):
+        return path, host
+    return None
+
+
+def _resolve_backup_settings(
+    source_repo: Path,
+    backup_repo: str | None,
+    backup_host: str | None,
+    warnings: List[str],
+) -> tuple[str | None, str | None]:
+    """Validate explicit backup settings or auto-detect from ``origin`` remote."""
+    if backup_host is not None and BACKUP_HOST_PATTERN.fullmatch(backup_host) is None:
+        raise ProjectSetupError(
+            f"Invalid --backup-host '{backup_host}': expected hostname with optional :port."
+        )
+    if backup_repo is None:
+        return None, backup_host
+
+    if backup_repo == "auto":
+        if not _has_git_entry(source_repo):
+            warnings.append(
+                "Could not auto-detect backup repository: Git remote 'origin' is not configured."
+            )
+            return None, backup_host
+        result = subprocess.run(
+            ["git", "-C", str(source_repo), "remote", "get-url", "origin"],
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+        if result.returncode != 0:
+            warnings.append(
+                "Could not auto-detect backup repository: Git remote 'origin' is not configured."
+            )
+            return None, backup_host
+        parsed = parse_git_remote_repository(result.stdout.strip())
+        if parsed is None:
+            warnings.append(
+                f"Could not auto-detect backup repository from origin URL '{result.stdout.strip()}'; "
+                "pass --backup-repo owner/name explicitly."
+            )
+            return None, backup_host
+        detected_repo, detected_host = parsed
+        return detected_repo, backup_host or detected_host
+
+    if BACKUP_REPOSITORY_PATTERN.fullmatch(backup_repo) is None:
+        raise ProjectSetupError(
+            f"Invalid --backup-repo '{backup_repo}': expected 'owner/name' or 'auto'."
+        )
+    return backup_repo, backup_host or DEFAULT_BACKUP_HOST
+
+
+def _git_has_head_commit(directory: Path) -> bool:
+    """Return whether ``directory`` is a Git repository with at least one commit."""
+    result = subprocess.run(
+        ["git", "-C", str(directory), "rev-parse", "--verify", "--quiet", "HEAD"],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return result.returncode == 0
+
+
+def _git_config_value(directory: Path, key: str) -> str:
+    """Read one Git config value without failing when unset."""
+    cwd = directory if directory.is_dir() else directory.parent
+    result = subprocess.run(
+        ["git", "-C", str(cwd), "config", "--get", key],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def _require_git_identity(directory: Path) -> None:
+    """Raise an actionable ``ProjectSetupError`` if Git author/committer identity is missing."""
+    has_name = bool(
+        _git_config_value(directory, "user.name")
+        or (os.environ.get("GIT_AUTHOR_NAME") and os.environ.get("GIT_COMMITTER_NAME"))
+    )
+    has_email = bool(
+        _git_config_value(directory, "user.email")
+        or (os.environ.get("GIT_AUTHOR_EMAIL") and os.environ.get("GIT_COMMITTER_EMAIL"))
+    )
+    if not (has_name and has_email):
+        raise ProjectSetupError(
+            "Git user.name and user.email are required for --init-git to create the initial commit. "
+            'Configure them with `git config user.name "Your Name"` and '
+            '`git config user.email "you@example.com"`, then rerun setup.'
+        )
+
+
+def _sync_dev_to_head(
+    repository: SourceRepository,
+    integration_worktree: Path,
+    *,
+    sync_dev: bool,
+) -> tuple[str, str | None]:
+    """Fast-forward ``dev`` to Source Repository ``HEAD`` when clean and strictly behind."""
+    if not sync_dev:
+        return "skipped", "disabled"
+    if not integration_worktree.is_dir() or not repository.branch_exists(INTEGRATION_BRANCH):
+        return "skipped", "dev integration worktree unavailable"
+
+    head_commit = repository.head
+    dev_commit  = repository.revision(INTEGRATION_BRANCH)
+    if head_commit == dev_commit:
+        return "already-up-to-date", None
+
+    ancestor = subprocess.run(
+        [
+            "git", "-C", str(repository.primary_worktree),
+            "merge-base", "--is-ancestor", dev_commit, head_commit,
+        ],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if ancestor.returncode != 0:
+        return "skipped", "dev has diverged from HEAD"
+
+    merge_head = subprocess.run(
+        ["git", "-C", str(integration_worktree), "rev-parse", "--verify", "--quiet", "MERGE_HEAD"],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    if merge_head.returncode == 0:
+        return "skipped", "dev worktree has an active merge"
+
+    dirty = subprocess.run(
+        ["git", "-C", str(integration_worktree), "status", "--porcelain", "--untracked-files=no"],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if dirty.returncode != 0 or dirty.stdout.strip():
+        return "skipped", "dev worktree has uncommitted tracked changes"
+
+    merged = subprocess.run(
+        ["git", "-C", str(integration_worktree), "merge", "--ff-only", head_commit],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if merged.returncode != 0:
+        reason = merged.stderr.strip() or merged.stdout.strip() or "fast-forward failed"
+        return "skipped", reason
+    # Refresh worktree-local document ignores if fast-forwarding brought tracked
+    # CONTEXT.md/docs into dev where generated symlinks previously stood.
+    ignore_worktree_documents(integration_worktree, [])
+    return "fast-forwarded", None
+
+
 @dataclass(frozen=True)
 class ProjectSetupPlan:
     """One preflighted setup action with a single explicit mutation step."""
@@ -265,6 +718,10 @@ class ProjectSetupPlan:
     write_default_roles: bool
     proposed_base: Optional[str]
     integration_revision: str
+    write_agents_md: bool = True
+    configuration_content: Optional[str] = None
+    roles_content: Optional[str] = None
+    roles_disposition: Optional[str] = None
 
     @property
     def configuration_path(self) -> Path:
@@ -273,6 +730,10 @@ class ProjectSetupPlan:
     @property
     def roles_path(self) -> Path:
         return roles_file(self.harness_root)
+
+    @property
+    def agents_md_path(self) -> Path:
+        return self.harness_root / "AGENTS.md"
 
     @property
     def runtime_store(self) -> Path | None:
@@ -313,7 +774,14 @@ class ProjectSetupPlan:
                     "GraphTraj Config: {0}".format(self.configuration_path),
                 )
             )
-        if self.write_default_roles:
+        if self.roles_disposition is not None:
+            actions.append(
+                PlannedSetupAction(
+                    self.roles_disposition,
+                    "GraphTraj Roles: {0}".format(self.roles_path),
+                )
+            )
+        elif self.write_default_roles:
             actions.append(
                 PlannedSetupAction(
                     "CREATE", "GraphTraj Roles: {0}".format(self.roles_path)
@@ -323,6 +791,18 @@ class ProjectSetupPlan:
             actions.append(
                 PlannedSetupAction(
                     "ALREADY CONFIGURED", "GraphTraj Roles: {0}".format(self.roles_path)
+                )
+            )
+
+        if self.write_agents_md:
+            agents_disposition = (
+                "ALREADY CONFIGURED"
+                if os.path.lexists(str(self.agents_md_path))
+                else "CREATE"
+            )
+            actions.append(
+                PlannedSetupAction(
+                    agents_disposition, _agents_md_action(self.agents_md_path)
                 )
             )
 
@@ -595,17 +1075,33 @@ class ProjectSetupPlan:
         try:
             if self.write_default_configuration:
                 self.configuration_path.parent.mkdir(parents=True, exist_ok=True)
-                self.configuration_path.write_text(
-                    default_configuration_content(
+                content = (
+                    self.configuration_content
+                    if self.configuration_content is not None
+                    else default_configuration_content(
                         self.harness_root, self.configuration.project_root
-                    ),
-                    encoding="utf-8",
+                    )
                 )
+                self.configuration_path.write_text(content, encoding="utf-8")
                 mark_completed("GraphTraj Config: {0}".format(self.configuration_path))
-            if self.write_default_roles:
+            if self.roles_content is not None:
+                self.roles_path.parent.mkdir(parents=True, exist_ok=True)
+                self.roles_path.write_text(self.roles_content, encoding="utf-8")
+                mark_completed("GraphTraj Roles: {0}".format(self.roles_path))
+            elif self.write_default_roles:
                 self.roles_path.parent.mkdir(parents=True, exist_ok=True)
                 self.roles_path.write_text(default_roles_content(), encoding="utf-8")
                 mark_completed("GraphTraj Roles: {0}".format(self.roles_path))
+            if self.write_agents_md and not os.path.lexists(str(self.agents_md_path)):
+                self.agents_md_path.write_text(
+                    render_starter_agents_md(
+                        self.harness_root,
+                        self.configuration.docs,
+                        self.configuration.integration_worktree,
+                    ),
+                    encoding="utf-8",
+                )
+                mark_completed(_agents_md_action(self.agents_md_path))
             self.configuration.agent_worktrees.mkdir(parents=True, exist_ok=True)
             mark_completed(
                 _directory_action(
@@ -692,15 +1188,39 @@ class ProjectSetupPlan:
         )
 
 
+def _configured_role_runtimes(parsed_roles: ProjectRoles) -> list[str]:
+    """Return runtime names for configured presets without failing on unresolved connections."""
+    runtimes: list[str] = []
+    for reference, preset in parsed_roles.presets.items():
+        if preset.runtime:
+            runtimes.append(preset.runtime)
+        elif preset.connection:
+            try:
+                runtimes.append(parsed_roles.preset(reference).runtime)
+            except ProjectRolesError:
+                entry_name = preset.connection.split("/", 1)[0]
+                if entry_name in SUPPORTED_ROLE_RUNTIMES:
+                    runtimes.append(entry_name)
+    return runtimes
+
+
 def plan_project_setup(
     harness_root: Path,
     source_repository: Path | None = None,
+    *,
+    write_agents_md: bool = True,
+    roles: Sequence[str] = (),
+    backup_repository: str | None = None,
+    backup_host: str = DEFAULT_BACKUP_HOST,
+    warnings: Optional[List[str]] = None,
 ) -> ProjectSetupPlan:
     """Plan setup for one selected Source Repository without mutation."""
 
     root = harness_root.resolve()
+    collected_warnings = warnings if warnings is not None else []
     try:
         config_path = configuration_file(root)
+        configuration_content: str | None = None
         if configuration_exists(root):
             configuration = load_project_configuration(root)
             write_default_configuration = False
@@ -714,24 +1234,25 @@ def plan_project_setup(
                 )
             if source_repository is None:
                 raise ProjectSetupError(
-                    "Setup could not select a Source Repository."
+                    "Setup could not select a Source Repository." + _INIT_GIT_HINT
                 )
+            configuration_content = render_configuration_content(
+                root,
+                source_repository,
+                backup_repository=backup_repository,
+                backup_host=backup_host,
+            )
             configuration = default_project_configuration(root, source_repository)
             write_default_configuration = True
-        if roles_exist(root):
-            roles = load_project_roles(root)
-            write_default_roles = False
-        else:
-            parent_kind = _entry_kind(roles_file(root).parent)
-            if parent_kind not in {None, "directory"}:
-                raise ProjectSetupError(
-                    "GraphTraj Roles is blocked by a non-directory path: {0}".format(
-                        roles_file(root).parent
-                    )
-                )
-            roles = default_project_roles()
-            write_default_roles = True
+        parsed_roles, roles_content, roles_disposition = _prepare_roles_plan(
+            root, roles, collected_warnings
+        )
+        write_default_roles = roles_disposition == "CREATE"
         repository = SourceRepository.from_root(configuration.project_root)
+        if not _git_has_head_commit(configuration.project_root):
+            raise ProjectSetupError(
+                "The Source Repository has no commits yet." + _INIT_GIT_HINT
+            )
         if configuration.project_root == root:
             repository.require_main()
         dev_exists = repository.branch_exists(INTEGRATION_BRANCH)
@@ -742,7 +1263,7 @@ def plan_project_setup(
             else proposed_base
         )
         codex_files = CodexProjectFiles.for_project(
-            root, (roles.preset(reference).runtime for reference in roles.presets),
+            root, _configured_role_runtimes(parsed_roles),
         )
         project_files = ProjectFiles.load()
     except (
@@ -758,11 +1279,489 @@ def plan_project_setup(
         harness_root=root,
         repository=repository,
         configuration=configuration,
-        roles=roles,
+        roles=parsed_roles,
         codex_files=codex_files,
         project_files=project_files,
         write_default_configuration=write_default_configuration,
         write_default_roles=write_default_roles,
         proposed_base=proposed_base,
         integration_revision=integration_revision,
+        write_agents_md=write_agents_md,
+        configuration_content=configuration_content,
+        roles_content=roles_content,
+        roles_disposition=roles_disposition,
     )
+
+
+def _select_bootstrap_repository(
+    root: Path,
+    source_repository: str | Path | None,
+) -> Path:
+    """Select the target repository path for ``init_git=True`` without requiring ``.git``."""
+    if configuration_exists(root):
+        return load_project_configuration(root).project_root
+    if source_repository is not None:
+        candidate = Path(source_repository)
+        if not candidate.is_absolute():
+            candidate = root / candidate
+        selected = candidate.resolve()
+        if selected != root and selected.parent != root:
+            raise ProjectSetupError(
+                "The selected Source Repository must be the Harness Project Root "
+                "or a direct child of it."
+            )
+        return selected
+    existing = existing_source_repository(root)
+    return existing if existing is not None else root
+
+
+def _bootstrap_git_repository(
+    root: Path,
+    target_repo: Path,
+    *,
+    config_content: str,
+    roles_content: str | None,
+    write_agents_md: bool,
+    resolved_hosts: Sequence[str],
+) -> tuple[bool, list[str]]:
+    """Initialize Git on ``main``, write pre-branch files, and create the initial commit."""
+    _require_git_identity(target_repo if target_repo.is_dir() else root)
+    target_repo.mkdir(parents=True, exist_ok=True)
+    had_git = _has_git_entry(target_repo)
+
+    if not had_git:
+        init = subprocess.run(
+            ["git", "init", "-b", "main", str(target_repo)],
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+        if init.returncode != 0:
+            raise ProjectSetupError(
+                f"git init failed in {target_repo}: {init.stderr.strip() or init.stdout.strip()}"
+            )
+    else:
+        branch_res = subprocess.run(
+            ["git", "-C", str(target_repo), "symbolic-ref", "--short", "HEAD"],
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+        if branch_res.returncode == 0 and branch_res.stdout.strip() != "main":
+            sym = subprocess.run(
+                ["git", "-C", str(target_repo), "symbolic-ref", "HEAD", "refs/heads/main"],
+                check=False,
+                text=True,
+                capture_output=True,
+            )
+            if sym.returncode != 0:
+                raise ProjectSetupError(
+                    f"Failed to set unborn branch to main in {target_repo}: {sym.stderr.strip()}"
+                )
+
+    config_path = configuration_file(root)
+    if not configuration_exists(root):
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        config_path.write_text(config_content, encoding="utf-8")
+
+    if roles_content is not None:
+        r_path = roles_file(root)
+        r_path.parent.mkdir(parents=True, exist_ok=True)
+        r_path.write_text(roles_content, encoding="utf-8")
+
+    if target_repo.resolve() == root.resolve():
+        ProjectFiles.write_graphtraj_ignore(root / CONFIG_DIRECTORY)
+
+    agents_path = root / "AGENTS.md"
+    if write_agents_md and not os.path.lexists(str(agents_path)):
+        default_cfg = load_project_configuration(root)
+        agents_path.write_text(
+            render_starter_agents_md(root, default_cfg.docs, default_cfg.integration_worktree),
+            encoding="utf-8",
+        )
+
+    gitignore_added: list[str] = []
+    if resolved_hosts:
+        rules = host_gitignore_rules(resolved_hosts)
+        gitignore_added = ensure_gitignore_rules(target_repo / ".gitignore", rules)
+
+    add = subprocess.run(
+        ["git", "-C", str(target_repo), "add", "-A"],
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    if add.returncode != 0:
+        raise ProjectSetupError(
+            f"git add failed in {target_repo}: {add.stderr.strip() or add.stdout.strip()}"
+        )
+
+    staged = subprocess.run(
+        ["git", "-C", str(target_repo), "diff", "--cached", "--quiet"],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    commit_cmd = ["git", "-C", str(target_repo), "commit", "-m", "Initialize GraphTraj project"]
+    if staged.returncode == 0:
+        commit_cmd.insert(4, "--allow-empty")
+    commit = subprocess.run(commit_cmd, check=False, text=True, capture_output=True)
+    if commit.returncode != 0:
+        raise ProjectSetupError(
+            f"Initial Git commit failed in {target_repo}: {commit.stderr.strip() or commit.stdout.strip()}"
+        )
+    return True, gitignore_added
+
+
+def execute_project_setup(
+    harness_root: Path,
+    *,
+    source_repository: str | Path | None = None,
+    apply: bool = False,
+    create_dev: bool = False,
+    init_git: bool = False,
+    hosts: Sequence[str] = (),
+    no_sidecar: bool = False,
+    dsh_finish_check: bool = True,
+    roles: Sequence[str] = (),
+    backup_repo: str | None = None,
+    backup_host: str | None = None,
+    write_agents_md: bool = True,
+    sync_dev: bool = True,
+) -> dict[str, Any]:
+    """Preview or apply unified one-command GraphTraj project setup.
+
+    Parameters
+    ----------
+    harness_root
+        Target Harness Project Root directory.
+    source_repository
+        Optional explicit Source Repository directory (root or direct child).
+    apply
+        When ``False``, validate and return a read-only preview without
+        mutating the filesystem. When ``True``, execute all planned actions.
+    create_dev
+        Must be ``True`` alongside ``apply=True`` when creating a new ``dev``
+        branch.
+    init_git
+        When ``True``, initialize Git on ``main`` and create an initial commit
+        when the target directory has no ``.git`` or no commits yet.
+    hosts
+        Zero or more host names from ``auto|claude|antigravity|codex|dsh|pi``.
+    no_sidecar
+        Passed to Antigravity host wiring to skip managed Sidecar registration.
+    dsh_finish_check
+        Sets ``config.finishCheck`` in DSH's generated patch (default ``True``).
+    roles
+        Repeatable ``--role`` specs to scaffold/merge into ``roles.yml``.
+    backup_repo
+        Optional ``owner/name`` or ``"auto"`` (parsed from ``origin`` remote).
+    backup_host
+        Optional GitHub host override (default ``github.com``).
+    write_agents_md
+        When ``True`` (default), write starter ``<harness_root>/AGENTS.md`` if
+        absent; never overwrites an existing file or symlink.
+    sync_dev
+        When ``True`` (default), fast-forward a clean ``dev`` Integration
+        Worktree that is strictly behind Source Repository ``HEAD``.
+
+    Returns
+    -------
+    dict[str, Any]
+        Structured setup preview or completion report (including ``doctor``
+        summary on ``apply=True``).
+    """
+    root = harness_root.resolve()
+    refuse_derived_worktree(root)
+
+    warnings: list[str] = []
+    agents_existed_before = os.path.lexists(str(root / "AGENTS.md"))
+
+    try:
+        resolved_hosts, host_preview = configure_hosts(
+            root,
+            hosts,
+            write=False,
+            no_sidecar=no_sidecar,
+            dsh_finish_check=dsh_finish_check,
+        )
+    except ValueError as error:
+        raise ProjectSetupError(str(error)) from error
+
+    # Resolve target repository directory (allowing uninitialized directories when init_git=True).
+    if init_git:
+        try:
+            selected_repo = _select_bootstrap_repository(root, source_repository)
+        except ProjectConfigurationError as error:
+            raise ProjectSetupError(str(error)) from error
+        needs_bootstrap = (
+            not _has_git_entry(selected_repo) or not _git_has_head_commit(selected_repo)
+        )
+    else:
+        needs_bootstrap = False
+        if configuration_exists(root):
+            try:
+                selected_repo = load_project_configuration(root).project_root
+            except ProjectConfigurationError as error:
+                raise ProjectSetupError(str(error)) from error
+        else:
+            if source_repository is not None:
+                candidate = Path(source_repository)
+                if not candidate.is_absolute():
+                    candidate = root / candidate
+                selected_repo = require_source_repository(root, candidate)
+            else:
+                existing = existing_source_repository(root)
+                if existing is None:
+                    raise ProjectSetupError(
+                        "Setup could not select a Source Repository." + _INIT_GIT_HINT
+                    )
+                selected_repo = existing
+
+    resolved_backup_repo, resolved_backup_host = _resolve_backup_settings(
+        selected_repo, backup_repo, backup_host, warnings
+    )
+    effective_backup_host = resolved_backup_host or DEFAULT_BACKUP_HOST
+
+    if needs_bootstrap:
+        try:
+            config_content = render_configuration_content(
+                root,
+                selected_repo,
+                backup_repository=resolved_backup_repo,
+                backup_host=effective_backup_host,
+            )
+            default_cfg = default_project_configuration(root, selected_repo)
+            _, roles_content, roles_disp = _prepare_roles_plan(root, roles, warnings)
+        except (ProjectConfigurationError, ProjectRolesError) as error:
+            raise ProjectSetupError(str(error)) from error
+
+        _require_git_identity(selected_repo if selected_repo.is_dir() else root)
+
+        planned_actions: list[dict[str, str]] = []
+        if not _has_git_entry(selected_repo):
+            planned_actions.append({
+                "disposition": "CREATE",
+                "description": f"Initialize Git repository on main: {selected_repo}",
+            })
+        planned_actions.append({
+            "disposition": "ALREADY CONFIGURED" if configuration_exists(root) else "CREATE",
+            "description": f"GraphTraj Config: {configuration_file(root)}",
+        })
+        planned_actions.append({
+            "disposition": roles_disp,
+            "description": f"GraphTraj Roles: {roles_file(root)}",
+        })
+        if write_agents_md:
+            planned_actions.append({
+                "disposition": "ALREADY CONFIGURED" if agents_existed_before else "CREATE",
+                "description": _agents_md_action(root / "AGENTS.md"),
+            })
+        if selected_repo.resolve() == root.resolve():
+            planned_actions.append({
+                "disposition": "REGISTER",
+                "description": ProjectFiles.graphtraj_ignore_action(root / CONFIG_DIRECTORY),
+            })
+        if resolved_hosts:
+            missing_rules = missing_gitignore_rules(
+                selected_repo / ".gitignore", host_gitignore_rules(resolved_hosts)
+            )
+            if missing_rules:
+                planned_actions.append({
+                    "disposition": "UPDATE",
+                    "description": f"Update root .gitignore host rules: {selected_repo / '.gitignore'}",
+                })
+        planned_actions.extend([
+            {"disposition": "CREATE", "description": f"Initial commit on main: {selected_repo}"},
+            {"disposition": "CREATE", "description": "Create dev branch from initial main commit"},
+            {"disposition": "CREATE", "description": _integration_worktree_action(default_cfg.integration_worktree)},
+        ])
+        for host_name in resolved_hosts:
+            planned_actions.append({
+                "disposition": "CONFIGURE",
+                "description": f"Configure Main host: {host_name}",
+            })
+
+        if not apply:
+            return {
+                "actions":       planned_actions,
+                "proposed_base": "main",
+                "applied":       False,
+                "warnings":      warnings,
+                "host_results":  host_preview,
+            }
+
+        if not create_dev:
+            raise ProjectSetupError(
+                "Applying setup must explicitly confirm creating dev from main."
+            )
+
+        git_initialized, bootstrap_gitignore_added = _bootstrap_git_repository(
+            root,
+            selected_repo,
+            config_content=config_content,
+            roles_content=roles_content,
+            write_agents_md=write_agents_md,
+            resolved_hosts=resolved_hosts,
+        )
+    else:
+        git_initialized           = False
+        bootstrap_gitignore_added = []
+
+    plan    = plan_project_setup(
+        root,
+        None if configuration_exists(root) else selected_repo,
+        write_agents_md=write_agents_md,
+        roles=() if git_initialized else roles,
+        backup_repository=resolved_backup_repo,
+        backup_host=effective_backup_host,
+        warnings=warnings,
+    )
+    preview = plan.preflight()
+
+    actions = [
+        {"disposition": action.disposition, "description": action.description}
+        for action in preview.actions
+    ]
+    if (
+        not plan.write_default_configuration
+        and (resolved_backup_repo is not None or resolved_backup_host is not None)
+    ):
+        actions.append({
+            "disposition": "UPDATE",
+            "description": f"Update GraphTraj Config backup settings: {plan.configuration_path}",
+        })
+    for host_name in resolved_hosts:
+        actions.append({
+            "disposition": "CONFIGURE",
+            "description": f"Configure Main host: {host_name}",
+        })
+    if resolved_hosts:
+        missing_rules = missing_gitignore_rules(
+            plan.configuration.project_root / ".gitignore",
+            host_gitignore_rules(resolved_hosts),
+        )
+        if missing_rules:
+            actions.append({
+                "disposition": "UPDATE",
+                "description": f"Update root .gitignore host rules: {plan.configuration.project_root / '.gitignore'}",
+            })
+
+    if not apply:
+        return {
+            "actions":       actions,
+            "proposed_base": plan.proposed_base,
+            "applied":       False,
+            "warnings":      warnings,
+            "host_results":  host_preview,
+        }
+
+    if plan.proposed_base is not None and not create_dev:
+        raise ProjectSetupError(
+            "Applying setup must explicitly confirm creating dev from {0}.".format(
+                plan.proposed_base
+            )
+        )
+
+    result = plan.apply()
+    completed = list(result.completed_actions)
+
+    # Update backup section in an already-existing config.yml idempotently.
+    if (
+        not plan.write_default_configuration
+        and (resolved_backup_repo is not None or resolved_backup_host is not None)
+    ):
+        try:
+            changed = update_configuration_backup(
+                plan.configuration_path,
+                root,
+                backup_repository=resolved_backup_repo,
+                backup_host=resolved_backup_host,
+            )
+        except ProjectConfigurationError as error:
+            raise ProjectSetupError(str(error)) from error
+        if changed:
+            completed.append(f"Update GraphTraj Config backup settings: {plan.configuration_path}")
+
+    # Apply requested Main-host wiring and idempotent root .gitignore rules.
+    try:
+        applied_hosts, host_results = configure_hosts(
+            root,
+            hosts,
+            write=True,
+            no_sidecar=no_sidecar,
+            dsh_finish_check=dsh_finish_check,
+        )
+    except ValueError as error:
+        raise ProjectSetupError(str(error)) from error
+    for host_name in applied_hosts:
+        completed.append(f"Configure Main host: {host_name}")
+
+    gitignore_added = list(bootstrap_gitignore_added)
+    if applied_hosts:
+        newly_added = ensure_gitignore_rules(
+            plan.configuration.project_root / ".gitignore",
+            host_gitignore_rules(applied_hosts),
+        )
+        for rule in newly_added:
+            if rule not in gitignore_added:
+                gitignore_added.append(rule)
+        if newly_added:
+            completed.append(
+                f"Update root .gitignore host rules: {plan.configuration.project_root / '.gitignore'}"
+            )
+
+    dev_sync, dev_sync_reason = _sync_dev_to_head(
+        plan.repository,
+        result.integration_worktree,
+        sync_dev=sync_dev,
+    )
+    if dev_sync == "fast-forwarded":
+        completed.append(f"Fast-forward dev Integration Worktree: {result.integration_worktree}")
+
+    final_config = load_project_configuration(root)
+
+    try:
+        diagnosis = diagnose_project(root)
+        doctor_summary = {
+            "roles_checked":    diagnosis.roles_checked,
+            "role_diagnostics": list(diagnosis.role_diagnostics),
+            "warnings":         list(diagnosis.warnings),
+        }
+    except DoctorError as error:
+        doctor_summary = {
+            "roles_checked":    False,
+            "role_diagnostics": [str(error)],
+            "warnings":         [],
+        }
+
+    if not write_agents_md:
+        agents_status = "skipped"
+    elif agents_existed_before:
+        agents_status = "preserved"
+    else:
+        agents_status = "created"
+
+    document: dict[str, Any] = {
+        "actions":              actions,
+        "proposed_base":        plan.proposed_base,
+        "applied":              True,
+        "integration_worktree": str(result.integration_worktree),
+        "integration_action":   result.integration_action,
+        "completed_actions":    completed,
+        "git_initialized":      git_initialized,
+        "agents_md":            {"path": str(root / "AGENTS.md"), "status": agents_status},
+        "backup":               {
+            "repository":     final_config.backup_repository,
+            "host":           final_config.backup_host,
+            "overview_issue": final_config.backup_overview_issue,
+        },
+        "host_results":         host_results,
+        "gitignore_added":      gitignore_added,
+        "dev_sync":             dev_sync,
+        "warnings":             warnings,
+        "doctor":               doctor_summary,
+    }
+    if dev_sync_reason is not None:
+        document["dev_sync_reason"] = dev_sync_reason
+    return document

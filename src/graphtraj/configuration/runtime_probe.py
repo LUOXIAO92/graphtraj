@@ -1083,20 +1083,24 @@ def _probe_codex(
         f"cwd = {json.dumps(str(project))}\n"
     )
     setup_guide = {
+        "command":             (
+            f"{_quote_arg(graphtraj_cmd)} setup --project {_quote_arg(str(project))} --host codex --yes"
+        ),
         "config_toml_path":    str(proj_config_path),
         "config_toml_snippet": snippet,
         "bind_finalize_command": (
             f"{_quote_arg(graphtraj_cmd)} bind-finalize --summary-issue <reference>"
         ),
         "note": (
-            "GraphTraj does not modify .codex/ automatically. Review and adopt the "
-            "[mcp_servers.graphtraj] snippet and bind-finalize hook output under Codex's "
-            "own trust and hook controls."
+            "Run `graphtraj setup --host codex --yes` to idempotently merge "
+            "[mcp_servers.graphtraj] into project .codex/config.toml and lifecycle "
+            "hooks into project .codex/hooks.json; user-level ~/.codex/ is never "
+            "modified automatically."
         ),
         "first_open_steps": [
-            f"Review and add the `[mcp_servers.graphtraj]` snippet to {proj_config_path} (or user config.toml).",
-            f"Start `codex` in {project} and trust the project directory so Codex loads `.codex/config.toml`.",
-            "Optionally run `graphtraj bind-finalize --summary-issue <reference>` and adopt the printed hooks into `.codex/hooks.json`.",
+            f"Run `graphtraj setup --project {project} --host codex --yes` (or review and add `[mcp_servers.graphtraj]` to {proj_config_path}).",
+            f"Start `codex` in {project} and trust the project directory so Codex loads `.codex/config.toml` and `.codex/hooks.json`.",
+            "Optionally run `graphtraj bind-finalize --summary-issue <reference>` to inspect or print standalone hook definitions.",
         ],
     }
 

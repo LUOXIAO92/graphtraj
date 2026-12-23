@@ -121,6 +121,10 @@ reach the same Main and be handled there.
 The authorized parent or task-authorized caller assesses the submitted version
 against the task's criteria, reusing valid evidence. Use MCP `decide_result` to record
 the exact submission/version, accepted or rejected decision, reason and evidence.
+Record `decide_result` before calling `retire` or `replace` on a member with an
+undecided current-Round submission (`retire` refuses with `undecided-submission`
+while a submission awaits decision; if a member of the current active Team was
+already retired, its verified direct parent can still record `decide_result`).
 Acceptance advances the Task's formal result. Use it only when the submitted
 result meets the complete Task definition; record partial development readiness
 in a report instead.
@@ -181,6 +185,11 @@ reference is a hint to verify, not a permanent task binding.
 Every activation visibly reports its start and outcome. Completed work or
 legitimate waiting permits the turn to end without another Main input or reply.
 Actionable unfinished work returns to the same Main with the concrete next work.
+Consecutive identical pre-filter wakeups (pending direct-child requests or
+undecided submissions with no new user input or Worldline progress) are capped
+at two wakeups and reset automatically on any state change; ephemeral one-shot
+completion-checker native sessions are cleaned up on exit while preserving
+GraphTraj `checks/` evidence.
 Unreadable task sources and execution errors are visible failures. Preserve user
 stops, permissions and execution limits: a check grants no time, approval or
 acceptance. It does not redo code Review or create another task ledger.

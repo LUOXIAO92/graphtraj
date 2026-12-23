@@ -197,6 +197,31 @@ _PROJECT_RUNTIMES_SCHEMA = {
     },
     "additionalProperties": False,
 }
+_SESSION_CLEANUP_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "apply": {
+            "type": "boolean",
+            "default": False,
+            "description": (
+                "Execute cleanup when true; return a read-only dry-run preview "
+                "when false (default)."
+            ),
+        },
+        "runtimes": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": ["antigravity", "codex", "claude", "dsh", "pi"],
+            },
+            "description": (
+                "Optional list of Runtimes to inspect (antigravity, codex, "
+                "claude, dsh, pi). Omit to inspect all five."
+            ),
+        },
+    },
+    "additionalProperties": False,
+}
 _WORLDLINE_APPEND_SCHEMA = {
     "type": "object",
     "properties": {"event": {"type": "object"}},
@@ -542,7 +567,13 @@ def probe_project_runtimes(
 def append_worldline_event(
     arguments: Mapping[str, Any], *, cwd: Path | None = None
 ) -> ToolResult:
-    """Append one explicit durable fact supplied as the same event mapping."""
+    """Append one explicit durable fact and return a compact server receipt.
+
+    The complete event mapping is persisted to disk via
+    :func:`append_project_worldline_event`; the public tool and CLI return
+    only the server-assigned receipt (``event_id``, ``captured_at``, ``event``,
+    and ``task_id`` when present) without echoing large input fields.
+    """
 
     event = arguments.get("event")
     if not isinstance(event, dict):
@@ -551,7 +582,30 @@ def append_worldline_event(
     recorded = append_project_worldline_event(
         configuration.state, configuration.harness_root, event
     )
-    return ToolResult(recorded)
+    receipt: dict[str, Any] = {
+        "event_id":    recorded["event_id"],
+        "captured_at": recorded["captured_at"],
+        "event":       recorded["event"],
+    }
+    if "task_id" in recorded:
+        receipt["task_id"] = recorded["task_id"]
+    return ToolResult(receipt)
+
+
+def cleanup_native_sessions_tool(
+    arguments: Mapping[str, Any], *, cwd: Path | None = None
+) -> ToolResult:
+    """Preview or clean positively attributed historical native Runtime sessions."""
+    from graphtraj.execution.session_cleanup import clean_native_sessions
+
+    apply_cleanup = _boolean_argument(arguments, "apply", default=False)
+    runtimes      = _string_list_argument(arguments, "runtimes")
+    result = clean_native_sessions(
+        cwd or Path.cwd(),
+        apply=apply_cleanup,
+        runtimes=runtimes or None,
+    )
+    return ToolResult(result, failed=result["summary"]["errors"] > 0)
 
 
 def read_project_worldline(
@@ -1109,13 +1163,28 @@ register_tool(
 )
 register_tool(
     "worldline_append",
-    "Append one explicit durable fact from a YAML file. Equivalent to "
-    "`graphtraj worldline append --event-file`.",
+    "Append one explicit durable fact to the Project Worldline and return a compact "
+    "server receipt (`event_id`, `captured_at`, `event`, plus `task_id` when present). "
+    "The complete event is persisted on disk and readable via `worldline_read`. "
+    "Equivalent to `graphtraj worldline append --event-file`.",
     _WORLDLINE_APPEND_SCHEMA,
     append_worldline_event,
     manual_ref="manuals/task-delivery/guide.md",
     check=lambda arguments: (supplied_event_errors(arguments["event"], "arguments.event")
                              if isinstance(arguments, dict) and "event" in arguments else []),
+)
+register_tool(
+    "session_cleanup",
+    "Preview (default `apply: false`) or execute (`apply: true`) fail-closed cleanup of "
+    "historical native Runtime sessions positively attributed to this project's ephemeral "
+    "completion checkers/probes or retired/cleaned-Task child Agents. Unconditionally "
+    "protects Main sessions, active/standby members of unfinished Tasks, and all "
+    "unattributed user conversations, while preserving GraphTraj Traces and Session v5 "
+    "archives. Equivalent to `graphtraj sessions clean`.",
+    _SESSION_CLEANUP_SCHEMA,
+    cleanup_native_sessions_tool,
+    manual_ref="manuals/task-delivery/guide.md",
+    examples=({}, {"apply": False, "runtimes": ["antigravity", "codex"]}),
 )
 register_tool(
     "worldline_read",
@@ -1613,6 +1682,7 @@ _CLI = {
     "project_setup": (("graphtraj", "setup"), {}),
     "project_doctor": (("graphtraj", "doctor"), {}),
     "project_runtimes": (("graphtraj", "runtimes"), {}),
+    "session_cleanup": (("graphtraj", "sessions", "clean"), {}),
     "worldline_append": (("graphtraj", "worldline", "append"), {"event_file": ("event", "yaml")}),
     "worldline_read": (("graphtraj", "worldline", "read"), {}),
     "worldline_render": (("graphtraj", "worldline", "render"), {}),

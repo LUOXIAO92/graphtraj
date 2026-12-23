@@ -23,6 +23,7 @@ PUBLIC_ERROR_CODES = frozenset(
         "team-not-active",
         "seat-replaced",
         "session-retired",
+        "undecided-submission",
         "insufficient-capacity",
         "invalid-config",
         "unsupported-runtime",

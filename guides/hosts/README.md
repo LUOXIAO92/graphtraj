@@ -127,7 +127,10 @@ positive delay:
   notice through the host's idle channel (a host event on Codex's own
   thread; the notice queue that the Claude Code plugin or the Antigravity
   host pushes into the idle conversation). `completed`, `waiting` and errors
-  are recorded only.
+  are recorded only. Consecutive identical pre-filter wakeups (pending direct
+  child requests or undecided submissions with unchanged user input and
+  Worldline state) are capped at two wakeups and reset automatically whenever
+  new user input, Worldline progress or request/submission changes arrive.
 - A Claude Code Main for which no running host has registered the plugin's
   notice push, and an Antigravity Main whose running host does not yet hold
   `agentapi`, cannot be woken later, so their `Stop` hook checks at once

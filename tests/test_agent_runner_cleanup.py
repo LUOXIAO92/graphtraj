@@ -560,18 +560,24 @@ def test_installed_cleanup_allows_missing_worldline_evidence(
         env=task.environment,
     )
     assert read_after_cleanup.returncode == 0, read_after_cleanup.stderr
-    assert event in [json.loads(line) for line in read_after_cleanup.stdout.splitlines()]
+    assert any(
+        entry.get("event_id") == event["event_id"] and entry.get("event") == event["event"]
+        for entry in (json.loads(line) for line in read_after_cleanup.stdout.splitlines())
+    )
     new_evidence = task.root / "new-evidence.md"
     new_evidence.write_text("new evidence\n", encoding="utf-8")
     appended = _append_worldline_reference(task, new_evidence)
-    assert appended in [
-        json.loads(line)
-        for line in run_process(
-            [str(task.commands.product), "worldline", "read"],
-            cwd=task.root,
-            env=task.environment,
-        ).stdout.splitlines()
-    ]
+    assert any(
+        entry.get("event_id") == appended["event_id"] and entry.get("event") == appended["event"]
+        for entry in (
+            json.loads(line)
+            for line in run_process(
+                [str(task.commands.product), "worldline", "read"],
+                cwd=task.root,
+                env=task.environment,
+            ).stdout.splitlines()
+        )
+    )
 
 
 def test_installed_cleanup_removes_historical_preflight_allocation_after_integration(

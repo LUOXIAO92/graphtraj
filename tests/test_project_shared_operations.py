@@ -78,15 +78,19 @@ def test_worldline_definition_and_cli_keep_one_event_sequence(
 
     appended = runner.invoke(main, ["worldline", "append", "--event-file", str(event_file)])
     assert appended.exit_code == 0, appended.stderr
-    recorded = yaml.safe_load(appended.stdout)
-    assert recorded["event"] == "user-decision"
+    receipt = yaml.safe_load(appended.stdout)
+    assert set(receipt) == {"event_id", "captured_at", "event"}
+    assert receipt["event"] == "user-decision"
 
     read = tools.TOOLS["worldline_read"].handler({}).document
     render = tools.TOOLS["worldline_render"].handler({}).document
     assert read == render
-    assert read["events"][-1] == recorded
+    stored = read["events"][-1]
+    assert {key: stored[key] for key in receipt} == receipt
+    assert stored["decision"] == "Use the candidate."
+    assert stored["evidence_refs"] == ["evidence/candidate.txt"]
     read_output = runner.invoke(main, ["worldline", "read"])
-    assert json.loads(read_output.stdout.splitlines()[-1]) == recorded
+    assert json.loads(read_output.stdout.splitlines()[-1]) == stored
     render_output = runner.invoke(main, ["worldline", "render"])
     assert yaml.safe_load(render_output.stdout) == {"trajectory": read["events"]}
 

@@ -319,7 +319,11 @@ Results:
 - If you type a new request while the check runs, the hook sends
   `session/cancel` to the checker and the check ends silently as `cancelled`;
   the next turn end checks again. A checker left by a hook that ended early is
-  stopped and recorded by the next `Stop`.
+  stopped and recorded by the next `Stop`. On exit (normal, error, timeout or
+  cancellation), the checker runs best-effort cleanup of its ephemeral native
+  `agy` conversation while preserving `checks/<sha256>/` evidence and Main's
+  conversation; `graphtraj sessions clean` previews or removes any historical
+  attributed residue fail-closed.
 
 The usage line covers only this check: input is agy's `inputTokens` plus
 `cachedReadTokens` (agy reports them separately), cached is

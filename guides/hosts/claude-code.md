@@ -136,6 +136,9 @@ quiet (600 seconds by default) and delivers an `actionable` result through this
 same push; see the
 [completion check quiet delay](README.md#completion-check-quiet-delay).
 The plugin's `SessionEnd` hook drops a pending check when the Session ends.
+Each one-shot forked completion checker removes its own forked native `.jsonl`
+transcript on exit while leaving Main's transcript and GraphTraj `checks/`
+evidence intact.
 Known limit: on a Claude Code build without prompt submission the plugin
 still registers its push, so the first delayed `actionable` result stays
 queued until Main's next `subagents` or `tasks` result instead of waking the

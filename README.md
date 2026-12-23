@@ -303,6 +303,7 @@ project event history so you can inspect or continue work from any terminal:
 graphtraj task graph          # Open work with folded history (add --json or --export-revision <path>)
 graphtraj task extend-budget  # Add minutes incrementally to an active Task after inspecting progress
 graphtraj task backup         # One-way sync of Task Graph & Macro Overview to configured GitHub repo
+graphtraj sessions clean      # Preview fail-closed cleanup of attributed native Runtime sessions (--apply to run)
 graphtraj runtimes --json     # Probe local Runtimes and project host integration as structured JSON
 graphtraj worldline read      # Recorded project events (JSONL, or --json for one JSON document)
 graphtraj uninstall           # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
@@ -326,6 +327,12 @@ directory, including already-deleted paths), `--orphans` (missing projects) and
 `--global` (all GraphTraj Sidecars and `~/.graphtraj/`). It previews without
 writing unless `--yes` is passed, leaves `<project>/.graphtraj/` untouched, and
 only lists user-maintained host files as read-only reminders.
+`graphtraj sessions clean` (MCP `session_cleanup`, dry-run by default; pass
+`--apply` to execute) removes only historical native Runtime sessions positively
+attributed to this project's ephemeral checkers/probes or retired/cleaned-Task
+children while unconditionally protecting Main sessions, active/standby members
+of unfinished Tasks, unattributed user conversations, GraphTraj Traces and
+Session v5 archives.
 
 Each GraphTraj project manages one source repository. It provides no job queue,
 automatic crash recovery, or automatic promotion from `dev` to `main`.

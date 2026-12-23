@@ -180,6 +180,7 @@ GraphTraj は元の入力、レポート、ネイティブセッション記録�
 graphtraj task graph          # Open work with folded history (add --json or --export-revision <path>)
 graphtraj task extend-budget  # Add minutes incrementally to an active Task after inspecting progress
 graphtraj task backup         # One-way sync of Task Graph & Macro Overview to configured GitHub repo
+graphtraj sessions clean      # Preview fail-closed cleanup of attributed native Runtime sessions (--apply to run)
 graphtraj runtimes --json     # Probe local Runtimes and project host integration as structured JSON
 graphtraj worldline read      # Recorded project events (JSONL, or --json for one JSON document)
 graphtraj uninstall           # Preview cleanup of GraphTraj host files and user-dir residue (--yes to apply)
@@ -187,7 +188,7 @@ graphtraj uninstall           # Preview cleanup of GraphTraj host files and user
 
 ![ホストでの対話と YAML・JSONL による CLI 状態確認の併用](guides/assets/04-terminal-workflow-blueprint.svg)
 
-エージェントツリーや現在の稼働状況を確認するには、`subagents` ツール（または `subagents` CLI）を使用します。`graphtraj task graph` に `--view full` を渡すと全タスクを一覧表示し、`--task-id <id>` で対象を絞り込み、`--details <id>` で定義と実行事実を表示でき、`--export-revision <path>`（MCP `export_file`）でローカルの `python`/`sed` 編集にそのまま使える `task_revise` 互換 JSON を書き出せます。`task_revise` は既存タスクに対する変更フィールドのみの部分パッチにも対応し、CLI の `--*-file` オプションは `.json` と `.yml`/`.yaml` の双方を統一的に受け付け、主要コマンドは `--json` で構造化 JSON を出力できます（全オプションは `--help` を参照）。`task_extend_budget` は稼働中のワーカーを中断せずに分単位の増分で予算を延長でき（既定では確認ダイアログなしで無人実行を妨げず、`config.yml` で `execution_budget.require_human_approval: true` を設定するとネイティブ承認を有効化できます）、メンバーの状態やレポートを確認したうえでの具体的な進捗理由を必須とします。`graphtraj uninstall` は `--project <dir>`（デフォルトはカレントディレクトリ。すでに削除済みのパスも指定可）、`--orphans`（ディレクトリが消えたプロジェクトの残骸）、および `--global`（すべての GraphTraj Sidecar と `~/.graphtraj/`）に対応しています。`--yes` を渡さない限り書き込みを行わずプレビューのみを表示し、`<project>/.graphtraj/` には手を加えず、ユーザーが管理するホスト設定ファイルは読み取り専用のリマインダーとして一覧表示するにとどめます。
+エージェントツリーや現在の稼働状況を確認するには、`subagents` ツール（または `subagents` CLI）を使用します。`graphtraj task graph` に `--view full` を渡すと全タスクを一覧表示し、`--task-id <id>` で対象を絞り込み、`--details <id>` で定義と実行事実を表示でき、`--export-revision <path>`（MCP `export_file`）でローカルの `python`/`sed` 編集にそのまま使える `task_revise` 互換 JSON を書き出せます。`task_revise` は既存タスクに対する変更フィールドのみの部分パッチにも対応し、CLI の `--*-file` オプションは `.json` と `.yml`/`.yaml` の双方を統一的に受け付け、主要コマンドは `--json` で構造化 JSON を出力できます（全オプションは `--help` を参照）。`task_extend_budget` は稼働中のワーカーを中断せずに分単位の増分で予算を延長でき（既定では確認ダイアログなしで無人実行を妨げず、`config.yml` で `execution_budget.require_human_approval: true` を設定するとネイティブ承認を有効化できます）、メンバーの状態やレポートを確認したうえでの具体的な進捗理由を必須とします。`graphtraj uninstall` は `--project <dir>`（デフォルトはカレントディレクトリ。すでに削除済みのパスも指定可）、`--orphans`（ディレクトリが消えたプロジェクトの残骸）、および `--global`（すべての GraphTraj Sidecar と `~/.graphtraj/`）に対応しています。`--yes` を渡さない限り書き込みを行わずプレビューのみを表示し、`<project>/.graphtraj/` には手を加えず、ユーザーが管理するホスト設定ファイルは読み取り専用のリマインダーとして一覧表示するにとどめます。`graphtraj sessions clean`（MCP `session_cleanup`。既定はドライランプレビュー、`--apply` で実行）は厳格な正向帰属（fail-closed）に基づき、本プロジェクトの一時チェッカー／プローブや退役済み・Worktree 削除済みタスクの子ネイティブセッションのみを安全に削除し、Main セッション、未完了タスクの稼働中／待機中メンバー、帰属のない一般ユーザー会話、GraphTraj トレースおよび Session v5 アーカイブを無条件に保護します。
 
 1 つの GraphTraj プロジェクトが管理するのは 1 つのソースリポジトリです。ジョブキュー、クラッシュからの自動復旧、`dev` から `main` への自動昇格機能は提供しません。
 

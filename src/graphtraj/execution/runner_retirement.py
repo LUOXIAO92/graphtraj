@@ -27,6 +27,42 @@ from graphtraj.workspace.runner_project import discover_project
 
 # Longer than a Worker's end needs: its close, then one parent delivery window.
 WORKER_EXIT_SECONDS = 30.0
+_CLEANUP_RUNTIMES = frozenset({"antigravity", "codex", "claude", "dsh", "pi"})
+
+
+def _cleanup_retired_native_session(
+    runner_directory: Path,
+    runtime: object,
+    session: object,
+    *,
+    cwd: object = None,
+) -> None:
+    """Best-effort native Runtime cleanup after durable retirement is recorded.
+
+    Uses ``graftling.cleanup_native_session`` (PUBLIC_API.md §1.3). Never
+    touches any session referenced by Main associations, never deletes
+    GraphTraj Traces or graftling Session v5 archives, and never fails
+    retirement.
+    """
+    if (
+        not isinstance(runtime, str)
+        or runtime not in _CLEANUP_RUNTIMES
+        or not isinstance(session, str)
+        or not session
+        or session in {".", ".."}
+        or any(ch in session for ch in ("/", "\\", "\x00"))
+    ):
+        return
+    if _main_association_references(runner_directory, session):
+        return
+
+    from graftling import cleanup_native_session
+
+    work_dir = Path(cwd) if isinstance(cwd, str) and cwd else None
+    try:
+        cleanup_native_session(runtime, session, cwd=work_dir)
+    except Exception:
+        pass
 
 
 def _prepare_retirement(
@@ -197,6 +233,13 @@ def retire_legacy_hosted_session(project: Project, alias: str, mapping: dict) ->
         write_yaml_durably(
             record_file, {**record, 'retirement': {'member': None, 'mapping': mapping}})
     (directory / 'mapping.yml').unlink(missing_ok=True)
+    if mapping.get('purpose') == 'checker':
+        _cleanup_retired_native_session(
+            runner_directory,
+            mapping.get('runtime'),
+            session,
+            cwd=mapping.get('worktree_path'),
+        )
     return {'alias': alias, 'retire_status': 'retired', 'member': None,
             'session': session, 'team_ordinal': None,
             'worktree_path': mapping.get('worktree_path')}
@@ -435,6 +478,12 @@ def retire_stopped_session(project: Project, alias: str) -> dict:
             "evidence_refs": [record_file.relative_to(project.harness_root).as_posix()],
         }
         apply_delivery_state_request(project.state_directory, project.harness_root, request, request)
+    _cleanup_retired_native_session(
+        project.runner_directory,
+        mapping.get("runtime"),
+        mapping.get("session"),
+        cwd=mapping.get("worktree_path"),
+    )
     return {"alias": alias, "retire_status": "retired", "member": retirement["member"],
             "session": mapping["session"], "team_ordinal": mapping["team_generation"],
             "worktree_path": mapping["worktree_path"]}

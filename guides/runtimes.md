@@ -31,7 +31,14 @@ and Runtime-specific settings. Configure shared models and providers with
 
 The host running GraphTraj must have access to the chosen Runtime executable,
 credentials, project files and subprocess sandbox. Role permissions never
-bypass the Runtime's filesystem restrictions.
+bypass the Runtime's filesystem restrictions. Managed child Sessions stay
+isolated from the user's interactive Runtime App Inbox from creation (for
+example Antigravity's `--app-data-dir graftling-children` and Codex's
+`subAgent` thread source) and run best-effort native Runtime session cleanup
+when retired, while preserving GraphTraj Traces and normalized Session v5
+archives. Use `graphtraj sessions clean` (or MCP `session_cleanup`) to preview
+or clean attributed historical native Runtime residue fail-closed without
+touching Main, active members or user conversations.
 
 ## Where a Task member's child starts
 

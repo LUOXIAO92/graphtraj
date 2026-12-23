@@ -22,6 +22,7 @@ block-style YAML for fallback files.
 | Read or search another project Session's history | `subagents`: `session_read` (the last 5 conversation events by default; `start`/`stop` slice, `content`, `search`). `tasks` `session_read` is transitional and forwards to it |
 | Submit / decide a result | `submit_result` / `decide_result` |
 | Repair Task authorization / accounting | Discover the needed `tasks` recovery feature; Agent execution remains in `subagents` |
+| Clean attributed historical native Runtime sessions | `tasks`: `session_cleanup` (preview by default; `apply: true` executes) |
 | Integrate / clean up | `task_integrate` / `cleanup` |
 
 Discover migration and host-maintenance capabilities when needed. An absent MCP
@@ -49,8 +50,15 @@ CLI `--*-file` options (`--task-file`, `--revision-file`, `--completion-file`,
 `--change-file`, `--catalog-file`, `--changes-file`) uniformly accept both
 `.json` and `.yml`/`.yaml` files. Pass `--json` to `graphtraj task`
 subcommands (`graph`, `members`, `revise`, `complete`, `update`, `backup`,
-`extend-budget`), `graphtraj runtimes`, `graphtraj roles organize`, or
-`graphtraj worldline read` to emit structured JSON instead of YAML or JSONL.
+`extend-budget`), `graphtraj sessions clean`, `graphtraj runtimes`,
+`graphtraj roles organize`, or `graphtraj worldline read` to emit structured
+JSON instead of YAML or JSONL.
+
+`worldline_append` (and `graphtraj worldline append --event-file <path>`)
+persists the complete event on disk (readable via `worldline_read` /
+`worldline_render`) and returns a compact server receipt containing only
+`event_id`, `captured_at`, `event`, and (when present) `task_id`, without
+echoing caller-supplied body fields back into the context window.
 
 The `graphtraj-tool` JSON-lines process is an internal host bridge for the
 desktop app and event delivery, not another model tool.
@@ -388,9 +396,43 @@ graphtraj delivery decide-result --submission-id <submission-event> --commit <co
 ```
 
 Use the returned submission identity and real caller authority; a role name or
-report filename grants neither authority nor completion. Preserve previous
-submissions, decisions and evidence. A missing acceptance fact must come from
-its authorized owner, not inferred text or direct state-file edits.
+report filename grants neither authority nor completion. Record `decide_result`
+before calling `retire` or `replace` on a member with an undecided current-Round
+submission (`retire` refuses with `undecided-submission` while a latest
+current-Round submission remains undecided; an already-retired member of the
+current active Team still allows its verified direct parent to record
+`decide_result`). Preserve previous submissions, decisions and evidence. A
+missing acceptance fact must come from its authorized owner, not inferred text
+or direct state-file edits.
+
+## Clean attributed native Runtime sessions
+
+Use MCP `session_cleanup` (Main only; `apply: false` by default for a read-only
+dry-run preview, `apply: true` to execute, optional `runtimes` list from
+`antigravity`, `codex`, `claude`, `dsh`, `pi`) or CLI fallback:
+
+```text
+graphtraj sessions clean [--apply | --dry-run] [--runtime <antigravity|codex|claude|dsh|pi>...] [--json]
+```
+
+Cleanup is strictly fail-closed and matches only native Runtime sessions
+positively proven to be:
+
+- **ephemeral checkers or probes** (`ephemeral_checker_or_probe`): recorded
+  under `<runner>/main-sessions/*/checks/*` (when not currently running) or
+  carrying a workspace/`cwd` basename prefixed with
+  `graphtraj-antigravity-checker-` or `graftling-agy-models-`; or
+- **retired or cleaned-Task children** (`retired_or_cleaned_child`): recorded as
+  child/member sessions in this project's `.graphtraj` records where the member
+  is retired or its owning Task is `integrated` or `cancelled` with its Task
+  Worktree already cleaned up.
+
+Every Main session recorded in `<runner>/main-sessions/*/session.yml` or
+`continuity.jsonl`, the active caller's own session, every active or standby
+member of an unfinished Task or a Task whose Worktree still exists, every live
+check, and every unattributed user conversation are unconditionally excluded
+(`skipped_protected`) and never modified or deleted. GraphTraj Traces and
+graftling Session v5 archives remain untouched.
 
 ## Observe the owning host
 

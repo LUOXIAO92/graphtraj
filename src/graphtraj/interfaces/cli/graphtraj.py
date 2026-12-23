@@ -64,6 +64,61 @@ def organize_command(change_file: Path | None, as_json: bool) -> None:
     click.echo(format_document(result, as_json=as_json), nl=False)
 
 
+@click.group("sessions", cls=OperationGroup)
+def sessions() -> None:
+    """Inspect or clean attributed native Runtime sessions."""
+
+
+@sessions.command("clean", cls=OperationCommand, feature="session_cleanup")
+@click.option(
+    "--apply",
+    "apply",
+    is_flag=True,
+    default=False,
+    help="Execute cleanup of attributed historical native sessions (default: dry-run preview).",
+)
+@click.option(
+    "--dry-run",
+    "dry_run",
+    is_flag=True,
+    default=False,
+    help="Preview attributed candidates without deleting anything (default).",
+)
+@click.option(
+    "--runtime",
+    "runtimes",
+    multiple=True,
+    type=click.Choice(["antigravity", "codex", "claude", "dsh", "pi"]),
+    help="Limit cleanup to one or more Runtimes (repeatable).",
+)
+@click.option(
+    "--json",
+    "as_json",
+    is_flag=True,
+    default=False,
+    help="Emit structured JSON output instead of YAML.",
+)
+def sessions_clean_command(
+    apply: bool,
+    dry_run: bool,
+    runtimes: tuple[str, ...],
+    as_json: bool,
+) -> None:
+    """Preview or execute fail-closed cleanup of attributed native Runtime sessions."""
+    if apply and dry_run:
+        raise click.UsageError("Cannot combine --apply and --dry-run.")
+    arguments: dict = {"apply": bool(apply)}
+    if runtimes:
+        arguments["runtimes"] = list(runtimes)
+    try:
+        outcome = invoke_tool("session_cleanup", arguments)
+    except (OSError, UnicodeError, ValueError, yaml.YAMLError, RunnerError) as error:
+        raise click.ClickException(str(error)) from error
+    click.echo(format_document(outcome.document, as_json=as_json), nl=False)
+    if outcome.failed:
+        raise click.exceptions.Exit(1)
+
+
 main.add_command(setup)
 main.add_command(doctor)
 main.add_command(runtimes)
@@ -72,6 +127,7 @@ main.add_command(task)
 main.add_command(delivery)
 main.add_command(delivery_state)
 main.add_command(roles)
+main.add_command(sessions)
 
 main.add_command(bind_command)
 main.add_command(refresh_mcp_command)

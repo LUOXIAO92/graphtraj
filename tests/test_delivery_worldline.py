@@ -119,13 +119,17 @@ def test_installed_command_appends_reads_and_renders_project_worldline(
     )
     read_result = _worldline(installed_commands, project, "read")
     assert read_result.returncode == 0, read_result.stderr
-    assert [json.loads(line) for line in read_result.stdout.splitlines()] == [
-        first,
-        second,
-    ]
+    stored = [json.loads(line) for line in read_result.stdout.splitlines()]
+    assert len(stored) == 2
+    assert set(first) == {"event_id", "captured_at", "event"}
+    assert set(second) == {"event_id", "captured_at", "event"}
+    assert {key: stored[0][key] for key in first} == first
+    assert {key: stored[1][key] for key in second} == second
+    assert stored[0]["decision"] == "Use the candidate."
+    assert stored[1]["candidate_commit"] == "a" * 40
     render_result = _worldline(installed_commands, project, "render")
     assert render_result.returncode == 0, render_result.stderr
-    assert yaml.safe_load(render_result.stdout) == {"trajectory": [first, second]}
+    assert yaml.safe_load(render_result.stdout) == {"trajectory": stored}
     assert not (state / "ledger.yml").exists()
     assert not (state / "dag.md").exists()
     shard_contents = {
@@ -134,10 +138,7 @@ def test_installed_command_appends_reads_and_renders_project_worldline(
     evidence.unlink()
     read_after_removal = _worldline(installed_commands, project, "read")
     assert read_after_removal.returncode == 0, read_after_removal.stderr
-    assert [json.loads(line) for line in read_after_removal.stdout.splitlines()] == [
-        first,
-        second,
-    ]
+    assert [json.loads(line) for line in read_after_removal.stdout.splitlines()] == stored
     assert _worldline(installed_commands, project, "render").returncode == 0
     new_evidence = project / "evidence" / "new-candidate.txt"
     new_evidence.write_text("new candidate\n", encoding="utf-8")

@@ -295,11 +295,20 @@ still requires verified attribution and a confirmed terminal outcome; historical
 records missing that proof remain refused.
 
 Retirement releases an Agent from its task and removes its active mapping while
-retaining its native Session, evidence and original parent relationships. Use
-the public `retire` operation only after the target and its entire descendant
-subtree have stopped. Active or unconfirmed execution prevents retirement;
+retaining its GraphTraj Trace, normalized Session v5 archive, evidence and
+original parent relationships, and runs best-effort native Runtime session
+cleanup so retired child conversations do not clutter the user's Runtime App.
+Use the public `retire` operation only after the target and its entire
+descendant subtree have stopped and any pending current-Round submission in
+that subtree has been decided with `decide_result` (retiring while an undecided
+submission exists fails with `undecided-submission`; an already-retired member
+of an active Team still permits its verified direct parent to record
+`decide_result`). Active or unconfirmed execution prevents retirement;
 retirement does not implicitly interrupt work or delete the shared Worktree.
-An interrupted or failed execution alone is not retirement.
+An interrupted or failed execution alone is not retirement. Use MCP
+`session_cleanup` (`graphtraj sessions clean`) to preview or clean attributed
+historical native Runtime session residue fail-closed while keeping Main,
+active members and unattributed user conversations untouched.
 
 When the caller's relationship requires approval, the public retirement
 operation obtains the selected Runtime review and executes only after approval.

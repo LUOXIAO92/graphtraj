@@ -268,10 +268,13 @@ def test_python_and_cli_commit_team_state_and_worldline_facts(
     result = runner.invoke(main, ["worldline", "append", "--event-file", str(_write(cli_root / "event.yml", event))])
     assert result.exit_code == 0, result.output
     rendered = yaml.safe_load(result.stdout)
-    assert {key: recorded[key] for key in event} == {key: rendered[key] for key in event} == event
+    assert set(rendered) == {"event_id", "captured_at", "event"}
+    assert rendered["event"] == event["event"]
     assert read_worldline(state, python_root)[-1] == recorded
-    assert json.loads(runner.invoke(main, ["worldline", "read"]).stdout.splitlines()[-1]) == rendered
-    assert yaml.safe_load(runner.invoke(main, ["worldline", "render"]).stdout)["trajectory"][-1] == rendered
+    cli_stored = json.loads(runner.invoke(main, ["worldline", "read"]).stdout.splitlines()[-1])
+    assert {key: cli_stored[key] for key in event} == event
+    assert {key: cli_stored[key] for key in rendered} == rendered
+    assert yaml.safe_load(runner.invoke(main, ["worldline", "render"]).stdout)["trajectory"][-1] == cli_stored
 
     before = read_worldline(state, python_root)
     invalid = {**event, "caused_by_event_ids": ["unknown-event"]}

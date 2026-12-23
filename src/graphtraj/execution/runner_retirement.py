@@ -27,7 +27,24 @@ from graphtraj.workspace.runner_project import discover_project
 
 # Longer than a Worker's end needs: its close, then one parent delivery window.
 WORKER_EXIT_SECONDS = 30.0
-_CLEANUP_RUNTIMES = frozenset({"antigravity", "codex", "claude", "dsh", "pi"})
+
+
+def _main_continuity_references(runner_directory: Path, session: str) -> bool:
+    """Whether ``main-sessions/continuity.jsonl`` names ``session`` (fail-closed if unreadable)."""
+    path = runner_directory / "main-sessions" / "continuity.jsonl"
+    if not path.exists() and not path.is_symlink():
+        return False
+    if path.is_symlink() or not path.is_file():
+        return True
+    try:
+        from graphtraj.execution.main_continuity import claims
+
+        return any(
+            isinstance(claim, dict) and claim.get("session") == session
+            for claim in claims(runner_directory)
+        )
+    except (OSError, UnicodeError, ValueError):
+        return True
 
 
 def _cleanup_retired_native_session(
@@ -40,20 +57,15 @@ def _cleanup_retired_native_session(
     """Best-effort native Runtime cleanup after durable retirement is recorded.
 
     Uses ``graftling.cleanup_native_session`` (PUBLIC_API.md §1.3). Never
-    touches any session referenced by Main associations, never deletes
-    GraphTraj Traces or graftling Session v5 archives, and never fails
-    retirement.
+    touches any session referenced by Main associations or continuity claims,
+    never deletes GraphTraj Traces or graftling Session v5 archives, and never
+    fails retirement.
     """
-    if (
-        not isinstance(runtime, str)
-        or runtime not in _CLEANUP_RUNTIMES
-        or not isinstance(session, str)
-        or not session
-        or session in {".", ".."}
-        or any(ch in session for ch in ("/", "\\", "\x00"))
-    ):
+    if not isinstance(runtime, str) or not runtime or not isinstance(session, str) or not session:
         return
-    if _main_association_references(runner_directory, session):
+    if _main_association_references(runner_directory, session) or _main_continuity_references(
+        runner_directory, session
+    ):
         return
 
     from graftling import cleanup_native_session

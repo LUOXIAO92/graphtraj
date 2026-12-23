@@ -708,3 +708,137 @@ def test_sessions_clean_cli_and_mcp_surfaces_and_authority(
         item["session_id"] == "claude-user-keep" and item["reason"] == "caller_session"
         for item in ok.document["skipped_protected"]
     )
+
+
+def test_antigravity_user_conversation_mentioning_ephemeral_prefix_stays_protected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """User conversations mentioning ephemeral prefixes in .pb, brain/, or non-workspace pbtxt lines stay untouched."""
+    project = tmp_path / "proj"
+    (project / ".graphtraj").mkdir(parents=True)
+    (project / ".graphtraj" / "config.yml").write_text(
+        default_configuration_content(project, project), encoding="utf-8",
+    )
+    monkeypatch.chdir(project)
+    for env_var in ("ANTIGRAVITY_CONVERSATION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID"):
+        monkeypatch.delenv(env_var, raising=False)
+
+    ag_default = tmp_path / "ag-default"
+
+    # 1. Unattributed user conversation whose .pb, brain notes, and pbtxt title mention BOTH prefixes.
+    user_pb_paths = _seed_antigravity_session(ag_default, "ag-user-mentions-prefix", workspace="/tmp/real-user-repo")
+    (ag_default / "conversations" / "ag-user-mentions-prefix.pb").write_bytes(
+        b"user discussed /tmp/graphtraj-antigravity-checker-abc and /tmp/graftling-agy-models-xyz"
+    )
+    (ag_default / "brain" / "ag-user-mentions-prefix" / "notes.md").write_text(
+        "Investigating /tmp/graphtraj-antigravity-checker-abc and /tmp/graftling-agy-models-xyz\n",
+        encoding="utf-8",
+    )
+    (ag_default / "annotations" / "ag-user-mentions-prefix.pbtxt").write_text(
+        'title: "Check /tmp/graphtraj-antigravity-checker-abc"\n'
+        'summary: "/tmp/graftling-agy-models-xyz"\n'
+        'workspace: "/tmp/real-user-repo"\n',
+        encoding="utf-8",
+    )
+
+    # 2. Genuine ephemeral checker with file:// URI in workspace_uri field -> MUST be cleaned.
+    checker_uri_paths = _seed_antigravity_session(ag_default, "ag-real-checker-uri")
+    (ag_default / "annotations" / "ag-real-checker-uri.pbtxt").write_text(
+        'workspace_uri: "file:///tmp/graphtraj-antigravity-checker-real99/"\n',
+        encoding="utf-8",
+    )
+
+    result = clean_native_sessions(
+        project,
+        apply=True,
+        runtimes=["antigravity"],
+        runtime_homes={"antigravity": ag_default},
+    )
+    assert [c["session_id"] for c in result["candidates"]] == ["ag-real-checker-uri"]
+    assert result["summary"]["cleaned"] == 1
+    assert all(not p.exists() for p in checker_uri_paths)
+    assert all(p.exists() for p in user_pb_paths)
+    assert any(
+        item["session_id"] == "ag-user-mentions-prefix" and item["reason"] == "unattributed_user_session"
+        for item in result["skipped_protected"]
+    )
+
+
+def test_retire_protects_continuity_claimed_main_and_unreadable_continuity(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """_cleanup_retired_native_session never cleans a Main claimed in continuity.jsonl (and fails closed if unreadable)."""
+    runner, team_file, _commit = result_project(tmp_path)
+    _enable_project_roles(tmp_path)
+    claude_home = tmp_path / "claude-home"
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude_home))
+
+    # Main claimed ONLY in main-sessions/continuity.jsonl (no finalize_*/session.yml).
+    claim_main(runner, {"runtime": "claude", "session": "continuity-main-only"}, "claude:SessionStart")
+    main_native = _seed_claude_session(claude_home, "continuity-main-only")
+
+    alias = "research@x1"
+    mapping = _prepare_stopped_session(tmp_path, runner, team_file, alias, parent=None)
+    mapping["runtime"] = "claude"
+    mapping["session"] = "continuity-main-only"
+    (runner / "sessions" / alias / "mapping.yml").write_text(yaml.safe_dump(mapping), encoding="utf-8")
+
+    project = discover_project(tmp_path, require_clean_integration=False)
+    assert retire_stopped_session(project, alias)["retire_status"] == "retired"
+    assert main_native.is_file()
+
+    # Corrupt/unreadable continuity.jsonl fails closed and keeps native session intact.
+    (runner / "main-sessions" / "continuity.jsonl").write_text("{not-valid-json\n", encoding="utf-8")
+    checker_alias = "checker_" + "d" * 32 + "@m1"
+    c_dir = runner / "sessions" / checker_alias
+    c_dir.mkdir(parents=True, exist_ok=True)
+    c_map = {
+        "alias": checker_alias, "purpose": "checker", "parent": None, "runtime": "claude",
+        "hosted": True, "role": "checker", "task_id": None, "team_generation": None,
+        "worktree_path": str(tmp_path), "session": "guard-on-corrupt-continuity",
+        "worker_pid": _exited_pid(), "runtime_pid": _exited_pid(),
+    }
+    (c_dir / "session.yml").write_text(yaml.safe_dump({"alias": checker_alias, "purpose": "checker"}))
+    (c_dir / "mapping.yml").write_text(yaml.safe_dump(c_map))
+    guarded_native = _seed_claude_session(claude_home, "guard-on-corrupt-continuity")
+
+    assert retire_legacy_hosted_session(project, checker_alias, c_map)["retire_status"] == "retired"
+    assert guarded_native.is_file()
+
+
+def test_session_cleanup_fail_closed_on_symlinked_mapping_yml(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A symlinked or unreadable mapping.yml never falls through to session.yml's retirement block."""
+    project = tmp_path / "proj"
+    (project / ".graphtraj").mkdir(parents=True)
+    (project / ".graphtraj" / "config.yml").write_text(
+        default_configuration_content(project, project), encoding="utf-8",
+    )
+    runner = runner_directory(project)
+    claude_home = tmp_path / "claude-home"
+    monkeypatch.chdir(project)
+    for env_var in ("ANTIGRAVITY_CONVERSATION_ID", "CODEX_THREAD_ID", "CLAUDE_SESSION_ID"):
+        monkeypatch.delenv(env_var, raising=False)
+
+    entry = runner / "sessions" / "1-demo-handover0-eng@eng"
+    entry.mkdir(parents=True)
+    # Symlinked mapping.yml + retirement block in session.yml -> must NOT fall through as retired.
+    (entry / "mapping.yml").symlink_to(tmp_path / "dangling-target.yml")
+    (entry / "session.yml").write_text(yaml.safe_dump({
+        "alias": "1-demo-handover0-eng@eng",
+        "retirement": {"member": "eng", "mapping": {
+            "alias": "1-demo-handover0-eng@eng", "runtime": "claude",
+            "session": "claude-symlink-mapping", "task_id": "1",
+        }},
+    }), encoding="utf-8")
+    native_file = _seed_claude_session(claude_home, "claude-symlink-mapping")
+
+    result = clean_native_sessions(
+        project,
+        apply=True,
+        runtimes=["claude"],
+        runtime_homes={"claude": claude_home},
+    )
+    assert result["candidates"] == []
+    assert native_file.is_file()

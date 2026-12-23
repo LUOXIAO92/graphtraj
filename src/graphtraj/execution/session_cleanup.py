@@ -24,13 +24,15 @@ import os
 import re
 import sqlite3
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
+from urllib.parse import unquote, urlsplit
 
 import yaml
 from graftling import cleanup_native_session
 
 from graphtraj import file_lock
 from graphtraj.configuration.project_configuration import load_project_configuration
+from graphtraj.configuration.runtime_probe import SUPPORTED_RUNTIMES
 from graphtraj.execution.main_continuity import claims as main_continuity_claims
 from graphtraj.execution.runner_connection import current_parent_connection
 from graphtraj.execution.runner_heartbeat import ownership_is_held
@@ -48,13 +50,12 @@ from graphtraj.workspace.runner_project import (
     discover_runner_directory,
 )
 
-SUPPORTED_RUNTIMES = ("antigravity", "codex", "claude", "dsh", "pi")
 EPHEMERAL_WORKSPACE_PREFIXES = (
     "graphtraj-antigravity-checker-",
     "graftling-agy-models-",
 )
-_WORKSPACE_PREFIX_PATTERN = re.compile(
-    r"(?:^|[/\\])((?:graphtraj-antigravity-checker-|graftling-agy-models-)[A-Za-z0-9._-]+)"
+_PBTXT_WORKSPACE_LINE = re.compile(
+    r"""^\s*(?:workspace|workspace_path|workspace_uri|workspaces|cwd)\s*[:=]\s*(?:"([^"\r\n]+)"|'([^'\r\n]+)')\s*[,;]?\s*$"""
 )
 _PROTECTION_PRIORITY = {
     "main_session":             0,
@@ -101,21 +102,31 @@ def _select_runtimes(runtimes: Sequence[str] | None) -> tuple[str, ...]:
 
 
 def _workspace_prefix_match(text: object) -> str | None:
-    """Return the matched ephemeral workspace basename prefix, or ``None``."""
-    if not isinstance(text, str) or not text:
+    """Return the matched ephemeral workspace basename for a structured path or ``file://`` URI."""
+    if not isinstance(text, str):
         return None
-    name = Path(text).name
+    raw = text.strip()
+    if not raw:
+        return None
+    if raw.lower().startswith("file://"):
+        raw = unquote(urlsplit(raw).path)
+    normalized = raw.rstrip("/\\")
+    if not normalized:
+        return None
+    name = re.split(r"[/\\]", normalized)[-1]
     for prefix in EPHEMERAL_WORKSPACE_PREFIXES:
         if name.startswith(prefix):
             return name
-    match = _WORKSPACE_PREFIX_PATTERN.search(text)
-    return match.group(1) if match is not None else None
+    return None
 
 
 def _check_is_live(check_dir: Path) -> bool:
-    """Return whether a live completion-check process currently locks ``check_dir``."""
-    if (check_dir / "execution.yml").exists() or os.name == "nt":
+    """Return whether a live completion-check process currently owns ``check_dir``."""
+    if (check_dir / "execution.yml").exists():
         return False
+    if os.name == "nt":
+        # Fail-closed on Windows where flock is unavailable: a check without execution.yml stays protected.
+        return True
     try:
         descriptor = os.open(check_dir, os.O_RDONLY)
     except OSError:
@@ -130,24 +141,13 @@ def _check_is_live(check_dir: Path) -> bool:
         os.close(descriptor)
 
 
-def _read_yaml_mapping(path: Path) -> dict[str, Any] | None:
-    """Read one non-symlink YAML file and return its mapping, or ``None``."""
+def _read_mapping(path: Path, loader: Callable[[str], Any]) -> dict[str, Any] | None:
+    """Read one non-symlink structured text file via ``loader`` and return its mapping, or ``None``."""
     if path.is_symlink() or not path.is_file():
         return None
     try:
-        loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, yaml.YAMLError):
-        return None
-    return loaded if isinstance(loaded, dict) else None
-
-
-def _read_json_mapping(path: Path) -> dict[str, Any] | None:
-    """Read one non-symlink JSON file and return its mapping, or ``None``."""
-    if path.is_symlink() or not path.is_file():
-        return None
-    try:
-        loaded = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, ValueError):
+        loaded = loader(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError, yaml.YAMLError):
         return None
     return loaded if isinstance(loaded, dict) else None
 
@@ -172,29 +172,25 @@ def _read_first_jsonl_object(path: Path, *, max_lines: int = 8) -> dict[str, Any
 
 
 def _scan_antigravity_workspace_prefix(app_data: Path, session_id: str) -> str | None:
-    """Inspect per-session Antigravity metadata files for an ephemeral workspace prefix."""
-    candidates: list[Path] = [
-        app_data / "annotations" / f"{session_id}.pbtxt",
-        app_data / "conversations" / f"{session_id}.pb",
-    ]
-    brain_dir = app_data / "brain" / session_id
-    if brain_dir.is_dir() and not brain_dir.is_symlink():
-        try:
-            for child in sorted(brain_dir.iterdir()):
-                if child.is_file() and not child.is_symlink() and child.stat().st_size <= 256 * 1024:
-                    candidates.append(child)
-        except OSError:
-            pass
+    """Inspect only structured workspace/cwd metadata fields in ``annotations/<id>.pbtxt``.
 
-    for path in candidates:
-        if not path.is_file() or path.is_symlink():
+    Never inspects conversation transcript bytes (``conversations/<id>.pb``) or
+    artifact contents (``brain/<id>/*``), so user conversations that merely
+    mention an ephemeral directory prefix cannot be misattributed.
+    """
+    annotations_file = app_data / "annotations" / f"{session_id}.pbtxt"
+    if not annotations_file.is_file() or annotations_file.is_symlink():
+        return None
+    try:
+        text = annotations_file.read_bytes()[:256 * 1024].decode("utf-8", errors="ignore")
+    except OSError:
+        return None
+    for line in text.splitlines():
+        match = _PBTXT_WORKSPACE_LINE.match(line)
+        if match is None:
             continue
-        try:
-            raw = path.read_bytes()[:256 * 1024]
-        except OSError:
-            continue
-        text = raw.decode("utf-8", errors="ignore")
-        matched = _workspace_prefix_match(text)
+        value = match.group(1) if match.group(1) is not None else match.group(2)
+        matched = _workspace_prefix_match(value)
         if matched is not None:
             return matched
     return None
@@ -281,6 +277,8 @@ def _scan_codex(home: Path) -> dict[str, dict[str, Any]]:
             continue
 
     for db_path in sorted(home.glob("state_*.sqlite")):
+        if db_path.is_symlink() or not db_path.is_file():
+            continue
         connection = None
         try:
             connection = sqlite3.connect(f"{db_path.as_uri()}?mode=ro", uri=True, timeout=2.0)
@@ -441,7 +439,6 @@ def clean_native_sessions(
     apply: bool = False,
     runtimes: Sequence[str] | None = None,
     runtime_homes: Mapping[str, Path | str | Sequence[Path | str]] | None = None,
-    executables: Mapping[str, str] | None = None,
     caller_sessions: Sequence[tuple[str, str]] = (),
 ) -> dict[str, Any]:
     """Preview (``apply=False``) or execute (``apply=True``) fail-closed native session cleanup.
@@ -456,13 +453,11 @@ def clean_native_sessions(
         ``graftling.cleanup_native_session`` on positively attributed eligible
         candidates only.
     runtimes
-        Optional subset of ``("antigravity", "codex", "claude", "dsh", "pi")``.
+        Optional subset of ``("antigravity", "claude", "codex", "dsh", "pi")``.
         Omit or pass ``None`` to inspect all five runtimes.
     runtime_homes
         Optional test/rehearsal override mapping Runtime names to isolated home
         directory path(s). Never exposed as an MCP or CLI argument.
-    executables
-        Optional test/rehearsal override mapping Runtime names to executable paths.
     caller_sessions
         Optional explicit ``(runtime, session_id)`` pairs to mark as active
         caller sessions in addition to automatic host/caller detection.
@@ -531,7 +526,7 @@ def clean_native_sessions(
         for main_dir in sorted(main_sessions_root.iterdir()):
             if not main_dir.is_dir() or main_dir.is_symlink():
                 continue
-            main_record = _read_yaml_mapping(main_dir / "session.yml")
+            main_record = _read_mapping(main_dir / "session.yml", yaml.safe_load)
             if main_record is not None:
                 mark_protected(main_record.get("runtime"), main_record.get("session"), "main_session")
             checks_dir = main_dir / "checks"
@@ -540,7 +535,7 @@ def clean_native_sessions(
             for check_dir in sorted(checks_dir.iterdir()):
                 if not check_dir.is_dir() or check_dir.is_symlink():
                     continue
-                check_record = _read_yaml_mapping(check_dir / "session.yml")
+                check_record = _read_mapping(check_dir / "session.yml", yaml.safe_load)
                 if check_record is None:
                     continue
                 if _check_is_live(check_dir):
@@ -561,7 +556,7 @@ def clean_native_sessions(
         for entry in sorted(tasks_dir.iterdir()):
             if not entry.is_dir() or entry.is_symlink():
                 continue
-            state = _read_yaml_mapping(entry / "task.yml")
+            state = _read_mapping(entry / "task.yml", yaml.safe_load)
             if state is None:
                 continue
             tid = state.get("task_id")
@@ -599,14 +594,34 @@ def clean_native_sessions(
     retired_aliases:  set[str]       = set()
     cleaned_aliases:  set[str]       = set()
 
+    def record_retired_session(alias: str, session_file: Path, provenance_prefix: str) -> None:
+        session_data = _read_mapping(session_file, yaml.safe_load)
+        retirement   = session_data.get("retirement") if isinstance(session_data, dict) else None
+        retired_map  = retirement.get("mapping") if isinstance(retirement, dict) else None
+        if not isinstance(retired_map, dict):
+            return
+        rt  = retired_map.get("runtime")
+        sid = retired_map.get("session")
+        if _valid_runtime(rt):
+            alias_runtime[alias] = str(rt)
+        if retired_map.get("purpose") == "main":
+            mark_protected(rt, sid, "main_session")
+        else:
+            retired_aliases.add(alias)
+            mark_eligible(rt, sid, "retired_or_cleaned_child", f"{provenance_prefix} {alias}")
+
     sessions_root = runner_directory / "sessions"
     if sessions_root.is_dir() and not sessions_root.is_symlink():
         for entry in sorted(sessions_root.iterdir()):
             if not entry.is_dir() or entry.is_symlink():
                 continue
             alias        = entry.name
-            mapping_data = _read_yaml_mapping(entry / "mapping.yml")
-            if mapping_data is not None:
+            mapping_path = entry / "mapping.yml"
+            if os.path.lexists(str(mapping_path)):
+                mapping_data = _read_mapping(mapping_path, yaml.safe_load)
+                if mapping_data is None:
+                    # Symlinked or unreadable mapping.yml must fail closed and never fall through as retired.
+                    continue
                 rt      = mapping_data.get("runtime")
                 sid     = mapping_data.get("session")
                 task_id = mapping_data.get("task_id")
@@ -635,51 +650,18 @@ def clean_native_sessions(
                     )
                 continue
 
-            session_data = _read_yaml_mapping(entry / "session.yml")
-            retirement   = session_data.get("retirement") if isinstance(session_data, dict) else None
-            retired_map  = retirement.get("mapping") if isinstance(retirement, dict) else None
-            if isinstance(retired_map, dict):
-                rt  = retired_map.get("runtime")
-                sid = retired_map.get("session")
-                if _valid_runtime(rt):
-                    alias_runtime[alias] = str(rt)
-                if retired_map.get("purpose") == "main":
-                    mark_protected(rt, sid, "main_session")
-                else:
-                    retired_aliases.add(alias)
-                    mark_eligible(
-                        rt,
-                        sid,
-                        "retired_or_cleaned_child",
-                        f"retired member {alias}",
-                    )
+            record_retired_session(alias, entry / "session.yml", "retired member")
 
     for trace_runner in retained_session_directories(runner_directory):
-        alias        = trace_runner.parent.name
-        session_data = _read_yaml_mapping(trace_runner / "session.yml")
-        retirement   = session_data.get("retirement") if isinstance(session_data, dict) else None
-        retired_map  = retirement.get("mapping") if isinstance(retirement, dict) else None
-        if isinstance(retired_map, dict):
-            rt  = retired_map.get("runtime")
-            sid = retired_map.get("session")
-            if _valid_runtime(rt):
-                alias_runtime[alias] = str(rt)
-            if retired_map.get("purpose") == "main":
-                mark_protected(rt, sid, "main_session")
-            else:
-                retired_aliases.add(alias)
-                mark_eligible(
-                    rt,
-                    sid,
-                    "retired_or_cleaned_child",
-                    f"retired trace member {alias}",
-                )
+        record_retired_session(
+            trace_runner.parent.name, trace_runner / "session.yml", "retired trace member",
+        )
 
     # 5. Scan swarm/control/agents/*.json records (retired vs active/standby).
     agents_dir = swarm_root(project_root) / "control" / "agents"
     if agents_dir.is_dir() and not agents_dir.is_symlink():
         for agent_file in sorted(agents_dir.glob("*.json")):
-            record = _read_json_mapping(agent_file)
+            record = _read_mapping(agent_file, json.loads)
             if record is None:
                 continue
             rt        = record.get("runtime")
@@ -750,7 +732,6 @@ def clean_native_sessions(
 
     # 7. Scan native Runtime stores on disk and classify strictly fail-closed.
     overrides      = dict(runtime_homes or {})
-    exe_overrides  = dict(executables or {})
     disk_by_runtime: dict[str, dict[str, dict[str, Any]]] = {}
     explicit_home_for_cleanup: dict[str, bool] = {}
 
@@ -793,11 +774,9 @@ def clean_native_sessions(
     unattributed_total = 0
 
     # Record attributed protected entries for selected runtimes first (always preserved).
-    seen_protected: set[tuple[str, str]] = set()
     for (rt, sid), reason in sorted(protected.items()):
         if rt not in selected_runtimes:
             continue
-        seen_protected.add((rt, sid))
         skipped_attributed.append({
             "runtime":         rt,
             "session_id":      sid,
@@ -844,45 +823,34 @@ def clean_native_sessions(
 
             # Execute cleanup through graftling's public cleanup_native_session API.
             homes_for_sid = disk_by_runtime[rt][sid].get("homes") or []
-            if explicit_home_for_cleanup[rt] and homes_for_sid:
-                # In isolated test/rehearsal overrides, clean strictly inside each matching override dir.
-                combined_removed: list[str] = []
-                combined_methods: list[str] = []
-                combined_errors:  list[str] = []
-                last_status = "already_absent"
-                for target_home in homes_for_sid:
-                    receipt = cleanup_native_session(
-                        rt,
-                        sid,
-                        executable=exe_overrides.get(rt),
-                        runtime_home=target_home,
-                        cwd=project_root,
-                    )
-                    combined_removed.extend(receipt.get("removed") or [])
-                    if receipt.get("method") and receipt["method"] != "none":
-                        combined_methods.append(str(receipt["method"]))
-                    if receipt.get("error"):
-                        combined_errors.append(str(receipt["error"]))
-                    if receipt.get("status") == "cleaned":
-                        last_status = "cleaned"
-                    elif receipt.get("status") == "error" and last_status != "cleaned":
-                        last_status = "error"
-                status = "cleaned" if combined_removed else ("error" if combined_errors else last_status)
-                method = "+".join(dict.fromkeys(combined_methods)) or "none"
-                error  = "; ".join(combined_errors) if status == "error" else None
-                removed = combined_removed
-            else:
+            target_homes: Sequence[Path | None] = (
+                homes_for_sid if (explicit_home_for_cleanup[rt] and homes_for_sid) else (None,)
+            )
+            combined_removed: list[str] = []
+            combined_methods: list[str] = []
+            combined_errors:  list[str] = []
+            last_status = "already_absent"
+            for target_home in target_homes:
                 receipt = cleanup_native_session(
                     rt,
                     sid,
-                    executable=exe_overrides.get(rt),
-                    runtime_home=None,
+                    runtime_home=target_home,
                     cwd=project_root,
                 )
-                status  = str(receipt.get("status") or "error")
-                method  = str(receipt.get("method") or "none")
-                removed = list(receipt.get("removed") or [])
-                error   = receipt.get("error")
+                combined_removed.extend(receipt.get("removed") or [])
+                if receipt.get("method") and receipt["method"] != "none":
+                    combined_methods.append(str(receipt["method"]))
+                if receipt.get("error"):
+                    combined_errors.append(str(receipt["error"]))
+                if receipt.get("status") == "cleaned":
+                    last_status = "cleaned"
+                elif receipt.get("status") == "error" and last_status != "cleaned":
+                    last_status = "error"
+
+            status  = "cleaned" if combined_removed else ("error" if combined_errors else last_status)
+            method  = "+".join(dict.fromkeys(combined_methods)) or "none"
+            removed = combined_removed
+            error   = "; ".join(combined_errors) if status == "error" else None
 
             item["action"]  = status
             item["method"]  = method

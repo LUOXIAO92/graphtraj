@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import os
-import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -132,6 +131,7 @@ def mcp_exchange(
 
 
 def _exited_pid() -> int:
+    """Return a process identifier whose child process has already exited."""
     proc = subprocess.Popen([sys.executable, "-c", "pass"])
     proc.wait()
     return proc.pid
@@ -266,14 +266,52 @@ def _init_project(project: Path, env: dict[str, str]) -> tuple[Path, Path, str]:
     return runner, task_dir, commit
 
 
-def check_retire678(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bin: str) -> None:
+def _retire_member_before_decision(
+    project: Path,
+    runner: Path,
+    alias: str,
+    cause_event_id: str,
+) -> str:
+    """Simulate a pre-existing #678 retired member and return its retained evidence path."""
+    from graphtraj.configuration.project_configuration import load_project_configuration
+    from graphtraj.graph.delivery_state import apply_delivery_state_request
+
+    sess_dir = runner / "sessions" / alias
+    mapping  = yaml.safe_load((sess_dir / "mapping.yml").read_text(encoding="utf-8"))
+    record   = yaml.safe_load((sess_dir / "session.yml").read_text(encoding="utf-8"))
+    record["retirement"] = {"member": "eng", "mapping": mapping}
+    (sess_dir / "session.yml").write_text(yaml.safe_dump(record), encoding="utf-8")
+    (sess_dir / "mapping.yml").unlink()
+    retained = Path(mapping["trace_file"]).parent / "runner"
+    sess_dir.rename(retained)
+
+    cfg     = load_project_configuration(project)
+    ev_ref  = (retained / "session.yml").relative_to(cfg.harness_root).as_posix()
+    ret_req = {
+        "phase":               "retire-member",
+        "task_id":             "101",
+        "member":              "eng",
+        "session_ref":         alias,
+        "caused_by_event_ids": [cause_event_id],
+        "evidence_refs":       [ev_ref],
+    }
+    apply_delivery_state_request(cfg.state, cfg.harness_root, ret_req, ret_req)
+    return ev_ref
+
+
+def check_retire678(
+    work: Path,
+    evidence: Path,
+    py_bin: str,
+    gt_bin: str,
+    mcp_bin: str,
+) -> None:
     """Verify #678 undecided retire refusal, retired-member decide recovery, and compact worldline_append."""
     from graphtraj.configuration.project_configuration import load_project_configuration
     from graphtraj.execution.runner_models import PUBLIC_ERROR_CODES, RunnerError
     from graphtraj.execution.runner_results import decide_session_result, submit_session_result
     from graphtraj.execution.runner_retirement import retire_session
     from graphtraj.execution.runner_status import runtime_caller
-    from graphtraj.graph.delivery_state import apply_delivery_state_request
     from graphtraj.graph.delivery_worldline import read_worldline
 
     iso_home = work / "home"
@@ -299,24 +337,8 @@ def check_retire678(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bi
             f"retire refused with public code undecided-submission ({doc['code']})",
         )
 
-    # Simulate pre-existing retired member (moved to trace/runner) -> direct Main recovers with decide_result accepted.
-    sess_dir_a = runner_a / "sessions" / alias
-    mapping_a  = yaml.safe_load((sess_dir_a / "mapping.yml").read_text(encoding="utf-8"))
-    rec_a      = yaml.safe_load((sess_dir_a / "session.yml").read_text(encoding="utf-8"))
-    rec_a["retirement"] = {"member": "eng", "mapping": mapping_a}
-    (sess_dir_a / "session.yml").write_text(yaml.safe_dump(rec_a), encoding="utf-8")
-    (sess_dir_a / "mapping.yml").unlink()
-    retained_a = Path(mapping_a["trace_file"]).parent / "runner"
-    sess_dir_a.rename(retained_a)
-    cfg_a = load_project_configuration(proj_a)
-    ret_req = {
-        "phase": "retire-member", "task_id": "101", "member": "eng", "session_ref": alias,
-        "caused_by_event_ids": [sub_a["event_id"]],
-        "evidence_refs": [(retained_a / "session.yml").relative_to(cfg_a.harness_root).as_posix()],
-    }
-    apply_delivery_state_request(cfg_a.state, cfg_a.harness_root, ret_req, ret_req)
-
-    ev_ref = (retained_a / "session.yml").relative_to(cfg_a.harness_root).as_posix()
+    ev_ref = _retire_member_before_decision(proj_a, runner_a, alias, sub_a["event_id"])
+    cfg_a  = load_project_configuration(proj_a)
     with runtime_caller(runner_a, None):
         dec_a = decide_session_result(sub_a["event_id"], commit_a, "accepted", "Verified accepted.", [ev_ref], proj_a)
     task_yml_a = yaml.safe_load((task_dir_a / "task.yml").read_text(encoding="utf-8"))
@@ -330,22 +352,7 @@ def check_retire678(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bi
     runner_b, task_dir_b, commit_b = _init_project(proj_b, env)
     with runtime_caller(runner_b, alias):
         sub_b = submit_session_result(commit_b, ["deliverable.txt"], [], "Candidate B.", [], proj_b)
-    sess_dir_b = runner_b / "sessions" / alias
-    mapping_b  = yaml.safe_load((sess_dir_b / "mapping.yml").read_text(encoding="utf-8"))
-    rec_b      = yaml.safe_load((sess_dir_b / "session.yml").read_text(encoding="utf-8"))
-    rec_b["retirement"] = {"member": "eng", "mapping": mapping_b}
-    (sess_dir_b / "session.yml").write_text(yaml.safe_dump(rec_b), encoding="utf-8")
-    (sess_dir_b / "mapping.yml").unlink()
-    retained_b = Path(mapping_b["trace_file"]).parent / "runner"
-    sess_dir_b.rename(retained_b)
-    cfg_b = load_project_configuration(proj_b)
-    ret_req_b = {
-        "phase": "retire-member", "task_id": "101", "member": "eng", "session_ref": alias,
-        "caused_by_event_ids": [sub_b["event_id"]],
-        "evidence_refs": [(retained_b / "session.yml").relative_to(cfg_b.harness_root).as_posix()],
-    }
-    apply_delivery_state_request(cfg_b.state, cfg_b.harness_root, ret_req_b, ret_req_b)
-    ev_ref_b = (retained_b / "session.yml").relative_to(cfg_b.harness_root).as_posix()
+    ev_ref_b = _retire_member_before_decision(proj_b, runner_b, alias, sub_b["event_id"])
     with runtime_caller(runner_b, None):
         dec_b = decide_session_result(sub_b["event_id"], commit_b, "rejected", "Needs revision.", [ev_ref_b], proj_b)
     task_yml_b = yaml.safe_load((task_dir_b / "task.yml").read_text(encoding="utf-8"))
@@ -405,7 +412,13 @@ def check_retire678(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bi
     )
 
 
-def check_isolation(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bin: str) -> None:
+def check_isolation(
+    work: Path,
+    evidence: Path,
+    py_bin: str,
+    gt_bin: str,
+    mcp_bin: str,
+) -> None:
     """Verify wakeup cap, retirement/checker native cleanup, and fail-closed sessions clean."""
     import graftling
     from graphtraj.configuration.project_configuration import (
@@ -681,6 +694,7 @@ def check_isolation(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bi
 
 
 def main() -> int:
+    """Dispatch one verification step and return its process exit status."""
     if len(sys.argv) < 7:
         print("FAIL usage: v742.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
         return 2

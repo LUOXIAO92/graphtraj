@@ -48,9 +48,11 @@ from graphtraj.runtimes.runtime_adapter import CheckUsage
 # Above the checker wait, below the hook's own deadline (HOOK_TIMEOUT_SECONDS).
 CHECK_WAIT_SECONDS   = 570
 HOOK_TIMEOUT_SECONDS = 600
-# Seconds for one ACP request other than the prompt, and for agy to end a cancelled prompt.
-REQUEST_SECONDS = 60
-CANCEL_SECONDS  = 10
+# Seconds for one ACP request other than the prompt, for agy to end a cancelled prompt,
+# and for best-effort native conversation cleanup on checker exit.
+REQUEST_SECONDS         = 60
+CANCEL_SECONDS          = 10
+CLEANUP_TIMEOUT_SECONDS = 15
 HOOK_MODULE = 'graphtraj.runtimes.antigravity.stop_hook'
 # Set only in the checker's own environment. It can withhold a check, never grant one.
 CHECKER_ENV = 'GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER'
@@ -118,6 +120,49 @@ def read_steps(path: Path, end: int | None = None) -> tuple[list[dict], int]:
 def is_user_input(step: dict) -> bool:
     """Whether a step is input the user typed (agy's ``USER_INPUT``)."""
     return step.get('type') == 'USER_INPUT'
+
+
+def _is_pushed_notice_step(step: dict) -> bool:
+    """Whether a step holds a GraphTraj pushed notice (including ``completion-check``)."""
+    from graphtraj.runtimes.claude.finalize import NOTICE_TITLE
+
+    content = step.get('content')
+    if not isinstance(content, str):
+        return False
+    lines = [
+        line.strip() for line in content.splitlines()
+        if line.strip() and line.strip() not in ('<USER_REQUEST>', '</USER_REQUEST>',
+                                                 '<SYSTEM_MESSAGE>', '</SYSTEM_MESSAGE>')
+    ]
+    return bool(lines) and NOTICE_TITLE.match(lines[0]) is not None
+
+
+def user_input_watermark(binding: dict, context: dict) -> str | None:
+    """Return a deterministic watermark of genuine user input up to this Stop snapshot.
+
+    Pushed notices (``SYSTEM_MESSAGE`` steps or ``USER_INPUT`` steps carrying a
+    GraphTraj notice title) are excluded so ``completion-check`` wakeups never
+    reset the identical pre-filter wakeup counter.
+    """
+    transcript = context.get('transcript_path')
+    if not isinstance(transcript, str) or not transcript:
+        return None
+    try:
+        steps, _ = read_steps(Path(transcript), context.get('offset'))
+    except (OSError, ValueError):
+        return None
+    digest = hashlib.sha256()
+    count  = 0
+    for step in steps:
+        if is_user_input(step) and not _is_pushed_notice_step(step):
+            count += 1
+            entry = {
+                'step_index': step.get('step_index'),
+                'created_at': step.get('created_at'),
+                'content':    step.get('content'),
+            }
+            digest.update(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode('utf-8') + b'\n')
+    return f'{count}:{digest.hexdigest()}'
 
 
 def verify_main(connection: dict) -> str:
@@ -489,6 +534,28 @@ def checker_environment(session: str) -> dict[str, str]:
     return environment
 
 
+def _cleanup_checker_session(agy: str, child: str | None, parent_session: str) -> None:
+    """Best-effort, bounded-timeout deletion of this checker's ephemeral native agy conversation.
+
+    Never touches ``parent_session`` or GraphTraj's retained ``checks/<sha256>/``
+    evidence directory.
+    """
+    if not isinstance(child, str) or not child or child == parent_session:
+        return
+    try:
+        subprocess.run(
+            [agy, 'conversations', 'clean', '--yes', child],
+            env=checker_environment(parent_session),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=CLEANUP_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def check(
     binding: dict,
     context: dict,
@@ -530,8 +597,9 @@ def check(
     # Stop hook skips the checker and the host refuses its MCP server, so no check recurses.
     workspace = Path(tempfile.mkdtemp(prefix='graphtraj-antigravity-checker-'))
     stderr    = directory / 'checker-stderr.log'
-    child: str | None = None
-    result: dict | None = None
+    child:        str | None = None
+    native_child: str | None = None
+    result:       dict | None = None
     outcome, failure = 'completed', None
     with stderr.open('ab') as error_stream:
         process = subprocess.Popen(
@@ -547,6 +615,7 @@ def check(
         forked  = session.get('sessionId')
         if not isinstance(forked, str) or not forked or forked == binding['session']:
             raise ValueError('agy acp did not create a distinct checker Session.')
+        native_child = forked
         created(forked)
         child = forked
         executable = process_executable(process.pid)
@@ -604,6 +673,7 @@ def check(
         _terminate(process)
         process.stdout.close()
         shutil.rmtree(workspace, ignore_errors=True)
+        _cleanup_checker_session(agy, native_child, binding['session'])
     if child is None:
         try:
             last = stderr.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1:]

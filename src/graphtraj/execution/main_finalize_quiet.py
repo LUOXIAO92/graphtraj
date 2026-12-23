@@ -32,10 +32,12 @@ from __future__ import annotations
 import json
 import os
 from contextvars import ContextVar
+import hashlib
 from importlib import import_module
 from pathlib import Path
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from typing import Any
@@ -47,6 +49,11 @@ from graphtraj.execution.runner_io import write_yaml_durably
 
 QUIET_FILE   = 'quiet.yml'
 QUIET_LOG    = 'quiet.jsonl'
+# Per-Main-binding counter of consecutive identical pre-filter wakeups.
+PREFILTER_WAKEUPS_FILE = 'prefilter-wakeups.json'
+# At most 1 initial wakeup + 1 reminder wakeup while the pre-filter state is unchanged.
+MAX_IDENTICAL_PREFILTER_WAKEUPS = 2
+SUPPRESSED_REASON = 'Consecutive identical pre-filter wakeups reached limit without state change.'
 # Seconds between the waiting process's looks at the Main and its pending check.
 POLL_SECONDS = 1.0
 # Hosts whose Stop hook defers its check; others check at the Stop.
@@ -58,6 +65,10 @@ NOTICE_ALIAS = 'completion-check'
 
 # Set while the waiting process runs its check: the Main's turn has already ended.
 delayed_check: ContextVar[bool] = ContextVar('delayed_check', default=False)
+# Set during wait_and_check so a pre-filter wakeup is counted only after host delivery succeeds.
+pending_prefilter_fingerprint: ContextVar[list[str] | None] = ContextVar(
+    'pending_prefilter_fingerprint', default=None,
+)
 
 
 def push_mark(runner: Path, runtime: str, session: str) -> Path:
@@ -109,16 +120,163 @@ def _finalize(runtime: str) -> Any:
     return import_module(f'graphtraj.runtimes.{runtime}.finalize')
 
 
+def _latest_worldline_event_id(root: Path) -> str | None:
+    """Return the newest Project Worldline ``event_id``, or None when absent or unreadable."""
+    from graphtraj.configuration.project_configuration import load_project_configuration
+    from graphtraj.graph.task_index import _last_event_id
+
+    try:
+        worldline = load_project_configuration(root).state / 'worldline'
+        if not worldline.is_dir():
+            return None
+        descriptor = os.open(str(worldline / '.lock'), os.O_RDWR | os.O_CREAT, 0o600)
+        try:
+            file_lock.flock(descriptor, file_lock.LOCK_SH)
+            return _last_event_id(worldline)
+        finally:
+            file_lock.flock(descriptor, file_lock.LOCK_UN)
+            os.close(descriptor)
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def prefilter_fingerprint(binding: dict, context: dict, gated: dict) -> str:
+    """Compute a deterministic fingerprint of the active pre-filter condition and progress watermarks.
+
+    Includes pending owned direct-child requests, pending owned direct-child
+    undecided submissions, the latest Project Worldline ``event_id``, and the
+    Runtime's genuine user-input watermark (excluding GraphTraj's own pushed
+    notices). Any change in these inputs produces a new fingerprint so real
+    progress wakes Main with zero delay.
+    """
+    module       = _finalize(binding['runtime'])
+    watermark_fn = getattr(module, 'user_input_watermark', None)
+    user_mark    = watermark_fn(binding, context) if watermark_fn is not None else None
+    event_id     = _latest_worldline_event_id(Path(binding['cwd']))
+
+    if isinstance(gated.get('prefilter'), dict):
+        prefilter = gated['prefilter']
+        basis: dict[str, Any] = {
+            'requests':              prefilter.get('requests', []),
+            'undecided_submissions': prefilter.get('undecided_submissions', []),
+            'worldline_event_id':    event_id,
+            'user_input_watermark':  user_mark,
+        }
+    else:
+        basis = {
+            'output':               gated.get('output'),
+            'worldline_event_id':   event_id,
+            'user_input_watermark': user_mark,
+        }
+
+    encoded = json.dumps(basis, sort_keys=True, ensure_ascii=False).encode('utf-8')
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _read_prefilter_wakeups(directory: Path) -> dict | None:
+    """Return the persisted pre-filter wakeup counter record, or None when absent or invalid."""
+    try:
+        document = json.loads((directory / PREFILTER_WAKEUPS_FILE).read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return None
+    if (isinstance(document, dict)
+            and isinstance(document.get('fingerprint'), str)
+            and type(document.get('count')) is int):
+        return document
+    return None
+
+
+def clear_prefilter_wakeups(directory: Path) -> None:
+    """Reset the persisted pre-filter wakeup counter when the condition clears or changes."""
+    try:
+        (directory / PREFILTER_WAKEUPS_FILE).unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def prefilter_suppressed(directory: Path, fingerprint: str) -> bool:
+    """Whether ``fingerprint`` already reached :data:`MAX_IDENTICAL_PREFILTER_WAKEUPS`.
+
+    A changed fingerprint clears the earlier counter immediately so new state
+    starts from zero.
+    """
+    saved = _read_prefilter_wakeups(directory)
+    if saved is None:
+        return False
+    if saved['fingerprint'] != fingerprint:
+        clear_prefilter_wakeups(directory)
+        return False
+    return saved['count'] >= MAX_IDENTICAL_PREFILTER_WAKEUPS
+
+
+def record_prefilter_wakeup(directory: Path, fingerprint: str) -> int:
+    """Persist one delivered or emitted pre-filter wakeup for ``fingerprint`` and return its count."""
+    saved = _read_prefilter_wakeups(directory)
+    count = saved['count'] + 1 if (saved is not None and saved['fingerprint'] == fingerprint) else 1
+    record = {'fingerprint': fingerprint, 'count': count, 'updated_at': time.time()}
+    temporary = directory / f'.{PREFILTER_WAKEUPS_FILE}.{os.getpid()}-{threading.get_ident()}.tmp'
+    try:
+        temporary.write_text(json.dumps(record, sort_keys=True) + '\n', encoding='utf-8')
+        os.replace(temporary, directory / PREFILTER_WAKEUPS_FILE)
+    except OSError:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            pass
+    return count
+
+
+def prefilter_decision(directory: Path, binding: dict, context: dict, gated: dict) -> dict | None:
+    """Apply the identical pre-filter wakeup cap for an active ``_owned_request_result``.
+
+    In a delayed check (:data:`pending_prefilter_fingerprint` set), records the
+    fingerprint for :func:`wait_and_check` to count only after host delivery
+    succeeds. In a synchronous Stop check, counts immediately before returning
+    ``gated`` and logs suppression when the cap has been reached.
+    """
+    fingerprint = prefilter_fingerprint(binding, context, gated)
+    deferred    = pending_prefilter_fingerprint.get()
+    if prefilter_suppressed(directory, fingerprint):
+        if deferred is None:
+            _log(directory, {
+                'outcome':     'suppressed',
+                'reason':      SUPPRESSED_REASON,
+                'fingerprint': fingerprint,
+            })
+        return None
+    if deferred is not None:
+        deferred.append(fingerprint)
+    else:
+        record_prefilter_wakeup(directory, fingerprint)
+    return gated
+
+
 def settled(binding_file: Path, binding: dict, context: dict) -> bool:
     """Whether a still-valid completed or waiting result already covers this turn end.
 
     A direct child's pending request or undecided result outranks reuse, as in
-    the check itself, so it leaves the turn end unsettled.
+    the check itself, so it leaves the turn end unsettled unless identical
+    pre-filter wakeups have already reached :data:`MAX_IDENTICAL_PREFILTER_WAKEUPS`
+    without any state change.
     """
     import asyncio
     from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
 
-    if asyncio.run(_owned_request_result(binding)) is not None:
+    gated = asyncio.run(_owned_request_result(binding))
+    if gated:
+        fingerprint = prefilter_fingerprint(binding, context, gated)
+        if prefilter_suppressed(binding_file.parent, fingerprint):
+            _log(binding_file.parent, {
+                'outcome':     'suppressed',
+                'reason':      SUPPRESSED_REASON,
+                'fingerprint': fingerprint,
+            })
+            return True
+        return False
+    if gated is None:
+        clear_prefilter_wakeups(binding_file.parent)
+    else:
+        # Unreadable Runner or result evidence forbids reuse.
         return False
     boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
     reused   = previous_result(binding_file.parent, boundary)
@@ -253,8 +411,9 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
     lock after the same conditions are confirmed again; only an
     ``actionable`` result is delivered, once more confirmed quiet first.
     """
+    import asyncio
     from graphtraj.execution.main_finalize import no_task_result, run_check
-    from graphtraj.runtimes.codex.finalize import response
+    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result, response
     from graphtraj.runtimes.runtime_adapter import select_runtime_adapter
 
     directory = binding_file.parent
@@ -289,15 +448,34 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
             outcome['reason'] = 'The project has no local Task.'
             _log(directory, outcome)
             return outcome
-        if settled(binding_file, binding, context):
-            outcome['reason'] = 'A valid earlier result covers this turn end.'
-            _log(directory, outcome)
-            return outcome
-        adapter = select_runtime_adapter(binding['runtime'])
-        marker  = delayed_check.set(True)
+        gated = asyncio.run(_owned_request_result(binding))
+        if gated:
+            fingerprint = prefilter_fingerprint(binding, context, gated)
+            if prefilter_suppressed(directory, fingerprint):
+                outcome = {
+                    'token':       token,
+                    'outcome':     'suppressed',
+                    'reason':      SUPPRESSED_REASON,
+                    'fingerprint': fingerprint,
+                }
+                _log(directory, outcome)
+                return outcome
+        elif gated is None:
+            clear_prefilter_wakeups(directory)
+            boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
+            reused   = previous_result(directory, boundary)
+            if reused is not None and reused['status'] in ('completed', 'waiting'):
+                outcome['reason'] = 'A valid earlier result covers this turn end.'
+                _log(directory, outcome)
+                return outcome
+        adapter  = select_runtime_adapter(binding['runtime'])
+        deferred: list[str] = []
+        marker    = delayed_check.set(True)
+        fp_marker = pending_prefilter_fingerprint.set(deferred)
         try:
             result = run_check(binding_file, binding, adapter, context)
         finally:
+            pending_prefilter_fingerprint.reset(fp_marker)
             delayed_check.reset(marker)
         if result is None or result.get('outcome') == 'cancelled':
             outcome['reason'] = 'The check ended without a verdict.'
@@ -316,7 +494,9 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
                         'message': message, 'execution': token,
                     })
                     outcome['delivered'] = True
-                except Exception as error:  # noqa: BLE001 - kept visible in the outcome record
+                    if deferred:
+                        record_prefilter_wakeup(directory, deferred[-1])
+                except Exception as error:  # noqa: BLE001 - kept visible in the outcome
                     outcome['error'] = f'{type(error).__name__}: {error}'
         else:
             shown = response(result, False)

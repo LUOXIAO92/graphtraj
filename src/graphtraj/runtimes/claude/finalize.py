@@ -18,6 +18,7 @@ from pathlib import Path, PureWindowsPath
 import queue
 import re
 import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -155,6 +156,41 @@ def _notice(record: dict) -> bool:
     text = _text(record) if record.get('type') == 'user' else None
     lines = [line for line in (text or '').splitlines() if line.strip()]
     return bool(lines) and NOTICE_TITLE.match(lines[0]) is not None
+
+
+def _stop_hook_feedback(record: dict) -> bool:
+    """Whether a user record carries only GraphTraj's Stop hook continuation feedback."""
+    text = _text(record) if record.get('type') == 'user' else None
+    if not isinstance(text, str):
+        return False
+    stripped = text.lstrip()
+    return stripped.startswith('Stop hook feedback:') and 'Completion Check ·' in stripped
+
+
+def user_input_watermark(binding: dict, context: dict) -> str | None:
+    """Return a deterministic watermark of genuine user input up to this Stop snapshot.
+
+    Pushed notices submitted by the Claude mod (including ``completion-check``
+    wakeups) and Stop hook feedback records are excluded so self-wakeups never
+    reset the identical pre-filter wakeup counter.
+    """
+    transcript = context.get('transcript_path')
+    if not isinstance(transcript, str) or not transcript:
+        return None
+    try:
+        records, _ = _records(Path(transcript), context.get('offset'))
+    except (OSError, ValueError):
+        return None
+    digest = hashlib.sha256()
+    count  = 0
+    for record in records:
+        if record.get('sessionId') not in (None, binding.get('session')):
+            continue
+        if _prompt(record) and not _notice(record) and not _stop_hook_feedback(record):
+            count += 1
+            entry = {'uuid': record.get('uuid'), 'promptId': record.get('promptId'), 'text': _text(record)}
+            digest.update(json.dumps(entry, sort_keys=True, ensure_ascii=False).encode('utf-8') + b'\n')
+    return f'{count}:{digest.hexdigest()}'
 
 
 def provider(environment: dict | None = None) -> str:
@@ -571,6 +607,7 @@ def decide_before_checker(
     ``boundary`` (None when no reusable boundary exists) for its record.
     """
     import asyncio
+    from graphtraj.execution.main_finalize_quiet import clear_prefilter_wakeups, prefilter_decision
     from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
 
     zero = CheckUsage(0, 0, 0, 0, 0, 0, 0)
@@ -580,7 +617,9 @@ def decide_before_checker(
     if gated:
         if receipt() is not None:
             return True, {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero}, None
-        return True, gated, None
+        return True, prefilter_decision(directory, binding, context, gated), None
+    if gated is None:
+        clear_prefilter_wakeups(directory)
     boundary = boundary_of(binding, context) if gated is None else None
     reused = previous_result(directory, boundary)
     if reused is not None:
@@ -594,6 +633,68 @@ def decide_before_checker(
         return True, {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero,
                       'cancellation': accepted}, None
     return False, None, boundary
+
+
+def _cleanup_forked_session(child: str | None, binding: dict, context: dict) -> None:
+    """Remove only this checker's distinct forked Claude session files, never Main's.
+
+    Runs best-effort after the forked process has exited and its output/usage
+    have been read. GraphTraj's own ``checks/<sha256>/`` evidence directory and
+    Main's native ``<session>.jsonl`` transcript are never touched.
+    """
+    parent = binding.get('session')
+    if (not isinstance(child, str) or not child or child == parent
+            or Path(child).name != child or '/' in child or '\\' in child or child in ('.', '..')):
+        return
+
+    protected:   set[Path]  = set()
+    search_dirs: list[Path] = []
+    transcript = context.get('transcript_path')
+    if isinstance(transcript, str) and transcript:
+        transcript_path = Path(transcript)
+        try:
+            protected.add(transcript_path.resolve())
+        except OSError:
+            protected.add(transcript_path)
+        try:
+            if transcript_path.parent.is_dir():
+                search_dirs.append(transcript_path.parent)
+        except OSError:
+            pass
+
+    try:
+        claude_home  = Path(os.environ.get('CLAUDE_CONFIG_DIR') or (Path.home() / '.claude'))
+        projects_dir = claude_home / 'projects'
+        if projects_dir.is_dir():
+            search_dirs.extend(entry for entry in projects_dir.iterdir() if entry.is_dir())
+    except (OSError, RuntimeError):
+        pass
+
+    seen: set[Path] = set()
+    for folder in search_dirs:
+        try:
+            resolved_folder = folder.resolve()
+        except OSError:
+            continue
+        if resolved_folder in seen:
+            continue
+        seen.add(resolved_folder)
+
+        fork_file = resolved_folder / f'{child}.jsonl'
+        try:
+            if fork_file.exists() and not fork_file.is_symlink():
+                if fork_file.resolve() not in protected and fork_file.name != f'{parent}.jsonl':
+                    fork_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+        side_dir = resolved_folder / child
+        try:
+            if side_dir.is_dir() and not side_dir.is_symlink():
+                if side_dir.resolve() not in protected and side_dir.name != parent:
+                    shutil.rmtree(side_dir, ignore_errors=True)
+        except OSError:
+            pass
 
 
 def check(
@@ -633,8 +734,9 @@ def check(
     }
     events: queue.Queue = queue.Queue()
     stderr = directory / 'checker-stderr.log'
-    child: str | None = None
-    result: dict | None = None
+    child:        str | None = None
+    native_child: str | None = None
+    result:       dict | None = None
     outcome, failure = 'completed', None
     with stderr.open('ab') as error_stream:
         process = subprocess.Popen(
@@ -676,6 +778,7 @@ def check(
                         forked = event.get('session_id')
                         if forked == binding['session'] or not isinstance(forked, str) or not forked:
                             raise ValueError('The checker did not create a distinct native fork.')
+                        native_child = forked
                         created(forked)
                         child = forked
                         bound = directory / 'checks' / hashlib.sha256(child.encode()).hexdigest()
@@ -703,6 +806,7 @@ def check(
                 pass
         _terminate(process)
         process.stdout.close()
+        _cleanup_forked_session(native_child, binding, context)
     if child is None:
         if outcome == 'cancelled':
             return {'outcome': 'cancelled', 'decided_before_fork': True, 'usage': zero, **{

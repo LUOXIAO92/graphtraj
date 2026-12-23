@@ -35,6 +35,12 @@ import json, os, sys, threading, time, uuid
 from pathlib import Path
 state = Path(os.environ['AGY_STANDIN_STATE'])
 options = json.loads((state / 'options.json').read_text())
+if sys.argv[1:3] == ['conversations', 'clean']:
+    with (state / 'cleanups.jsonl').open('a') as stream:
+        stream.write(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(),
+                                 'env': sorted(os.environ),
+                                 'checker': os.environ.get('GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER')}) + '\n')
+    sys.exit(int(options.get('cleanup_exit', 0)))
 with (state / 'calls.jsonl').open('a') as stream:
     stream.write(json.dumps({'argv': sys.argv[1:], 'cwd': os.getcwd(), 'pid': os.getpid(),
                              'env': sorted(os.environ), 'checker': os.environ.get('GRAPHTRAJ_ANTIGRAVITY_FINALIZE_CHECKER')}) + '\n')

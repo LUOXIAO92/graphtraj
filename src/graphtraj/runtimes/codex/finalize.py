@@ -7,6 +7,7 @@ import hashlib
 from contextlib import ExitStack
 import json
 import os
+import re
 import shlex
 import sys
 import tempfile
@@ -194,6 +195,37 @@ def _pending_request(mapping: dict, request: dict) -> str:
     return f"{mapping['alias']} awaits {request.get('method')} request {request.get('request_id')}"
 
 
+# Graftling notice title line (with optional Codex blockquote prefix).
+_NOTICE_TITLE = re.compile(r'^(?:>\s*)?\[Graftling notice from .+\]$')
+
+
+def _request_key(mapping: dict, request: dict) -> list[str]:
+    """Return a deterministic sortable key for one pending direct-child request."""
+    method = str(request.get('method') or '')
+    if method == DECISION_METHOD:
+        identity = request.get('request_token')
+    else:
+        identity = request.get('request_id')
+    if identity is None:
+        identity = request.get('request_token') if request.get('request_token') is not None else request.get('request_id')
+    return [str(mapping.get('alias') or ''), method, '' if identity is None else str(identity)]
+
+
+def _submission_key(mapping: dict, submission: dict) -> list[Any]:
+    """Return a deterministic sortable key for one pending undecided submission."""
+    team_ordinal = submission.get('team_ordinal')
+    if team_ordinal is None:
+        team_ordinal = mapping.get('team_generation')
+    return [
+        str(mapping.get('alias') or ''),
+        str(submission.get('task_id') or mapping.get('task_id') or ''),
+        team_ordinal,
+        submission.get('round'),
+        str(submission.get('event_id') or ''),
+        str(submission.get('candidate') or ''),
+    ]
+
+
 async def _owned_request_result(binding: dict) -> dict | None:
     """Return an actionable result when Main's own direct child awaits Main.
 
@@ -207,27 +239,117 @@ async def _owned_request_result(binding: dict) -> dict | None:
     from graphtraj.workspace.runner_project import discover_runner_directory
 
     root = Path(binding['cwd'])
+    request_items:    list[list[str]] = []
+    submission_items: list[list[Any]] = []
     try:
         owned = await asyncio.to_thread(owned_root_requests, discover_runner_directory(root), binding['connection'])
         if owned:
             pending = '; '.join(_pending_request(mapping, request) for mapping, request in owned)
-            native = all(request.get('method') != DECISION_METHOD for _, request in owned)
-            reply = 'its native reply' if native else "Main's reply"
-            reason = f"Main's direct child Session needs {reply}; no checker ran. {pending}."
+            native  = all(request.get('method') != DECISION_METHOD for _, request in owned)
+            reply   = 'its native reply' if native else "Main's reply"
+            reason  = f"Main's direct child Session needs {reply}; no checker ran. {pending}."
+            request_items = sorted(_request_key(mapping, request) for mapping, request in owned)
+            # Best-effort snapshot of undecided submissions so a new submission while a request
+            # is already pending also changes the pre-filter fingerprint.
+            try:
+                undecided = await asyncio.to_thread(owned_root_undecided_results, root, binding['connection'])
+                submission_items = sorted(
+                    (_submission_key(mapping, submission) for mapping, submission in undecided),
+                    key=lambda item: tuple('' if value is None else str(value) for value in item),
+                )
+            except (RunnerError, OSError, ValueError, KeyError, TypeError):
+                submission_items = []
         else:
             owned = await asyncio.to_thread(owned_root_undecided_results, root, binding['connection'])
             submitted = '; '.join(f"{mapping['alias']} submitted {submission['candidate']}"
                                   for mapping, submission in owned)
             reason = f'Main must decide this result; no checker ran. {submitted}.'
+            submission_items = sorted(
+                (_submission_key(mapping, submission) for mapping, submission in owned),
+                key=lambda item: tuple('' if value is None else str(value) for value in item),
+            )
     except (RunnerError, OSError, ValueError, KeyError, TypeError):
         return {}
     if not owned:
         return None
-    return {'outcome': 'completed', 'decided_before_fork': True,
-            'usage': CheckUsage(0, 0, 0, 0, 0, 0), 'output': json.dumps({
-        'status': 'actionable', 'conclusion': 'Main must continue this turn.', 'reason': reason,
-        'nodes': sorted({mapping['task_id'] for mapping, _ in owned}),
-    })}
+    return {
+        'outcome':             'completed',
+        'decided_before_fork': True,
+        'prefilter':           {'requests': request_items, 'undecided_submissions': submission_items},
+        'usage':               CheckUsage(0, 0, 0, 0, 0, 0),
+        'output':              json.dumps({
+            'status':     'actionable',
+            'conclusion': 'Main must continue this turn.',
+            'reason':     reason,
+            'nodes':      sorted({mapping['task_id'] for mapping, _ in owned}),
+        }),
+    }
+
+
+def _codex_message_text(content: object) -> str:
+    """Extract plain text from a Codex ``response_item`` message content field."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return '\n'.join(
+            part.get('text', '') for part in content
+            if isinstance(part, dict) and isinstance(part.get('text'), str)
+        )
+    return ''
+
+
+def _is_pushed_notice_text(text: str) -> bool:
+    """Whether ``text`` is a GraphTraj pushed notice (including ``completion-check``)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return False
+    if _NOTICE_TITLE.match(lines[0]) is not None:
+        return True
+    if lines[0] == '<codex_delegation>' and '<source_thread_id>completion-check</source_thread_id>' in text:
+        return True
+    return False
+
+
+def user_input_watermark(binding: dict, context: dict) -> str | None:
+    """Return a deterministic watermark of genuine user input in Main's Codex rollout.
+
+    Pushed host notices (recorded as ``function_call_output`` or carrying a
+    GraphTraj notice header) are excluded so a ``completion-check`` wakeup
+    never resets the identical pre-filter wakeup counter.
+    """
+    transcript = context.get('transcript_path')
+    if not isinstance(transcript, str) or not transcript:
+        return None
+    try:
+        data = Path(transcript).read_bytes()
+    except OSError:
+        return None
+    digest = hashlib.sha256()
+    count  = 0
+    for line in data[:data.rfind(b'\n') + 1].splitlines():
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(record, dict):
+            continue
+        payload = record.get('payload')
+        if not isinstance(payload, dict):
+            continue
+        if record.get('type') == 'event_msg' and payload.get('type') == 'user_message':
+            text = payload.get('message')
+            if isinstance(text, str) and not _is_pushed_notice_text(text):
+                count += 1
+                digest.update(json.dumps(('user_message', text), ensure_ascii=False).encode('utf-8') + b'\n')
+        elif (record.get('type') == 'response_item' and payload.get('type') == 'message'
+              and payload.get('role') == 'user'):
+            text = _codex_message_text(payload.get('content'))
+            if not _is_pushed_notice_text(text):
+                count += 1
+                digest.update(json.dumps(('user_item', text), ensure_ascii=False).encode('utf-8') + b'\n')
+    return f'{count}:{digest.hexdigest()}'
 
 
 def _member_notice(payload: dict) -> bool:
@@ -408,7 +530,9 @@ def check(
                         'text': 'Project native tools were removed; use the tasks MCP entry or CLI.'}]}
             raise RuntimeAdapterError('authority-denied', 'The checker cannot approve or control work.')
 
-        from graphtraj.execution.main_finalize_quiet import delayed_check
+        from graphtraj.execution.main_finalize_quiet import (
+            clear_prefilter_wakeups, delayed_check, prefilter_decision,
+        )
 
         delayed = delayed_check.get()
 
@@ -476,7 +600,9 @@ def check(
                         or receipt() is not None):
                     return {'outcome': 'cancelled', 'decided_before_fork': True,
                             'usage': CheckUsage(0, 0, 0, 0, 0, 0)}
-                return gated
+                return prefilter_decision(directory, binding, context, gated)
+            if gated is None:
+                clear_prefilter_wakeups(directory)
             boundary = completion_boundary(binding, context) if gated is None else None
             reused = previous_result(directory, boundary)
             if reused is not None:

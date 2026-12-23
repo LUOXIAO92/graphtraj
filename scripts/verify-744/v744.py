@@ -1,23 +1,108 @@
-"""End-to-end verification helper for graphtraj 0.16.2 | graftling 0.14.5.
+"""End-to-end verification helper for graphtraj 0.16.2 | graftling 0.14.6.
 
-Invoked by ``scripts/verify-742/steps.zsh`` with the upgraded ``.venv-runtime``
+Invoked by ``scripts/verify-744/steps.zsh`` with the upgraded ``.venv-runtime``
 Python (``-I``). Prints ``PASS <msg>``, ``FAIL <msg>``, or ``FACT <msg>``
 lines for the shell harness to summarize. Never writes user home directories
 or Harness production state.
 """
 from __future__ import annotations
 
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
+import shutil
 import subprocess
 import sys
-from pathlib import Path
+import threading
+import time
 from typing import Any
 
 import yaml
 
 
 FAILED = [0]
+
+_FAKE_AGY_SCRIPT = """import json, os, sys, uuid
+from pathlib import Path
+
+args = sys.argv[1:]
+state = Path(args.pop(args.index("--state") + 1))
+args.remove("--state")
+state.mkdir(parents=True, exist_ok=True)
+with (state / "calls.jsonl").open("a", encoding="utf-8") as stream:
+    stream.write(json.dumps({"argv": args, "env_names": sorted(os.environ)}) + "\\n")
+
+if args[:2] == ["conversations", "clean"]:
+    removed = 0
+    for sid in [part for part in args[2:] if not part.startswith("-")]:
+        conv = Path.home() / ".gemini" / "antigravity-cli" / "conversations" / f"{sid}.pb"
+        if conv.is_file():
+            conv.unlink()
+            removed += 1
+    print(f"Deleted {removed} conversation(s).", flush=True)
+    raise SystemExit(0)
+
+if not args or args[0] != "acp":
+    raise SystemExit(2)
+
+app_dir = "antigravity-cli"
+it = iter(args)
+for part in it:
+    if part in ("--app-data-dir", "--app_data_dir"):
+        val = next(it, None)
+        if val:
+            app_dir = val
+    elif part.startswith(("--app-data-dir=", "--app_data_dir=")):
+        app_dir = part.split("=", 1)[1]
+
+app_data = Path.home() / ".gemini" / app_dir
+models = {
+    "availableModels": [{"modelId": "verify-model", "name": "Verify Model"}],
+    "currentModelId":  "verify-model",
+}
+
+def reply(doc: dict) -> None:
+    sys.stdout.write(json.dumps(doc) + "\\n")
+    sys.stdout.flush()
+
+for line in sys.stdin:
+    if not line.strip():
+        continue
+    msg = json.loads(line)
+    req_id, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+    if method == "initialize":
+        reply({"jsonrpc": "2.0", "id": req_id, "result": {
+            "protocolVersion": 1, "agentCapabilities": {"loadSession": True},
+        }})
+    elif method == "session/new":
+        sid = f"ag-verify-{uuid.uuid4().hex[:8]}"
+        (app_data / "brain" / sid).mkdir(parents=True, exist_ok=True)
+        (app_data / "brain" / sid / "session.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
+        (app_data / "conversations").mkdir(parents=True, exist_ok=True)
+        (app_data / "conversations" / f"{sid}.pb").write_bytes(b"pb")
+        reply({"jsonrpc": "2.0", "id": req_id, "result": {"sessionId": sid, "models": models}})
+    elif method == "session/load":
+        sid = params.get("sessionId", "")
+        has_native = ((app_data / "conversations" / f"{sid}.pb").is_file()
+                      or (app_data / "brain" / sid).is_dir())
+        if not has_native:
+            reply({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": "Session not found"}})
+        else:
+            reply({"jsonrpc": "2.0", "id": req_id, "result": {"models": models}})
+    elif method == "session/prompt":
+        sid = params.get("sessionId", "")
+        text = "".join(p.get("text", "") for p in params.get("prompt") or [] if isinstance(p, dict))
+        reply({"jsonrpc": "2.0", "method": "session/update", "params": {
+            "sessionId": sid,
+            "update":    {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": f"echo: {text}"}},
+        }})
+        reply({"jsonrpc": "2.0", "id": req_id, "result": {"stopReason": "end_turn"}})
+    elif method in ("session/set_model", "session/set_config_option", "session/set_mode"):
+        reply({"jsonrpc": "2.0", "id": req_id, "result": {}})
+    elif req_id is not None:
+        reply({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"unsupported {method}"}})
+"""
 
 
 def say(ok: bool, message: str) -> None:
@@ -103,7 +188,7 @@ def mcp_exchange(
             "params":  {
                 "protocolVersion": "2025-06-18",
                 "capabilities":    {},
-                "clientInfo":      {"name": "v742", "version": "0.16.2"},
+                "clientInfo":      {"name": "v744", "version": "0.16.2"},
             },
         }
         proc.stdin.write(json.dumps(init_req) + "\n")
@@ -412,6 +497,151 @@ def check_retire678(
     )
 
 
+def _run_ag_legacy_probe(probe_root: Path) -> dict[str, Any]:
+    """Run the isolated Antigravity 0.14.6 child-isolation and legacy-standby-resume probe.
+
+    Must execute inside a subprocess whose ``HOME`` is ``probe_root / "home"`` so
+    ``Path.home()`` resolves exclusively inside ``probe_root`` and real ``~/.gemini``
+    is never read or modified.
+    """
+    from graftling import AgentControl, Caller, bind
+    from graftling.antigravity import AntigravityDriver
+
+    iso_home    = (probe_root / "home").resolve()
+    project_dir = (probe_root / "project").resolve()
+    agents_root = (probe_root / "agents").resolve()
+    agy_state   = (probe_root / "agy-state").resolve()
+    fake_bin    = (probe_root / "bin").resolve()
+
+    assert Path.home().resolve() == iso_home, f"HOME isolation mismatch: {Path.home()} != {iso_home}"
+    for folder in (project_dir, agents_root, agy_state, fake_bin):
+        folder.mkdir(parents=True, exist_ok=True)
+    (agents_root / "config.yml").write_text("save_normalized_sessions: true\n", encoding="utf-8")
+
+    # Install a self-contained fake `agy` ACP stdio executable under probe_root.
+    fake_py = fake_bin / "fake_agy.py"
+    fake_py.write_text(_FAKE_AGY_SCRIPT, encoding="utf-8")
+    fake_agy = fake_bin / "agy"
+    fake_agy.write_text(
+        f'#!/bin/sh\nexec "{sys.executable}" -I "{fake_py}" --state "{agy_state}" "$@"\n',
+        encoding="utf-8",
+    )
+    fake_agy.chmod(0o755)
+
+    # Start a local loopback ConversationService stub (closed in finally:).
+    http_calls: list[dict[str, Any]] = []
+    http_lock = threading.Lock()
+    csrf_token = "verify-744-csrf-token"
+
+    class _ConversationStub(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            length = int(self.headers.get("Content-Length") or 0)
+            raw    = self.rfile.read(length) if length else b"{}"
+            body   = json.loads(raw.decode("utf-8"))
+            with http_lock:
+                http_calls.append({
+                    "path":  self.path,
+                    "token": self.headers.get("x-antigravity-csrf-token"),
+                    "body":  body,
+                })
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"{}")
+
+        def log_message(self, format: str, *args: object) -> None:
+            return None
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _ConversationStub)
+    port   = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    os.environ["ANTIGRAVITY_LS_ADDRESS"] = f"127.0.0.1:{port}"
+    os.environ["ANTIGRAVITY_CSRF_TOKEN"] = csrf_token
+    control: AgentControl | None = None
+    try:
+        driver  = AntigravityDriver({"executable": str(fake_agy), "worktree_path": str(project_dir)})
+        control = AgentControl(agents_root, {"antigravity": driver})
+        call    = bind(control, Caller("host", None, "main-session", "antigravity"))
+
+        # (a) New child launches with --app-data-dir graftling-children and avoids antigravity-cli.
+        created = call({"action": "create", "runtime": "antigravity", "instruction": "first standby turn"}).document
+        agent   = created["agent"]
+        done_1  = call({"action": "wait", "agent": agent, "timeout_seconds": 15}).document
+        sid     = done_1["result"]["session"]
+
+        child_store   = iso_home / ".gemini" / "graftling-children"
+        default_store = iso_home / ".gemini" / "antigravity-cli"
+        create_isolated = (
+            done_1["result"]["last_result"]["last_message"] == "echo: first standby turn"
+            and (child_store / "brain" / sid).is_dir()
+            and (child_store / "conversations" / f"{sid}.pb").is_file()
+            and not default_store.exists()
+            and len(http_calls) == 0
+        )
+
+        # (b) Relocate standby session exclusively to pre-0.14.5 default store and resume.
+        (default_store / "brain").mkdir(parents=True, exist_ok=True)
+        (default_store / "conversations").mkdir(parents=True, exist_ok=True)
+        shutil.move(str(child_store / "brain" / sid), str(default_store / "brain" / sid))
+        shutil.move(
+            str(child_store / "conversations" / f"{sid}.pb"),
+            str(default_store / "conversations" / f"{sid}.pb"),
+        )
+        shutil.rmtree(child_store)
+
+        call({"action": "resume", "agent": agent, "message": "resumed after 0.14.6 upgrade"})
+        done_2 = call({"action": "wait", "agent": agent, "timeout_seconds": 15}).document
+
+        # (c) Retire cleans antigravity-cli (including DeleteConversation) while preserving Session v5 archive.
+        retired   = call({"action": "retire", "agent": agent}).document
+        read_doc  = call({"action": "session_read", "agent": agent, "content": "text", "start": 0}).document
+        read_text = [item.get("text", "") for item in read_doc.get("result", {}).get("events", [])]
+
+        calls = [json.loads(line) for line in (agy_state / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
+        env_clean = all(
+            not [name for name in entry["env_names"] if name.upper().startswith("ANTIGRAVITY_")]
+            for entry in calls
+        )
+        updates = [entry for entry in http_calls if entry["path"].endswith("/UpdateConversation")]
+        deletes = [entry for entry in http_calls if entry["path"].endswith("/DeleteConversation")]
+
+        return {
+            "session_id":       sid,
+            "create_isolated":  create_isolated,
+            "create_argv":      calls[0]["argv"] if len(calls) >= 1 else [],
+            "resume_argv":      calls[1]["argv"] if len(calls) >= 2 else [],
+            "resume_message":   done_2["result"]["last_result"]["last_message"],
+            "env_clean":        env_clean,
+            "update_archived":  (
+                len(updates) == 1
+                and updates[0]["token"] == csrf_token
+                and updates[0]["body"] == {"conversationId": sid, "annotations": {"archived": True}}
+            ),
+            "retire_cleaned":   (
+                retired.get("result", {}).get("retired") is True
+                and not (default_store / "brain" / sid).exists()
+                and not (default_store / "conversations" / f"{sid}.pb").exists()
+                and not child_store.exists()
+            ),
+            "delete_called":    (
+                len(deletes) == 1
+                and deletes[0]["token"] == csrf_token
+                and deletes[0]["body"] == {"conversationId": sid}
+            ),
+            "v5_preserved":     any("resumed after 0.14.6 upgrade" in text for text in read_text),
+        }
+    finally:
+        if control is not None:
+            for owned in control.interrupt_owned():
+                deadline = time.monotonic() + 10
+                while control.owns_running(owned) and time.monotonic() < deadline:
+                    time.sleep(0.05)
+        server.shutdown()
+        server.server_close()
+
+
 def check_isolation(
     work: Path,
     evidence: Path,
@@ -419,7 +649,7 @@ def check_isolation(
     gt_bin: str,
     mcp_bin: str,
 ) -> None:
-    """Verify wakeup cap, retirement/checker native cleanup, and fail-closed sessions clean."""
+    """Verify wakeup cap, Antigravity 0.14.6 legacy standby resume, retirement cleanup, and sessions clean."""
     import graftling
     from graphtraj.configuration.project_configuration import (
         default_configuration_content,
@@ -450,7 +680,7 @@ def check_isolation(
         "PI_CODING_AGENT_DIR": str(pi_home),
     })
 
-    # 1. Verify graftling 0.14.5 cleanup_native_session preserves Session v5 archive.
+    # 1. Verify graftling 0.14.6 cleanup_native_session preserves Session v5 archive.
     v5_dir = work / "v5-test" / "sessions" / ("c" * 64)
     v5_dir.mkdir(parents=True)
     v5_file = v5_dir / "session.jsonl"
@@ -459,6 +689,37 @@ def check_isolation(
     say(
         v5_res["status"] == "already_absent" and v5_file.is_file(),
         "graftling.cleanup_native_session preserves normalized Session v5 archive",
+    )
+
+    # 1b. Verify graftling 0.14.6 Antigravity child isolation + pre-0.14.5 standby resume fallback in isolated HOME.
+    ag_probe_root = work / "ag-legacy-probe"
+    ag_probe_env  = isolated_env(ag_probe_root / "home")
+    rc_ag, out_ag, err_ag = run(
+        [py_bin, "-I", str(Path(__file__).resolve()), "ag_legacy_probe", str(ag_probe_root)],
+        work,
+        env=ag_probe_env,
+        timeout=120,
+    )
+    ag_probe_doc = json.loads(out_ag) if rc_ag == 0 and out_ag.strip() else {}
+    say(
+        rc_ag == 0
+        and ag_probe_doc.get("create_isolated") is True
+        and ag_probe_doc.get("create_argv") == ["acp", "--stdio", "--app-data-dir", "graftling-children"]
+        and ag_probe_doc.get("env_clean") is True,
+        "Antigravity child create isolates native state in graftling-children without touching antigravity-cli"
+        + (f" (err: {err_ag.strip()[:160]})" if rc_ag != 0 else ""),
+    )
+    say(
+        ag_probe_doc.get("resume_argv") == ["acp", "--stdio"]
+        and ag_probe_doc.get("resume_message") == "echo: resumed after 0.14.6 upgrade"
+        and ag_probe_doc.get("update_archived") is True,
+        "Antigravity pre-0.14.5 standby session resumes from antigravity-cli via session/load and archives",
+    )
+    say(
+        ag_probe_doc.get("retire_cleaned") is True
+        and ag_probe_doc.get("delete_called") is True
+        and ag_probe_doc.get("v5_preserved") is True,
+        "Antigravity legacy standby retire cleans antigravity-cli (DeleteConversation) and keeps Session v5 archive",
     )
 
     # 2. Verify completion-check pre-filter wakeup cap (2) + suppression + state-change reset.
@@ -688,15 +949,21 @@ def check_isolation(
         "repeat CLI sessions clean --apply --json is idempotent (0 remaining)",
     )
     (evidence / "isolation.json").write_text(
-        json.dumps({"dry_run": dry_doc, "ag_apply": ag_apply, "repeat": rep_doc}, indent=2),
+        json.dumps(
+            {"ag_legacy_probe": ag_probe_doc, "dry_run": dry_doc, "ag_apply": ag_apply, "repeat": rep_doc},
+            indent=2,
+        ),
         encoding="utf-8",
     )
 
 
 def main() -> int:
     """Dispatch one verification step and return its process exit status."""
+    if len(sys.argv) == 3 and sys.argv[1] == "ag_legacy_probe":
+        print(json.dumps(_run_ag_legacy_probe(Path(sys.argv[2]))))
+        return 0
     if len(sys.argv) < 7:
-        print("FAIL usage: v742.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
+        print("FAIL usage: v744.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
         return 2
     step, work, evidence, py_bin, gt_bin, mcp_bin = (
         sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6],

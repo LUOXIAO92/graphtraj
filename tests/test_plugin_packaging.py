@@ -49,7 +49,7 @@ def test_plugin_manifest_registers_exactly_the_thin_overview_skill() -> None:
 
 
 def test_every_version_is_the_package_version() -> None:
-    """pyproject, the package, MCP serverInfo and the plugin repeat one version; graftling is 0.14.5+."""
+    """pyproject, the package, MCP serverInfo and the plugin repeat one version; graftling is 0.14.6+."""
     import tomllib
 
     from graphtraj import __version__
@@ -59,7 +59,7 @@ def test_every_version_is_the_package_version() -> None:
 
     assert __version__ == "0.16.2"
     assert project["version"] == SERVER_INFO["version"] == plugin_manifest()["version"] == __version__
-    assert "graftling>=0.14.5,<0.15" in project["dependencies"]
+    assert "graftling>=0.14.6,<0.15" in project["dependencies"]
 
 
 def test_plugin_interface_text_reuses_main_authored_sentences() -> None:

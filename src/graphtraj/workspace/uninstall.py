@@ -44,7 +44,11 @@ from graphtraj.runtimes.claude.mcp import SERVER as CLAUDE_SERVER
 from graphtraj.runtimes.codex.codex_project import CodexProjectFiles
 from graphtraj.workspace.host_setup import (
     AGENTS_ENTRY_SKILL,
+    AGENTS_MANUALS_DIR,
     CODEX_STOP_HOOK_MODULE,
+    MANUALS_MARKER,
+    has_symlink_component,
+    safe_relative_manual_path,
     strip_codex_config_toml,
 )
 
@@ -261,6 +265,7 @@ def _plan_project(target: Path, home: Path, gemini_dir: Path) -> _UninstallPlan:
         plan.live_processes.extend(_detect_live_processes(resolved))
         _plan_antigravity_plugin(plan, resolved)
         _plan_agents_entry_skill(plan, resolved)
+        _plan_agents_manuals(plan, resolved)
         _plan_claude_host(plan, resolved)
         _plan_project_codex(plan, resolved)
         _plan_git_document_exclude(plan, resolved)
@@ -575,6 +580,54 @@ def _plan_agents_entry_skill(plan: _UninstallPlan, project: Path) -> None:
             "path":   str(skill_dir / "SKILL.md"),
             "reason": "Entry Skill changed after GraphTraj wrote it; kept—remove it manually if desired.",
         })
+
+
+def _plan_agents_manuals(plan: _UninstallPlan, project: Path) -> None:
+    """Queue removal of unmodified GraphTraj-managed files under ``<project>/.agents/manuals/``."""
+    manuals_dir = project / AGENTS_MANUALS_DIR
+    marker      = manuals_dir / MANUALS_MARKER
+    if not os.path.lexists(str(marker)) or marker.is_symlink() or not marker.is_file():
+        return
+
+    document = _load_json_object(marker)
+    files    = document.get("files")
+    if not isinstance(files, dict):
+        raise ValueError(f'{marker}: "files" is not a JSON object; left unchanged.')
+
+    has_preserved_tracked = False
+    for rel, recorded_sha in sorted(files.items()):
+        if not isinstance(rel, str) or not isinstance(recorded_sha, str):
+            continue
+        target = safe_relative_manual_path(manuals_dir, rel)
+        if target is None:
+            continue
+        if has_symlink_component(manuals_dir, target):
+            has_preserved_tracked = True
+            plan.reminders.append({
+                "path":   str(target),
+                "reason": "Managed manual changed after GraphTraj wrote it; kept—remove it manually if desired.",
+            })
+            continue
+        if not os.path.lexists(str(target)):
+            continue
+        if target.is_file():
+            current_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+            if current_sha == recorded_sha:
+                plan.delete_paths.append(target)
+                parent = target.parent
+                while parent != manuals_dir and parent != project:
+                    plan.prune_dirs.append(parent)
+                    parent = parent.parent
+                continue
+        has_preserved_tracked = True
+        plan.reminders.append({
+            "path":   str(target),
+            "reason": "Managed manual changed after GraphTraj wrote it; kept—remove it manually if desired.",
+        })
+
+    if not has_preserved_tracked:
+        plan.delete_paths.append(marker)
+        plan.prune_dirs.extend([manuals_dir, project / ".agents"])
 
 
 def _plan_project_codex(plan: _UninstallPlan, project: Path) -> None:

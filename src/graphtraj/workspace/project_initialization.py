@@ -16,11 +16,17 @@ from urllib.parse import urlparse
 
 import yaml
 
+from graftling.claude import write_adoption
 from graphtraj.runtimes.codex.codex_project import (
     CodexProjectError,
     CodexProjectFiles,
 )
-from graphtraj.workspace.host_setup import configure_hosts
+from graphtraj.workspace.host_setup import (
+    AGENTS_ENTRY_SKILL,
+    agents_entry_skill_material,
+    configure_hosts,
+    sync_agents_manuals,
+)
 from graphtraj.workspace.project_files import (
     GRAPHTRAJ_IGNORE,
     PREVIOUS_GRAPHTRAJ_IGNORE,
@@ -70,6 +76,12 @@ _SCP_REMOTE_PATTERN       = re.compile(
     r"^(?:[^@\s/:]+@)?([A-Za-z0-9.-]+):([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?\Z"
 )
 _INIT_GIT_HINT            = " Pass --init-git (for example `graphtraj setup --init-git --yes`) to initialize a new Git repository and initial commit on main."
+_MATERIAL_DISPOSITIONS    = {
+    "create":             "CREATE",
+    "update":             "UPDATE",
+    "already_configured": "ALREADY CONFIGURED",
+    "preserved":          "PRESERVE",
+}
 
 
 class ProjectSetupError(Exception):
@@ -317,6 +329,19 @@ def render_starter_agents_md(
         "- **Child Agents**: Execute assigned Tasks inside isolated Task Worktrees, "
         "run relevant checks, commit deliverables on their Task branch, and return "
         "evidence via `submit_result` / `submit_report`.\n"
+        "- **Method Guides**: Read `.agents/manuals/task-breakdown/guide.md` before "
+        "decomposing goals or revising the Task Graph, `.agents/manuals/task-delivery/guide.md` "
+        "(plus `.agents/manuals/task-delivery/references/command-inputs.md` and "
+        "`.agents/manuals/task-delivery/references/recovery.md`) before dispatching, "
+        "deciding results, integrating, recovering, or backing up Tasks, and "
+        "`.agents/manuals/setup-project/guide.md`, `.agents/manuals/research/guide.md`, "
+        "or `.agents/manuals/concept-clarification/guide.md` when configuring projects, "
+        "researching, or clarifying concepts (in child Task Worktrees where "
+        "`.agents/manuals/` is absent, read `manual_ref` from MCP `tasks` `describe`).\n"
+        "- **One-Shot MCP `describe`**: Call MCP `tasks` `describe` on an executable "
+        "feature to obtain its `input_schema`, `examples`, and `manual_ref` in one call "
+        "(`schema: true` returns `input_schema` only); do not run CLI `--help` for "
+        "routine MCP calls.\n"
         "- **No Polling Timers**: When host notice push is active, end the turn after "
         "dispatching child Agents and await pushed notifications rather than "
         "scheduling background polling timers.\n"
@@ -330,6 +355,11 @@ def render_starter_agents_md(
         "\n"
         "- `.graphtraj/config.yml` — Project paths, concurrency, and optional GitHub backup settings.\n"
         "- `.graphtraj/roles.yml` — Reusable child role presets and `role_tree` dispatch edges.\n"
+        "- `.agents/skills/graphtraj/SKILL.md` — Managed GraphTraj entry Skill.\n"
+        "- `.agents/manuals/` — Managed project-local method guides "
+        "(`task-breakdown/guide.md`, `task-delivery/guide.md`, "
+        "`task-delivery/references/command-inputs.md`, `task-delivery/references/recovery.md`, "
+        "`setup-project/guide.md`, `research/guide.md`, `concept-clarification/guide.md`).\n"
         f"- `{docs_rel}` — Project Documents directory (specs, decisions, and shared references).\n"
         f"- `{dev_rel}` — `dev` Integration Worktree.\n"
         "\n"
@@ -1388,10 +1418,8 @@ def _bootstrap_git_repository(
             encoding="utf-8",
         )
 
-    gitignore_added: list[str] = []
-    if resolved_hosts:
-        rules = host_gitignore_rules(resolved_hosts)
-        gitignore_added = ensure_gitignore_rules(target_repo / ".gitignore", rules)
+    rules           = host_gitignore_rules(resolved_hosts)
+    gitignore_added = ensure_gitignore_rules(target_repo / ".gitignore", rules)
 
     add = subprocess.run(
         ["git", "-C", str(target_repo), "add", "-A"],
@@ -1484,6 +1512,9 @@ def execute_project_setup(
 
     warnings: list[str] = []
     agents_existed_before = os.path.lexists(str(root / "AGENTS.md"))
+    manuals_preview       = sync_agents_manuals(root, write=False)
+    entry_skill_path      = root / AGENTS_ENTRY_SKILL / "SKILL.md"
+    entry_skill_material, entry_skill_status = agents_entry_skill_material(root)
 
     try:
         resolved_hosts, host_preview = configure_hosts(
@@ -1570,15 +1601,25 @@ def execute_project_setup(
                 "disposition": "REGISTER",
                 "description": ProjectFiles.graphtraj_ignore_action(root / CONFIG_DIRECTORY),
             })
-        if resolved_hosts:
-            missing_rules = missing_gitignore_rules(
-                selected_repo / ".gitignore", host_gitignore_rules(resolved_hosts)
-            )
-            if missing_rules:
-                planned_actions.append({
-                    "disposition": "UPDATE",
-                    "description": f"Update root .gitignore host rules: {selected_repo / '.gitignore'}",
-                })
+        if manuals_preview["status"] in _MATERIAL_DISPOSITIONS:
+            planned_actions.append({
+                "disposition": _MATERIAL_DISPOSITIONS[manuals_preview["status"]],
+                "description": f"GraphTraj Managed Manuals: {manuals_preview['path']}",
+            })
+        if entry_skill_status in _MATERIAL_DISPOSITIONS:
+            planned_actions.append({
+                "disposition": _MATERIAL_DISPOSITIONS[entry_skill_status],
+                "description": f"GraphTraj Entry Skill: {entry_skill_path}",
+            })
+        missing_rules = missing_gitignore_rules(
+            selected_repo / ".gitignore",
+            host_gitignore_rules(resolved_hosts),
+        )
+        if missing_rules:
+            planned_actions.append({
+                "disposition": "UPDATE",
+                "description": f"Update root .gitignore rules: {selected_repo / '.gitignore'}",
+            })
         planned_actions.extend([
             {"disposition": "CREATE", "description": f"Initial commit on main: {selected_repo}"},
             {"disposition": "CREATE", "description": "Create dev branch from initial main commit"},
@@ -1595,6 +1636,8 @@ def execute_project_setup(
                 "actions":       planned_actions,
                 "proposed_base": "main",
                 "applied":       False,
+                "manuals":       manuals_preview,
+                "entry_skill":   {"path": str(entry_skill_path), "status": entry_skill_status},
                 "warnings":      warnings,
                 "host_results":  host_preview,
             }
@@ -1639,27 +1682,38 @@ def execute_project_setup(
             "disposition": "UPDATE",
             "description": f"Update GraphTraj Config backup settings: {plan.configuration_path}",
         })
+    if manuals_preview["status"] in _MATERIAL_DISPOSITIONS:
+        actions.append({
+            "disposition": _MATERIAL_DISPOSITIONS[manuals_preview["status"]],
+            "description": f"GraphTraj Managed Manuals: {manuals_preview['path']}",
+        })
+    if entry_skill_status in _MATERIAL_DISPOSITIONS:
+        actions.append({
+            "disposition": _MATERIAL_DISPOSITIONS[entry_skill_status],
+            "description": f"GraphTraj Entry Skill: {entry_skill_path}",
+        })
     for host_name in resolved_hosts:
         actions.append({
             "disposition": "CONFIGURE",
             "description": f"Configure Main host: {host_name}",
         })
-    if resolved_hosts:
-        missing_rules = missing_gitignore_rules(
-            plan.configuration.project_root / ".gitignore",
-            host_gitignore_rules(resolved_hosts),
-        )
-        if missing_rules:
-            actions.append({
-                "disposition": "UPDATE",
-                "description": f"Update root .gitignore host rules: {plan.configuration.project_root / '.gitignore'}",
-            })
+    missing_rules = missing_gitignore_rules(
+        plan.configuration.project_root / ".gitignore",
+        host_gitignore_rules(resolved_hosts),
+    )
+    if missing_rules:
+        actions.append({
+            "disposition": "UPDATE",
+            "description": f"Update root .gitignore rules: {plan.configuration.project_root / '.gitignore'}",
+        })
 
     if not apply:
         return {
             "actions":       actions,
             "proposed_base": plan.proposed_base,
             "applied":       False,
+            "manuals":       manuals_preview,
+            "entry_skill":   {"path": str(entry_skill_path), "status": entry_skill_status},
             "warnings":      warnings,
             "host_results":  host_preview,
         }
@@ -1691,7 +1745,8 @@ def execute_project_setup(
         if changed:
             completed.append(f"Update GraphTraj Config backup settings: {plan.configuration_path}")
 
-    # Apply requested Main-host wiring and idempotent root .gitignore rules.
+    # Apply requested Main-host wiring, managed manuals, default entry Skill,
+    # and idempotent root .gitignore rules.
     try:
         applied_hosts, host_results = configure_hosts(
             root,
@@ -1705,19 +1760,29 @@ def execute_project_setup(
     for host_name in applied_hosts:
         completed.append(f"Configure Main host: {host_name}")
 
+    manuals_result = sync_agents_manuals(root, write=True)
+    if manuals_result["status"] in {"create", "update"}:
+        completed.append(f"GraphTraj Managed Manuals: {manuals_result['path']}")
+
+    if entry_skill_material:
+        remaining_skill, _ = agents_entry_skill_material(root)
+        if remaining_skill:
+            write_adoption(remaining_skill)
+        if entry_skill_status in {"create", "update"}:
+            completed.append(f"GraphTraj Entry Skill: {entry_skill_path}")
+
     gitignore_added = list(bootstrap_gitignore_added)
-    if applied_hosts:
-        newly_added = ensure_gitignore_rules(
-            plan.configuration.project_root / ".gitignore",
-            host_gitignore_rules(applied_hosts),
+    newly_added     = ensure_gitignore_rules(
+        plan.configuration.project_root / ".gitignore",
+        host_gitignore_rules(applied_hosts),
+    )
+    for rule in newly_added:
+        if rule not in gitignore_added:
+            gitignore_added.append(rule)
+    if newly_added:
+        completed.append(
+            f"Update root .gitignore rules: {plan.configuration.project_root / '.gitignore'}"
         )
-        for rule in newly_added:
-            if rule not in gitignore_added:
-                gitignore_added.append(rule)
-        if newly_added:
-            completed.append(
-                f"Update root .gitignore host rules: {plan.configuration.project_root / '.gitignore'}"
-            )
 
     dev_sync, dev_sync_reason = _sync_dev_to_head(
         plan.repository,
@@ -1759,6 +1824,8 @@ def execute_project_setup(
         "completed_actions":    completed,
         "git_initialized":      git_initialized,
         "agents_md":            {"path": str(root / "AGENTS.md"), "status": agents_status},
+        "manuals":              manuals_result,
+        "entry_skill":          {"path": str(entry_skill_path), "status": entry_skill_status},
         "backup":               {
             "repository":     final_config.backup_repository,
             "host":           final_config.backup_host,

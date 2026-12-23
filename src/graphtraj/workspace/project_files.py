@@ -10,6 +10,13 @@ from typing import Callable, Optional, Sequence
 from graphtraj.configuration.project_configuration import links_worktree_documents
 
 
+# Project-local managed manuals and default entry Skill always materialized by
+# graphtraj setup, independent of --host selection.
+DEFAULT_SETUP_GITIGNORE_RULES: tuple[str, ...] = (
+    ".agents/manuals/",
+    ".agents/skills/graphtraj/",
+)
+
 # Project-local host integration paths that hold absolute machine paths or
 # generated Skill copies and belong in the repository's root .gitignore.
 HOST_GITIGNORE_RULES: dict[str, tuple[str, ...]] = {
@@ -295,8 +302,8 @@ def ignore_worktree_documents(worktree: Path, created: list[str]) -> None:
 
 
 def host_gitignore_rules(hosts: Sequence[str]) -> tuple[str, ...]:
-    """Return deduplicated repository-root ``.gitignore`` rules for ``hosts``."""
-    ordered: list[str] = []
+    """Return deduplicated repository-root ``.gitignore`` rules for setup and ``hosts``."""
+    ordered: list[str] = list(DEFAULT_SETUP_GITIGNORE_RULES)
     for host in hosts:
         for rule in HOST_GITIGNORE_RULES.get(host, ()):
             if rule not in ordered:

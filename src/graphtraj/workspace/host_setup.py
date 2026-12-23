@@ -26,6 +26,8 @@ from graftling.claude import claude_executables, write_adoption
 
 SUPPORTED_HOSTS        = ("claude", "antigravity", "codex", "dsh", "pi")
 HOST_CHOICES           = ("auto", *SUPPORTED_HOSTS)
+AGENTS_MANUALS_DIR     = Path(".agents") / "manuals"
+MANUALS_MARKER         = ".graphtraj-managed"
 AGENTS_ENTRY_SKILL     = Path(".agents") / "skills" / "graphtraj"
 ENTRY_MARKER           = ".graphtraj-managed"
 CODEX_STOP_HOOK_MODULE = "graphtraj.runtimes.codex.stop_hook"
@@ -148,6 +150,234 @@ def resolve_requested_hosts(
     return resolved, auto_notice
 
 
+def _manuals_source_root() -> Path | None:
+    """Return the installed ``manuals`` directory, falling back to a source checkout."""
+    from graphtraj.interfaces.gateway import delivered_manuals_root
+
+    installed = delivered_manuals_root() / "manuals"
+    if installed.is_dir():
+        return installed
+    repo_copy = Path(__file__).resolve().parents[3] / "manuals"
+    return repo_copy if repo_copy.is_dir() else None
+
+
+def _delivered_manuals() -> dict[str, tuple[str, str]]:
+    """Return ``{rel_posix: (text, sha256)}`` for all delivered manual files."""
+    source_root = _manuals_source_root()
+    if source_root is None:
+        return {}
+    collected: dict[str, tuple[str, str]] = {}
+    for path in sorted(source_root.rglob("*.md")):
+        if path.is_symlink() or not path.is_file():
+            continue
+        rel    = path.relative_to(source_root).as_posix()
+        text   = path.read_text(encoding="utf-8")
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        collected[rel] = (text, digest)
+    return collected
+
+
+def safe_relative_manual_path(manuals_dir: Path, rel: str) -> Path | None:
+    """Return ``manuals_dir / rel`` when ``rel`` stays strictly inside ``manuals_dir``."""
+    if not isinstance(rel, str) or not rel or "\\" in rel:
+        return None
+    part_path = Path(rel)
+    if part_path.is_absolute() or part_path.drive or any(
+        part in ("", ".", "..") for part in part_path.parts
+    ):
+        return None
+    candidate = manuals_dir / part_path
+    try:
+        candidate.relative_to(manuals_dir)
+    except ValueError:
+        return None
+    return candidate
+
+
+def has_symlink_component(base: Path, target: Path) -> bool:
+    """Return whether ``target`` or any parent up to ``base`` is a symlink."""
+    current = target
+    while current != base:
+        if current.is_symlink():
+            return True
+        current = current.parent
+    return base.is_symlink()
+
+
+def _has_non_directory_parent(base: Path, target: Path) -> bool:
+    """Return whether any existing ancestor from ``base`` to ``target.parent`` is not a directory."""
+    current = target.parent
+    while True:
+        if os.path.lexists(str(current)) and not current.is_dir():
+            return True
+        if current == base:
+            return False
+        current = current.parent
+
+
+def _read_manuals_manifest(marker_path: Path) -> dict[str, str]:
+    """Read ``files`` mapping from ``.agents/manuals/.graphtraj-managed``, or ``{}``."""
+    if marker_path.is_symlink() or not marker_path.is_file():
+        return {}
+    try:
+        document = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return {}
+    if not isinstance(document, dict) or not isinstance(document.get("files"), dict):
+        return {}
+    return {
+        key: value
+        for key, value in document["files"].items()
+        if isinstance(key, str) and isinstance(value, str)
+    }
+
+
+def _plan_agents_manuals_sync(
+    root: Path,
+) -> tuple[dict[str, str], list[Path], dict[str, str], str]:
+    """Compute planned writes, stale removals, per-file statuses, and overall status."""
+    delivered = _delivered_manuals()
+    if not delivered:
+        return {}, [], {}, "unavailable"
+
+    manuals_dir    = root.resolve() / AGENTS_MANUALS_DIR
+    marker_path    = manuals_dir / MANUALS_MARKER
+    marker_exists  = marker_path.is_file() and not marker_path.is_symlink()
+    recorded_files = _read_manuals_manifest(marker_path)
+
+    material:      dict[str, str] = {}
+    removals:      list[Path]     = []
+    file_statuses: dict[str, str] = {}
+    new_files:     dict[str, str] = {}
+
+    for rel, (text, new_sha) in delivered.items():
+        target = manuals_dir / Path(rel)
+        if has_symlink_component(manuals_dir, target):
+            file_statuses[rel] = "preserved"
+            if rel in recorded_files:
+                new_files[rel] = recorded_files[rel]
+            continue
+
+        if not os.path.lexists(str(target)):
+            if _has_non_directory_parent(manuals_dir, target):
+                file_statuses[rel] = "preserved"
+                if rel in recorded_files:
+                    new_files[rel] = recorded_files[rel]
+            else:
+                material[target.as_posix()] = text
+                new_files[rel]              = new_sha
+                file_statuses[rel]          = "create"
+            continue
+
+        if target.is_file():
+            current_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+            if current_sha == new_sha:
+                new_files[rel]     = new_sha
+                file_statuses[rel] = "already_configured"
+            elif recorded_files.get(rel) == current_sha:
+                material[target.as_posix()] = text
+                new_files[rel]              = new_sha
+                file_statuses[rel]          = "update"
+            else:
+                file_statuses[rel] = "preserved"
+                if rel in recorded_files:
+                    new_files[rel] = recorded_files[rel]
+            continue
+
+        file_statuses[rel] = "preserved"
+        if rel in recorded_files:
+            new_files[rel] = recorded_files[rel]
+
+    for stale_rel, recorded_sha in sorted(recorded_files.items()):
+        if stale_rel in delivered:
+            continue
+        stale_target = safe_relative_manual_path(manuals_dir, stale_rel)
+        if stale_target is None:
+            continue
+        if has_symlink_component(manuals_dir, stale_target):
+            new_files[stale_rel] = recorded_sha
+            continue
+        if not os.path.lexists(str(stale_target)):
+            continue
+        if stale_target.is_file():
+            current_sha = hashlib.sha256(stale_target.read_bytes()).hexdigest()
+            if current_sha == recorded_sha:
+                removals.append(stale_target)
+            else:
+                new_files[stale_rel] = recorded_sha
+            continue
+        new_files[stale_rel] = recorded_sha
+
+    if new_files or marker_exists:
+        manifest_text = (
+            json.dumps(
+                {"version": 1, "files": dict(sorted(new_files.items()))},
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+        marker_current = (
+            marker_path.read_text(encoding="utf-8")
+            if marker_exists
+            else None
+        )
+        if (
+            marker_current != manifest_text
+            and not marker_path.is_symlink()
+            and not marker_path.is_dir()
+            and not has_symlink_component(manuals_dir, marker_path)
+            and not _has_non_directory_parent(manuals_dir, marker_path)
+        ):
+            material[marker_path.as_posix()] = manifest_text
+
+    statuses = set(file_statuses.values())
+    if not material and not removals:
+        overall_status = "preserved" if "preserved" in statuses else "already_configured"
+    elif not marker_exists and "create" in statuses and "update" not in statuses and not removals:
+        overall_status = "create"
+    else:
+        overall_status = "update"
+
+    return material, removals, file_statuses, overall_status
+
+
+def agents_manuals_material(root: Path) -> tuple[dict[str, str], str]:
+    """Build adoption material for ``<root>/.agents/manuals/`` without mutating disk."""
+    material, _, _, status = _plan_agents_manuals_sync(root)
+    return material, status
+
+
+def sync_agents_manuals(root: Path, *, write: bool = False) -> dict[str, Any]:
+    """Preview or sync GraphTraj-managed manuals under ``<root>/.agents/manuals/``.
+
+    Preserves pre-existing or user-edited files via per-file SHA-256 tracking
+    in ``.agents/manuals/.graphtraj-managed`` and removes unmodified stale
+    entries when ``write=True``.
+    """
+    manuals_dir = root.resolve() / AGENTS_MANUALS_DIR
+    material, removals, file_statuses, status = _plan_agents_manuals_sync(root)
+
+    if write:
+        if material:
+            write_adoption(material)
+        for stale_path in removals:
+            stale_path.unlink(missing_ok=True)
+            parent = stale_path.parent
+            while parent != manuals_dir and parent.is_dir() and not parent.is_symlink():
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+
+    return {
+        "path":   str(manuals_dir),
+        "status": status,
+        "files":  file_statuses,
+    }
+
+
 def _entry_skill_source() -> Path | None:
     """Return the installed entry ``SKILL.md``, falling back to a source checkout."""
     from graphtraj.runtimes.claude import host as claude_host
@@ -179,9 +409,11 @@ def _entry_skill_material(root: Path, relative_dir: Path) -> tuple[dict[str, str
     skill  = target / "SKILL.md"
     marker = target / ENTRY_MARKER
 
-    if skill.exists():
+    if os.path.lexists(str(skill)):
+        if skill.is_symlink() or not skill.is_file():
+            return {}, "preserved"
         if skill.read_bytes() == text.encode("utf-8") and (
-            marker.is_file() and marker.read_text(encoding="utf-8") == digest
+            marker.is_file() and not marker.is_symlink() and marker.read_text(encoding="utf-8") == digest
         ):
             return {}, "already_configured"
         if not claude_host.managed_entry_skill(target) and skill.read_bytes() != text.encode("utf-8"):
@@ -196,6 +428,46 @@ def _entry_skill_material(root: Path, relative_dir: Path) -> tuple[dict[str, str
 def agents_entry_skill_material(root: Path) -> tuple[dict[str, str], str]:
     """Build adoption material for ``<root>/.agents/skills/graphtraj/SKILL.md``."""
     return _entry_skill_material(root, AGENTS_ENTRY_SKILL)
+
+
+def refresh_managed_project_materials(root: Path) -> None:
+    """Best-effort refresh of already-opted-in managed manuals and entry Skills.
+
+    Refreshes ``.agents/manuals/``, ``.agents/skills/graphtraj/SKILL.md``, and
+    ``.claude/skills/graphtraj/SKILL.md`` only when their corresponding
+    ``.graphtraj-managed`` marker file already exists, preserving user edits
+    and never creating unmanaged files in uninitialized repositories.
+    """
+    try:
+        resolved = root.resolve()
+    except OSError:
+        return
+
+    try:
+        manuals_marker = resolved / AGENTS_MANUALS_DIR / MANUALS_MARKER
+        if manuals_marker.is_file() and not manuals_marker.is_symlink():
+            sync_agents_manuals(resolved, write=True)
+    except Exception:
+        pass
+
+    from graphtraj.runtimes.claude import host as claude_host
+
+    for relative_dir in (AGENTS_ENTRY_SKILL, claude_host.ENTRY_SKILL):
+        try:
+            skill_dir = resolved / relative_dir
+            marker    = skill_dir / ENTRY_MARKER
+            skill     = skill_dir / "SKILL.md"
+            if (
+                marker.is_file()
+                and not marker.is_symlink()
+                and not skill.is_symlink()
+                and claude_host.managed_entry_skill(skill_dir)
+            ):
+                material, _ = _entry_skill_material(resolved, relative_dir)
+                if material:
+                    write_adoption(material)
+        except Exception:
+            pass
 
 
 def _codex_mcp_entry_matches(entry: object) -> bool:

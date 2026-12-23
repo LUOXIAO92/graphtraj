@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sysconfig
 from inspect import signature
 from pathlib import Path
@@ -33,6 +34,73 @@ def _manual_path(reference: str) -> Path:
     """
     path = Path(reference)
     return path if path.is_absolute() else delivered_manuals_root() / path
+
+
+def _regular_manual_file(root: Path, subpath: Path) -> Path | None:
+    """Return resolved ``<root>/.agents/manuals/<subpath>`` when it is a regular non-symlink file."""
+    try:
+        base      = root.resolve()
+        candidate = base / ".agents" / "manuals" / subpath
+        if candidate.is_symlink() or not candidate.is_file():
+            return None
+        resolved = candidate.resolve()
+    except (OSError, RuntimeError):
+        return None
+    return resolved if resolved.is_relative_to(base) else None
+
+
+def _resolve_manual_path(reference: str, cwd: Path | None) -> Path:
+    """Resolve one manual reference workspace-first with child-sandbox safety.
+
+    Parameters
+    ----------
+    reference
+        Absolute manual path or relative delivered reference (such as
+        ``manuals/task-delivery/guide.md``).
+    cwd
+        Trusted caller working directory, or ``None`` when unavailable.
+
+    Returns
+    -------
+    Path
+        An absolute path to the selected manual file. Absolute references are
+        returned as given. For relative references below ``manuals/`` when
+        ``cwd`` is provided, an existing regular non-symlink file at
+        ``<cwd>/.agents/manuals/<subpath>`` takes priority; otherwise, when
+        ``GRAPHTRAJ_CLI_CONNECTION`` is absent from the environment (Main or
+        ordinary user callers, not sandboxed managed child Workers), the
+        enclosing project root's ``.agents/manuals/<subpath>`` is preferred if
+        present. All other cases fall back to :func:`_manual_path`.
+    """
+    path = Path(reference)
+    if path.is_absolute():
+        return path
+
+    parts = path.parts
+    if cwd is not None and len(parts) >= 2 and parts[0] == "manuals" and ".." not in parts:
+        subpath = Path(*parts[1:])
+        direct  = _regular_manual_file(cwd, subpath)
+        if direct is not None:
+            return direct
+
+        # Managed child Workers inherit GRAPHTRAJ_CLI_CONNECTION and run inside
+        # sandboxed Task Worktrees without read access to the outer project
+        # root's .agents directory; they fall back to delivered manuals.
+        if "GRAPHTRAJ_CLI_CONNECTION" not in os.environ:
+            from graphtraj.configuration.project_configuration import ProjectConfigurationError
+            from graphtraj.execution.runner_models import RunnerError
+            from graphtraj.workspace.runner_project import discover_project_root
+
+            try:
+                project_root = discover_project_root(cwd)
+            except (ProjectConfigurationError, RunnerError, OSError, ValueError):
+                project_root = None
+            if project_root is not None:
+                discovered = _regular_manual_file(project_root, subpath)
+                if discovered is not None:
+                    return discovered
+
+    return _manual_path(reference).resolve()
 
 
 # GraphTraj's own records below a caller's directory; never readable as arguments.
@@ -112,10 +180,15 @@ def handle_request(
     features with ``allowed_features`` without creating another registry.
 
     Manual references are local UTF-8 paths. An absolute reference is read as
-    given; a relative one resolves to the distribution's delivered data
-    location, never to ``cwd``. Default describe checks and returns the readable
-    reference; ``schema=true`` returns only the selected input schema without
-    reading material. An ``arguments_file`` is read by the serving entry
+    given; a relative ``manuals/...`` reference prefers an existing regular
+    non-symlink file under the workspace's ``.agents/manuals/`` (and, outside
+    managed child Worker environments, the enclosing project root's
+    ``.agents/manuals/``) before falling back to the distribution's delivered
+    data location. Default describe checks and returns the readable reference,
+    and for executable features also returns ``input_schema`` and ``examples``
+    in one call; method-only features keep their four-field document, and
+    ``schema=true`` returns only the selected input schema without reading
+    material. An ``arguments_file`` is read by the serving entry
     (:func:`read_arguments_file`), so here it is refused. Every envelope,
     schema and feature-level input problem is returned at once (556). Execution needs no
     prior help request or material. Handlers accepting ``cwd`` receive it; older
@@ -148,16 +221,19 @@ def handle_request(
     if action == "describe":
         if request.get("schema", False):
             return ToolResult({"input_schema": tool.input_schema})
-        document = {
-            "feature": tool.name,
-            "description": tool.description,
+        document: dict[str, Any] = {
+            "feature":        tool.name,
+            "description":    tool.description,
             "arguments_file": ARGUMENTS_FILE_USAGE,
         }
+        if tool.handler is not None:
+            document["input_schema"] = tool.input_schema
+            document["examples"]     = list(tool.examples)
         if tool.manual_ref is None:
             document["error"] = f"No manual reference for feature: {feature}"
         else:
             try:
-                path = _manual_path(tool.manual_ref).resolve()
+                path = _resolve_manual_path(tool.manual_ref, cwd).resolve()
                 path.read_text(encoding="utf-8")
                 document["manual_ref"] = str(path)
             except (OSError, UnicodeError) as error:

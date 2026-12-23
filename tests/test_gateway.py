@@ -78,7 +78,12 @@ def test_disclosure_reads_only_selected_material(
     described = gateway.handle_request({"action": "describe", "feature": "alias_status"}, cwd=tmp_path)
     assert not described.failed
     assert Path(described.document["manual_ref"]).read_text() == "Selected fixture manual"
-    assert set(described.document) == {"feature", "description", "manual_ref", "arguments_file"}
+    assert set(described.document) == {
+        "feature", "description", "manual_ref", "arguments_file",
+        "input_schema", "examples",
+    }
+    assert described.document["input_schema"] == tools.TOOLS["alias_status"].input_schema
+    assert described.document["examples"] == list(tools.TOOLS["alias_status"].examples)
     assert Path(described.document["manual_ref"]).is_absolute()
     assert reads == [tmp_path / "manual.txt", tmp_path / "manual.txt"]
     reads.clear()

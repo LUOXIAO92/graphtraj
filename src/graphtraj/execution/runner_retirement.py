@@ -12,14 +12,17 @@ from graphtraj.execution.runner_io import write_yaml_durably
 from graphtraj.execution.runner_models import Project, RunnerError
 from graphtraj.execution.approved_recovery import review_proposal
 from graphtraj.execution.runner_status import (
-    _read_alias_record, _terminal_unestablished_launch, _unestablished_root_launch,
-    _unstarted_allocation, caller_alias, is_direct_owner, read_active_legacy_hosted_mapping,
-    read_alias_mapping, read_retired_legacy_hosted_mapping, require_stopped_subtree,
+    _read_alias_record, _recorded_sessions, _terminal_unestablished_launch,
+    _unestablished_root_launch, _unstarted_allocation, caller_alias, is_direct_owner,
+    read_active_legacy_hosted_mapping, read_alias_mapping,
+    read_retired_legacy_hosted_mapping, require_stopped_subtree,
     retained_session_directories, session_record_directory,
 )
-from graphtraj.graph.delivery_state import apply_delivery_state_request, read_team
+from graphtraj.graph.delivery_state import (
+    RESULT_DECISION_EVENTS, apply_delivery_state_request, read_team,
+)
 from graphtraj.graph.delivery_worldline import read_worldline
-from graphtraj.graph.task_graph import _load_task_state
+from graphtraj.graph.task_graph import UnknownTask, _load_task_state
 from graphtraj.workspace.runner_project import discover_project
 
 # Longer than a Worker's end needs: its close, then one parent delivery window.
@@ -44,9 +47,10 @@ def _prepare_retirement(
     else:
         mapping, directory = read_alias_mapping(project.runner_directory, alias)
         require_stopped_subtree(project.runner_directory, alias)
+        _require_no_undecided_submission(project, alias)
     caller = caller_alias(project.runner_directory)
     proposal = None
-    if not is_direct_owner(caller, mapping):
+    if not is_direct_owner(caller, mapping, runner_directory=project.runner_directory):
         from graphtraj.runtimes.replacement import caller_runtime
 
         from graphtraj.execution.runner_status import caller_runtime_name
@@ -277,6 +281,112 @@ def _descendant_state(runner_directory: Path, alias: str) -> tuple[str | None, b
     return None, False
 
 
+def _require_no_undecided_submission(project: Project, alias: str) -> None:
+    """Refuse retirement when ``alias`` or a descendant holds an undecided submission.
+
+    Inspects every active Team current-Round ``result-submitted`` event owned
+    by ``alias`` or any member in its descendant subtree (``parent`` chain).
+    Called both before any review dialog and again under ``execution_start_lock``
+    so a concurrent submission cannot slip between preflight and retirement.
+    """
+    state_directory = getattr(project, "state_directory", None)
+    harness_root    = getattr(project, "harness_root", None)
+    if state_directory is None or harness_root is None:
+        return
+
+    records, _ = _recorded_sessions(project.runner_directory)
+    if alias not in records:
+        records[alias] = read_alias_mapping(project.runner_directory, alias)[0]
+
+    subtree: list[tuple[str, dict]] = []
+    pending = [alias]
+    seen: set[str] = set()
+    while pending:
+        current = pending.pop(0)
+        if current in seen:
+            continue
+        seen.add(current)
+        current_mapping = records.get(current)
+        if current_mapping is None:
+            continue
+        subtree.append((current, current_mapping))
+        pending.extend(
+            sorted(
+                name
+                for name, child in records.items()
+                if child.get("parent") == current and name not in seen
+            )
+        )
+
+    events  = read_worldline(project.state_directory, project.harness_root)
+    decided = {
+        event.get("submission_id")
+        for event in events
+        if event["event"] in RESULT_DECISION_EVENTS
+    }
+    team_cache: dict[tuple[str, int], dict | None] = {}
+
+    for member_alias, member_mapping in subtree:
+        task_id         = member_mapping.get("task_id")
+        team_generation = member_mapping.get("team_generation")
+        if not isinstance(task_id, str) or not isinstance(team_generation, int):
+            continue
+        cache_key = (task_id, team_generation)
+        if cache_key not in team_cache:
+            try:
+                task_directory, task = _load_task_state(
+                    project.state_directory / "tasks", task_id,
+                )
+            except UnknownTask:
+                team_cache[cache_key] = None
+            else:
+                team_file = (
+                    task_directory / "teams" / str(team_generation) / "team.yml"
+                )
+                if (
+                    not task["active"]
+                    or task["active_team_ordinal"] != team_generation
+                    or not team_file.is_file()
+                ):
+                    team_cache[cache_key] = None
+                else:
+                    team = read_team(team_file)
+                    team_cache[cache_key] = team if team["status"] == "active" else None
+
+        active_team = team_cache[cache_key]
+        if active_team is None:
+            continue
+
+        submissions = [
+            event
+            for event in events
+            if event["event"] == "result-submitted"
+            and event.get("task_id") == task_id
+            and event.get("team_ordinal") == team_generation
+            and event.get("round") == active_team["current_round"]
+        ]
+        if not submissions:
+            continue
+        latest = submissions[-1]
+        if (
+            latest.get("alias") == member_alias
+            and latest.get("session") == member_mapping.get("session")
+            and latest["event_id"] not in decided
+        ):
+            submission_id = latest["event_id"]
+            subject = (
+                f"undecided submission {submission_id}"
+                if member_alias == alias
+                else f"descendant {member_alias} holds undecided submission {submission_id}"
+            )
+            raise RunnerError(
+                "undecided-submission",
+                f"Cannot retire {alias}: {subject} for Task {task_id}. "
+                "The direct parent must call decide_result (accepted or rejected) "
+                "before retiring or replacing this member.",
+            )
+
+
 def retire_stopped_session(project: Project, alias: str) -> dict:
     """Retire an authorized member while the caller holds the startup lock.
 
@@ -294,6 +404,7 @@ def retire_stopped_session(project: Project, alias: str) -> dict:
             "replacement-not-stopped",
             f"The Worker of {alias} is still finishing; no retirement was applied. Repeat the call.",
         )
+    _require_no_undecided_submission(project, alias)
 
     record_file = directory / "session.yml"
     record = yaml.safe_load(record_file.read_text())

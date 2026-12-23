@@ -19,7 +19,12 @@ from graphtraj.graph.delivery_worldline import (
 )
 from graphtraj.execution.runner_io import write_yaml_durably, _sync_directory
 from graphtraj.execution.runner_models import RunnerError
-from graphtraj.execution.runner_status import caller_alias, read_alias_mapping, require_task_authority
+from graphtraj.execution.runner_status import (
+    NativeCaller,
+    caller_alias,
+    read_alias_mapping,
+    require_task_authority,
+)
 from graphtraj.workspace.git_repository import is_full_commit_oid, repository_object_format
 from graphtraj.workspace.runner_project import discover_runner_directory, run_git
 from graphtraj.graph.task_graph import _TRANSITIONS, UnknownTask, _load_task_state
@@ -302,11 +307,11 @@ def apply_delivery_state_request(
             kind = "team-round-rework-started"
         else:
             events = read_worldline(state_directory, harness_root)
-            submission, author, prior_acceptance = _validate_result_decision(
+            submission, author, prior_acceptance, mapping = _validate_result_decision(
                 state_directory, harness_root, request, task, team_update, events,
             )
             snapshots = _decision_evidence(
-                harness_root, tasks, submission, author, request["evidence_refs"], events,
+                harness_root, tasks, submission, mapping, author, request["evidence_refs"], events,
             )
             integration = task["status"] == "resolving-integration"
             if not integration:
@@ -338,10 +343,11 @@ def apply_delivery_state_request(
             event["caused_by_event_ids"].append(prior_acceptance["event_id"])
         event["candidate"] = request["candidate"]
         event.update(
-            decision=request["decision"], submission_id=request["submission_id"],
-            reason=request["reason"], alias=author,
-            session=read_alias_mapping(discover_runner_directory(harness_root), author)[0]["session"]
-            if author is not None else None,
+            decision=request["decision"],
+            submission_id=request["submission_id"],
+            reason=request["reason"],
+            alias=author,
+            session=_author_session(discover_runner_directory(harness_root), author),
         )
 
     def mutation(recorded: dict[str, Any]):
@@ -431,10 +437,20 @@ def apply_delivery_state_request(
     )
 
 
+def _author_session(runner: Path, author: str | None) -> str | None:
+    """Resolve the native Session ID recorded for a decision author."""
+    if author is None:
+        return None
+    if isinstance(author, NativeCaller):
+        return author.connection.get("session")
+    return read_alias_mapping(runner, author)[0]["session"]
+
+
 def _decision_evidence(
     harness: Path,
     tasks: Path,
     submission: Mapping[str, Any],
+    mapping: Mapping[str, Any],
     author: str | None,
     references: list[str],
     events: list[dict[str, Any]],
@@ -453,8 +469,7 @@ def _decision_evidence(
     from graphtraj.execution.runner_results import task_report_paths
 
     _validate_evidence(harness, references)
-    runner = discover_runner_directory(harness)
-    mapping, _ = read_alias_mapping(runner, submission["alias"])
+    runner   = discover_runner_directory(harness)
     worktree = Path(mapping["worktree_path"]).resolve()
     records  = tasks.resolve()
     shared   = (tasks.parent.resolve() / "worldline", load_project_configuration(harness).docs.resolve())
@@ -462,7 +477,8 @@ def _decision_evidence(
                 and event["caused_by_event_ids"] == [submission["event_id"]]
                 for ref in event["evidence_refs"]]
     allowed = {(harness / ref).resolve() for ref in (*submission["evidence_refs"], *retained)}
-    if author is not None:
+    unmapped_owner = author is None or isinstance(author, NativeCaller)
+    if not unmapped_owner:
         owner, _ = read_alias_mapping(runner, author)
         allowed.update(path.resolve() for path in task_report_paths(owner, harness))
     snapshots = []
@@ -473,7 +489,7 @@ def _decision_evidence(
         record = ((path.is_relative_to(records)
                    and path.relative_to(records).parts[1:4:2] != ("teams", "traces"))
                   or any(path.is_relative_to(directory) for directory in shared))
-        if path in allowed or author is None or record:
+        if path in allowed or unmapped_owner or record:
             content = path.read_bytes()
         elif not path.is_relative_to(worktree):
             raise ValueError(
@@ -506,7 +522,7 @@ def _validate_result_decision(
     task: Mapping[str, Any],
     team: Mapping[str, Any],
     events: list[dict[str, Any]],
-) -> tuple[dict[str, Any], str | None, dict[str, Any] | None]:
+) -> tuple[dict[str, Any], str | None, dict[str, Any] | None, dict[str, Any]]:
     """Bind an authorized decision to the latest submitted version in this Round."""
     candidate = _validate_candidate(request["candidate"])
     if not isinstance(request["decision"], str) or request["decision"] not in {"accepted", "rejected"}:
@@ -521,7 +537,9 @@ def _validate_result_decision(
         raise ValueError("Decision must identify the latest submission in the current Round")
     submission = submissions[-1]
     runner = discover_runner_directory(harness)
-    mapping = require_task_authority(state, runner, task["task_id"], submission["alias"], "accept")
+    mapping = require_task_authority(
+        state, runner, task["task_id"], submission["alias"], "accept", events=events,
+    )
     author = caller_alias(runner)
     # Retained evidence also names its submission but is not a decision.
     decisions = [event for event in events if event["event"] in RESULT_DECISION_EVENTS
@@ -534,14 +552,14 @@ def _validate_result_decision(
             or (decisions and not returning)):
         raise ValueError("Decision does not match an undecided submitted version")
     if returning:
-        session = read_alias_mapping(runner, author)[0]["session"] if author is not None else None
+        session = _author_session(runner, author)
         if (request["decision"] != "rejected" or candidate != task["current_candidate"]
                 or len(decisions) != 1 or decisions[0]["event"] != "team-round-accepted"
                 or decisions[0].get("alias") != author or decisions[0].get("session") != session):
             raise ValueError("Only the accepting parent may return the current accepted result for correction")
         # The author may already have committed a correction. Return the retained
         # accepted version; its replacement still needs a fresh submission/decision.
-        return submission, author, decisions[0]
+        return submission, author, decisions[0], mapping
     worktree = Path(mapping["worktree_path"])
     if task["status"] == "resolving-integration":
         from graphtraj.configuration.project_configuration import load_project_configuration
@@ -553,7 +571,7 @@ def _validate_result_decision(
             or run_git(worktree, "diff", "--name-only")
             or run_git(worktree, "diff", "--cached", "--name-only")):
         raise ValueError("The submitted version differs from the current Worktree")
-    return submission, author, None
+    return submission, author, None, mapping
 
 
 def _validate_members(value: Any) -> dict[str, dict[str, str | None]]:

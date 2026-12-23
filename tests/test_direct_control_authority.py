@@ -413,6 +413,23 @@ def test_control_entries_follow_recorded_direct_ownership(
                 },
             )
             assert peers.pop("forward-send")["returncode"] == 0, peers
+            # Under #678, the direct parent must decide an Engineer's pending
+            # submission before replacing that Engineer seat.
+            from graphtraj.graph.delivery_worldline import read_worldline
+            from graphtraj.interfaces import tools
+
+            submission = next(
+                event for event in reversed(read_worldline(root / ".graphtraj" / "state", root))
+                if event["event"] == "result-submitted" and event.get("alias") == engineer
+            )
+            with runner_status.runtime_caller(root / ".graphtraj" / "runner", leader):
+                tools.decide_result({
+                    "submission_id": submission["event_id"],
+                    "commit": submission["candidate"],
+                    "decision": "rejected",
+                    "reason": "Decide Engineer submission before direct-parent replacement probe.",
+                    "evidence_refs": submission["evidence_refs"],
+                }, cwd=root)
             children = _probe(
                 installed_commands, root, launch_environment, leader,
                 log=tmp_path / "leader-probes.jsonl", name="children", batch=batch,
@@ -557,6 +574,7 @@ def test_control_entries_follow_recorded_direct_ownership(
         assert refused.returncode == 1, refused.stdout + refused.stderr
         assert document["error"]["code"] in {
             "authority-denied", "native-approval-unavailable", "replacement-not-stopped",
+            "undecided-submission",
         }, refused.stdout
     assert yaml.safe_load(team_file.read_text(encoding="utf-8"))["members"]["engineer"]["session_ref"] == seat
 

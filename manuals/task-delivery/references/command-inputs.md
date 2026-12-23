@@ -1,7 +1,9 @@
 # Delivery operation inputs
 
-Use MCP `subagents` / `tasks`, following the delivery guide. Describe the selected
-feature with `schema: true`, then execute with structured arguments. The
+Use MCP `subagents` / `tasks`, following the delivery guide. Call MCP `tasks`
+`describe` on any executable feature to obtain its `input_schema`, `examples`,
+and workspace-first `manual_ref` in one call (pass `schema: true` for
+`input_schema` only), then execute with structured arguments. The
 installed schema defines the supported fields: `subagents` handles Agent
 communication and execution, while `tasks` handles Task policy, participation
 and delivery. A duplicate control route in the environment is a defect, not an

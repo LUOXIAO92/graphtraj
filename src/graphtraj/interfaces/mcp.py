@@ -610,6 +610,15 @@ def serve(input_stream: TextIO, output_stream: TextIO) -> None:
     from graftling import mcp_serve as serve_stdio
     from graphtraj.runtimes.runtime_adapter import recovery_review
 
+    if 'GRAPHTRAJ_CLI_CONNECTION' not in os.environ:
+        try:
+            from graphtraj.workspace.host_setup import refresh_managed_project_materials
+            from graphtraj.workspace.runner_project import discover_project_root
+
+            refresh_managed_project_materials(discover_project_root(Path.cwd()))
+        except Exception:
+            pass
+
     capabilities = {}
     input_stream = ReviewInput(input_stream)
 

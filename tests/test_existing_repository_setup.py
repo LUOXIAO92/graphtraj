@@ -517,7 +517,8 @@ def test_runner_status_discovers_the_graphtraj_configuration(
     repository = temporary_git_repository
     setup = run_setup(installed_commands, repository)
     monkeypatch.setenv("CODEX_THREAD_ID", "query-without-recovery-skill")
-    assert not (repository / ".agents").exists()
+    assert (repository / ".agents/manuals/.graphtraj-managed").is_file()
+    assert sorted(path.name for path in (repository / ".agents/skills").iterdir()) == ["graphtraj"]
     assert not (repository / ".agents/skills/retro/SKILL.md").exists()
 
     # Task 344 removed the status/requests routes; their library operations remain.

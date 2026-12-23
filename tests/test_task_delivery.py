@@ -80,7 +80,8 @@ def test_installed_delivery_corrects_a_split_and_delivers_the_current_graph(
     assert not (root / ".codex" / "agent-runner").exists()
     assert not (root / ".codex" / "agents").exists()
     assert not (root / ".pi" / "agents").exists()
-    assert not (root / ".agents").exists()
+    assert (root / ".agents" / "manuals" / ".graphtraj-managed").is_file()
+    assert sorted(path.name for path in (root / ".agents" / "skills").iterdir()) == ["graphtraj"]
     config_file = root / ".graphtraj/config.yml"
     config = yaml.safe_load(config_file.read_text())
     config["agent_runner"]["max_concurrency"] = 1

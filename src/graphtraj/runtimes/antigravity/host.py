@@ -847,6 +847,13 @@ def serve(config_file: Path) -> None:
             else:
                 handshake = None
                 try:
+                    if 'GRAPHTRAJ_CLI_CONNECTION' not in os.environ:
+                        try:
+                            from graphtraj.workspace.host_setup import refresh_managed_project_materials
+
+                            refresh_managed_project_materials(root)
+                        except Exception:
+                            pass
                     mcp_in, mcp_out = isolate_stdio(log)
                     if replaced:
                         log_replaced_channel(channel_file)

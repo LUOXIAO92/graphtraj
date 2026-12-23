@@ -17,7 +17,7 @@ GraphTraj Main 是直接与你对话的主 Agent，也是单个项目的唯一�
 <a id="one-command-host-setup"></a>
 ## 一键宿主初始化
 
-可通过单条命令 `graphtraj setup --yes --host <host>`（可重复指定；`--host auto` 自动识别当前宿主环境）同时完成项目初始化与任意受支持 Main 宿主接入。该命令会复制入口 Skill、幂等维护仓库根目录 `.gitignore` 中的本地宿主规则，并可选地执行 Git 初始化（`--init-git`）、生成子角色（`--role`）、写入初始 `AGENTS.md`、配置 GitHub 备份（`--backup-repo`）、自动快进 `dev`（`--sync-dev`）以及运行 `graphtraj doctor`。使用 `graphtraj uninstall --project <dir>`（加 `--yes` 执行）可对称清理 GraphTraj 托管的宿主文件。
+可通过单条命令 `graphtraj setup --yes --host <host>`（可重复指定；`--host auto` 自动识别当前宿主环境）同时完成项目初始化与任意受支持 Main 宿主接入。即便不传 `--host`，`setup` 也会默认在项目内落盘 `.agents/manuals/` 下的内置方法手册与唯一的 `.agents/skills/graphtraj/SKILL.md` 入口 Skill，将其与本地宿主规则幂等加入仓库根目录 `.gitignore`，并在后续 `setup` 与 Main MCP 宿主启动时自动刷新未修改的受管副本（保留用户手改文件）；此外还可选地执行 Git 初始化（`--init-git`）、生成子角色（`--role`）、写入初始 `AGENTS.md`、配置 GitHub 备份（`--backup-repo`）、自动快进 `dev`（`--sync-dev`）以及运行 `graphtraj doctor`。使用 `graphtraj uninstall --project <dir>`（加 `--yes` 执行）可对称清理未修改的受管手册、入口 Skill 与宿主文件。
 
 <a id="probe-installed-runtimes-and-host-integration"></a>
 ## 探测已安装的 Runtime 与宿主集成状态

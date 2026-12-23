@@ -26,12 +26,16 @@ and [recovery](../../manuals/task-delivery/references/recovery.md).
 
 You can initialize a project and wire any supported Main host in one command
 with `graphtraj setup --yes --host <host>` (repeatable; `--host auto` detects
-the active host environment). Setup copies the entry Skill, maintains root
-`.gitignore` entries for local host files, optionally initializes Git
-(`--init-git`), scaffolds roles (`--role`), writes starter `AGENTS.md`,
-configures GitHub backup (`--backup-repo`), aligns `dev` (`--sync-dev`), and
-runs `graphtraj doctor`. Use `graphtraj uninstall --project <dir>` (`--yes` to
-apply) to remove GraphTraj-managed host files cleanly.
+the active host environment). Even without `--host`, setup materializes the
+delivered method guides under `.agents/manuals/` and the single entry Skill at
+`.agents/skills/graphtraj/SKILL.md`, maintains root `.gitignore` entries for
+those paths and local host files, and refreshes unmodified GraphTraj-managed
+copies automatically on `setup` and at Main MCP host startup while preserving
+user edits. Setup also optionally initializes Git (`--init-git`), scaffolds
+roles (`--role`), writes starter `AGENTS.md`, configures GitHub backup
+(`--backup-repo`), aligns `dev` (`--sync-dev`), and runs `graphtraj doctor`.
+Use `graphtraj uninstall --project <dir>` (`--yes` to apply) to remove
+unmodified GraphTraj-managed manuals, entry Skills, and host files cleanly.
 
 ## Probe installed Runtimes and host integration
 

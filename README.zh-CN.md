@@ -123,7 +123,7 @@ graphtraj task graph
 
 默认情况下，上述命令会将两个仓库的最新 `main` 分支安装进同一个 uv 工具环境（确保只有一份 `graftling` 安装）。如需锁定特定版本，可在 `.git` 后追加 `@<tag>`（需确保 Graftling 版本满足 GraphTraj [`pyproject.toml`](pyproject.toml) 中声明的 `graftling` 版本范围）。凡是 Graftling 宿主文档提及 `$AGENTS_PYTHON` 之处，均请使用该环境内的 Python（`"$(uv tool dir)/graphtraj/bin/python"`）。若要从两个仓库的本地检出目录安装，请运行 `uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj`。
 
-不带 `--yes` 时，`graphtraj setup` 会先预览执行计划并在创建 `dev` 分支前征询确认；配合上述参数可在单条命令内完成 Git 初始化（`--init-git`）、对齐 `dev` 集成工作树（`--sync-dev`）、生成初始 `AGENTS.md`（绝不覆盖已有文件）、脚手架生成子角色（未传 `--role` 时若存在 `~/.graphtraj/default-roles.yml` 则自动沿用）、挂载所选 Main 宿主（`--host auto|claude|antigravity|codex|dsh|pi`）与根目录 `.gitignore` 规则、写入可选 GitHub 备份配置（`--backup-repo`），并在末尾自动运行 `graphtraj doctor`。重复运行 `setup` 会保留现有配置与历史记录，完整参数与目录布局参见[项目初始化指南](manuals/setup-project/guide.md)。
+不带 `--yes` 时，`graphtraj setup` 会先预览执行计划并在创建 `dev` 分支前征询确认。无论是否传入 `--host`，`setup` 都会默认在项目内落盘全部内置方法手册（`.agents/manuals/`）与唯一的 `/graphtraj` 入口 Skill（`.agents/skills/graphtraj/SKILL.md`），将其自动加入根目录 `.gitignore`，并在后续重跑 `setup` 与 Main MCP 宿主启动时自动刷新未修改的受管副本（保留任何用户手改文件），同时支持由 `graphtraj uninstall` 对称清理。配合上述参数可在单条命令内完成 Git 初始化（`--init-git`）、对齐 `dev` 集成工作树（`--sync-dev`）、生成指向 `.agents/manuals/` 的初始 `AGENTS.md`（绝不覆盖已有文件）、脚手架生成子角色（未传 `--role` 时若存在 `~/.graphtraj/default-roles.yml` 则自动沿用）、挂载所选 Main 宿主（`--host auto|claude|antigravity|codex|dsh|pi`）与根目录 `.gitignore` 规则、写入可选 GitHub 备份配置（`--backup-repo`），并在末尾自动运行 `graphtraj doctor`。通过 MCP 调用 `tasks` `describe` 时，可执行功能会一步返回 `input_schema`、`examples` 与工作区优先的 `manual_ref`（传入 `schema: true` 时仅返回 `input_schema`）。重复运行 `setup` 会保留现有配置与历史记录，完整参数与目录布局参见[项目初始化指南](manuals/setup-project/guide.md)。
 
 <a id="connect-your-main-agent"></a>
 ## 连接你的 Main Agent

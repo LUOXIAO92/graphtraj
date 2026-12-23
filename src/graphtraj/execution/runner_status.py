@@ -25,7 +25,7 @@ from graphtraj.workspace.runner_project import discover_project_root, discover_r
 
 
 _runtime_caller: ContextVar[tuple[Path, str | None] | None] = ContextVar('runtime_caller', default=None)
-_retained_scan: ContextVar[dict[Path, list[Path]] | None] = ContextVar('retained_scan', default=None)
+_retained_scan: ContextVar[dict[Path, tuple[list[Path], dict[str, Path]]] | None] = ContextVar('retained_scan', default=None)
 
 
 class NativeCaller(str):
@@ -648,60 +648,71 @@ def require_stopped_subtree(runner_directory: Path, alias: str, *, operation: st
     ``operation`` names the refused action; the refusal names the member that
     is still running.
     """
-    # The target must always be an established, valid Session. Other allocated
-    # directories may precede launch or retain a confirmed startup failure.
-    mappings = {alias: read_alias_mapping(runner_directory, alias)}
-    launching: set[str] = set()
-    for path in [*(runner_directory / "sessions").iterdir(), *retained_session_directories(runner_directory)]:
-        name = path.parent.name if path.name == "runner" else path.name
-        # A name no alias can take (for example a Runtime's own `.claude`
-        # directory written under sessions/) is no Agent and parents none.
-        if name == alias or not ALIAS.fullmatch(name):
-            continue
-        if not path.is_dir() and not path.is_symlink():
-            continue
-        if (_unstarted_allocation(path) or _terminal_unestablished_launch(path)
-                or _unestablished_root_launch(path)):
-            continue
-        parent = _launching_child_parent(path)
-        if parent is not None:
-            # Parentage only; walking into it below refuses it as not stopped.
-            launching.add(name)
-            mappings[name] = {"alias": name, "parent": parent}, path
-            continue
-        mapping, directory = _read_alias_record(runner_directory, name)
-        if (not isinstance(mapping, dict) or mapping.get("alias") != name
-                or "parent" not in mapping
-                or (mapping["parent"] is not None and not isinstance(mapping["parent"], str))):
+    with one_retained_scan():
+        # The target must always be an established, valid Session. Other allocated
+        # directories may precede launch or retain a confirmed startup failure.
+        mappings = {alias: read_alias_mapping(runner_directory, alias)}
+        launching: set[str] = set()
+        for path in [*(runner_directory / "sessions").iterdir(), *retained_session_directories(runner_directory)]:
+            name = path.parent.name if path.name == "runner" else path.name
+            # A name no alias can take (for example a Runtime's own `.claude`
+            # directory written under sessions/) is no Agent and parents none.
+            if name == alias or not ALIAS.fullmatch(name):
+                continue
+            if not path.is_dir() and not path.is_symlink():
+                continue
+            if (_unstarted_allocation(path) or _terminal_unestablished_launch(path)
+                    or _unestablished_root_launch(path)):
+                continue
+            parent = _launching_child_parent(path)
+            if parent is not None:
+                # Parentage only; walking into it below refuses it as not stopped.
+                launching.add(name)
+                mappings[name] = {"alias": name, "parent": parent}, path
+                continue
+            if path.name == "runner" and name in mappings:
+                continue
+            known_directory = (
+                path
+                if path.name == "runner"
+                or any(os.path.lexists(path / marker) for marker in ("mapping.yml", "session.yml", "launch.yml"))
+                else None
+            )
+            mapping, directory = _read_alias_record(
+                runner_directory, name, session_directory=known_directory
+            )
+            if (not isinstance(mapping, dict) or mapping.get("alias") != name
+                    or "parent" not in mapping
+                    or (mapping["parent"] is not None and not isinstance(mapping["parent"], str))):
+                raise _invalid_mapping()
+            mappings[name] = mapping, directory
+        # Parentage determines the subtree; unrelated records need not implement
+        # the current execution schema. An unresolved parent cannot prove exclusion.
+        if any(mapping.get("parent") is not None and mapping["parent"] not in mappings
+               for mapping, _ in mappings.values()):
             raise _invalid_mapping()
-        mappings[name] = mapping, directory
-    # Parentage determines the subtree; unrelated records need not implement
-    # the current execution schema. An unresolved parent cannot prove exclusion.
-    if any(mapping.get("parent") is not None and mapping["parent"] not in mappings
-           for mapping, _ in mappings.values()):
-        raise _invalid_mapping()
-    pending = [alias]
-    seen: set[str] = set()
-    while pending:
-        current = pending.pop()
-        if current in seen:
-            continue
-        seen.add(current)
-        if current in launching:
-            raise RunnerError(
-                "replacement-not-stopped",
-                f"The target and all descendants must be stopped before {operation}; {current} is still launching.",
+        pending = [alias]
+        seen: set[str] = set()
+        while pending:
+            current = pending.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            if current in launching:
+                raise RunnerError(
+                    "replacement-not-stopped",
+                    f"The target and all descendants must be stopped before {operation}; {current} is still launching.",
+                )
+            mapping, directory = read_alias_mapping(runner_directory, current)
+            if _status_session(mapping, directory, current, respond_to_abnormal=False)["activity"] != "idle":
+                raise RunnerError(
+                    "replacement-not-stopped",
+                    f"The target and all descendants must be stopped before {operation}; {current} is not idle.",
+                )
+            pending.extend(
+                name for name, (child, _) in mappings.items()
+                if child.get("parent") == current
             )
-        mapping, directory = read_alias_mapping(runner_directory, current)
-        if _status_session(mapping, directory, current, respond_to_abnormal=False)["activity"] != "idle":
-            raise RunnerError(
-                "replacement-not-stopped",
-                f"The target and all descendants must be stopped before {operation}; {current} is not idle.",
-            )
-        pending.extend(
-            name for name, (child, _) in mappings.items()
-            if child.get("parent") == current
-        )
 
 
 def require_execution_allowed(
@@ -1412,8 +1423,8 @@ def one_retained_scan() -> Iterator[None]:
         _retained_scan.reset(token)
 
 
-def retained_session_directories(runner_directory: Path) -> list[Path]:
-    """Locate retired Session records within the existing durable Task Traces."""
+def _retained_entries(runner_directory: Path) -> tuple[list[Path], dict[str, Path]]:
+    """Return retained Session directories and a first-match alias index."""
     from graphtraj.configuration.project_configuration import load_project_configuration
     from graphtraj.workspace.runner_project import discover_project_root
 
@@ -1423,12 +1434,24 @@ def retained_session_directories(runner_directory: Path) -> list[Path]:
     try:
         configuration = load_project_configuration(discover_project_root(runner_directory))
     except (OSError, ValueError, RunnerError):
-        return []
-    directories = [directory for directory in (configuration.state / "tasks").glob("*/teams/*/traces/*/runner")
-                   if (directory / "session.yml").is_file()]
+        return [], {}
+    directories = [
+        directory
+        for directory in (configuration.state / "tasks").glob("*/teams/*/traces/*/runner")
+        if (directory / "session.yml").is_file()
+    ]
+    index: dict[str, Path] = {}
+    for directory in directories:
+        index.setdefault(directory.parent.name, directory)
+    result = (directories, index)
     if shared is not None:
-        shared[runner_directory] = directories
-    return directories
+        shared[runner_directory] = result
+    return result
+
+
+def retained_session_directories(runner_directory: Path) -> list[Path]:
+    """Locate retired Session records within the existing durable Task Traces."""
+    return _retained_entries(runner_directory)[0]
 
 
 def session_record_directory(runner_directory: Path, alias: str) -> Path:
@@ -1441,10 +1464,7 @@ def session_record_directory(runner_directory: Path, alias: str) -> Path:
     active = runner_directory / "sessions" / alias
     if any(os.path.lexists(active / name) for name in ("mapping.yml", "session.yml", "launch.yml")):
         return active
-    for directory in retained_session_directories(runner_directory):
-        if directory.parent.name == alias:
-            return directory
-    return active
+    return _retained_entries(runner_directory)[1].get(alias, active)
 
 
 def read_alias_mapping(
@@ -1457,12 +1477,18 @@ def read_alias_mapping(
     return mapping, session_directory
 
 
-def _read_alias_record(runner_directory: Path, alias: str) -> Tuple[Any, Path]:
+def _read_alias_record(
+    runner_directory: Path,
+    alias: str,
+    *,
+    session_directory: Path | None = None,
+) -> Tuple[Any, Path]:
     """Read retained ownership without interpreting its execution schema."""
     if not ALIAS.fullmatch(alias):
         raise _alias_not_found()
     session_root = runner_directory / "sessions"
-    session_directory = session_record_directory(runner_directory, alias)
+    if session_directory is None:
+        session_directory = session_record_directory(runner_directory, alias)
     mapping_file = session_directory / "mapping.yml"
     if session_root.is_symlink():
         raise _invalid_mapping()

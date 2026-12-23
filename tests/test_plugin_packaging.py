@@ -28,7 +28,7 @@ def test_plugin_manifest_registers_exactly_the_thin_overview_skill() -> None:
 
     assert set(manifest) == {"name", "version", "description", "author", "skills", "interface"}
     assert manifest["name"] == "graphtraj"
-    assert manifest["version"] == "0.16.3"
+    assert manifest["version"] == "0.16.4"
     assert manifest["description"] == "Task graphs and execution traces for local projects."
     assert manifest["author"]["name"] == "LUOXIAO92"
     assert manifest["skills"] == "./skills/"
@@ -57,7 +57,7 @@ def test_every_version_is_the_package_version() -> None:
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 
-    assert __version__ == "0.16.3"
+    assert __version__ == "0.16.4"
     assert project["version"] == SERVER_INFO["version"] == plugin_manifest()["version"] == __version__
     assert "graftling>=0.14.7,<0.15" in project["dependencies"]
 

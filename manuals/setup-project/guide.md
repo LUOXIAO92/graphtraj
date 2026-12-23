@@ -74,9 +74,17 @@ Key options (all repeatable/optional; rerun safely on existing projects):
   requires an existing Git repository with at least one commit.
 - `--host auto|claude|antigravity|codex|dsh|pi` (repeatable): configures the
   selected Main host(s) deterministically, copies the entry Skill
-  `SKILL.md` to `.agents/skills/graphtraj/SKILL.md` (or
+  `SKILL.md` to `.agents/skills/graphtraj/SKILL.md` (and
   `.claude/skills/graphtraj/SKILL.md` for Claude Code), and idempotently adds
-  local host files to the repository root `.gitignore`:
+  local host files to the repository root `.gitignore`. Even when `--host` is
+  omitted or `--host auto` finds no active host markers, `graphtraj setup`
+  materializes all delivered method guides under `.agents/manuals/` (tracked by
+  `.agents/manuals/.graphtraj-managed`), writes the single entry Skill
+  `.agents/skills/graphtraj/SKILL.md` (never adding extra `/xxx` skills), and
+  adds `.agents/manuals/` and `.agents/skills/graphtraj/` to root `.gitignore`.
+  Unmodified GraphTraj-managed manuals and entry Skills refresh automatically
+  across `graphtraj` upgrades on re-running `setup` and at Main MCP host
+  startup while preserving any user-edited file (tracked by SHA-256):
   - `auto`: inspects host environment markers (`ANTIGRAVITY_*`, `CLAUDECODE` /
     `CLAUDE_CODE_*`, `CODEX_*`, `DSH_*`, `PI_*`); in a plain terminal without
     markers it reports a notice without failing setup.
@@ -101,10 +109,12 @@ Key options (all repeatable/optional; rerun safely on existing projects):
   missing or empty, setup copies a valid `${HOME}/.graphtraj/default-roles.yml`
   if present.
 - `--agents-md / --no-agents-md` (default `--agents-md`): writes an editable
-  starter `<harness_root>/AGENTS.md` when absent (including guidance to await
-  pushed host notices instead of scheduling polling timers, and to inspect
-  member progress before calling `task_extend_budget`); never overwrites an
-  existing file or symlink.
+  starter `<harness_root>/AGENTS.md` when absent (pointing to project-local
+  `.agents/manuals/task-breakdown/guide.md` and `.agents/manuals/task-delivery/guide.md`,
+  reminding Main to use MCP `tasks` `describe` instead of CLI `--help`, await
+  pushed host notices instead of scheduling polling timers, and inspect member
+  progress before calling `task_extend_budget`); never overwrites an existing
+  file or symlink.
 - `--backup-repo <owner/name|auto>` and `--backup-host <host>`: persists an
   optional top-level `backup:` block (`repository`, `host`, `overview_issue`)
   in `config.yml` for one-way GitHub Issue backup. Passing `auto` parses
@@ -117,9 +127,10 @@ Key options (all repeatable/optional; rerun safely on existing projects):
 
 After applying, `graphtraj setup` runs `graphtraj doctor` automatically and
 includes its summary in the output. `graphtraj uninstall --project <dir>`
-symmetrically removes GraphTraj-managed `.agents/skills/graphtraj/` and
-GraphTraj entries in project `.codex/config.toml` and `.codex/hooks.json`
-(never touching `~/.codex/`).
+symmetrically removes unmodified GraphTraj-managed files under
+`.agents/manuals/` and `.agents/skills/graphtraj/` (preserving user-edited
+files with a reminder) along with GraphTraj entries in project
+`.codex/config.toml` and `.codex/hooks.json` (never touching `~/.codex/`).
 
 Commit the initial documents and configuration on the Source Repository's main
 branch before running `graphtraj setup` (or use `--init-git` on a fresh

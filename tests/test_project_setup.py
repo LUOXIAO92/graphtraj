@@ -172,7 +172,8 @@ def test_setup_and_doctor_need_no_bundled_skills(
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert "Skills" not in result.stdout
-    assert not (root / ".agents").exists()
+    assert (root / ".agents" / "manuals" / ".graphtraj-managed").is_file()
+    assert sorted(path.name for path in (root / ".agents" / "skills").iterdir()) == ["graphtraj"]
     assert tree_contents(user_home) == user_before
     assert (root / ".graphtraj" / ".agent-worktrees" / "dev").is_dir()
 
@@ -273,7 +274,11 @@ def test_setup_leaves_existing_operator_skills_byte_identical(
         env=setup_environment(user_home, fake_codex),
     )
     assert diagnosed.returncode == 0, diagnosed.stdout + diagnosed.stderr
-    assert tree_contents(harness_skills) == harness_before
+    for rel, data in harness_before.items():
+        assert (harness_skills / rel).read_bytes() == data
+    assert sorted(path.name for path in harness_skills.iterdir()) == [
+        "graphtraj", "grilling", "operator-method", "task-delivery",
+    ]
     assert tree_contents(user_home) == user_before
     assert not (harness_root / ".graphtraj" / "runner" / "config.yml").exists()
 
@@ -514,7 +519,7 @@ def test_same_root_setup_leaves_tracked_repository_skills_byte_identical(
     assert source_skill.read_bytes() == source_before
     assert sorted(
         path.name for path in (repository / ".agents" / "skills").iterdir()
-    ) == ["implement"]
+    ) == ["graphtraj", "implement"]
     assert tree_contents(user_home) == user_before
     assert (repository / ".graphtraj" / ".agent-worktrees" / "dev").is_dir()
 

@@ -1,6 +1,6 @@
-"""End-to-end verification helper for graphtraj 0.16.3 | graftling 0.14.7.
+"""End-to-end verification helper for graphtraj 0.16.4 | graftling 0.14.7.
 
-Invoked by ``scripts/verify-748/steps.zsh`` with the upgraded ``.venv-runtime``
+Invoked by ``scripts/verify-752/steps.zsh`` with the upgraded ``.venv-runtime``
 Python (``-I``). Prints ``PASS <msg>``, ``FAIL <msg>``, or ``FACT <msg>``
 lines for the shell harness to summarize. Never writes user home directories
 or Harness production state.
@@ -216,7 +216,7 @@ def mcp_exchange(
             "params":  {
                 "protocolVersion": "2025-06-18",
                 "capabilities":    {},
-                "clientInfo":      {"name": "v748", "version": "0.16.3"},
+                "clientInfo":      {"name": "v752", "version": "0.16.4"},
             },
         }
         proc.stdin.write(json.dumps(init_req) + "\n")
@@ -1320,18 +1320,304 @@ def check_isolation(
     )
 
 
+def check_v0164(work: Path, evidence: Path, py_bin: str, gt_bin: str, mcp_bin: str) -> None:
+    """End-to-end verification of graphtraj 0.16.4 deliverables in an isolated /tmp project."""
+    import hashlib
+    from types import SimpleNamespace
+    from graphtraj.configuration import project_configuration
+    from graphtraj.execution import runner_cleanup, runner_status
+    from graphtraj.interfaces import gateway
+    from graphtraj.workspace import runner_project
+    from graphtraj.workspace.host_setup import AGENTS_ENTRY_SKILL, AGENTS_MANUALS_DIR, ENTRY_MARKER, MANUALS_MARKER
+
+    iso_home = work / "home"
+    env = isolated_env(iso_home)
+    # Scrub all host markers to simulate a plain terminal with no active host.
+    for key in list(env):
+        if key == "CLAUDECODE" or key.startswith(
+            ("ANTIGRAVITY_", "CLAUDE_CODE_", "CODEX_", "DSH_", "PI_", "GRAPHTRAJ_", "GRAFTLING_")
+        ):
+            env.pop(key, None)
+
+    project = work / "plain-setup-project"
+    project.mkdir(parents=True, exist_ok=True)
+
+    # (a) Plain `graphtraj setup --yes --init-git` with NO --host flag and scrubbed env.
+    rc_setup, out_setup, err_setup = run([gt_bin, "setup", "--yes", "--init-git"], project, env=env)
+    say(rc_setup == 0, f"plain graphtraj setup --yes --init-git (no --host) exited {rc_setup}")
+    if rc_setup != 0:
+        fact(f"setup stderr: {err_setup[:400]}")
+
+    manuals_dir = project / AGENTS_MANUALS_DIR
+    expected_manuals = {
+        "concept-clarification/guide.md",
+        "research/guide.md",
+        "setup-project/guide.md",
+        "task-breakdown/guide.md",
+        "task-delivery/guide.md",
+        "task-delivery/references/command-inputs.md",
+        "task-delivery/references/recovery.md",
+    }
+    actual_manuals = {
+        path.relative_to(manuals_dir).as_posix()
+        for path in manuals_dir.rglob("*.md")
+        if path.is_file()
+    } if manuals_dir.is_dir() else set()
+    marker_file = manuals_dir / MANUALS_MARKER
+    say(
+        actual_manuals == expected_manuals and marker_file.is_file(),
+        f"plain setup materialized all 7 .agents/manuals files + .graphtraj-managed ({len(actual_manuals)}/7)",
+    )
+
+    skills_dir = project / ".agents" / "skills"
+    skill_dirs = sorted(p.name for p in skills_dir.iterdir()) if skills_dir.is_dir() else []
+    entry_skill = project / AGENTS_ENTRY_SKILL / "SKILL.md"
+    entry_marker = project / AGENTS_ENTRY_SKILL / ENTRY_MARKER
+    say(
+        skill_dirs == ["graphtraj"] and entry_skill.is_file() and entry_marker.is_file(),
+        f"plain setup created single entry Skill only ({skill_dirs})",
+    )
+
+    agents_md = project / "AGENTS.md"
+    agents_text = agents_md.read_text(encoding="utf-8") if agents_md.is_file() else ""
+    say(
+        ".agents/manuals/task-breakdown/guide.md" in agents_text
+        and ".agents/manuals/task-delivery/guide.md" in agents_text,
+        "starter AGENTS.md points to .agents/manuals/task-breakdown/guide.md and task-delivery/guide.md",
+    )
+
+    gitignore = project / ".gitignore"
+    gi_lines = {line.strip() for line in gitignore.read_text(encoding="utf-8").splitlines()} if gitignore.is_file() else set()
+    say(
+        ".agents/manuals/" in gi_lines and ".agents/skills/graphtraj/" in gi_lines,
+        ".gitignore contains .agents/manuals/ and .agents/skills/graphtraj/",
+    )
+
+    # (b) Live graphtraj-mcp stdio JSON-RPC tasks describe: workspace-first + one-shot schema/examples.
+    describe_replies = mcp_exchange(
+        mcp_bin,
+        project,
+        env,
+        [
+            {"action": "describe", "feature": "task_register"},
+            {"action": "describe", "feature": "task_extend_budget"},
+            {"action": "describe", "feature": "task_graph"},
+            {"action": "describe", "feature": "task_register", "schema": True},
+            {"action": "describe", "feature": "task-breakdown"},
+        ],
+    )
+    doc_reg    = describe_replies[1]["result"]["structuredContent"]
+    doc_ext    = describe_replies[2]["result"]["structuredContent"]
+    doc_graph  = describe_replies[3]["result"]["structuredContent"]
+    doc_schema = describe_replies[4]["result"]["structuredContent"]
+    doc_method = describe_replies[5]["result"]["structuredContent"]
+
+    expected_ws_manuals = str(manuals_dir.resolve())
+    exec_ok = all(
+        not describe_replies[i]["result"]["isError"]
+        and isinstance(doc.get("input_schema"), dict)
+        and isinstance(doc.get("examples"), list)
+        and str(doc.get("manual_ref", "")).startswith(expected_ws_manuals)
+        for i, doc in ((1, doc_reg), (2, doc_ext), (3, doc_graph))
+    )
+    say(
+        exec_ok,
+        "live MCP tasks describe returns workspace-first manual_ref + input_schema + examples in one call (task_register, task_extend_budget, task_graph)",
+    )
+    say(
+        not describe_replies[4]["result"]["isError"] and set(doc_schema) == {"input_schema"},
+        "live MCP tasks describe with schema: true returns input_schema only",
+    )
+    say(
+        not describe_replies[5]["result"]["isError"]
+        and str(doc_method.get("manual_ref", "")).startswith(expected_ws_manuals)
+        and "input_schema" not in doc_method
+        and "examples" not in doc_method,
+        "live MCP tasks describe for method-only task-breakdown returns workspace manual_ref without schema/examples",
+    )
+
+    # Simulated GRAPHTRAJ_CLI_CONNECTION child in an isolated worktree without .agents/manuals/.
+    child_wt = project / ".graphtraj" / ".agent-worktrees" / "dev"
+    delivered_manuals = str((gateway.delivered_manuals_root() / "manuals").resolve())
+    old_conn = os.environ.get("GRAPHTRAJ_CLI_CONNECTION")
+    os.environ["GRAPHTRAJ_CLI_CONNECTION"] = str(work / "simulated-child.sock")
+    try:
+        child_desc = gateway.handle_request({"action": "describe", "feature": "task_register"}, cwd=child_wt)
+    finally:
+        if old_conn is None:
+            os.environ.pop("GRAPHTRAJ_CLI_CONNECTION", None)
+        else:
+            os.environ["GRAPHTRAJ_CLI_CONNECTION"] = old_conn
+    child_ref = str(child_desc.document.get("manual_ref", ""))
+    say(
+        not child_desc.failed and child_ref.startswith(delivered_manuals),
+        "simulated GRAPHTRAJ_CLI_CONNECTION child in isolated worktree falls back to installed share/graphtraj/manuals/...",
+    )
+
+    # (c) Startup auto-refresh on graphtraj-mcp: stale managed manual & SKILL.md refresh; user edit preserved;
+    #     unmanaged dir untouched; child GRAPHTRAJ_CLI_CONNECTION skips refresh.
+    tb_manual = manuals_dir / "task-breakdown" / "guide.md"
+    res_manual = manuals_dir / "research" / "guide.md"
+    fresh_tb = tb_manual.read_bytes()
+    fresh_skill = entry_skill.read_bytes()
+
+    stale_tb_text = "# Stale managed task-breakdown manual (0.16.3)\n"
+    user_res_text = "# User custom research manual\n"
+    stale_skill_text = "# Stale managed entry SKILL.md\n"
+    tb_manual.write_text(stale_tb_text, encoding="utf-8")
+    res_manual.write_text(user_res_text, encoding="utf-8")
+    manifest = json.loads(marker_file.read_text(encoding="utf-8"))
+    manifest["files"]["task-breakdown/guide.md"] = hashlib.sha256(stale_tb_text.encode("utf-8")).hexdigest()
+    marker_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    entry_skill.write_text(stale_skill_text, encoding="utf-8")
+    entry_marker.write_text(hashlib.sha256(stale_skill_text.encode("utf-8")).hexdigest() + "\n", encoding="utf-8")
+
+    # First verify child startup (with GRAPHTRAJ_CLI_CONNECTION) does NOT refresh.
+    child_env = {**env, "GRAPHTRAJ_CLI_CONNECTION": str(work / "child-conn.sock")}
+    mcp_exchange(mcp_bin, project, child_env, [])
+    say(
+        tb_manual.read_text(encoding="utf-8") == stale_tb_text
+        and entry_skill.read_text(encoding="utf-8") == stale_skill_text,
+        "graphtraj-mcp startup with GRAPHTRAJ_CLI_CONNECTION does not refresh project-root materials",
+    )
+
+    # Now start Main graphtraj-mcp (initialize only) -> refreshes stale managed copies, preserves user edit.
+    mcp_exchange(mcp_bin, project, env, [])
+    say(
+        tb_manual.read_bytes() == fresh_tb
+        and entry_skill.read_bytes() == fresh_skill
+        and res_manual.read_text(encoding="utf-8") == user_res_text,
+        "Main graphtraj-mcp startup auto-refreshed stale task-breakdown/guide.md & SKILL.md and preserved user-edited research/guide.md",
+    )
+
+    # Unmanaged directory without .graphtraj-managed never gets .agents/ files on startup.
+    unmanaged = work / "unmanaged-dir"
+    unmanaged.mkdir(parents=True, exist_ok=True)
+    mcp_exchange(mcp_bin, unmanaged, env, [])
+    say(
+        not (unmanaged / ".agents").exists() and not (unmanaged / ".claude").exists(),
+        "Main graphtraj-mcp startup in unmanaged directory creates no .agents/ or .claude/ files",
+    )
+
+    # (d) Symmetric graphtraj uninstall --yes cleans unmodified managed files and keeps user-edited file with reminder.
+    rc_un, out_un, err_un = run([gt_bin, "uninstall", "--project", str(project), "--yes"], project, env=env)
+    say(
+        rc_un == 0
+        and not tb_manual.exists()
+        and not entry_skill.exists()
+        and res_manual.is_file()
+        and res_manual.read_text(encoding="utf-8") == user_res_text
+        and "research/guide.md" in (out_un + err_un),
+        "graphtraj uninstall --yes removed unmodified manuals & SKILL.md while keeping user-edited research/guide.md with reminder",
+    )
+
+    # (e) Fast O(R) single-pass cleanup scan across 30 retired sessions + 3 worktree members.
+    scan_root = work / "scan-perf"
+    scan_runner = scan_root / "runner"
+    scan_state = scan_root / "state"
+    scan_wt = scan_root / "wt"
+    scan_wt.mkdir(parents=True, exist_ok=True)
+
+    def _mk_map(alias: str, task_id: str, parent: str | None = None) -> dict[str, Any]:
+        return {
+            "alias":               alias,
+            "runtime":             "codex",
+            "session":             f"s-{alias}",
+            "task_id":             task_id,
+            "team_generation":     1,
+            "role":                "engineer",
+            "parent":              parent,
+            "retained_batch_file": str(scan_wt / "batch.yml"),
+            "worktree_path":       str(scan_wt),
+            "trace_file":          str(scan_wt / f"{alias}.jsonl"),
+            "worker_pid":          _exited_pid(),
+            "runtime_pid":         _exited_pid(),
+        }
+
+    for idx in range(30):
+        tid = str(200 + idx)
+        alias = f"{tid}-hist-handover0-engineer@eng_{idx}"
+        rdir = scan_state / "tasks" / f"{tid}-hist" / "teams" / "1" / "traces" / alias / "runner"
+        rdir.mkdir(parents=True)
+        (rdir / "session.yml").write_text(
+            yaml.safe_dump({"retirement": {"mapping": _mk_map(alias, tid)}}), encoding="utf-8",
+        )
+        (rdir / "execution.yml").write_text(yaml.safe_dump({"outcome": "completed"}), encoding="utf-8")
+
+    lead = "90-perf-handover0-leader@lead"
+    for alias, parent in ((lead, None), ("90-perf-handover0-engineer@e1", lead), ("90-perf-handover0-engineer@e2", lead)):
+        sdir = scan_runner / "sessions" / alias
+        sdir.mkdir(parents=True)
+        (sdir / "mapping.yml").write_text(yaml.safe_dump(_mk_map(alias, "90", parent)), encoding="utf-8")
+        (sdir / "execution.yml").write_text(yaml.safe_dump({"outcome": "completed"}), encoding="utf-8")
+
+    glob_count = [0]
+    real_glob = Path.glob
+
+    def _counting_glob(self: Path, pattern: str, *args: Any, **kwargs: Any) -> Any:
+        if pattern == "*/teams/*/traces/*/runner":
+            glob_count[0] += 1
+        return real_glob(self, pattern, *args, **kwargs)
+
+    orig_load = project_configuration.load_project_configuration
+    orig_disc = runner_project.discover_project_root
+    Path.glob = _counting_glob  # type: ignore[method-assign]
+    project_configuration.load_project_configuration = lambda root: SimpleNamespace(state=scan_state)  # type: ignore[assignment]
+    runner_project.discover_project_root = lambda cwd: scan_root  # type: ignore[assignment]
+    try:
+        t0 = time.monotonic()
+        target = runner_cleanup.CleanupTarget(
+            project=SimpleNamespace(runner_directory=scan_runner, state_directory=scan_state, harness_root=scan_root),
+            task_id="90",
+            task_name="perf",
+            task_directory=scan_state / "tasks" / "90-perf",
+            worktree=scan_wt,
+            branch="agent/90-perf",
+            status="integrated",
+            candidate="deadbeef",
+        )
+        found_maps, errs, busy = runner_cleanup._task_mappings(target)
+        elapsed = time.monotonic() - t0
+    finally:
+        Path.glob = real_glob  # type: ignore[method-assign]
+        project_configuration.load_project_configuration = orig_load  # type: ignore[assignment]
+        runner_project.discover_project_root = orig_disc  # type: ignore[assignment]
+
+    say(
+        len(found_maps) == 3 and not errs and not busy and glob_count[0] == 1 and elapsed < 2.0,
+        f"O(R) cleanup scan across 30 retired sessions + 3 members performed {glob_count[0]} glob in {elapsed:.3f}s",
+    )
+
+    (evidence / "v0164.json").write_text(
+        json.dumps(
+            {
+                "manuals":       sorted(actual_manuals),
+                "skills":        skill_dirs,
+                "main_manual":   doc_reg.get("manual_ref"),
+                "child_manual":  child_ref,
+                "cleanup_globs": glob_count[0],
+                "cleanup_sec":   round(elapsed, 4),
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+
 def main() -> int:
     """Dispatch one verification step and return its process exit status."""
     if len(sys.argv) == 3 and sys.argv[1] == "ag_684_probe":
         print(json.dumps(_run_ag_684_probe(Path(sys.argv[2]))))
         return 0
     if len(sys.argv) < 7:
-        print("FAIL usage: v748.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
+        print("FAIL usage: v752.py <v0164|retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
         return 2
     step, work, evidence, py_bin, gt_bin, mcp_bin = (
         sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6],
     )
-    if step == "retire678":
+    if step == "v0164":
+        check_v0164(work, evidence, py_bin, gt_bin, mcp_bin)
+    elif step == "retire678":
         check_retire678(work, evidence, py_bin, gt_bin, mcp_bin)
     elif step == "isolation":
         check_isolation(work, evidence, py_bin, gt_bin, mcp_bin)

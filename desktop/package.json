@@ -1,6 +1,6 @@
 {
   "name": "graphtraj-desktop",
-  "version": "0.16.3",
+  "version": "0.16.4",
   "private": true,
   "description": "Optional read-only GraphTraj project monitor",
   "main": "dist-electron/main.js",

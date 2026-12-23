@@ -217,13 +217,22 @@ both repositories instead, run
 `uv tool install --managed-python --with /path/to/graftling /path/to/graphtraj`.
 
 Without `--yes`, `graphtraj setup` previews its plan and asks before creating
-the `dev` branch. With the flags above it initializes Git on `main` if needed
-(`--init-git`), creates an aligned `dev` Integration Worktree (`--sync-dev`),
-writes starter `AGENTS.md` (never overwriting an existing one), scaffolds child
-roles (or copies `~/.graphtraj/default-roles.yml` when present), wires the
-selected Main host (`--host auto|claude|antigravity|codex|dsh|pi`) and root
-`.gitignore` rules, records optional GitHub backup settings (`--backup-repo`),
-and runs `graphtraj doctor` automatically. Re-running setup preserves existing
+the `dev` branch. With or without `--host`, setup materializes the delivered
+method guides under `.agents/manuals/` and the single `/graphtraj` entry Skill
+at `.agents/skills/graphtraj/SKILL.md` (adding both to root `.gitignore`,
+auto-refreshing unmodified managed copies on `setup` and Main MCP host startup
+while preserving user edits, and cleaning them up symmetrically on
+`graphtraj uninstall`). With the flags above it also initializes Git on `main`
+if needed (`--init-git`), creates an aligned `dev` Integration Worktree
+(`--sync-dev`), writes starter `AGENTS.md` pointing to `.agents/manuals/`
+(never overwriting an existing one), scaffolds child roles (or copies
+`~/.graphtraj/default-roles.yml` when present), wires the selected Main host
+(`--host auto|claude|antigravity|codex|dsh|pi`) and root `.gitignore` rules,
+records optional GitHub backup settings (`--backup-repo`), and runs
+`graphtraj doctor` automatically. Inside MCP, `tasks` `describe` resolves
+`manual_ref` workspace-first to `.agents/manuals/...` and returns
+`input_schema` and `examples` in one call for executable features (`schema:
+true` returns `input_schema` only). Re-running setup preserves existing
 configuration and history; see the [setup guide](manuals/setup-project/guide.md)
 for all options and layouts.
 

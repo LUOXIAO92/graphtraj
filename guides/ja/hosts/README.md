@@ -17,7 +17,7 @@ CLI や単なる MCP 接続だけでは、バックグラウンドイベント�
 <a id="one-command-host-setup"></a>
 ## ワンコマンドでのホスト初期設定
 
-`graphtraj setup --yes --host <host>`（複数指定可、`--host auto` は現在のホスト環境を自動検出）を使うと、1 コマンドでプロジェクトの初期化と任意の対応 Main ホスト接続をまとめて完了できます。エントリ Skill のコピーやローカルホスト設定のルート `.gitignore` への追記を冪等に行い、必要に応じて Git 初期化（`--init-git`）、ロール作成（`--role`）、初期 `AGENTS.md` 作成、GitHub バックアップ設定（`--backup-repo`）、`dev` の自動早送り（`--sync-dev`）、および `graphtraj doctor` 検証まで一括実行します。GraphTraj が管理するホストファイルをきれいに削除するには `graphtraj uninstall --project <dir>`（適用時は `--yes`）を使用します。
+`graphtraj setup --yes --host <host>`（複数指定可、`--host auto` は現在のホスト環境を自動検出）を使うと、1 コマンドでプロジェクトの初期化と任意の対応 Main ホスト接続をまとめて完了できます。`--host` を省略した場合でも、`setup` は `.agents/manuals/` 配下の運用マニュアル一式と単一の `.agents/skills/graphtraj/SKILL.md` エントリ Skill を配置し、これらとローカルホスト設定をルート `.gitignore` へ冪等に追記したうえで、未編集の管理下ファイルは `setup` 再実行時や Main MCP ホスト起動時に自動更新します（ユーザー編集済みファイルは保護されます）。さらに必要に応じて Git 初期化（`--init-git`）、ロール作成（`--role`）、初期 `AGENTS.md` 作成、GitHub バックアップ設定（`--backup-repo`）、`dev` の自動早送り（`--sync-dev`）、および `graphtraj doctor` 検証まで一括実行します。未編集の管理下マニュアル・エントリ Skill・ホストファイルをきれいに削除するには `graphtraj uninstall --project <dir>`（適用時は `--yes`）を使用します。
 
 <a id="probe-installed-runtimes-and-host-integration"></a>
 ## インストール済みランタイムとホスト統合の診断

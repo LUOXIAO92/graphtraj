@@ -17,7 +17,7 @@ import yaml
 from graphtraj.execution.runner_batch import valid_task_id
 from graphtraj.execution.runner_heartbeat import execution_start_lock
 from graphtraj.execution.runner_process import process_is_zombie
-from graphtraj.execution.runner_status import read_alias_mapping, require_stopped_subtree
+from graphtraj.execution.runner_status import one_retained_scan, read_alias_mapping, require_stopped_subtree
 from graphtraj.execution.runner_models import CleanupResponse, Project, RunnerError
 from graphtraj.workspace.runner_project import (
     discover_project,
@@ -133,6 +133,12 @@ def _target(project: Project, task_id: str) -> CleanupTarget | CleanupResponse:
 
 def _cleanup(target: CleanupTarget, worktree_branch: str | None = None) -> CleanupResponse:
     """Verify and remove the Task's resources; see ``cleanup_task``."""
+    with one_retained_scan():
+        return _cleanup_in_scan(target, worktree_branch)
+
+
+def _cleanup_in_scan(target: CleanupTarget, worktree_branch: str | None = None) -> CleanupResponse:
+    """Run ``_cleanup`` inside one shared retained-session scan."""
     if target.status != "integrated" and not target.cancelled:
         return _refused(
             target,
@@ -342,6 +348,14 @@ def _content_integrated(target: CleanupTarget, branch_head: str) -> dict[str, st
 
 
 def _task_mappings(
+    target: CleanupTarget,
+    allocation_failures: dict[str, Any] | None = None,
+) -> tuple[list[Path], list[str], list[str]]:
+    with one_retained_scan():
+        return _scan_task_mappings(target, allocation_failures)
+
+
+def _scan_task_mappings(
     target: CleanupTarget,
     allocation_failures: dict[str, Any] | None = None,
 ) -> tuple[list[Path], list[str], list[str]]:

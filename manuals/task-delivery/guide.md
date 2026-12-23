@@ -13,9 +13,14 @@ the failure, preserve identity and native permissions, and limit fallback to
 that operation. Return to MCP when it works. CLI examples in references are
 fallback syntax, not the default model workflow.
 
-The shared tool's default describe returns a readable guide reference. Read that
-file as needed; request describe with `schema: true` for the selected operation's
-parameters. Known authorized operations need no prior describe call.
+For executable features, calling MCP `tasks` `describe` returns `input_schema`,
+`examples`, and a workspace-first `manual_ref` in one call (resolving
+`<project>/.agents/manuals/...` when present in the project workspace and
+falling back to the installed manual path in child Task Worktrees); pass
+`schema: true` to return `input_schema` only. For method-only features,
+`describe` returns `manual_ref` without empty schemas. Read the referenced
+guide as needed and do not shell out to CLI `--help` during normal MCP
+operation. Known authorized operations need no prior describe call.
 
 ## Assign ready work
 

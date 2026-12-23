@@ -500,8 +500,9 @@ def test_antigravity_checker_cleans_native_session_on_normal_error_cancelled_and
     assert check['execution']['outcome'] == 'completed'
     [cleanup_1] = _agy_cleanups(project)
     assert cleanup_1['argv'] == ['conversations', 'clean', '--yes', child_1]
-    assert cleanup_1['checker'] == project.conversation
-    assert not any(name.upper().startswith(('ANTIGRAVITY_', 'GRAFTLING_')) for name in cleanup_1['env'])
+    assert cleanup_1['checker'] is None
+    assert not any(name.upper().startswith(('ANTIGRAVITY_', 'GRAPHTRAJ_')) for name in cleanup_1['env'])
+    assert 'GRAFTLING_CONNECTION' not in cleanup_1['env']
     assert project.transcript.is_file()
 
     # 2. Error exit (invalid verdict / model error) + non-zero cleanup exit (best-effort never masks verdict).

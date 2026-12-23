@@ -53,6 +53,7 @@ def _cleanup_retired_native_session(
     session: object,
     *,
     cwd: object = None,
+    project_root: Path | None = None,
 ) -> None:
     """Best-effort native Runtime cleanup after durable retirement is recorded.
 
@@ -71,8 +72,19 @@ def _cleanup_retired_native_session(
     from graftling import cleanup_native_session
 
     work_dir = Path(cwd) if isinstance(cwd, str) and cwd else None
+    extra: dict[str, object] = {}
+    if runtime == "antigravity":
+        from graphtraj.runtimes.antigravity.host import (
+            active_conversation_service,
+            cleanup_endpoint_kwargs,
+        )
+
+        extra = cleanup_endpoint_kwargs(
+            cleanup_native_session,
+            active_conversation_service(project_root),
+        )
     try:
-        cleanup_native_session(runtime, session, cwd=work_dir)
+        cleanup_native_session(runtime, session, cwd=work_dir, **extra)
     except Exception:
         pass
 
@@ -251,6 +263,7 @@ def retire_legacy_hosted_session(project: Project, alias: str, mapping: dict) ->
             mapping.get('runtime'),
             session,
             cwd=mapping.get('worktree_path'),
+            project_root=project.harness_root,
         )
     return {'alias': alias, 'retire_status': 'retired', 'member': None,
             'session': session, 'team_ordinal': None,
@@ -495,6 +508,7 @@ def retire_stopped_session(project: Project, alias: str) -> dict:
         mapping.get("runtime"),
         mapping.get("session"),
         cwd=mapping.get("worktree_path"),
+        project_root=project.harness_root,
     )
     return {"alias": alias, "retire_status": "retired", "member": retirement["member"],
             "session": mapping["session"], "team_ordinal": mapping["team_generation"],

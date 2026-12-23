@@ -16,7 +16,7 @@ from __future__ import annotations
 import subprocess
 import threading
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from graftling import AgentControl, AgentsError, AgentsResult, Caller, Run, within_workspace
 
@@ -289,6 +289,17 @@ class AdapterDriver:
             self._antigravity = AntigravityDriver({}, execution=AntigravityChildExecution,
                                                   extra_tools=self.child_tools)
         return self._antigravity
+
+    @property
+    def conversation_service(self) -> Callable[[], tuple[str, str] | None] | None:
+        """Return the wired Antigravity ConversationService lookup callback, or ``None``.
+
+        Reads ``self._antigravity`` only when already initialized, so non-Antigravity
+        paths never import ``graftling.antigravity``.
+        """
+        if self._antigravity is None:
+            return None
+        return self._antigravity.conversation_service
 
     def child_tools(self, run: Run) -> list:
         """Return the tools a Task-free child gets beside ``subagents``: GraphTraj's ``tasks`` entry.

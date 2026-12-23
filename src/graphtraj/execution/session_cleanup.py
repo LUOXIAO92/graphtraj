@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import sqlite3
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -206,6 +207,92 @@ def _antigravity_homes(
         return [Path(item) for item in override], True
     gemini = Path.home() / ".gemini"
     return [gemini / "graftling-children", gemini / "antigravity-cli"], False
+
+
+def _legacy_graftling_children_dirs(homes: Sequence[Path]) -> list[Path]:
+    """Return unique candidate legacy ``graftling-children`` directories for scanned Antigravity homes."""
+    candidates: list[Path] = []
+    seen:       set[Path]  = set()
+    for home in homes:
+        target = home if home.name == "graftling-children" else home.parent / "graftling-children"
+        key    = target if target.is_symlink() else target.resolve(strict=False)
+        if key not in seen:
+            seen.add(key)
+            candidates.append(target)
+    return candidates
+
+
+def _tree_has_file_or_symlink(root: Path) -> bool:
+    """Return whether ``root`` holds any file, symlink, or unreadable entry (fail-closed)."""
+    stack = [root]
+    while stack:
+        current = stack.pop()
+        try:
+            entries = list(current.iterdir())
+        except OSError:
+            return True
+        for entry in entries:
+            if entry.is_symlink() or not entry.is_dir():
+                return True
+            stack.append(entry)
+    return False
+
+
+def _is_empty_legacy_graftling_children(directory: Path) -> bool:
+    """Return whether ``directory`` is a non-symlink ``graftling-children`` dir with zero session files."""
+    if directory.is_symlink() or not directory.is_dir():
+        return False
+    try:
+        top_entries = list(directory.iterdir())
+    except OSError:
+        return False
+    if any(entry.is_symlink() for entry in top_entries):
+        return False
+
+    for subdir, suffix in (
+        ("conversations", ".pb"),
+        ("annotations",   ".pbtxt"),
+        ("implicit",      ".pb"),
+    ):
+        folder = directory / subdir
+        if folder.is_symlink():
+            return False
+        if not folder.exists():
+            continue
+        if not folder.is_dir():
+            return False
+        try:
+            for entry in folder.iterdir():
+                if entry.is_symlink() or entry.name.endswith(suffix):
+                    return False
+        except OSError:
+            return False
+
+    brain = directory / "brain"
+    if brain.is_symlink():
+        return False
+    if brain.exists():
+        if not brain.is_dir():
+            return False
+        try:
+            for entry in brain.iterdir():
+                if entry.is_symlink() or not entry.is_dir():
+                    return False
+                if _tree_has_file_or_symlink(entry):
+                    return False
+        except OSError:
+            return False
+    return True
+
+
+def _sweep_empty_legacy_graftling_children(homes: Sequence[Path]) -> None:
+    """Best-effort remove empty legacy ``graftling-children`` directories after applying Antigravity cleanup."""
+    for target in _legacy_graftling_children_dirs(homes):
+        if _is_empty_legacy_graftling_children(target):
+            try:
+                shutil.rmtree(target)
+            except OSError:
+                pass
 
 
 def _scan_antigravity(
@@ -734,11 +821,12 @@ def clean_native_sessions(
     overrides      = dict(runtime_homes or {})
     disk_by_runtime: dict[str, dict[str, dict[str, Any]]] = {}
     explicit_home_for_cleanup: dict[str, bool] = {}
+    antigravity_homes: list[Path] = []
 
     for rt in selected_runtimes:
         if rt == "antigravity":
-            homes, is_override = _antigravity_homes(overrides.get("antigravity"))
-            disk_by_runtime[rt] = _scan_antigravity(homes)
+            antigravity_homes, is_override = _antigravity_homes(overrides.get("antigravity"))
+            disk_by_runtime[rt] = _scan_antigravity(antigravity_homes)
             explicit_home_for_cleanup[rt] = is_override
         else:
             raw_override = overrides.get(rt)
@@ -826,6 +914,17 @@ def clean_native_sessions(
             target_homes: Sequence[Path | None] = (
                 homes_for_sid if (explicit_home_for_cleanup[rt] and homes_for_sid) else (None,)
             )
+            extra_cleanup_kwargs: dict[str, Any] = {}
+            if rt == "antigravity":
+                from graphtraj.runtimes.antigravity.host import (
+                    active_conversation_service,
+                    cleanup_endpoint_kwargs,
+                )
+
+                extra_cleanup_kwargs = cleanup_endpoint_kwargs(
+                    cleanup_native_session,
+                    active_conversation_service(project_root),
+                )
             combined_removed: list[str] = []
             combined_methods: list[str] = []
             combined_errors:  list[str] = []
@@ -836,6 +935,7 @@ def clean_native_sessions(
                     sid,
                     runtime_home=target_home,
                     cwd=project_root,
+                    **extra_cleanup_kwargs,
                 )
                 combined_removed.extend(receipt.get("removed") or [])
                 if receipt.get("method") and receipt["method"] != "none":
@@ -863,6 +963,9 @@ def clean_native_sessions(
             else:
                 error_count += 1
             candidates.append(item)
+
+    if apply and "antigravity" in selected_runtimes:
+        _sweep_empty_legacy_graftling_children(antigravity_homes)
 
     skipped_protected = skipped_attributed + skipped_unattributed
     summary: dict[str, Any] = {

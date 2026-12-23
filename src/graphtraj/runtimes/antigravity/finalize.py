@@ -539,25 +539,41 @@ def checker_environment(session: str) -> dict[str, str]:
     return environment
 
 
-def _cleanup_checker_session(agy: str, child: str | None, parent_session: str) -> None:
+def _host_conversation_endpoint() -> tuple[str, str] | None:
+    """Read ``(ANTIGRAVITY_LS_ADDRESS, ANTIGRAVITY_CSRF_TOKEN)`` from this hook's memory, or ``None``."""
+    address = os.environ.get('ANTIGRAVITY_LS_ADDRESS')
+    token   = os.environ.get('ANTIGRAVITY_CSRF_TOKEN')
+    return (address, token) if address and token else None
+
+
+def _cleanup_checker_session(
+    agy: str,
+    child: str | None,
+    parent_session: str,
+    *,
+    conversation_endpoint: tuple[str, str] | None = None,
+) -> None:
     """Best-effort, bounded-timeout deletion of this checker's ephemeral native agy conversation.
 
-    Never touches ``parent_session`` or GraphTraj's retained ``checks/<sha256>/``
+    Delegates to ``graftling.cleanup_native_session`` for ``DeleteConversation``,
+    ``agy conversations clean --yes`` and ``brain/<child>`` removal. Never
+    touches ``parent_session`` or GraphTraj's retained ``checks/<sha256>/``
     evidence directory.
     """
     if not isinstance(child, str) or not child or child == parent_session:
         return
+    from graftling import cleanup_native_session
+    from graphtraj.runtimes.antigravity.host import cleanup_endpoint_kwargs
+
     try:
-        subprocess.run(
-            [agy, 'conversations', 'clean', '--yes', child],
-            env=checker_environment(parent_session),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+        cleanup_native_session(
+            'antigravity',
+            child,
+            executable=agy,
             timeout=CLEANUP_TIMEOUT_SECONDS,
-            check=False,
+            **cleanup_endpoint_kwargs(cleanup_native_session, conversation_endpoint),
         )
-    except (OSError, subprocess.SubprocessError):
+    except Exception:
         pass
 
 
@@ -598,6 +614,9 @@ def check(
         'reasoning_effort': context['settings']['reasoning_effort'], 'executable': agy,
         'transcript_path': context['transcript_path'], 'snapshot_offset': context['offset'],
     }
+    # Extract the hook's live ConversationService endpoint in memory only before
+    # checker_environment() strips all ANTIGRAVITY_* variables from the child process.
+    conversation_endpoint = _host_conversation_endpoint()
     # An empty working directory. agy may still load the project's plugin (see the module docstring); its
     # Stop hook skips the checker and the host refuses its MCP server, so no check recurses.
     workspace = Path(tempfile.mkdtemp(prefix='graphtraj-antigravity-checker-'))
@@ -621,6 +640,14 @@ def check(
         if not isinstance(forked, str) or not forked or forked == binding['session']:
             raise ValueError('agy acp did not create a distinct checker Session.')
         native_child = forked
+        if conversation_endpoint is not None:
+            from graphtraj.runtimes.antigravity.host import archive_conversation
+
+            archive_conversation(
+                forked,
+                address=conversation_endpoint[0],
+                csrf_token=conversation_endpoint[1],
+            )
         created(forked)
         child = forked
         executable = process_executable(process.pid)
@@ -678,7 +705,12 @@ def check(
         _terminate(process)
         process.stdout.close()
         shutil.rmtree(workspace, ignore_errors=True)
-        _cleanup_checker_session(agy, native_child, binding['session'])
+        _cleanup_checker_session(
+            agy,
+            native_child,
+            binding['session'],
+            conversation_endpoint=conversation_endpoint,
+        )
     if child is None:
         try:
             last = stderr.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1:]

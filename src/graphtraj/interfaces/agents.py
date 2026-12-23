@@ -258,8 +258,9 @@ class GraphTrajAgents:
         from graphtraj.execution.agent_driver import SUPPORTED_RUNTIMES, AdapterDriver
         from graphtraj.execution.main_continuity import MainRoots
 
-        self.root    = root
-        driver       = AdapterDriver(root, cwd or root)
+        self.root   = root
+        driver      = AdapterDriver(root, cwd or root)
+        self.driver = driver
         # Every verified Main continues the roots of the project's Main, whose
         # claims live in the project's current Runner directory.
         self.control = AgentControl(swarm_root(root), {name: driver for name in SUPPORTED_RUNTIMES},

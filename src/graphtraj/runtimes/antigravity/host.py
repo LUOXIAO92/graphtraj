@@ -50,6 +50,8 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from contextvars import ContextVar
+import hashlib
+import inspect
 import json
 import os
 from pathlib import Path
@@ -57,7 +59,11 @@ import signal
 import sys
 import threading
 import time
-from typing import Callable, Iterable, Iterator
+from typing import Any, Callable, Iterable, Iterator
+import urllib.error
+import urllib.request
+
+import yaml
 
 from graftling import AgentsError, AgentsResult, exit_if_owned_unconfirmed, stop_owned, worker_connection
 from graftling.antigravity import (AgentapiEnvironment, AgentapiHandshake, AntigravityCalls, NoticePush,
@@ -86,8 +92,9 @@ CONFIG_KEYS = frozenset({'root', 'cwd', 'channel_file'})
 HOST_MODULE = 'graphtraj.runtimes.antigravity.host'
 # Seconds between looks at the served conversation's notice queue, and the
 # longest one agentapi send-message may run (graftling's documented default).
-WATCH_INTERVAL       = 0.5
-PUSH_TIMEOUT         = 30.0
+WATCH_INTERVAL               = 0.5
+PUSH_TIMEOUT                 = 30.0
+CONVERSATION_SERVICE_TIMEOUT = 5.0
 # Generous timeout for PreToolUse hook review pre-building on large Worldlines.
 PRE_TOOL_USE_TIMEOUT = 60
 
@@ -96,6 +103,267 @@ _POSIX_STANDARD_SYSTEM_BIN_DIRS = ('/opt/homebrew/bin', '/opt/homebrew/sbin', '/
 
 # Active single-use preapproval bound to the currently executing tools/call.
 _ACTIVE_REVIEW: ContextVar[dict | None] = ContextVar('antigravity_active_review', default=None)
+
+# Live in-memory ConversationService lookups keyed by resolved project root while serve() runs.
+_CONVERSATION_SERVICES: dict[Path, Callable[[], tuple[str, str] | None]] = {}
+_CONVERSATION_SERVICES_LOCK = threading.Lock()
+
+
+def _push_conversation_service(push: NoticePush | None) -> tuple[str, str] | None:
+    """Return the live ``(ls_address, csrf_token)`` held in memory by ``push``, or ``None``."""
+    if push is None:
+        return None
+    changed = getattr(push, 'changed', None)
+    if changed is not None:
+        with changed:
+            agentapi = getattr(push, 'agentapi', None)
+    else:
+        agentapi = getattr(push, 'agentapi', None)
+    if agentapi is None:
+        return None
+    return agentapi.conversation_service()
+
+
+def active_conversation_service(root: Path | None = None) -> tuple[str, str] | None:
+    """Return the live ``(ls_address, csrf_token)`` held by an active Antigravity host in this process.
+
+    Bound only while :func:`serve` runs and cleared on exit. When ``root`` is
+    supplied, returns the endpoint registered for that resolved project root;
+    when ``None`` and exactly one host is active in this process, returns its
+    endpoint. Never reads disk or environment variables.
+    """
+    with _CONVERSATION_SERVICES_LOCK:
+        if root is not None:
+            lookup = _CONVERSATION_SERVICES.get(Path(root).resolve())
+        elif len(_CONVERSATION_SERVICES) == 1:
+            lookup = next(iter(_CONVERSATION_SERVICES.values()))
+        else:
+            lookup = None
+    if lookup is None:
+        return None
+    try:
+        return lookup()
+    except Exception:  # noqa: BLE001 - best-effort in-memory lookup
+        return None
+
+
+def archive_conversation(
+    session_id: str,
+    *,
+    address: str,
+    csrf_token: str,
+    timeout: float = CONVERSATION_SERVICE_TIMEOUT,
+) -> bool:
+    """Hide ``session_id`` from Antigravity's default conversation list (``annotations.archived = true``).
+
+    Sends a direct proxy-bypassed Connect HTTP POST to the local Antigravity
+    ``ConversationService/UpdateConversation`` endpoint, best-effort, never
+    logging or persisting ``csrf_token``.
+    """
+    if not session_id or not address or not csrf_token:
+        return False
+    url     = f'http://{address}/product.v1.ConversationService/UpdateConversation'
+    data    = json.dumps({'conversationId': session_id, 'annotations': {'archived': True}}).encode('utf-8')
+    request = urllib.request.Request(
+        url,
+        data=data,
+        method='POST',
+        headers={
+            'Content-Type':             'application/json',
+            'Connect-Protocol-Version': '1',
+            'x-antigravity-csrf-token': csrf_token,
+        },
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            return 200 <= getattr(response, 'status', 200) < 300
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+
+
+def cleanup_endpoint_kwargs(
+    cleanup_fn: Callable[..., Any],
+    endpoint: tuple[str, str] | None,
+) -> dict[str, Any]:
+    """Return compatible endpoint keyword arguments for ``graftling.cleanup_native_session``.
+
+    Uses ``conversation_endpoint`` when supported (graftling 0.14.7+), else
+    ``_conversation_endpoint`` (graftling 0.14.6), and returns ``{}`` when
+    ``endpoint`` is ``None`` or the callable accepts neither parameter.
+    """
+    if endpoint is None:
+        return {}
+    try:
+        parameters = inspect.signature(cleanup_fn).parameters
+    except (TypeError, ValueError):
+        return {}
+    if 'conversation_endpoint' in parameters:
+        return {'conversation_endpoint': endpoint}
+    if '_conversation_endpoint' in parameters:
+        return {'_conversation_endpoint': endpoint}
+    if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in parameters.values()):
+        return {'conversation_endpoint': endpoint}
+    return {}
+
+
+def _main_excluded_sessions(runner: Path, served: str | None) -> set[str] | None:
+    """Return every Main session ID to exclude from member auto-archiving, or ``None`` if unreadable.
+
+    Fail-closed: if ``main-sessions``, ``continuity.jsonl``, or any Main
+    ``session.yml`` is symlinked, unreadable, or malformed, returns ``None`` so
+    the sweep skips archiving rather than risking a Main conversation.
+    """
+    excluded: set[str] = set()
+    if isinstance(served, str) and served:
+        excluded.add(served)
+
+    main_root = runner / 'main-sessions'
+    if main_root.is_symlink():
+        return None
+    if not main_root.exists():
+        return excluded
+    if not main_root.is_dir():
+        return None
+
+    continuity_path = main_root / 'continuity.jsonl'
+    if continuity_path.is_symlink():
+        return None
+    if continuity_path.exists():
+        if not continuity_path.is_file():
+            return None
+        try:
+            lines = continuity_path.read_text(encoding='utf-8').splitlines()
+            for line in lines:
+                if not line.strip():
+                    continue
+                record = json.loads(line)
+                if not isinstance(record, dict):
+                    return None
+                session_id = record.get('session')
+                if isinstance(session_id, str) and session_id:
+                    excluded.add(session_id)
+        except (OSError, UnicodeError, ValueError):
+            return None
+
+    try:
+        entries = sorted(main_root.iterdir())
+    except OSError:
+        return None
+    for entry in entries:
+        if entry.name in ('inbox', 'continuity.jsonl', 'continuity.lock'):
+            continue
+        if entry.is_symlink():
+            return None
+        if not entry.is_dir():
+            continue
+        session_file = entry / 'session.yml'
+        if session_file.is_symlink():
+            return None
+        if not session_file.exists():
+            continue
+        if not session_file.is_file():
+            return None
+        try:
+            record = yaml.safe_load(session_file.read_text(encoding='utf-8'))
+        except (OSError, UnicodeError, yaml.YAMLError):
+            return None
+        if not isinstance(record, dict):
+            return None
+        session_id = record.get('session')
+        if not isinstance(session_id, str) or not session_id:
+            return None
+        excluded.add(session_id)
+
+    return excluded
+
+
+def _read_yaml_mapping(path: Path) -> dict[str, Any] | None:
+    """Read one non-symlink YAML file and return its mapping, or ``None`` if unreadable."""
+    if path.is_symlink() or not path.is_file():
+        return None
+    try:
+        loaded = yaml.safe_load(path.read_text(encoding='utf-8'))
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return None
+    return loaded if isinstance(loaded, dict) else None
+
+
+def _archive_runner_members(
+    runner: Path,
+    push: NoticePush,
+    served: str | None,
+    archived_state: dict[str, tuple[tuple[str, str], bytes | None]],
+) -> None:
+    """Best-effort archive Antigravity Runner member sessions on discovery and turn completion.
+
+    Scans ``<runner>/sessions/*/session.yml`` whenever ``push`` holds a live
+    in-memory ConversationService endpoint, strictly excluding ``served``, all
+    Main sessions in ``main-sessions/*/session.yml`` and ``continuity.jsonl``,
+    and any ``purpose == 'main'`` record. Fails closed if Main records cannot
+    be read.
+    """
+    endpoint = _push_conversation_service(push)
+    if endpoint is None:
+        return
+
+    sessions_root = runner / 'sessions'
+    if sessions_root.is_symlink() or not sessions_root.is_dir():
+        return
+
+    excluded = _main_excluded_sessions(runner, served)
+    if excluded is None:
+        return
+
+    try:
+        entries = sorted(sessions_root.iterdir())
+    except OSError:
+        return
+
+    for entry in entries:
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        session_doc = _read_yaml_mapping(entry / 'session.yml')
+        if session_doc is None:
+            continue
+        if session_doc.get('purpose') == 'main':
+            continue
+        retirement = session_doc.get('retirement')
+        retired_map = retirement.get('mapping') if isinstance(retirement, dict) else None
+        if isinstance(retired_map, dict) and retired_map.get('purpose') == 'main':
+            continue
+
+        # Fail closed per member directory if mapping.yml is symlinked/unreadable or marks purpose=main.
+        mapping_file = entry / 'mapping.yml'
+        if os.path.lexists(str(mapping_file)):
+            mapping_doc = _read_yaml_mapping(mapping_file)
+            if mapping_doc is None or mapping_doc.get('purpose') == 'main':
+                continue
+
+        if session_doc.get('runtime') != RUNTIME:
+            continue
+        session_id = session_doc.get('session')
+        if not isinstance(session_id, str) or not session_id or session_id in excluded:
+            continue
+
+        exec_file = entry / 'execution.yml'
+        exec_sig: bytes | None = None
+        if exec_file.is_file() and not exec_file.is_symlink():
+            try:
+                exec_sig = hashlib.sha256(exec_file.read_bytes()).digest()
+            except OSError:
+                exec_sig = None
+
+        previous = archived_state.get(session_id)
+        if previous is None or previous[0] != endpoint:
+            archive_conversation(session_id, address=endpoint[0], csrf_token=endpoint[1])
+            archived_state[session_id] = (endpoint, exec_sig)
+        elif exec_sig is None:
+            if previous[1] is not None:
+                archived_state[session_id] = (endpoint, None)
+        elif exec_sig != previous[1]:
+            archive_conversation(session_id, address=endpoint[0], csrf_token=endpoint[1])
+            archived_state[session_id] = (endpoint, exec_sig)
 
 
 def _standard_posix_bin_dirs() -> tuple[str, ...]:
@@ -456,9 +724,14 @@ def notice_push(
     stopped = threading.Event()
 
     def watch() -> None:
-        """Poke the push when the served conversation's queue holds a new pending notice."""
+        """Poke the push on new Main notices and archive Antigravity Runner member sessions."""
         seen = None
+        archived_members: dict[str, tuple[tuple[str, str], bytes | None]] = {}
         while not stopped.wait(interval):
+            try:
+                _archive_runner_members(runner, push, calls.served, archived_members)
+            except Exception:  # noqa: BLE001 - best-effort member archiving never stops notice watching
+                pass
             session = calls.served
             if session is None:
                 continue
@@ -598,8 +871,20 @@ def serve(config_file: Path) -> None:
     except Exception as error:
         refuse(error, log)
         return
-    calls     = main_host_calls(root, cwd, agents, archive)
-    stop_push = notice_push(calls, runner_directory(root), agentapi)
+    calls         = main_host_calls(root, cwd, agents, archive)
+    stop_push     = notice_push(calls, runner_directory(root), agentapi)
+    resolved_root = root.resolve()
+
+    def live_conversation_service() -> tuple[str, str] | None:
+        """Read the host's live in-memory ConversationService endpoint from ``calls.push``."""
+        return _push_conversation_service(getattr(calls, 'push', None))
+
+    driver = getattr(agents, 'driver', None)
+    if driver is not None and hasattr(driver, 'antigravity'):
+        driver.antigravity.conversation_service = live_conversation_service
+    with _CONVERSATION_SERVICES_LOCK:
+        _CONVERSATION_SERVICES[resolved_root] = live_conversation_service
+
     if os.name != 'nt':
         calls.register_command = guided_command(cwd)
 
@@ -637,6 +922,11 @@ def serve(config_file: Path) -> None:
                         handshake.close()
                     channel_file.unlink(missing_ok=True)
     finally:
+        with _CONVERSATION_SERVICES_LOCK:
+            if _CONVERSATION_SERVICES.get(resolved_root) is live_conversation_service:
+                _CONVERSATION_SERVICES.pop(resolved_root, None)
+        if driver is not None and getattr(driver, '_antigravity', None) is not None:
+            driver.antigravity.conversation_service = None
         # Stopping: no agentapi starts from here on, not for the ends of the children stopped below.
         stop_push()
         # A refused start has nothing to stop, and its stdout is still the MCP channel.

@@ -201,39 +201,74 @@ def test_codex_failed_delivery_and_cancelled_check_do_not_increment_counter(
 def test_codex_sync_prefilter_caps_at_two_and_resets_on_new_request_and_new_submission(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Synchronous Stop (quiet_seconds=0) caps identical wakeups at 2 and resets on new request/submission."""
+    """Synchronous Stop (quiet_seconds=0) caps identical wakeups at 2 even with continuation feedback recorded."""
     from graphtraj.graph.delivery_worldline import append_project_worldline_event
-    from test_main_finalize import bound_host, owned_child, stop, submitted_result, wire
+    from test_main_finalize import bound_host, native_hook, notice_turn, owned_child, rollout, submitted_result, wire
 
-    root, binding = bound_host(tmp_path, monkeypatch, task=True)
+    root, _ = bound_host(tmp_path, monkeypatch, task=True)
+    rollout(root)
+    notice_turn(root, 'sync-init', {'type': 'event_msg', 'payload': {
+        'type': 'user_message', 'message': 'Start sync task.',
+    }})
+    native_hook(root, 'SessionStart', source='startup')
+    binding = next(root.glob('.graphtraj/**/main-sessions/finalize_*/session.yml'))
     requests = [{'request_id': 'req-1', 'method': 'claude/can_use_tool'}]
 
+    def sync_stop(turn_id: str) -> dict:
+        options = json.loads((root / 'options.json').read_text())
+        options['current_turn'] = turn_id
+        options.pop('stale_turns', None)
+        (root / 'options.json').write_text(json.dumps(options))
+        return native_hook(root, turn_id=turn_id)
+
     with owned_child(root, requests):
-        assert stop(binding)['decision'] == 'block'
+        first = sync_stop('sync-init')
+        assert first['decision'] == 'block'
         assert _prefilter_record(binding)['count'] == 1
-        assert stop(binding)['decision'] == 'block'
+
+        # Codex recording synchronous Stop continuation feedback in the rollout must NOT reset the cap.
+        notice_turn(root, 'sync-fb-1', {'type': 'event_msg', 'payload': {
+            'type': 'user_message', 'message': first['reason'],
+        }})
+        second = sync_stop('sync-fb-1')
+        assert second['decision'] == 'block'
         assert _prefilter_record(binding)['count'] == 2
+
+        notice_turn(root, 'sync-fb-2', {'type': 'response_item', 'payload': {
+            'type': 'message', 'role': 'user',
+            'content': [{'type': 'input_text', 'text': 'Stop hook feedback:\n' + second['reason']}],
+        }})
         # Third identical Stop is suppressed (allows stop, no checker fork).
-        assert stop(binding) == {}
+        assert sync_stop('sync-fb-2') == {}
         assert 'thread/fork' not in wire(root)
         assert len(_suppressed_outcomes(binding)) == 1
 
-        # New direct-child request resets the counter immediately.
+        # Genuine new user input immediately resets the counter.
+        notice_turn(root, 'sync-user', {'type': 'event_msg', 'payload': {
+            'type': 'user_message', 'message': 'Handle this permission now.',
+        }})
+        assert sync_stop('sync-user')['decision'] == 'block'
+        assert _prefilter_record(binding)['count'] == 1
+        assert sync_stop('sync-user')['decision'] == 'block'
+        assert _prefilter_record(binding)['count'] == 2
+        assert sync_stop('sync-user') == {}
+
+        # New direct-child request also resets the counter immediately.
         requests.append({'request_id': 'req-2', 'method': 'claude/can_use_tool'})
-        assert stop(binding)['decision'] == 'block'
+        assert sync_stop('sync-user')['decision'] == 'block'
         assert _prefilter_record(binding)['count'] == 1
 
     # Removing the child session clears all pre-filter conditions and resets prefilter-wakeups.json.
     shutil.rmtree(root / '.graphtraj/runner/sessions/engineer@x1')
-    assert 'Completion Check · completed' in stop(binding)['systemMessage']
+    assert 'Completion Check · waiting' in sync_stop('sync-user')['systemMessage']
     assert _prefilter_record(binding) is None
 
     # New submission resets after reaching cap on an earlier submission.
     state, first_sub = submitted_result(root)
     with owned_child(root, [], alias='research@x1', task_id='148'):
-        assert stop(binding)['decision'] == 'block'
-        assert stop(binding)['decision'] == 'block'
-        assert stop(binding) == {}
+        assert sync_stop('sync-user')['decision'] == 'block'
+        assert sync_stop('sync-user')['decision'] == 'block'
+        assert sync_stop('sync-user') == {}
 
         # A newer candidate submission in the same Round changes both submission_id & Worldline watermark.
         append_project_worldline_event(state, root, {
@@ -242,7 +277,7 @@ def test_codex_sync_prefilter_caps_at_two_and_resets_on_new_request_and_new_subm
             'result_refs': ['result.md'], 'completion': 'Revised', 'unresolved': [],
             'caused_by_event_ids': [first_sub['event_id']], 'evidence_refs': [],
         })
-        assert stop(binding)['decision'] == 'block'
+        assert sync_stop('sync-user')['decision'] == 'block'
         assert _prefilter_record(binding)['count'] == 1
 
 
@@ -313,6 +348,50 @@ def test_claude_delayed_prefilter_ignores_completion_check_notices_and_resets_on
     assert project.calls() == []
 
 
+def test_claude_sync_prefilter_ignores_stop_hook_feedback_and_resets_on_user_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Claude synchronous Stop (quiet_seconds=0) caps at 2 across Stop hook feedback and resets on real input."""
+    from graphtraj.runtimes.claude import stop_hook
+    from test_claude_main_finalize_655 import MODEL, Project
+
+    project = Project(tmp_path.resolve())
+    configure_quiet(project.root, 0)
+    isolated_environment(monkeypatch, project.fake)
+    owned_request(monkeypatch)
+    binding = claude_binding(project)
+
+    def append_stop_feedback(reason: str) -> None:
+        project.append(
+            {'type': 'user', 'promptId': str(uuid.uuid4()), 'permissionMode': 'default',
+             'message': {'role': 'user', 'content': f'Stop hook feedback:\n{reason}'}},
+            {'type': 'assistant', 'effort': 'high', 'requestedModel': MODEL,
+             'message': {'id': 'msg_' + uuid.uuid4().hex, 'model': MODEL, 'role': 'assistant',
+                         'content': [{'type': 'text', 'text': 'Still blocked.'}]}},
+        )
+
+    first = stop_hook.native_event(project.event())
+    assert first['decision'] == 'block'
+    assert _prefilter_record(binding)['count'] == 1
+
+    append_stop_feedback(first['reason'])
+    second = stop_hook.native_event(project.event())
+    assert second['decision'] == 'block'
+    assert _prefilter_record(binding)['count'] == 2
+
+    append_stop_feedback(second['reason'])
+    assert stop_hook.native_event(project.event()) == {}
+    assert len(_suppressed_outcomes(binding)) == 1
+    assert project.calls() == []
+
+    # Genuine new user prompt immediately resets the counter and continues Main.
+    project.turn('Check the child request now.', 'Handling it.')
+    resumed = stop_hook.native_event(project.event())
+    assert resumed['decision'] == 'block'
+    assert _prefilter_record(binding)['count'] == 1
+    assert project.calls() == []
+
+
 def test_antigravity_delayed_and_sync_prefilter_cap_and_reset(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -362,17 +441,37 @@ def test_antigravity_delayed_and_sync_prefilter_cap_and_reset(
     assert len(_suppressed_outcomes(binding)) == 1
     assert project.calls() == []
 
-    # Genuine new user input resets counter; also verify synchronous Stop (quiet_seconds=0) caps at 2.
+    # Genuine new user input resets counter; also verify synchronous Stop (quiet_seconds=0) caps at 2
+    # even when Antigravity records continuation feedback as USER_INPUT steps between turns.
     configure_quiet(project.root, 0)
     project.turn('Handle the pending request now.', 'Handling it.')
     first_sync = stop_hook.answer(json.dumps(project.event()), project.root)
     assert first_sync['decision'] == 'continue'
     assert _prefilter_record(binding)['count'] == 1
+
+    project.append(
+        {'source': 'USER_EXPLICIT', 'type': 'USER_INPUT',
+         'content': f"<USER_REQUEST>\n{first_sync['reason']}"},
+        {'source': 'MODEL', 'type': 'PLANNER_RESPONSE', 'model': MAIN_MODEL, 'content': 'Still stuck.'},
+    )
     second_sync = stop_hook.answer(json.dumps(project.event()), project.root)
     assert second_sync['decision'] == 'continue'
     assert _prefilter_record(binding)['count'] == 2
+
+    project.append(
+        {'source': 'USER_EXPLICIT', 'type': 'USER_INPUT',
+         'content': f"<USER_REQUEST>\nStop hook feedback:\n{second_sync['reason']}"},
+        {'source': 'MODEL', 'type': 'PLANNER_RESPONSE', 'model': MAIN_MODEL, 'content': 'Still stuck.'},
+    )
     third_sync = stop_hook.answer(json.dumps(project.event()), project.root)
     assert third_sync == {}
+    assert project.calls() == []
+
+    # Genuine new user input after synchronous suppression resets immediately.
+    project.turn('Retry with a new instruction.', 'Retrying.')
+    fourth_sync = stop_hook.answer(json.dumps(project.event()), project.root)
+    assert fourth_sync['decision'] == 'continue'
+    assert _prefilter_record(binding)['count'] == 1
     assert project.calls() == []
 
 
@@ -613,7 +712,9 @@ def test_claude_checker_cleans_forked_session_on_normal_error_cancelled_sigterm_
     assert project.transcript.is_file()
 
 
-def test_cleanup_helpers_never_delete_main_session_or_path_traversal(tmp_path: Path) -> None:
+def test_cleanup_helpers_never_delete_main_session_or_path_traversal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Cleanup helpers refuse Main's own session id, empty values and path traversal strings."""
     main_id = str(uuid.uuid4())
     main_file = tmp_path / f'{main_id}.jsonl'
@@ -631,12 +732,8 @@ def test_cleanup_helpers_never_delete_main_session_or_path_traversal(tmp_path: P
 
     # Antigravity cleanup also refuses Main's session id and empty strings without invoking agy.
     called: list = []
-    original = subprocess.run
-    try:
-        subprocess.run = lambda *args, **kwargs: called.append(args)
-        antigravity_finalize._cleanup_checker_session('/bin/false', main_id, main_id)
-        antigravity_finalize._cleanup_checker_session('/bin/false', '', main_id)
-        antigravity_finalize._cleanup_checker_session('/bin/false', None, main_id)
-    finally:
-        subprocess.run = original
+    monkeypatch.setattr(subprocess, 'run', lambda *args, **kwargs: called.append(args))
+    antigravity_finalize._cleanup_checker_session('/bin/false', main_id, main_id)
+    antigravity_finalize._cleanup_checker_session('/bin/false', '', main_id)
+    antigravity_finalize._cleanup_checker_session('/bin/false', None, main_id)
     assert called == []

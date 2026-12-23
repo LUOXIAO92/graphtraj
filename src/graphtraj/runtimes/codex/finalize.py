@@ -201,29 +201,30 @@ _NOTICE_TITLE = re.compile(r'^(?:>\s*)?\[Graftling notice from .+\]$')
 
 def _request_key(mapping: dict, request: dict) -> list[str]:
     """Return a deterministic sortable key for one pending direct-child request."""
-    method = str(request.get('method') or '')
-    if method == DECISION_METHOD:
-        identity = request.get('request_token')
-    else:
-        identity = request.get('request_id')
+    method   = str(request.get('method') or '')
+    primary  = 'request_token' if method == DECISION_METHOD else 'request_id'
+    fallback = 'request_id' if primary == 'request_token' else 'request_token'
+    identity = request.get(primary)
     if identity is None:
-        identity = request.get('request_token') if request.get('request_token') is not None else request.get('request_id')
+        identity = request.get(fallback)
     return [str(mapping.get('alias') or ''), method, '' if identity is None else str(identity)]
 
 
-def _submission_key(mapping: dict, submission: dict) -> list[Any]:
-    """Return a deterministic sortable key for one pending undecided submission."""
-    team_ordinal = submission.get('team_ordinal')
-    if team_ordinal is None:
-        team_ordinal = mapping.get('team_generation')
-    return [
-        str(mapping.get('alias') or ''),
-        str(submission.get('task_id') or mapping.get('task_id') or ''),
-        team_ordinal,
-        submission.get('round'),
-        str(submission.get('event_id') or ''),
-        str(submission.get('candidate') or ''),
+def _sorted_submission_keys(undecided: list[tuple[dict, dict]]) -> list[list[Any]]:
+    """Return deterministic sortable keys for pending undecided submissions."""
+    items = [
+        [
+            str(mapping.get('alias') or ''),
+            str(submission.get('task_id') or mapping.get('task_id') or ''),
+            submission.get('team_ordinal') if submission.get('team_ordinal') is not None
+            else mapping.get('team_generation'),
+            submission.get('round'),
+            str(submission.get('event_id') or ''),
+            str(submission.get('candidate') or ''),
+        ]
+        for mapping, submission in undecided
     ]
+    return sorted(items, key=lambda item: tuple('' if value is None else str(value) for value in item))
 
 
 async def _owned_request_result(binding: dict) -> dict | None:
@@ -253,10 +254,7 @@ async def _owned_request_result(binding: dict) -> dict | None:
             # is already pending also changes the pre-filter fingerprint.
             try:
                 undecided = await asyncio.to_thread(owned_root_undecided_results, root, binding['connection'])
-                submission_items = sorted(
-                    (_submission_key(mapping, submission) for mapping, submission in undecided),
-                    key=lambda item: tuple('' if value is None else str(value) for value in item),
-                )
+                submission_items = _sorted_submission_keys(undecided)
             except (RunnerError, OSError, ValueError, KeyError, TypeError):
                 submission_items = []
         else:
@@ -264,10 +262,7 @@ async def _owned_request_result(binding: dict) -> dict | None:
             submitted = '; '.join(f"{mapping['alias']} submitted {submission['candidate']}"
                                   for mapping, submission in owned)
             reason = f'Main must decide this result; no checker ran. {submitted}.'
-            submission_items = sorted(
-                (_submission_key(mapping, submission) for mapping, submission in owned),
-                key=lambda item: tuple('' if value is None else str(value) for value in item),
-            )
+            submission_items = _sorted_submission_keys(owned)
     except (RunnerError, OSError, ValueError, KeyError, TypeError):
         return {}
     if not owned:
@@ -299,13 +294,18 @@ def _codex_message_text(content: object) -> str:
 
 
 def _is_pushed_notice_text(text: str) -> bool:
-    """Whether ``text`` is a GraphTraj pushed notice (including ``completion-check``)."""
+    """Whether ``text`` is a GraphTraj pushed notice or Stop-hook continuation feedback."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     if not lines:
         return False
+    first = re.sub(r'^>\s*', '', lines[0])
     if _NOTICE_TITLE.match(lines[0]) is not None:
         return True
     if lines[0] == '<codex_delegation>' and '<source_thread_id>completion-check</source_thread_id>' in text:
+        return True
+    if first.startswith('Completion Check ·'):
+        return True
+    if first.startswith('Stop hook feedback:') and 'Completion Check ·' in text:
         return True
     return False
 

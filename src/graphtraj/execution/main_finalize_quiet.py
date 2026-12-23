@@ -122,7 +122,7 @@ def _finalize(runtime: str) -> Any:
 
 def _latest_worldline_event_id(root: Path) -> str | None:
     """Return the newest Project Worldline ``event_id``, or None when absent or unreadable."""
-    from graphtraj.configuration.project_configuration import load_project_configuration
+    from graphtraj.configuration.project_configuration import ProjectConfigurationError, load_project_configuration
     from graphtraj.graph.task_index import _last_event_id
 
     try:
@@ -136,7 +136,7 @@ def _latest_worldline_event_id(root: Path) -> str | None:
         finally:
             file_lock.flock(descriptor, file_lock.LOCK_UN)
             os.close(descriptor)
-    except (OSError, ValueError, KeyError, TypeError):
+    except (ProjectConfigurationError, OSError, ValueError, KeyError, TypeError):
         return None
 
 
@@ -251,6 +251,35 @@ def prefilter_decision(directory: Path, binding: dict, context: dict, gated: dic
     return gated
 
 
+def _settle_state(directory: Path, binding: dict, context: dict) -> tuple[str | None, str | None]:
+    """Classify whether this turn end is already settled without running a checker.
+
+    Returns ``('suppressed', fingerprint)`` when an active pre-filter condition
+    already reached :data:`MAX_IDENTICAL_PREFILTER_WAKEUPS`, ``('reused', None)``
+    when no pre-filter is active and a valid earlier completed/waiting result
+    covers this boundary, or ``(None, None)`` when a check still needs to run.
+    """
+    import asyncio
+    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
+
+    gated = asyncio.run(_owned_request_result(binding))
+    if gated:
+        fingerprint = prefilter_fingerprint(binding, context, gated)
+        if prefilter_suppressed(directory, fingerprint):
+            return 'suppressed', fingerprint
+        return None, None
+    if gated is None:
+        clear_prefilter_wakeups(directory)
+    else:
+        # Unreadable Runner or result evidence forbids reuse.
+        return None, None
+    boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
+    reused   = previous_result(directory, boundary)
+    if reused is not None and reused['status'] in ('completed', 'waiting'):
+        return 'reused', None
+    return None, None
+
+
 def settled(binding_file: Path, binding: dict, context: dict) -> bool:
     """Whether a still-valid completed or waiting result already covers this turn end.
 
@@ -259,28 +288,15 @@ def settled(binding_file: Path, binding: dict, context: dict) -> bool:
     pre-filter wakeups have already reached :data:`MAX_IDENTICAL_PREFILTER_WAKEUPS`
     without any state change.
     """
-    import asyncio
-    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result
-
-    gated = asyncio.run(_owned_request_result(binding))
-    if gated:
-        fingerprint = prefilter_fingerprint(binding, context, gated)
-        if prefilter_suppressed(binding_file.parent, fingerprint):
-            _log(binding_file.parent, {
-                'outcome':     'suppressed',
-                'reason':      SUPPRESSED_REASON,
-                'fingerprint': fingerprint,
-            })
-            return True
-        return False
-    if gated is None:
-        clear_prefilter_wakeups(binding_file.parent)
-    else:
-        # Unreadable Runner or result evidence forbids reuse.
-        return False
-    boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
-    reused   = previous_result(binding_file.parent, boundary)
-    return reused is not None and reused['status'] in ('completed', 'waiting')
+    kind, fingerprint = _settle_state(binding_file.parent, binding, context)
+    if kind == 'suppressed':
+        _log(binding_file.parent, {
+            'outcome':     'suppressed',
+            'reason':      SUPPRESSED_REASON,
+            'fingerprint': fingerprint,
+        })
+        return True
+    return kind == 'reused'
 
 
 def _host_process() -> dict | None:
@@ -411,9 +427,8 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
     lock after the same conditions are confirmed again; only an
     ``actionable`` result is delivered, once more confirmed quiet first.
     """
-    import asyncio
     from graphtraj.execution.main_finalize import no_task_result, run_check
-    from graphtraj.runtimes.codex.finalize import _owned_request_result, previous_result, response
+    from graphtraj.runtimes.codex.finalize import response
     from graphtraj.runtimes.runtime_adapter import select_runtime_adapter
 
     directory = binding_file.parent
@@ -448,26 +463,20 @@ def wait_and_check(binding_file: Path, token: str) -> dict:
             outcome['reason'] = 'The project has no local Task.'
             _log(directory, outcome)
             return outcome
-        gated = asyncio.run(_owned_request_result(binding))
-        if gated:
-            fingerprint = prefilter_fingerprint(binding, context, gated)
-            if prefilter_suppressed(directory, fingerprint):
-                outcome = {
-                    'token':       token,
-                    'outcome':     'suppressed',
-                    'reason':      SUPPRESSED_REASON,
-                    'fingerprint': fingerprint,
-                }
-                _log(directory, outcome)
-                return outcome
-        elif gated is None:
-            clear_prefilter_wakeups(directory)
-            boundary = _finalize(binding['runtime']).completion_boundary(binding, context)
-            reused   = previous_result(directory, boundary)
-            if reused is not None and reused['status'] in ('completed', 'waiting'):
-                outcome['reason'] = 'A valid earlier result covers this turn end.'
-                _log(directory, outcome)
-                return outcome
+        kind, fingerprint = _settle_state(directory, binding, context)
+        if kind == 'suppressed':
+            outcome = {
+                'token':       token,
+                'outcome':     'suppressed',
+                'reason':      SUPPRESSED_REASON,
+                'fingerprint': fingerprint,
+            }
+            _log(directory, outcome)
+            return outcome
+        if kind == 'reused':
+            outcome['reason'] = 'A valid earlier result covers this turn end.'
+            _log(directory, outcome)
+            return outcome
         adapter  = select_runtime_adapter(binding['runtime'])
         deferred: list[str] = []
         marker    = delayed_check.set(True)

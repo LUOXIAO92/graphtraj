@@ -123,7 +123,7 @@ def is_user_input(step: dict) -> bool:
 
 
 def _is_pushed_notice_step(step: dict) -> bool:
-    """Whether a step holds a GraphTraj pushed notice (including ``completion-check``)."""
+    """Whether a step holds a GraphTraj pushed notice or Stop-hook continuation feedback."""
     from graphtraj.runtimes.claude.finalize import NOTICE_TITLE
 
     content = step.get('content')
@@ -134,7 +134,12 @@ def _is_pushed_notice_step(step: dict) -> bool:
         if line.strip() and line.strip() not in ('<USER_REQUEST>', '</USER_REQUEST>',
                                                  '<SYSTEM_MESSAGE>', '</SYSTEM_MESSAGE>')
     ]
-    return bool(lines) and NOTICE_TITLE.match(lines[0]) is not None
+    if not lines:
+        return False
+    first = lines[0]
+    if NOTICE_TITLE.match(first) is not None or first.startswith('Completion Check ·'):
+        return True
+    return first.startswith('Stop hook feedback:') and 'Completion Check ·' in content
 
 
 def user_input_watermark(binding: dict, context: dict) -> str | None:

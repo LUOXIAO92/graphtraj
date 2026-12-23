@@ -645,14 +645,19 @@ def owned_root_undecided_results(harness_root: Path, connection: Mapping[str, An
     decided = {event['submission_id'] for event in events if event['event'] in RESULT_DECISION_EVENTS}
     undecided = []
     for alias, mapping in roots:
-        directory, _ = _load_task_state(configuration.state / 'tasks', mapping['task_id'])
+        directory, task = _load_task_state(configuration.state / 'tasks', mapping['task_id'])
+        if not task['active'] or task['active_team_ordinal'] != mapping['team_generation']:
+            continue
         team = read_team(directory / 'teams' / str(mapping['team_generation']) / 'team.yml')
+        if team['status'] != 'active':
+            continue
         # Only the latest submission in the current Round can be decided.
         submissions = [event for event in events if event['event'] == 'result-submitted'
                        and event.get('task_id') == mapping['task_id']
                        and event.get('team_ordinal') == mapping['team_generation']
                        and event.get('round') == team['current_round']]
         if (submissions and submissions[-1].get('alias') == alias
+                and submissions[-1].get('session') == mapping['session']
                 and submissions[-1]['event_id'] not in decided):
             undecided.append((mapping, submissions[-1]))
     return undecided

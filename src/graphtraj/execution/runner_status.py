@@ -242,36 +242,52 @@ def _live_session_owners(runner_directory: Path) -> Dict[int, str]:
     return owners
 
 
-def is_direct_owner(caller: str | None, mapping: Mapping[str, Any]) -> bool:
+def is_direct_owner(
+    caller: str | None,
+    mapping: Mapping[str, Any],
+    *,
+    runner_directory: Path | None = None,
+) -> bool:
     """Return whether one caller directly owns the Agent this mapping records.
 
     A Session directly owns the children the Runner recorded with it as their
     parent. A caller with no live Session owner is Main or the user, which
     directly owns the top-level Sessions the Runner recorded without a parent;
     a sibling, a grandchild or another branch stays outside that relation.
-    Existing external roots also retain their native owning connection. That
-    relation requires the verified native caller and its current connection;
-    no request field or projected environment alone can widen it.
+    Existing external roots also retain their native owning connection, and
+    when ``runner_directory`` is supplied a verified continuing Main inherits
+    project Main roots through ``owns_main_root``. That relation requires the
+    verified native caller and its current connection; no request field or
+    projected environment alone can widen it.
     """
     parent = mapping.get("parent")
     if caller is None:
         return parent is None
     if parent == caller:
         return True
-    owner = mapping.get('parent_connection')
-    if (parent is not None or not isinstance(owner, dict)
-            or owner.get('session') != caller):
+    owner = mapping.get("parent_connection")
+    if parent is not None or not isinstance(owner, dict):
         return False
     # Old top-level launches recorded their actual native owner here. A
     # verified native caller can retain that specific relation without being
     # reclassified as Main or acquiring authority over unrelated roots.
-    connection = (caller.connection if isinstance(caller, NativeCaller)
-                  else runtime_adapter.current_host_connection())
+    connection = (
+        caller.connection
+        if isinstance(caller, NativeCaller)
+        else runtime_adapter.current_host_connection()
+    )
     if connection is None:
         return False
-    return all(connection.get(key) == owner.get(key) for key in (
-        'runtime', 'session', 'codex_home',
-    ))
+    if owner.get("session") == caller and all(
+        connection.get(key) == owner.get(key)
+        for key in ("runtime", "session", "codex_home")
+    ):
+        return True
+    if runner_directory is not None and isinstance(caller, NativeCaller):
+        from graphtraj.execution.main_continuity import owns_main_root
+
+        return owns_main_root(runner_directory, owner, connection)
+    return False
 
 
 def require_direct_authority(
@@ -285,7 +301,9 @@ def require_direct_authority(
     approval reply and a created child Batch all use this one judgement.
     """
     caller = caller_alias(runner_directory)
-    if caller == alias or is_direct_owner(caller, mapping):
+    if caller == alias or is_direct_owner(
+        caller, mapping, runner_directory=runner_directory,
+    ):
         return
     raise RunnerError(
         'authority-denied',
@@ -341,43 +359,225 @@ def require_project_reader(runner_directory: Path) -> str | None:
     return caller
 
 
+def has_active_alias_mapping(runner_directory: Path, alias: str) -> bool:
+    """Return whether ``alias`` currently has an active, unretired ``mapping.yml``."""
+    if not ALIAS.fullmatch(alias):
+        return False
+    session_root = runner_directory / "sessions"
+    if session_root.is_symlink() or not session_root.is_dir():
+        return False
+    active = session_root / alias
+    mapping_file = active / "mapping.yml"
+    if (
+        active.is_symlink()
+        or not active.is_dir()
+        or mapping_file.is_symlink()
+        or not mapping_file.is_file()
+    ):
+        return False
+    session_file = active / "session.yml"
+    if session_file.is_symlink():
+        return False
+    if session_file.is_file():
+        try:
+            record = yaml.safe_load(session_file.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError):
+            return False
+        if isinstance(record, dict) and record.get("retirement"):
+            return False
+    return True
+
+
+def read_retired_alias_mapping(
+    runner_directory: Path,
+    alias: str,
+    *,
+    task_directory: Path | None = None,
+    team_ordinal: int | None = None,
+) -> Tuple[Dict[str, Any], Path] | None:
+    """Read a retired Session's retained mapping from ``session.yml``, or ``None``.
+
+    Checks ``runner/sessions/<alias>/session.yml`` and, when ``task_directory``
+    and ``team_ordinal`` are supplied, that active Team's
+    ``traces/<alias>/runner/session.yml``. Symlinks, missing retirement blocks
+    and invalid mappings return ``None``.
+    """
+    if not ALIAS.fullmatch(alias):
+        return None
+    session_root = runner_directory / "sessions"
+    if session_root.is_symlink():
+        return None
+
+    candidates: list[Path] = []
+    active = session_root / alias
+    if os.path.lexists(str(active)):
+        candidates.append(active)
+    if task_directory is not None and team_ordinal is not None:
+        trace_runner = (
+            task_directory / "teams" / str(team_ordinal) / "traces" / alias / "runner"
+        )
+        if os.path.lexists(str(trace_runner)) and trace_runner not in candidates:
+            candidates.append(trace_runner)
+    else:
+        for directory in retained_session_directories(runner_directory):
+            if directory.parent.name == alias and directory not in candidates:
+                candidates.append(directory)
+
+    for directory in candidates:
+        if directory.is_symlink() or not directory.is_dir():
+            continue
+        session_file = directory / "session.yml"
+        if session_file.is_symlink() or not session_file.is_file():
+            continue
+        try:
+            record = yaml.safe_load(session_file.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError):
+            continue
+        if not isinstance(record, dict):
+            continue
+        retirement = record.get("retirement")
+        if not isinstance(retirement, dict):
+            continue
+        mapping = retirement.get("mapping")
+        if _valid_mapping(mapping, alias):
+            return mapping, directory
+    return None
+
+
+def _worldline_records_team_member(
+    state_directory: Path,
+    runner_directory: Path,
+    task_id: str,
+    team_ordinal: int,
+    alias: str,
+    mapping: Mapping[str, Any],
+    session_directory: Path,
+    *,
+    events: Sequence[Mapping[str, Any]] | None = None,
+) -> bool:
+    """Return whether Worldline records ``alias`` submitting or retiring in this Team."""
+    from graphtraj.graph.delivery_worldline import read_worldline
+
+    worldline = read_worldline(state_directory) if events is None else events
+    try:
+        harness_root = discover_project_root(runner_directory)
+    except RunnerError:
+        harness_root = state_directory.parent
+    session_file = (session_directory / "session.yml").resolve()
+
+    for event in worldline:
+        if (
+            event.get("task_id") != task_id
+            or event.get("team_ordinal") != team_ordinal
+        ):
+            continue
+        kind = event.get("event")
+        if (
+            kind == "result-submitted"
+            and event.get("alias") == alias
+            and event.get("session") == mapping.get("session")
+        ):
+            return True
+        if kind == "team-member-retired":
+            if event.get("alias") == alias or event.get("session_ref") == alias:
+                return True
+            if any(
+                isinstance(ref, str) and (harness_root / ref).resolve() == session_file
+                for ref in event.get("evidence_refs", ())
+            ):
+                return True
+    return False
+
+
 def require_task_authority(
     state_directory: Path,
     runner_directory: Path,
     task_id: str,
     alias: str,
     operation: str,
+    *,
+    events: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Authorize a task operation against the actual Session and current Team.
 
     Submission belongs to the member itself; acceptance and member registration
     belong to its real direct parent (including a top-level caller). Registration
-    may precede membership, but never the Runner's Session binding. This is the
-    common authorization check, not a submission or acceptance state transition.
+    may precede membership, but never the Runner's Session binding. For
+    ``accept``, an already-retired member of the current active Team may still
+    be judged by its verified direct parent when its retained retirement
+    mapping matches this active Team and its Team membership or Worldline
+    provenance confirms it belonged to the Team. Retired members remain
+    forbidden from ``submit``, ``integrate`` and ``register-member``.
     Role names and caller-supplied identity fields confer no authority.
     """
     from graphtraj.graph.delivery_state import read_team
     from graphtraj.graph.task_graph import UnknownTask, _load_task_state
 
-    mapping, _ = read_alias_mapping(runner_directory, alias)
-    if mapping["task_id"] != task_id:
-        raise _authority_denied()
     try:
         directory, task = _load_task_state(state_directory / "tasks", task_id)
     except UnknownTask:
         raise _authority_denied() from None
-    if task["active_team_ordinal"] != mapping["team_generation"]:
+
+    active_ordinal = task["active_team_ordinal"]
+    if has_active_alias_mapping(runner_directory, alias):
+        mapping, session_directory = read_alias_mapping(runner_directory, alias)
+        retired = False
+    elif operation == "accept":
+        found = read_retired_alias_mapping(
+            runner_directory,
+            alias,
+            task_directory=directory,
+            team_ordinal=active_ordinal,
+        )
+        if found is None:
+            raise _authority_denied()
+        mapping, session_directory = found
+        retired = True
+    else:
+        # Retired members stay strictly forbidden from submit, integrate and register-member.
+        if (
+            read_retired_alias_mapping(
+                runner_directory,
+                alias,
+                task_directory=directory,
+                team_ordinal=active_ordinal,
+            )
+            is not None
+            or read_retired_alias_mapping(runner_directory, alias) is not None
+        ):
+            raise _authority_denied()
+        mapping, session_directory = read_alias_mapping(runner_directory, alias)
+        retired = False
+
+    if mapping["alias"] != alias or mapping["task_id"] != task_id:
+        raise _authority_denied()
+    if active_ordinal != mapping["team_generation"]:
         raise _authority_denied()
     team = read_team(directory / "teams" / str(mapping["team_generation"]) / "team.yml")
     if team["status"] != "active":
         raise _authority_denied()
     members = {member["session_ref"] for member in team["members"].values()}
-    if operation != "register-member" and alias not in members:
+    if retired:
+        if alias not in members and not _worldline_records_team_member(
+            state_directory,
+            runner_directory,
+            task_id,
+            mapping["team_generation"],
+            alias,
+            mapping,
+            session_directory,
+            events=events,
+        ):
+            raise _authority_denied()
+    elif operation != "register-member" and alias not in members:
         raise _authority_denied()
+
     caller = caller_alias(runner_directory)
     if operation == "submit" and caller == alias:
         return mapping
-    if operation in {"accept", "integrate", "register-member"} and is_direct_owner(caller, mapping):
+    if operation in {"accept", "integrate", "register-member"} and is_direct_owner(
+        caller, mapping, runner_directory=runner_directory,
+    ):
         return mapping
     raise _authority_denied()
 
@@ -856,10 +1056,11 @@ def _read_recorded_sessions(
     runner_directory: Path, *, ownership_only: bool,
 ) -> Tuple[Dict[str, Dict[str, Any]], list[Tuple[str, RunnerError]]]:
     session_root = runner_directory / "sessions"
-    if session_root.is_symlink() or not session_root.is_dir():
+    if session_root.is_symlink():
         return {}, []
     try:
-        entries = sorted(set(os.listdir(session_root)) | {
+        active_entries = set(os.listdir(session_root)) if session_root.is_dir() else set()
+        entries = sorted(active_entries | {
             directory.parent.name for directory in retained_session_directories(runner_directory)
         })
     except OSError:
@@ -1265,17 +1466,20 @@ def _read_alias_record(runner_directory: Path, alias: str) -> Tuple[Any, Path]:
     mapping_file = session_directory / "mapping.yml"
     if session_root.is_symlink():
         raise _invalid_mapping()
-    if not session_root.is_dir() or not os.path.lexists(str(session_directory)):
+    if not os.path.lexists(str(session_directory)):
         raise _alias_not_found()
     if session_directory.is_symlink() or not session_directory.is_dir():
         raise _invalid_mapping()
     if mapping_file.is_symlink():
         raise _invalid_mapping()
+    session_file = session_directory / "session.yml"
+    if not mapping_file.is_file() and session_file.is_symlink():
+        raise _invalid_mapping()
     try:
         if mapping_file.is_file():
             mapping = yaml.safe_load(mapping_file.read_text(encoding="utf-8"))
         else:
-            record = yaml.safe_load((session_directory / "session.yml").read_text(encoding="utf-8"))
+            record = yaml.safe_load(session_file.read_text(encoding="utf-8"))
             mapping = record["retirement"]["mapping"]
     except (OSError, UnicodeError, KeyError, TypeError, yaml.YAMLError) as error:
         raise _invalid_mapping() from error

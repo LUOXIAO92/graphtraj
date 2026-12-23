@@ -388,7 +388,7 @@ def _record_correction(state: Path, harness_root: Path, submission: Mapping[str,
     monitor.record_correction(submission['role'])
 
     session_directory = discover_runner_directory(harness_root) / 'sessions' / submission['alias']
-    if not session_directory.is_dir():
+    if not (session_directory / 'mapping.yml').is_file():
         return
     try:
         monitor.deliver_parent_notices(session_directory)
@@ -411,7 +411,7 @@ def retain_submission_evidence(
     are unchanged; repeating the same files with the same bytes returns the
     recorded event.
     """
-    from graphtraj.execution.runner_status import require_direct_authority
+    from graphtraj.execution.runner_status import has_active_alias_mapping, require_direct_authority
 
     configuration = load_project_configuration(discover_project_root(cwd))
     events        = read_worldline(configuration.state, configuration.harness_root)
@@ -424,8 +424,14 @@ def retain_submission_evidence(
 
     runner = discover_runner_directory(configuration.harness_root)
     alias  = submission['alias']
-    mapping, _ = read_alias_mapping(runner, alias)
-    require_direct_authority(runner, alias, mapping)
+    if has_active_alias_mapping(runner, alias):
+        mapping, _ = read_alias_mapping(runner, alias)
+        require_direct_authority(runner, alias, mapping)
+    else:
+        # Once retired, only the active Team's direct parent may retain evidence.
+        mapping = require_task_authority(
+            configuration.state, runner, submission['task_id'], alias, 'accept', events=events,
+        )
     if mapping.get('session') != submission['session']:
         raise RunnerError('authority-denied', 'The submission belongs to another Session.')
 

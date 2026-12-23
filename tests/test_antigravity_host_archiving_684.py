@@ -36,7 +36,6 @@ from graphtraj.runtimes.antigravity import host as ag_host
 from graphtraj.runtimes.antigravity import stop_hook
 from graphtraj.runtimes.antigravity.host import (
     active_conversation_service,
-    cleanup_endpoint_kwargs,
     main_host_calls,
     notice_push,
 )
@@ -611,23 +610,16 @@ def test_retirement_and_session_cleanup_forward_active_conversation_service(
             ag_host._CONVERSATION_SERVICES.pop(resolved, None)
 
 
-def test_cleanup_endpoint_kwargs_supports_0146_and_0147_signatures() -> None:
-    """cleanup_endpoint_kwargs selects conversation_endpoint (0.14.7+) or _conversation_endpoint (0.14.6)."""
-    ep = ("127.0.0.1:9999", CSRF_TOKEN)
+def test_direct_graftling_0147_public_conversation_contract() -> None:
+    """GraphTraj directly uses graftling 0.14.7 archive_conversation and conversation_endpoint without shims."""
+    import inspect
+    from graftling import cleanup_native_session
+    from graftling.antigravity import archive_conversation, delete_conversation
 
-    def fn_0147(rt: str, sid: str, *, conversation_endpoint=None, _conversation_endpoint=None) -> None:
-        return None
-
-    def fn_0146(rt: str, sid: str, *, _conversation_endpoint=None) -> None:
-        return None
-
-    def fn_plain(rt: str, sid: str) -> None:
-        return None
-
-    assert cleanup_endpoint_kwargs(fn_0147, ep) == {"conversation_endpoint": ep}
-    assert cleanup_endpoint_kwargs(fn_0146, ep) == {"_conversation_endpoint": ep}
-    assert cleanup_endpoint_kwargs(fn_plain, ep) == {}
-    assert cleanup_endpoint_kwargs(fn_0147, None) == {}
+    assert ag_host.archive_conversation is archive_conversation
+    assert callable(delete_conversation)
+    assert not hasattr(ag_host, "cleanup_endpoint_kwargs")
+    assert "conversation_endpoint" in inspect.signature(cleanup_native_session).parameters
 
 
 def test_session_cleanup_sweeps_only_empty_legacy_graftling_children_on_apply(

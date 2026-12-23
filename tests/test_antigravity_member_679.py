@@ -176,4 +176,6 @@ def test_interrupt_cancels_the_members_turn_and_its_session_continues(
     assert call('subagents', ['retire', {'agent': alias}, 'main-a'])['result']['retire_status'] == 'retired'
     refused = call('send', [alias, 'late', [cause]], returncode=1)
     assert refused['error']['code'], refused
-    assert len(rows(agy_state, 'calls.jsonl')) == 2
+    all_calls = rows(agy_state, 'calls.jsonl')
+    assert len([entry for entry in all_calls if entry['argv'][:1] == ['acp']]) == 2
+    assert any(entry['argv'] == ['conversations', 'clean', '--yes', continued['session']] for entry in all_calls)

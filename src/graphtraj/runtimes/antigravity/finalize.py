@@ -563,7 +563,6 @@ def _cleanup_checker_session(
     if not isinstance(child, str) or not child or child == parent_session:
         return
     from graftling import cleanup_native_session
-    from graphtraj.runtimes.antigravity.host import cleanup_endpoint_kwargs
 
     try:
         cleanup_native_session(
@@ -571,7 +570,7 @@ def _cleanup_checker_session(
             child,
             executable=agy,
             timeout=CLEANUP_TIMEOUT_SECONDS,
-            **cleanup_endpoint_kwargs(cleanup_native_session, conversation_endpoint),
+            conversation_endpoint=conversation_endpoint,
         )
     except Exception:
         pass
@@ -641,7 +640,7 @@ def check(
             raise ValueError('agy acp did not create a distinct checker Session.')
         native_child = forked
         if conversation_endpoint is not None:
-            from graphtraj.runtimes.antigravity.host import archive_conversation
+            from graftling.antigravity import archive_conversation
 
             archive_conversation(
                 forked,

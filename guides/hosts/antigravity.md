@@ -170,7 +170,13 @@ whichever comes first:
   processes queue. Notices that arrive together, or during a turn, go out as
   one message after that turn's `Stop`. The `ANTIGRAVITY_*` variables the
   host holds (see below) are passed to that `agentapi` process only; they are
-  never logged or written to a file. No other `agentapi` command runs.
+  never logged or written to a file. No other `agentapi` command runs. While
+  the host holds a live `ConversationService` endpoint in memory, its watcher
+  also archives managed Antigravity child and Runner member conversations on
+  discovery and turn completion (strictly excluding the served conversation and
+  every Main session recorded in `main-sessions/` or `continuity.jsonl`), and
+  retirement or `graphtraj sessions clean --apply` forwards that in-memory
+  endpoint for `DeleteConversation` cleanup.
 - **`main_notices`.** The next `subagents` or `tasks` result the host runs
   carries them, whether the call succeeded or returned a business error.
 
@@ -319,11 +325,16 @@ Results:
 - If you type a new request while the check runs, the hook sends
   `session/cancel` to the checker and the check ends silently as `cancelled`;
   the next turn end checks again. A checker left by a hook that ended early is
-  stopped and recorded by the next `Stop`. On exit (normal, error, timeout or
+  stopped and recorded by the next `Stop`. When the hook process has a live
+  `ConversationService` endpoint in memory (while still stripping all
+  `ANTIGRAVITY_*` variables from the spawned `agy acp` process), it archives
+  the checker's conversation immediately after `session/new` so it does not
+  surface in the App Inbox while running. On exit (normal, error, timeout or
   cancellation), the checker runs best-effort cleanup of its ephemeral native
-  `agy` conversation while preserving `checks/<sha256>/` evidence and Main's
-  conversation; `graphtraj sessions clean` previews or removes any historical
-  attributed residue fail-closed.
+  `agy` conversation (`DeleteConversation` when an endpoint is available,
+  `agy conversations clean --yes` and `brain/<id>` removal) while preserving
+  `checks/<sha256>/` evidence and Main's conversation; `graphtraj sessions
+  clean` previews or removes any historical attributed residue fail-closed.
 
 The usage line covers only this check: input is agy's `inputTokens` plus
 `cachedReadTokens` (agy reports them separately), cached is

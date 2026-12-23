@@ -1,58 +1,59 @@
 #!/bin/zsh
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh "$0" "$@"
-# Task 744: upgrade <Harness>/.venv-runtime (RT) offline from graphtraj 0.16.1 | graftling 0.14.4 to graphtraj 0.16.2
-# (built from this Worktree's HEAD) | graftling 0.14.6 (built from <Harness>/graftling tag v0.14.6), and refresh
+# Task 748: upgrade <Harness>/.venv-runtime (RT) offline from graphtraj 0.16.2 | graftling 0.14.6 to graphtraj 0.16.3
+# (built from this Worktree's HEAD) | graftling 0.14.7 (built from <Harness>/graftling tag v0.14.7), and refresh
 # workspace host/plugin files (Antigravity plugin configuration --no-sidecar, plus any existing regular workspace entry
 # SKILL.md if changed). A complete, diff-verified rollback backup of RT and every pre-refresh host/plugin file goes to
-# <Harness>/tmp/744/backup (refused if it exists).
-# tmp/704/backup, tmp/710/backup, tmp/717/backup, tmp/728/backup, tmp/733/backup, tmp/737/backup and tmp/742/backup
-# must exist and are only listed and compared, never written; I refuses when any is missing or changed since 00.
+# <Harness>/tmp/748/backup (refused if it exists).
+# tmp/704/backup, tmp/710/backup, tmp/717/backup, tmp/728/backup, tmp/733/backup, tmp/737/backup, tmp/742/backup and
+# tmp/744/backup must exist and are only listed and compared, never written; I refuses when any is missing or changed
+# since 00.
 # Claude host config/hooks/MCP files stay unchanged: W proves every non-entry-Skill file in `adoption_material` is
 # identical to RT's (and entry Skill matches Worktree SKILL.md); V proves every Claude/Codex host config/hook/MCP file
 # is unchanged since 00.
 # Run one step at a time:  zsh <this file> <00|W|I|V|R|C>
-#   00  Main, read only. Dialog: none. TMPDIR outside the Harness, clean Worktree at graphtraj 0.16.2 requiring
-#       graftling>=0.14.6,<0.15, graftling ref v0.14.6 resolves to expected commit, RT at graphtraj 0.16.1 | graftling
-#       0.14.4, tmp/{704,710,717,728,733,737,742}/backup present, no tmp/744/backup yet; records Harness host file
+#   00  Main, read only. Dialog: none. TMPDIR outside the Harness, clean Worktree at graphtraj 0.16.3 requiring
+#       graftling>=0.14.7,<0.15, graftling ref v0.14.7 resolves to expected commit, RT at graphtraj 0.16.2 | graftling
+#       0.14.6, tmp/{704,710,717,728,733,737,742,744}/backup present, no tmp/748/backup yet; records Harness host file
 #       hashes, older backups' listings and Task ids RT reads.
-#   W   Main. Dialog: none. Network: none. Builds graftling-0.14.6-py3-none-any.whl and
-#       graphtraj-0.16.2-py3-none-any.whl into <Harness>/tmp/744/wheels (SHA256SUMS, COMMIT) and validates both wheels
+#   W   Main. Dialog: none. Network: none. Builds graftling-0.14.7-py3-none-any.whl and
+#       graphtraj-0.16.3-py3-none-any.whl into <Harness>/tmp/748/wheels (SHA256SUMS, COMMIT) and validates both wheels
 #       together in a scratch venv seeded from RT's other packages: versions, wheel metadata requires
-#       graftling>=0.14.6,<0.15 (rejects 0.14.5), pip check, packaged entry Skill and manuals equal Worktree sources,
-#       0.14.6/0.16.2 public symbols & MCP schemas (`cleanup_native_session`, `session_cleanup`,
-#       `clean_native_sessions`, `undecided-submission`, `MAX_IDENTICAL_PREFILTER_WAKEUPS`,
-#       `read_retired_alias_mapping`), Claude adoption_material non-skill files identical, Antigravity
-#       configuration_material valid. RT untouched.
+#       graftling>=0.14.7,<0.15 (rejects 0.14.6 and 0.15.0), pip check, packaged entry Skill and manuals equal Worktree
+#       sources, 0.14.7/0.16.3 public symbols & MCP schemas (`graftling.antigravity.archive_conversation`,
+#       `graftling.antigravity.delete_conversation`, `cleanup_native_session(..., conversation_endpoint=...)`,
+#       `active_conversation_service`, plus retained 0.16.2 symbols), Claude adoption_material non-skill files
+#       identical, Antigravity configuration_material valid. RT untouched.
 #   I   THE USER in a normal Terminal (or Main under the standing exception) with no host using RT. Dialog: none.
 #       Backs up RT, installs both wheels --force-reinstall --no-deps --no-index, backs up pre-refresh Antigravity
 #       host/plugin files and any updated workspace entry Skill files with diff verification, runs
 #       `antigravity.host configuration --project <Harness> --write --no-sidecar`, syncs existing regular workspace
 #       entry Skill copies if needed, and verifies `graphtraj --version`, pip check, doctor, runtimes (`--json`),
 #       `sessions clean --dry-run --json`, and refreshed configs. Prints R on failure.
-#   V   Main (after I). Dialog: none. Network: none. Backup complete; RT at graphtraj 0.16.2 | graftling 0.14.6;
+#   V   Main (after I). Dialog: none. Network: none. Backup complete; RT at graphtraj 0.16.3 | graftling 0.14.7;
 #       installed share/graphtraj equals wheel; .agents/plugins/graphtraj/mcp_config.json and hooks.json verified;
 #       existing workspace entry Skill matches wheel; every Claude/Codex host config/hook/MCP file unchanged since 00;
 #       production Task graph reads fully (YAML + --json, every 00 Task id present, details sample reads); doctor,
 #       runtimes (--json), and sessions clean --dry-run --json exit 0; older backups unchanged since 00.
 #   R   THE USER (no host using RT). Dialog: none. Restores RT and every backed-up host/plugin file from the backup
 #       (replaced venv and files kept in backup/after-install-<time>). Run the copy in backup/tools.
-#   C   Main, after acceptance. Dialog: none. Removes <Harness>/tmp/744 except backup/, and /tmp/verify-744-* only
-#       with scripts/verify-744's mark. Every tmp/*/backup stays untouched.
+#   C   Main, after acceptance. Dialog: none. Removes <Harness>/tmp/748 except backup/, and /tmp/verify-748-* only
+#       with scripts/verify-748's mark. Every tmp/*/backup stays untouched.
 # Rehearsal overrides (Engineer only; Main leaves them unset):
-#   ADOPT744_H ADOPT744_RT ADOPT744_SCR ADOPT744_TMP ADOPT744_G ADOPT744_GREF
+#   ADOPT748_H ADOPT748_RT ADOPT748_SCR ADOPT748_TMP ADOPT748_G ADOPT748_GREF
 emulate -L zsh
 setopt pipe_fail no_unset extended_glob
 THIS=${0:A} SD=${0:A:h} STEP=${1:-}
 if [[ -f $SD/HARNESS ]]; then H0=$(<$SD/HARNESS) WT0=$(<$SD/WORKTREE) RT0=$(<$SD/RT) SCR0=${SD:h:h}
 else WT0=$(/usr/bin/env -i PATH=/usr/bin:/bin git -C $SD rev-parse --show-toplevel 2>/dev/null); H0=${WT0:h:h:h:h}; RT0=$H0/.venv-runtime; SCR0=; fi
-H=${ADOPT744_H:-$H0} WT=$WT0 RT=${ADOPT744_RT:-$RT0}; SCR=${ADOPT744_SCR:-${SCR0:-$H/tmp/744}}
-G=${ADOPT744_G:-$H/graftling}
-TAG=${ADOPT744_GREF:-v0.14.6}
-TAGCOMMIT=56b8245afe8a0090183c5a2da8c60b3e7744a73c
-TMPP=${ADOPT744_TMP:-/tmp}
+H=${ADOPT748_H:-$H0} WT=$WT0 RT=${ADOPT748_RT:-$RT0}; SCR=${ADOPT748_SCR:-${SCR0:-$H/tmp/748}}
+G=${ADOPT748_G:-$H/graftling}
+TAG=${ADOPT748_GREF:-v0.14.7}
+TAGCOMMIT=cd834459c012f9e193cee4f393692a1f2b51acf2
+TMPP=${ADOPT748_TMP:-/tmp}
 RAW=$SCR/raw BK=$SCR/backup WHEELS=$SCR/wheels
-GNEW=0.14.6 PNEW=0.16.2 GOLD=0.14.4 POLD=0.16.1
-KEEP_BACKUPS=(704 710 717 728 733 737 742)   # older rollback backups that must exist and stay unchanged
+GNEW=0.14.7 PNEW=0.16.3 GOLD=0.14.6 POLD=0.16.2
+KEEP_BACKUPS=(704 710 717 728 733 737 742 744)   # older rollback backups that must exist and stay unchanged
 # Non-Antigravity Harness host config/hook/MCP files whose bytes must stay unchanged across 00 -> V.
 OTHER_HOSTFILES=(.codex/hooks.json .codex/config.toml .graphtraj/claude-host/config.json .mcp.json .claude/settings.local.json)
 # Antigravity workspace host/plugin paths refreshed by `antigravity.host configuration --write --no-sidecar`.
@@ -69,14 +70,14 @@ say() { print -- "\n### $*"; }
 next() { print -- "\n==> next (paste as is): $*"; }
 san() { sed "s#${H:A}#<Harness>#g; s#$H#<Harness>#g; s#$HOME#<HOME>#g"; }
 OK=1
-ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK 744 $2: PASS${3:+ ($3)}"; else print -r -- "CHECK 744 $2: FAIL${3:+ ($3)}"; OK=0; fi; }
+ck() { if [[ $1 == 0 ]]; then print -r -- "CHECK 748 $2: PASS${3:+ ($3)}"; else print -r -- "CHECK 748 $2: FAIL${3:+ ($3)}"; OK=0; fi; }
 verdict() {
-  if (( OK )); then print -- "\nVERDICT 744 $1: PASS"; next "$2"; return 0; fi
-  print -- "\nVERDICT 744 $1: FAIL (see the FAIL and STOP lines)"; next "$3"; return 1
+  if (( OK )); then print -- "\nVERDICT 748 $1: PASS"; next "$2"; return 0; fi
+  print -- "\nVERDICT 748 $1: FAIL (see the FAIL and STOP lines)"; next "$3"; return 1
 }
 settle() { grep -qE ': FAIL|^STOP' $1 && OK=0; grep -q '^END-OF-STEP$' $1 || { print -r -- "STOP: step ended before END-OF-STEP"; OK=0; }; }
 versions() { clean $RT/bin/python -I -c 'import importlib.metadata as m; print("graphtraj", m.version("graphtraj"), "| graftling", m.version("graftling"))' 2>&1; }
-# Every older rollback backup's files with size and modification time (tmp/744/backup excluded); never written.
+# Every older rollback backup's files with size and modification time (tmp/748/backup excluded); never written.
 older() { local d; for d in $H/tmp/*/backup(N/); do [[ $d == $BK ]] && continue; find $d -type f -exec stat -f '%z %m %N' {} + | sort; done; }
 kept() { local n; for n in $KEEP_BACKUPS; do [[ -d $H/tmp/$n/backup ]] || return 1; done; }
 other_hashes() {
@@ -175,7 +176,7 @@ case $STEP in
     older > $RAW/backups-00.txt
     [[ -x $RT/bin/python && -x $RT/bin/graphtraj && -x $RT/bin/graphtraj-mcp ]]; ck $? "00 RT has python, graphtraj, graphtraj-mcp"
     v=$(versions); [[ $v == "graphtraj $POLD | graftling $GOLD" ]]; ck $? "00 RT is graphtraj $POLD | graftling $GOLD" "$v"
-    [[ ! -e $BK ]]; ck $? "00 no backup at <Harness>/tmp/744/backup yet"
+    [[ ! -e $BK ]]; ck $? "00 no backup at <Harness>/tmp/748/backup yet"
     other_hashes > $RAW/other-hostfiles-00.txt
     skill_hashes > $RAW/skill-files-00.txt
     ag_hashes > $RAW/ag-hostfiles-00.txt
@@ -196,7 +197,7 @@ W)
     [[ -z $(gg -C $WT status --porcelain) ]]; ck $? "W Worktree clean"
     [[ $GT == $TAGCOMMIT ]]; ck $? "W graftling $TAG = ${GT[1,12]}"
     BUILD=$(clean $RT/bin/python -I -c 'import sys; print(sys._base_executable)'); [[ -x $BUILD ]]; ck $? "W build python resolved"
-    WTMP=${${TMPDIR:-/tmp}:A}/adopt-744-W-$$; rm -rf $WTMP; mkdir -p $WTMP/src $WTMP/gsrc; trap "rm -rf '$WTMP'" EXIT
+    WTMP=${${TMPDIR:-/tmp}:A}/adopt-748-W-$$; rm -rf $WTMP; mkdir -p $WTMP/src $WTMP/gsrc; trap "rm -rf '$WTMP'" EXIT
     rm -rf $WHEELS; mkdir -p $WHEELS
     gg -C $WT archive $T | tar -x -C $WTMP/src; ck $? "W git archive graphtraj $T"
     gg -C $G archive $TAG | tar -x -C $WTMP/gsrc; ck $? "W git archive graftling $TAG"
@@ -211,7 +212,7 @@ W)
     for f in $RS/*(N); do case ${f:t} in graphtraj|graphtraj-*|graftling|graftling-*|pip|pip-*|__pycache__) ;; *) cp -Rp $f $D/;; esac; done
     clean $WTMP/venv/bin/python -m pip install -q --no-deps --no-index --disable-pip-version-check $GW[1] $PW[1]; ck $? "W both wheels installed into a scratch venv seeded from RT's other packages"
     v=$(clean $WTMP/venv/bin/python -I - $WTMP/src $PNEW $GNEW <<'EOF'
-import importlib.metadata as m, sys, sysconfig, tomllib
+import importlib.metadata as m, inspect, sys, sysconfig, tomllib
 from pathlib import Path
 try:
     from packaging.requirements import Requirement
@@ -222,9 +223,17 @@ assert (m.version('graphtraj'), m.version('graftling')) == (want, gwant), (m.ver
 greqs = [Requirement(r) for r in (m.requires('graphtraj') or []) if Requirement(r).name == 'graftling']
 assert len(greqs) == 1, greqs
 spec = greqs[0].specifier
-assert spec.contains(gwant) and not spec.contains('0.14.5') and not spec.contains('0.15.0'), str(greqs[0])
+assert spec.contains(gwant) and not spec.contains('0.14.6') and not spec.contains('0.15.0'), str(greqs[0])
 import graftling
+import graftling.antigravity as gag
 assert 'cleanup_native_session' in graftling.__all__ and callable(graftling.cleanup_native_session)
+assert 'conversation_endpoint' in inspect.signature(graftling.cleanup_native_session).parameters
+assert 'archive_conversation' in gag.__all__ and callable(gag.archive_conversation)
+assert 'delete_conversation' in gag.__all__ and callable(gag.delete_conversation)
+from graphtraj.runtimes.antigravity import host as ag_host
+assert callable(ag_host.active_conversation_service)
+assert ag_host.archive_conversation is gag.archive_conversation
+assert not hasattr(ag_host, 'cleanup_endpoint_kwargs')
 from graphtraj.execution.main_finalize_quiet import MAX_IDENTICAL_PREFILTER_WAKEUPS
 from graphtraj.execution.runner_models import PUBLIC_ERROR_CODES
 from graphtraj.execution.runner_status import has_active_alias_mapping, read_retired_alias_mapping
@@ -248,11 +257,11 @@ for destination, sources in files.items():
         installed = prefix / destination / Path(source).name
         assert installed.read_bytes() == (src / source).read_bytes(), f'{installed} differs from {source}'
         count += 1
-print(f'graphtraj {want} ({greqs[0]}, rejects 0.14.5) graftling {gwant}; 0.14.6/0.16.2 public symbols & MCP schemas verified; {count} packaged entry Skill/manual files equal the Worktree')
+print(f'graphtraj {want} ({greqs[0]}, rejects 0.14.6 & 0.15.0) graftling {gwant}; 0.14.7/0.16.3 public symbols & MCP schemas verified; {count} packaged entry Skill/manual files equal the Worktree')
 EOF
-); ck $? "W versions, wheel metadata (>=0.14.6,<0.15), 0.14.6/0.16.2 public symbols/schemas, packaged entry Skill and manuals" "$v"
+); ck $? "W versions, wheel metadata (>=0.14.7,<0.15), 0.14.7/0.16.3 public symbols/schemas, packaged entry Skill and manuals" "$v"
     v=$(clean $WTMP/venv/bin/python -m pip check --disable-pip-version-check 2>&1); ck $? "W pip check" "${v[1,100]}"
-    # Compare Claude host adoption_material between RT (0.16.1) and scratch venv (0.16.2):
+    # Compare Claude host adoption_material between RT (0.16.2) and scratch venv (0.16.3):
     # every hook/MCP/config file must be identical; only entry SKILL.md + .graphtraj-managed may differ.
     clean $RT/bin/python -I -c "$MATERIAL" $WTMP/material-root $WTMP/material-old.json \
       && clean $WTMP/venv/bin/python -I -c "$MATERIAL" $WTMP/material-root $WTMP/material-new.json; ck $? "W Claude host material computed by RT ($POLD) and the scratch venv ($PNEW)"
@@ -302,7 +311,7 @@ I)
   say "I THE USER (no host using .venv-runtime). Dialog: none."
   rm -f $RAW/I.started
   {
-    [[ ! -e $BK ]] || { print -r -- "STOP: <Harness>/tmp/744/backup exists; a backup is never overwritten"; exit 1; }
+    [[ ! -e $BK ]] || { print -r -- "STOP: <Harness>/tmp/748/backup exists; a backup is never overwritten"; exit 1; }
     kept || { print -r -- "STOP: one of tmp/${(j:/backup, tmp/:)KEEP_BACKUPS}/backup is missing; they must stay as they are"; exit 1; }
     [[ -f $RAW/backups-00.txt ]] || { print -r -- "STOP: run 00 first (no listing of the older backups)"; exit 1; }
     older > $RAW/backups-I.txt; cmp -s $RAW/backups-00.txt $RAW/backups-I.txt || { print -r -- "STOP: an older tmp/*/backup changed since 00; report it, nothing installed"; exit 1; }
@@ -319,7 +328,7 @@ I)
     mkdir -p $BK/tools && chmod 700 $BK
     cp -p $THIS $BK/tools/steps.zsh; print -r -- $H > $BK/tools/HARNESS; print -r -- $WT > $BK/tools/WORKTREE; print -r -- $RT > $BK/tools/RT
     print -r -- "before: $(versions)" > $BK/versions.txt
-    cp -Rp $RT $BK/venv && diff -rq $RT $BK/venv > /dev/null; ck $? "I RT copied and diff-verified at <Harness>/tmp/744/backup/venv"
+    cp -Rp $RT $BK/venv && diff -rq $RT $BK/venv > /dev/null; ck $? "I RT copied and diff-verified at <Harness>/tmp/748/backup/venv"
     (( OK )) || { print -r -- "STOP: backup failed; RT untouched"; exit 1; }
     touch $BK/COMPLETE $RAW/I.started
     clean $RT/bin/python -m pip install --force-reinstall --no-deps --no-index --disable-pip-version-check --no-cache-dir -q $GW[1] $PW[1]; ck $? "I installed ${GW[1]:t} and ${PW[1]:t} (--force-reinstall --no-deps --no-index)"
@@ -388,7 +397,7 @@ EOF
 V)
   say "V Main. Dialog: none. Network: none."
   {
-    [[ -e $BK/COMPLETE && -e $BK/host-files/COMPLETE ]]; ck $? "V backup complete at <Harness>/tmp/744/backup (venv and host/plugin/entry-Skill files)"
+    [[ -e $BK/COMPLETE && -e $BK/host-files/COMPLETE ]]; ck $? "V backup complete at <Harness>/tmp/748/backup (venv and host/plugin/entry-Skill files)"
     v=$(versions); [[ $v == "graphtraj $PNEW | graftling $GNEW" ]]; ck $? "V RT is graphtraj $PNEW | graftling $GNEW" "$v"
     PW=($WHEELS/graphtraj-$PNEW-py3-none-any.whl(N))
     v=$(clean $RT/bin/python -I - $PW[1] <<'EOF'
@@ -417,7 +426,7 @@ EOF
       clean $RT/bin/python -I -c 'import json, sys; c = json.load(open(sys.argv[1])); s = json.load(open(sys.argv[2]))["env"]; m = json.load(open(sys.argv[3]))["mcpServers"]["graphtraj"]; assert s["GRAFTLING_CLAUDE_HOST_PYTHON"] == m["command"] == sys.argv[4], (s, m); assert c["claude"], c' \
         $H/.graphtraj/claude-host/config.json $H/.claude/settings.local.json $H/.mcp.json $RT/bin/python 2>&1 | san; ck $? "V settings env and .mcp.json still name RT's python; config.json names a Claude Code"
     else
-      [[ -n ${ADOPT744_H:-} ]]; ck $? "V Claude host material present" "$([[ -n ${ADOPT744_H:-} ]] && print 'absent in this rehearsal Harness' || print 'absent in the production Harness')"
+      [[ -n ${ADOPT748_H:-} ]]; ck $? "V Claude host material present" "$([[ -n ${ADOPT748_H:-} ]] && print 'absent in this rehearsal Harness' || print 'absent in the production Harness')"
     fi
     # The production Task graph through the upgraded RT: full view (YAML + --json), every 00 id, details of a sample.
     graph_ids V > $RAW/ids-V.txt; r=$?
@@ -452,7 +461,7 @@ EOF
     print -r -- "END-OF-STEP"
   } 2>&1 | tee $RAW/V.txt
   settle $RAW/V.txt
-  verdict V "zsh $WT/scripts/verify-744/steps.zsh preflight    (Main; report $RAW/V.txt first. Backup kept; rollback: zsh $BK/tools/steps.zsh R)" "zsh $BK/tools/steps.zsh R    (if rollback is needed; report $RAW/V.txt)" ;;
+  verdict V "zsh $WT/scripts/verify-748/steps.zsh preflight    (Main; report $RAW/V.txt first. Backup kept; rollback: zsh $BK/tools/steps.zsh R)" "zsh $BK/tools/steps.zsh R    (if rollback is needed; report $RAW/V.txt)" ;;
 
 R)
   say "R THE USER (no host using .venv-runtime). Dialog: none."
@@ -483,15 +492,15 @@ R)
   verdict R "none: rollback complete (restart hosts that use .venv-runtime)" "report $BK/R.txt" ;;
 
 C)
-  say "C Main, after acceptance. Dialog: none. Keeps <Harness>/tmp/744/backup."
+  say "C Main, after acceptance. Dialog: none. Keeps <Harness>/tmp/748/backup."
   {
-    for d in $SCR/*(N) $SCR/.*(N); do [[ ${d:t} == backup ]] && continue; chmod -R u+w $d 2>/dev/null; rm -rf $d; ck $? "C removed <Harness>/tmp/744/${d:t}"; done
-    for d in $TMPP/verify-744-*(N/); do if [[ -f $d/.made-by-verify-744 ]]; then chmod -R u+w $d; rm -rf $d; ck $? "C removed $d"; else print -r -- "  $d: no verify-744 mark, left alone"; fi; done
+    for d in $SCR/*(N) $SCR/.*(N); do [[ ${d:t} == backup ]] && continue; chmod -R u+w $d 2>/dev/null; rm -rf $d; ck $? "C removed <Harness>/tmp/748/${d:t}"; done
+    for d in $TMPP/verify-748-*(N/); do if [[ -f $d/.made-by-verify-748 ]]; then chmod -R u+w $d; rm -rf $d; ck $? "C removed $d"; else print -r -- "  $d: no verify-748 mark, left alone"; fi; done
     [[ -e $BK/COMPLETE || ! -e $BK ]]; ck $? "C backup $([[ -e $BK ]] && print kept || print 'absent (adoption not run)')"
     kept; ck $? "C tmp/${(j:/backup, tmp/:)KEEP_BACKUPS}/backup still present"
     print -r -- "END-OF-STEP"
-  } 2>&1 | tee ${TMPDIR:-/tmp}/adopt-744-C.txt
-  settle ${TMPDIR:-/tmp}/adopt-744-C.txt
+  } 2>&1 | tee ${TMPDIR:-/tmp}/adopt-748-C.txt
+  settle ${TMPDIR:-/tmp}/adopt-748-C.txt
   verdict C "none: cleanup done (backup kept until the user releases it)" "report this output to the team" ;;
 
 *) print -r -- "usage: zsh $THIS 00|W|I|V|R|C"; exit 2 ;;

@@ -145,7 +145,9 @@ def test_a_role_runs_an_agy_acp_child_with_its_settings(tmp_path: Path, agy: Pat
     with pytest.raises(AgentsError) as refused:
         agents.operate('send', {'agent': agent, 'message': 'late'}, MAIN)
     assert refused.value.code == 'retired'
-    assert len(rows(agy, 'calls.jsonl')) == 2
+    all_calls = rows(agy, 'calls.jsonl')
+    assert len([call for call in all_calls if call['argv'][:1] == ['acp']]) == 2
+    assert any(call['argv'] == ['conversations', 'clean', '--yes', status['session']] for call in all_calls)
 
 
 @pytest.mark.parametrize(('tool', 'expected'), [('subagents', 'create'), ('tasks', 'task-delivery')])

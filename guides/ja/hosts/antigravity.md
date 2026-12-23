@@ -71,7 +71,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 メンバーの終了やリクエストは `subagents` の `wait` および `status` を通じて届きます。どちらでもまだ表示されていない未処理の通知は、次のうち先に成立した経路で担当の会話へ 1 度だけ届けられます。
 
-- **アイドル状態の会話へのプッシュ配信。** 会話のターンが終了し（`Stop` フック）、準備中または実行中の呼び出しが 1 つもない状態になると、ホストは `agentapi send-message <conversationId> <text>` を実行します。メッセージはその会話にのみ送られ、そこで新しいターンを開始します。対象には、この Main 宛てにキューイングされたすべての通知——メンバーの終了・失敗、`notify_parent` 付きの `submit_report`、`submit_result`、権限確認や対話リクエスト、実行予算の通知（別プロセスの Runner ワーカーが積んだものを含む）——が含まれます。同時に到着した通知やターン中に到着した通知は、そのターンの `Stop` 後に 1 通のメッセージにまとめて送られます。ホストが保持する `ANTIGRAVITY_*` 環境変数（後述）はその `agentapi` プロセスにのみ渡され、ログやファイルに書き出されることは一切ありません。これ以外の `agentapi` コマンドが実行されることはありません。
+- **アイドル状態の会話へのプッシュ配信。** 会話のターンが終了し（`Stop` フック）、準備中または実行中の呼び出しが 1 つもない状態になると、ホストは `agentapi send-message <conversationId> <text>` を実行します。メッセージはその会話にのみ送られ、そこで新しいターンを開始します。対象には、この Main 宛てにキューイングされたすべての通知——メンバーの終了・失敗、`notify_parent` 付きの `submit_report`、`submit_result`、権限確認や対話リクエスト、実行予算の通知（別プロセスの Runner ワーカーが積んだものを含む）——が含まれます。同時に到着した通知やターン中に到着した通知は、そのターンの `Stop` 後に 1 通のメッセージにまとめて送られます。ホストが保持する `ANTIGRAVITY_*` 環境変数（後述）はその `agentapi` プロセスにのみ渡され、ログやファイルに書き出されることは一切ありません。これ以外の `agentapi` コマンドが実行されることはありません。またホストがメモリ上に有効な `ConversationService` エンドポイントを保持している間、監視スレッドは新規検出またはターン状態変化のあった管理下 Antigravity 子エージェントおよび Runner メンバーの会話を自動アーカイブし（担当中の会話および `main-sessions/`・`continuity.jsonl` に記録されたすべての Main セッションは厳密に除外）、退役時や `graphtraj sessions clean --apply` 実行時にもそのメモリ内エンドポイントを `DeleteConversation` 削除へ引き渡します。
 - **`main_notices`。** ホストが次に実行する `subagents` または `tasks` の結果に添付されます（呼び出しが成功したか業務エラーを返したかを問いません）。
 
 ホストが保持する `agentapi` が見つからない、拒否された（送信のたびに再検証されます）、起動できない、あるいは 30 秒以内に終了しない・非ゼロ終了した場合、ホストは通知を元の順序のままキューへ戻し、`host.log` に `subagents-notice push failed: <reason>` を 1 行だけ記録します。このログ行に変数の値やコマンド出力は一切含まれません。戻された通知は、その後の `wait`、`status`、次の結果の `main_notices`、または次の `Stop` 後のプッシュで届きます（失敗したプッシュが単独で自動再試行されることはありません）。担当する会話が決まる前や、ホストが停止処理に入った後はプッシュを行いません。
@@ -118,7 +118,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 - **actionable**：フックが `{"decision": "continue", "reason": <message>}` を返し、同じ Main が指摘された残作業を続行します。
 - **completed**、**waiting**、**error**：フックが `{}` を返し、ターンが終了します。`agy` の公開仕様における `Stop` 出力には、停止を許可しながらメッセージを表示するフィールドがないため、メッセージは Runner ディレクトリの `main-sessions/antigravity-stop-messages.jsonl` に書き出されます。また、使用量を含むチェッカーの完全な記録は Main バインディング横の `checks/*/execution.yml` に保存されます。
-- チェック実行中にユーザーが新しいリクエストを入力した場合、フックはチェッカーへ `session/cancel` を送り、チェックは静かに `cancelled` として終了し、次のターン終了時に改めてチェックが行われます。早期終了したフックが残したチェッカーは、次の `Stop` で停止・記録されます。
+- チェック実行中にユーザーが新しいリクエストを入力した場合、フックはチェッカーへ `session/cancel` を送り、チェックは静かに `cancelled` として終了し、次のターン終了時に改めてチェックが行われます。早期終了したフックが残したチェッカーは、次の `Stop` で停止・記録されます。フックプロセスがメモリ上に有効な `ConversationService` エンドポイントを保持している場合（起動する `agy acp` 子プロセス環境からは引き続きすべての `ANTIGRAVITY_*` 変数を除去します）、`session/new` 直後にチェッカー会話を即座にアーカイブして実行中に App 受信トレイへ現れないようにします。終了時（正常・エラー・タイムアウト・キャンセルのいずれでも）には、`checks/<sha256>/` の証跡と Main の会話を保持したまま一時的なネイティブ `agy` 会話をベストエフォートで削除します（エンドポイントがあれば `DeleteConversation` に加え `agy conversations clean --yes` と `brain/<id>` 削除を実行）。過去の帰属残留は `graphtraj sessions clean` で fail-closed にプレビューまたは削除できます。
 
 使用量（usage）の行はこのチェック分のみを対象とします。input は `agy` の `inputTokens` と `cachedReadTokens` の合計（`agy` は両者を別々に報告します）、cached は `cachedReadTokens`、reasoning は `thoughtTokens`（output の内数）、tools はチェッカーのツール呼び出し回数です。`agy` はモデルリクエスト回数を報告しないため、そこは不明（unknown）のままとなります。
 

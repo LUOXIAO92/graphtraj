@@ -431,8 +431,10 @@ Every Main session recorded in `<runner>/main-sessions/*/session.yml` or
 `continuity.jsonl`, the active caller's own session, every active or standby
 member of an unfinished Task or a Task whose Worktree still exists, every live
 check, and every unattributed user conversation are unconditionally excluded
-(`skipped_protected`) and never modified or deleted. GraphTraj Traces and
-graftling Session v5 archives remain untouched.
+(`skipped_protected`) and never modified or deleted. When applied for
+`antigravity`, cleanup also removes `~/.gemini/graftling-children` if that
+directory exists and holds no remaining native session files. GraphTraj Traces
+and graftling Session v5 archives remain untouched.
 
 ## Observe the owning host
 

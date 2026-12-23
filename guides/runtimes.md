@@ -32,13 +32,15 @@ and Runtime-specific settings. Configure shared models and providers with
 The host running GraphTraj must have access to the chosen Runtime executable,
 credentials, project files and subprocess sandbox. Role permissions never
 bypass the Runtime's filesystem restrictions. Managed child Sessions stay
-isolated from the user's interactive Runtime App Inbox from creation (for
-example Antigravity's `--app-data-dir graftling-children` and Codex's
-`subAgent` thread source) and run best-effort native Runtime session cleanup
-when retired, while preserving GraphTraj Traces and normalized Session v5
-archives. Use `graphtraj sessions clean` (or MCP `session_cleanup`) to preview
-or clean attributed historical native Runtime residue fail-closed without
-touching Main, active members or user conversations.
+hidden from the user's interactive Runtime App Inbox (for example Codex's
+`subAgent` thread source, and Antigravity's in-memory `ConversationService`
+archiving while running against `agy`'s default `~/.gemini/antigravity-cli`
+store without touching credentials) and run best-effort native Runtime session
+cleanup when retired, while preserving GraphTraj Traces and normalized Session
+v5 archives. Use `graphtraj sessions clean` (or MCP `session_cleanup`) to
+preview or clean attributed historical native Runtime residue fail-closed—and
+sweep any empty `~/.gemini/graftling-children` directory—without touching Main,
+active members or user conversations.
 
 ## Where a Task member's child starts
 
@@ -138,8 +140,19 @@ role's `mode`, `sandbox` and `add_dirs` apply to that launch only.
 The Session archive records `native.runtime: antigravity` with GraphTraj's
 project, Agent and Task fields. `session_read`, the member tree and, for a Task
 member, the desktop Activity and Usage views read it: agy writes no other
-record of its turns. The user's own Antigravity `/swarm` and native subagents
-are never managed or recorded by GraphTraj.
+record of its turns. By default `agy acp` runs against `agy`'s native
+`~/.gemini/antigravity-cli` application-data directory so file-backed logins on
+Linux/WSL2 and Keychain logins on macOS work without reading or copying
+credentials; resuming a standby Session whose native files reside only under
+`~/.gemini/graftling-children` falls back to that directory for `session/load`.
+When a GraphTraj Antigravity host holds a live `ConversationService` endpoint
+in memory (never exported to child environments or written to disk), managed
+child and Runner member conversations are archived automatically while Main
+conversations stay excluded, and retirement or `graphtraj sessions clean
+--apply` deletes them through `ConversationService` alongside CLI/file cleanup
+(removing `~/.gemini/graftling-children` once empty). The user's own
+Antigravity `/swarm` and native subagents are never managed or recorded by
+GraphTraj.
 
 Members and children are shown by tests against a stand-in `agy acp` only; none
 has yet run on a real `agy`.

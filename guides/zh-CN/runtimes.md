@@ -20,7 +20,7 @@
 | DeepSeek Harness (`dsh`) | 在支持其原生子进程沙盒的宿主上安装 DSH `0.2.0-rc.2` 及以上版本。提供商、端点与密钥处理遵循 Graftling 的 [DSH 子 Agent 规则](https://github.com/LUOXIAO92/graftling/blob/main/docs/zh-CN/configuration.md#a-dsh-childs-provider-home-and-key)。不支持原生替换与恢复审批通道，且其原生文件工具可读取任务工作树之外的文件。 |
 | Google Antigravity (`antigravity`) | 已单独登录的 Antigravity CLI（`agy`）；Graftling 在 `agy` 自身登录态下运行未经修改的官方 `agy acp --stdio`。支持作为 Runner 任务成员及 `subagents` `create` 子 Agent。详见[Antigravity 子 Agent](#antigravity-children)。 |
 
-运行 GraphTraj 的宿主机必须能访问所选 Runtime 的可执行文件、凭据、项目文件及子进程沙盒。角色权限绝不会绕过 Runtime 自身的文件系统限制。
+运行 GraphTraj 的宿主机必须能访问所选 Runtime 的可执行文件、凭据、项目文件及子进程沙盒。角色权限绝不会绕过 Runtime 自身的文件系统限制。受管子 Agent 会话会从用户的交互式 Runtime App 收件箱中保持隐藏（例如 Codex 的 `subAgent` 线程来源，以及 Antigravity 在保持使用默认 `~/.gemini/antigravity-cli` 目录而不触碰凭据的前提下，通过宿主内存中的 `ConversationService` 自动归档），并在退役时执行尽力而为的原生 Runtime 会话清理，同时完整保留 GraphTraj 轨迹与标准化 Session v5 归档。使用 `graphtraj sessions clean`（或 MCP `session_cleanup`）可以 fail-closed 方式预览或清理归属于本项目的历史原生会话残留（并在清空后顺带移除空的 `~/.gemini/graftling-children` 目录），绝不触碰 Main、活跃成员或普通用户对话。
 
 <a id="where-a-task-members-child-starts"></a>
 ## Task 成员所创建子 Agent 的起始目录
@@ -63,7 +63,7 @@ roles:
 
 Task 成员与 Pi、DSH 成员一样，通过 Runner 托管连接访问 `subagents` 与 `tasks`（含 `submit_report` 与 `submit_result`）；`create` 子 Agent 则通过各自的 Graftling 通道访问。`agy` 在执行每条 shell 命令与每次 MCP 工具调用（包括上述工具）前都会发起询问，由直接父节点通过 `requests` 与 `reply`（`{"optionId": "allow"}` 或 `"deny"`）逐次审批。Runner 的中断操作发送 `session/cancel` 并在 `agy` 结束当前轮次后返回；后续 `send` 通过 `session/load` 恢复同一 Session；预算中止与退役行为与其他成员一致。只允许提交报告的恢复运行（如预算耗尽中止后、`reports_only` 发送或任务结束后的追问）会附带 Runner 的只读报告限制，并以 `agy` 的 `default` 模式运行——该模式下 `agy` 在每次编辑与命令执行前均需向父节点申请许可；由于 `agy` 本身无法设为强制只读，成员的只汇报边界由父节点的审批回复予以约束。角色上配置的 `mode`、`sandbox` 与 `add_dirs` 仅对当次启动生效。
 
-Session 归档记录 `native.runtime: antigravity` 以及 GraphTraj 的项目、Agent 与 Task 字段。`session_read`、成员树以及（针对 Task 成员的）桌面端活动与用量视图均从该归档读取数据——`agy` 自身不会为这些轮次另写其他记录。用户自己在 Antigravity 中使用的 `/swarm` 与原生子 Agent 均不受 GraphTraj 托管或记录。
+Session 归档记录 `native.runtime: antigravity` 以及 GraphTraj 的项目、Agent 与 Task 字段。`session_read`、成员树以及（针对 Task 成员的）桌面端活动与用量视图均从该归档读取数据——`agy` 自身不会为这些轮次另写其他记录。默认情况下 `agy acp` 运行在 `agy` 原生的 `~/.gemini/antigravity-cli` 应用数据目录中，使 Linux/WSL2 上的文件登录态与 macOS 钥匙串登录态均可直接使用而无需读取或复制凭据；若待命会话的原生文件仅存在于 `~/.gemini/graftling-children`，`session/load` 会自动回退到该目录续跑。当 GraphTraj Antigravity 宿主在内存中持有活跃的 `ConversationService` 端点（绝不传递给子进程环境，也不落盘）时，受管子 Agent 与 Runner 成员对话会在出现和轮次结束时自动归档（严格排除 Main 对话），并在退役或执行 `graphtraj sessions clean --apply` 时通过 `ConversationService` 配合 CLI 与文件清理一并删除（目录清空后顺带移除 `~/.gemini/graftling-children`）。用户自己在 Antigravity 中使用的 `/swarm` 与原生子 Agent 均不受 GraphTraj 托管或记录。
 
 目前 `antigravity` 成员与子 Agent 仅通过针对替身 `agy acp` 的自动化测试验证，尚未在真实 `agy` 上实跑。
 

@@ -914,17 +914,11 @@ def clean_native_sessions(
             target_homes: Sequence[Path | None] = (
                 homes_for_sid if (explicit_home_for_cleanup[rt] and homes_for_sid) else (None,)
             )
-            extra_cleanup_kwargs: dict[str, Any] = {}
+            endpoint: tuple[str, str] | None = None
             if rt == "antigravity":
-                from graphtraj.runtimes.antigravity.host import (
-                    active_conversation_service,
-                    cleanup_endpoint_kwargs,
-                )
+                from graphtraj.runtimes.antigravity.host import active_conversation_service
 
-                extra_cleanup_kwargs = cleanup_endpoint_kwargs(
-                    cleanup_native_session,
-                    active_conversation_service(project_root),
-                )
+                endpoint = active_conversation_service(project_root)
             combined_removed: list[str] = []
             combined_methods: list[str] = []
             combined_errors:  list[str] = []
@@ -935,7 +929,7 @@ def clean_native_sessions(
                     sid,
                     runtime_home=target_home,
                     cwd=project_root,
-                    **extra_cleanup_kwargs,
+                    conversation_endpoint=endpoint,
                 )
                 combined_removed.extend(receipt.get("removed") or [])
                 if receipt.get("method") and receipt["method"] != "none":

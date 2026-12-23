@@ -20,7 +20,7 @@
 | DeepSeek Harness (`dsh`) | ネイティブのサブプロセス・サンドボックスをサポートするホスト上の DSH `0.2.0-rc.2` 以降。プロバイダー、エンドポイント、キーの扱いは Graftling の [DSH 子エージェントのルール](https://github.com/LUOXIAO92/graftling/blob/main/docs/ja/configuration.md#a-dsh-childs-provider-home-and-key)に従います。ネイティブの交代（replacement）およびリカバリー承認ルートは利用できず、ネイティブのファイルツールはタスクワークツリー外のファイルを読み取れます。 |
 | Google Antigravity (`antigravity`) | 別途ログイン済みの Antigravity CLI（`agy`）。Graftling はそのログイン状態のまま、改変なしの公式 `agy acp --stdio` を実行します。Runner のタスクメンバーおよび `subagents` の `create` による子エージェントに対応しています。[Antigravity の子エージェント](#antigravity-children)を参照してください。 |
 
-GraphTraj を実行するホストは、選択されたランタイムの実行ファイル、認証情報、プロジェクトファイル、およびサブプロセス・サンドボックスにアクセスできる必要があります。ロールの権限設定がランタイム側のファイルシステム制限をバイパスすることは一切ありません。
+GraphTraj を実行するホストは、選択されたランタイムの実行ファイル、認証情報、プロジェクトファイル、およびサブプロセス・サンドボックスにアクセスできる必要があります。ロールの権限設定がランタイム側のファイルシステム制限をバイパスすることは一切ありません。管理下の子セッションは対話型ランタイム App の受信トレイから隠された状態を保ち（たとえば Codex の `subAgent` スレッドソースや、Antigravity が認証情報に触れず既定の `~/.gemini/antigravity-cli` ストアで動作しつつホストのメモリ内 `ConversationService` で自動アーカイブする仕組み）、退役時には GraphTraj トレースと正規化済み Session v5 アーカイブを保持したままネイティブセッションのベストエフォート削除を実行します。帰属が確認できる過去のネイティブ残留セッションのプレビューや fail-closed 削除（空になった `~/.gemini/graftling-children` ディレクトリの回収を含む）には `graphtraj sessions clean`（または MCP `session_cleanup`）を使用でき、Main・稼働中メンバー・一般ユーザー会話には一切触れません。
 
 <a id="where-a-task-members-child-starts"></a>
 ## タスクメンバーの子エージェントが起動する場所
@@ -63,7 +63,7 @@ Graftling はメンバーや子エージェントの準備時にこれらの設�
 
 タスクメンバーは Pi や DSH のメンバーと同様に Runner のホスト接続経由で `subagents` と `tasks`（`submit_report` や `submit_result` を含む）にアクセスし、`create` で作られた子エージェントは自身の Graftling チャネル経由でアクセスします。`agy` はこれらを含むすべてのシェルコマンドと MCP ツール呼び出しの前に確認を求めるため、直属の親が `requests` と `reply`（`{"optionId": "allow"}` または `"deny"`）で 1 件ずつ応答します。Runner の中断処理は `session/cancel` を送信し、`agy` がターンを終了した時点で返ります。その後の `send` は `session/load` で同じセッションを再開し、予算停止や退役（retire）も他のメンバーと同様に機能します。レポート専用での再開（予算停止後、`reports_only` の送信、または完了済みタスクへのフォローアップ）には Runner のレポート専用制限が付与され、編集やコマンドのたびに `agy` が親へ確認を求める `default` モードで実行されます。`agy` 自体を読み取り専用にはできないため、親の応答によってメンバーをレポート作成のみに留めます。ロールの `mode`、`sandbox`、`add_dirs` はその起動に対してのみ適用されます。
 
-セッションアーカイブには、GraphTraj のプロジェクト・エージェント・タスク各フィールドとともに `native.runtime: antigravity` が記録されます。`agy` はターンの記録を他に書き出さないため、`session_read`、メンバーツリー、およびタスクメンバーに関するデスクトップの Activity / Usage ビューはこのアーカイブを読み取ります。ユーザー自身が使う Antigravity の `/swarm` やネイティブサブエージェントが GraphTraj によって管理・記録されることはありません。
+セッションアーカイブには、GraphTraj のプロジェクト・エージェント・タスク各フィールドとともに `native.runtime: antigravity` が記録されます。`agy` はターンの記録を他に書き出さないため、`session_read`、メンバーツリー、およびタスクメンバーに関するデスクトップの Activity / Usage ビューはこのアーカイブを読み取ります。既定では `agy acp` は `agy` 本来の `~/.gemini/antigravity-cli` アプリデータディレクトリ上で動作するため、認証情報を読み取ったりコピーしたりすることなく Linux/WSL2 のファイル保存ログインと macOS のキーチェーンログインの両方で動作します。ネイティブファイルが `~/.gemini/graftling-children` にのみ存在する待機中セッションを再開する場合は、`session/load` が自動的にそのディレクトリへフォールバックします。GraphTraj の Antigravity ホストがメモリ上に有効な `ConversationService` エンドポイントを保持している間（子環境へのエクスポートやディスク書き出しは一切行いません）、管理下の子エージェントと Runner メンバーの会話は Main を除外したうえで自動アーカイブされ、退役時または `graphtraj sessions clean --apply` 実行時に `ConversationService` と CLI／ファイル削除により除去されます（空になった `~/.gemini/graftling-children` も回収されます）。ユーザー自身が使う Antigravity の `/swarm` やネイティブサブエージェントが GraphTraj によって管理・記録されることはありません。
 
 タスクメンバーおよび子エージェントの動作は、スタブ（模擬プロセス）の `agy acp` を用いた自動テストでのみ確認されており、実機の `agy` 上ではまだ一度も実行されていません。
 

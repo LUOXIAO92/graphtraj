@@ -51,7 +51,6 @@ import argparse
 from contextlib import contextmanager
 from contextvars import ContextVar
 import hashlib
-import inspect
 import json
 import os
 from pathlib import Path
@@ -60,16 +59,14 @@ import sys
 import threading
 import time
 from typing import Any, Callable, Iterable, Iterator
-import urllib.error
-import urllib.request
 
 import yaml
 
 from graftling import AgentsError, AgentsResult, exit_if_owned_unconfirmed, stop_owned, worker_connection
 from graftling.antigravity import (AgentapiEnvironment, AgentapiHandshake, AntigravityCalls, NoticePush,
-                                   antigravity_plugin, default_gemini_config_dir, register_agentapi,
-                                   registration_command, remove_registration_script, remove_sidecar, run_sidecar,
-                                   sidecar_id, sidecar_material, verify_hook_caller)
+                                   antigravity_plugin, archive_conversation, default_gemini_config_dir,
+                                   register_agentapi, registration_command, remove_registration_script,
+                                   remove_sidecar, run_sidecar, sidecar_id, sidecar_material, verify_hook_caller)
 from graftling.claude import (REFUSAL_FILE, claim_channel, kept_host_paths, log_replaced_channel,
                               require_free_channel, write_adoption)
 from graphtraj.configuration.project_configuration import runner_directory
@@ -92,9 +89,8 @@ CONFIG_KEYS = frozenset({'root', 'cwd', 'channel_file'})
 HOST_MODULE = 'graphtraj.runtimes.antigravity.host'
 # Seconds between looks at the served conversation's notice queue, and the
 # longest one agentapi send-message may run (graftling's documented default).
-WATCH_INTERVAL               = 0.5
-PUSH_TIMEOUT                 = 30.0
-CONVERSATION_SERVICE_TIMEOUT = 5.0
+WATCH_INTERVAL = 0.5
+PUSH_TIMEOUT   = 30.0
 # Generous timeout for PreToolUse hook review pre-building on large Worldlines.
 PRE_TOOL_USE_TIMEOUT = 60
 
@@ -145,66 +141,6 @@ def active_conversation_service(root: Path | None = None) -> tuple[str, str] | N
         return lookup()
     except Exception:  # noqa: BLE001 - best-effort in-memory lookup
         return None
-
-
-def archive_conversation(
-    session_id: str,
-    *,
-    address: str,
-    csrf_token: str,
-    timeout: float = CONVERSATION_SERVICE_TIMEOUT,
-) -> bool:
-    """Hide ``session_id`` from Antigravity's default conversation list (``annotations.archived = true``).
-
-    Sends a direct proxy-bypassed Connect HTTP POST to the local Antigravity
-    ``ConversationService/UpdateConversation`` endpoint, best-effort, never
-    logging or persisting ``csrf_token``.
-    """
-    if not session_id or not address or not csrf_token:
-        return False
-    url     = f'http://{address}/product.v1.ConversationService/UpdateConversation'
-    data    = json.dumps({'conversationId': session_id, 'annotations': {'archived': True}}).encode('utf-8')
-    request = urllib.request.Request(
-        url,
-        data=data,
-        method='POST',
-        headers={
-            'Content-Type':             'application/json',
-            'Connect-Protocol-Version': '1',
-            'x-antigravity-csrf-token': csrf_token,
-        },
-    )
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    try:
-        with opener.open(request, timeout=timeout) as response:
-            return 200 <= getattr(response, 'status', 200) < 300
-    except (OSError, ValueError, urllib.error.URLError):
-        return False
-
-
-def cleanup_endpoint_kwargs(
-    cleanup_fn: Callable[..., Any],
-    endpoint: tuple[str, str] | None,
-) -> dict[str, Any]:
-    """Return compatible endpoint keyword arguments for ``graftling.cleanup_native_session``.
-
-    Uses ``conversation_endpoint`` when supported (graftling 0.14.7+), else
-    ``_conversation_endpoint`` (graftling 0.14.6), and returns ``{}`` when
-    ``endpoint`` is ``None`` or the callable accepts neither parameter.
-    """
-    if endpoint is None:
-        return {}
-    try:
-        parameters = inspect.signature(cleanup_fn).parameters
-    except (TypeError, ValueError):
-        return {}
-    if 'conversation_endpoint' in parameters:
-        return {'conversation_endpoint': endpoint}
-    if '_conversation_endpoint' in parameters:
-        return {'_conversation_endpoint': endpoint}
-    if any(param.kind == inspect.Parameter.VAR_KEYWORD for param in parameters.values()):
-        return {'conversation_endpoint': endpoint}
-    return {}
 
 
 def _main_excluded_sessions(runner: Path, served: str | None) -> set[str] | None:

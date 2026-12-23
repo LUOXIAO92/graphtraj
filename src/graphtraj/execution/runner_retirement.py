@@ -72,19 +72,18 @@ def _cleanup_retired_native_session(
     from graftling import cleanup_native_session
 
     work_dir = Path(cwd) if isinstance(cwd, str) and cwd else None
-    extra: dict[str, object] = {}
+    endpoint: tuple[str, str] | None = None
     if runtime == "antigravity":
-        from graphtraj.runtimes.antigravity.host import (
-            active_conversation_service,
-            cleanup_endpoint_kwargs,
-        )
+        from graphtraj.runtimes.antigravity.host import active_conversation_service
 
-        extra = cleanup_endpoint_kwargs(
-            cleanup_native_session,
-            active_conversation_service(project_root),
-        )
+        endpoint = active_conversation_service(project_root)
     try:
-        cleanup_native_session(runtime, session, cwd=work_dir, **extra)
+        cleanup_native_session(
+            runtime,
+            session,
+            cwd=work_dir,
+            conversation_endpoint=endpoint,
+        )
     except Exception:
         pass
 

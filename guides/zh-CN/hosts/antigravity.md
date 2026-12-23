@@ -71,7 +71,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 成员运行结束与待决请求可通过 `subagents` 的 `wait` 与 `status` 读取。凡尚未经这两者展示的通知，会按先到者为准向当前受服务的对话投递一次：
 
-- **空闲对话主动推送**：当对话的当前轮次结束（触发 `Stop` 钩子）且没有任何已准备或执行中的调用时，宿主会运行 `agentapi send-message <conversationId> <text>`。消息仅发往该绑定对话并在其中拉起新一轮回复。这涵盖了排入该 Main 队列的所有通知：成员完成与失败、携带 `notify_parent` 的 `submit_report`、`submit_result`、权限与对话请求，以及执行预算通知（包括其他进程中的 Runner 工作器入队的通知）。同时到达或在轮次进行期间到达的多条通知，会在该轮 `Stop` 之后合并为一条消息发出。宿主所持有的 `ANTIGRAVITY_*` 变量（见下文）仅传递给该 `agentapi` 子进程，绝不写入日志或落盘文件，也不会执行任何其他 `agentapi` 命令。
+- **空闲对话主动推送**：当对话的当前轮次结束（触发 `Stop` 钩子）且没有任何已准备或执行中的调用时，宿主会运行 `agentapi send-message <conversationId> <text>`。消息仅发往该绑定对话并在其中拉起新一轮回复。这涵盖了排入该 Main 队列的所有通知：成员完成与失败、携带 `notify_parent` 的 `submit_report`、`submit_result`、权限与对话请求，以及执行预算通知（包括其他进程中的 Runner 工作器入队的通知）。同时到达或在轮次进行期间到达的多条通知，会在该轮 `Stop` 之后合并为一条消息发出。宿主所持有的 `ANTIGRAVITY_*` 变量（见下文）仅传递给该 `agentapi` 子进程，绝不写入日志或落盘文件，也不会执行任何其他 `agentapi` 命令。在宿主于内存中持有活跃 `ConversationService` 端点期间，其监听线程还会对新发现或轮次状态变更的 Antigravity 子 Agent 与 Runner 成员对话自动执行归档（严格排除当前受服务的对话以及 `main-sessions/` 与 `continuity.jsonl` 中记录的全部 Main 会话），并在成员退役或执行 `graphtraj sessions clean --apply` 时在内存中复用该端点执行 `DeleteConversation` 清理。
 - **`main_notices` 附带返回**：宿主执行的下一次 `subagents` 或 `tasks` 调用（无论业务成功或返回业务错误）都会在结果中附带这些通知。
 
 若宿主所持有的 `agentapi` 找不到、未通过校验（每次发送前都会重新检查）、无法启动、超过 30 秒未结束或返回非零退出码，宿主会将这批通知按原顺序退回队列，并向 `host.log` 写入一行 `subagents-notice push failed: <reason>`（不含任何环境变量值或命令输出）。随后这些通知会通过 `wait`、`status`、下次调用结果的 `main_notices` 或下一次 `Stop` 后的推送送达；失败的推送不会自行后台重试。在对话完成绑定之前或宿主开始停机之后，不会发起任何推送。
@@ -118,7 +118,7 @@ graphtraj uninstall --global --yes                    # remove all graphtraj-* S
 
 - **actionable**：钩子返回 `{"decision": "continue", "reason": <message>}`，同一个 Main 继续推进所指明的待办工作。
 - **completed**、**waiting** 与 **error**：钩子返回 `{}`，当前轮次正常结束。由于 `agy` 文档化的 `Stop` 输出在放行停止时没有可向界面展示提示文本的字段，消息会写入 Runner 目录下的 `main-sessions/antigravity-stop-messages.jsonl`；检查器的完整记录（含 token 用量）保存在 Main 绑定记录旁的 `checks/*/execution.yml` 中。
-- 若检查运行期间你输入了新请求，钩子会向检查器发送 `session/cancel`，本次检查静默记为 `cancelled` 结束，待下一轮结束时再重新检查。若前一次钩子提前退出遗留了检查器进程，下一次 `Stop` 会将其停止并记录在案。
+- 若检查运行期间你输入了新请求，钩子会向检查器发送 `session/cancel`，本次检查静默记为 `cancelled` 结束，待下一轮结束时再重新检查。若前一次钩子提前退出遗留了检查器进程，下一次 `Stop` 会将其停止并记录在案。当钩子进程在内存中持有活跃的 `ConversationService` 端点时（同时仍从拉起的 `agy acp` 子进程环境中剥离全部 `ANTIGRAVITY_*` 变量），会在 `session/new` 返回后立即归档检查器对话，避免其运行期间出现在 App 收件箱中；退出时（正常结束、错误、超时或取消）均会对该临时原生 `agy` 对话执行尽力清理（可用时调用 `DeleteConversation`，配合 `agy conversations clean --yes` 与 `brain/<id>` 删除），同时完整保留 `checks/<sha256>/` 证据与 Main 对话；历史归属残留可通过 `graphtraj sessions clean` 以 fail-closed 方式预览或清理。
 
 用量统计行仅统计当次检查：输入用量为 `agy` 的 `inputTokens` 与 `cachedReadTokens` 之和（`agy` 将二者分开报告），缓存读取为 `cachedReadTokens`，推理用量为 `thoughtTokens`（计入输出用量的一部分），工具计数为检查器的工具调用次数。`agy` 不报告模型请求次数，故该项保持未知。
 

@@ -1,6 +1,6 @@
-"""End-to-end verification helper for graphtraj 0.16.2 | graftling 0.14.6.
+"""End-to-end verification helper for graphtraj 0.16.3 | graftling 0.14.7.
 
-Invoked by ``scripts/verify-744/steps.zsh`` with the upgraded ``.venv-runtime``
+Invoked by ``scripts/verify-748/steps.zsh`` with the upgraded ``.venv-runtime``
 Python (``-I``). Prints ``PASS <msg>``, ``FAIL <msg>``, or ``FACT <msg>``
 lines for the shell harness to summarize. Never writes user home directories
 or Harness production state.
@@ -17,12 +17,18 @@ import sys
 import threading
 import time
 from typing import Any
+from uuid import uuid4
 
 import yaml
 
 
 FAILED = [0]
 
+# Self-contained stub `agy` strictly simulating Linux/WSL2 default-store-only
+# authentication: an auth file exists ONLY inside `~/.gemini/antigravity-cli/`
+# (unless explicitly seeded in `graftling-children` for the legacy standby
+# resume check), and any `session/new` or `session/load` whose app-data dir
+# lacks `auth.json` fails immediately with `Authentication required`.
 _FAKE_AGY_SCRIPT = """import json, os, sys, uuid
 from pathlib import Path
 
@@ -76,13 +82,21 @@ for line in sys.stdin:
             "protocolVersion": 1, "agentCapabilities": {"loadSession": True},
         }})
     elif method == "session/new":
+        if not (app_data / "auth.json").is_file():
+            reply({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": "Authentication required"}})
+            continue
         sid = f"ag-verify-{uuid.uuid4().hex[:8]}"
         (app_data / "brain" / sid).mkdir(parents=True, exist_ok=True)
         (app_data / "brain" / sid / "session.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
         (app_data / "conversations").mkdir(parents=True, exist_ok=True)
         (app_data / "conversations" / f"{sid}.pb").write_bytes(b"pb")
+        with (state / "sessions.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps({"session_id": sid, "app_dir": app_dir, "argv": args}) + "\\n")
         reply({"jsonrpc": "2.0", "id": req_id, "result": {"sessionId": sid, "models": models}})
     elif method == "session/load":
+        if not (app_data / "auth.json").is_file():
+            reply({"jsonrpc": "2.0", "id": req_id, "error": {"code": -32000, "message": "Authentication required"}})
+            continue
         sid = params.get("sessionId", "")
         has_native = ((app_data / "conversations" / f"{sid}.pb").is_file()
                       or (app_data / "brain" / sid).is_dir())
@@ -93,11 +107,25 @@ for line in sys.stdin:
     elif method == "session/prompt":
         sid = params.get("sessionId", "")
         text = "".join(p.get("text", "") for p in params.get("prompt") or [] if isinstance(p, dict))
-        reply({"jsonrpc": "2.0", "method": "session/update", "params": {
-            "sessionId": sid,
-            "update":    {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": f"echo: {text}"}},
-        }})
-        reply({"jsonrpc": "2.0", "id": req_id, "result": {"stopReason": "end_turn"}})
+        if "Main conversation snapshot:" in text:
+            verdict_text = json.dumps({
+                "status": "completed", "conclusion": "All tasks complete.",
+                "reason": "Verified.", "nodes": [],
+            })
+            reply({"jsonrpc": "2.0", "method": "session/update", "params": {
+                "sessionId": sid,
+                "update":    {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": verdict_text}},
+            }})
+            reply({"jsonrpc": "2.0", "id": req_id, "result": {
+                "stopReason": "end_turn",
+                "usage":      {"inputTokens": 10, "cachedReadTokens": 5, "outputTokens": 8, "thoughtTokens": 2},
+            }})
+        else:
+            reply({"jsonrpc": "2.0", "method": "session/update", "params": {
+                "sessionId": sid,
+                "update":    {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": f"echo: {text}"}},
+            }})
+            reply({"jsonrpc": "2.0", "id": req_id, "result": {"stopReason": "end_turn"}})
     elif method in ("session/set_model", "session/set_config_option", "session/set_mode"):
         reply({"jsonrpc": "2.0", "id": req_id, "result": {}})
     elif req_id is not None:
@@ -188,7 +216,7 @@ def mcp_exchange(
             "params":  {
                 "protocolVersion": "2025-06-18",
                 "capabilities":    {},
-                "clientInfo":      {"name": "v744", "version": "0.16.2"},
+                "clientInfo":      {"name": "v748", "version": "0.16.3"},
             },
         }
         proc.stdin.write(json.dumps(init_req) + "\n")
@@ -497,28 +525,80 @@ def check_retire678(
     )
 
 
-def _run_ag_legacy_probe(probe_root: Path) -> dict[str, Any]:
-    """Run the isolated Antigravity 0.14.6 child-isolation and legacy-standby-resume probe.
+def _wait_for(predicate, timeout: float = 10.0) -> bool:
+    """Poll ``predicate()`` until truthy or ``timeout`` expires."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.03)
+    return bool(predicate())
+
+
+def _probe_custom_dir_auth_rejection(fake_agy: Path) -> bool:
+    """Prove the stub agy rejects any non-default --app-data-dir lacking auth.json."""
+    proc = subprocess.Popen(
+        [str(fake_agy), "acp", "--stdio", "--app-data-dir", "graftling-children"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    assert proc.stdin is not None and proc.stdout is not None
+    try:
+        proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 1}}) + "\n")
+        proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 2, "method": "session/new", "params": {"cwd": "/tmp", "mcpServers": []}}) + "\n")
+        proc.stdin.flush()
+        proc.stdin.close()
+        _ = json.loads(proc.stdout.readline())
+        second = json.loads(proc.stdout.readline())
+        return (second.get("error") or {}).get("message") == "Authentication required"
+    finally:
+        proc.wait(timeout=15)
+
+
+def _run_ag_684_probe(probe_root: Path) -> dict[str, Any]:
+    """Run the isolated Linux/WSL2-faithful Antigravity 0.14.7 + 0.16.3 verification probe.
 
     Must execute inside a subprocess whose ``HOME`` is ``probe_root / "home"`` so
     ``Path.home()`` resolves exclusively inside ``probe_root`` and real ``~/.gemini``
     is never read or modified.
     """
+    import graftling
     from graftling import AgentControl, Caller, bind
-    from graftling.antigravity import AntigravityDriver
+    from graftling.antigravity import AgentapiEnvironment, AntigravityDriver
+    from graphtraj.configuration.project_configuration import (
+        default_configuration_content,
+        load_project_configuration,
+        runner_directory,
+    )
+    from graphtraj.execution.main_continuity import claim_main
+    from graphtraj.execution.runner_retirement import retire_stopped_session
+    from graphtraj.execution.session_cleanup import clean_native_sessions
+    from graphtraj.graph.task_graph import register_task
+    from graphtraj.interfaces.agents import GraphTrajAgents
+    from graphtraj.runtimes.antigravity import host as ag_host
+    from graphtraj.runtimes.antigravity import stop_hook
+    from graphtraj.runtimes.antigravity.host import main_host_calls, notice_push
+    from graphtraj.workspace.runner_project import discover_project
 
-    iso_home    = (probe_root / "home").resolve()
-    project_dir = (probe_root / "project").resolve()
-    agents_root = (probe_root / "agents").resolve()
-    agy_state   = (probe_root / "agy-state").resolve()
-    fake_bin    = (probe_root / "bin").resolve()
+    iso_home      = (probe_root / "home").resolve()
+    project_dir   = (probe_root / "project").resolve()
+    agents_root   = (probe_root / "agents").resolve()
+    agy_state     = (probe_root / "agy-state").resolve()
+    fake_bin      = (probe_root / "bin").resolve()
+    default_store = iso_home / ".gemini" / "antigravity-cli"
+    child_store   = iso_home / ".gemini" / "graftling-children"
 
     assert Path.home().resolve() == iso_home, f"HOME isolation mismatch: {Path.home()} != {iso_home}"
-    for folder in (project_dir, agents_root, agy_state, fake_bin):
+    for folder in (project_dir, agents_root, agy_state, fake_bin, default_store):
         folder.mkdir(parents=True, exist_ok=True)
     (agents_root / "config.yml").write_text("save_normalized_sessions: true\n", encoding="utf-8")
 
-    # Install a self-contained fake `agy` ACP stdio executable under probe_root.
+    # Linux/WSL2 auth model: auth.json exists ONLY in default ~/.gemini/antigravity-cli/.
+    (default_store / "auth.json").write_text(json.dumps({"authenticated": True}), encoding="utf-8")
+
+    # Install a self-contained stub `agy` ACP stdio executable under probe_root.
     fake_py = fake_bin / "fake_agy.py"
     fake_py.write_text(_FAKE_AGY_SCRIPT, encoding="utf-8")
     fake_agy = fake_bin / "agy"
@@ -528,10 +608,16 @@ def _run_ag_legacy_probe(probe_root: Path) -> dict[str, Any]:
     )
     fake_agy.chmod(0o755)
 
+    # Prepend fake_bin to PATH so finalize.check() and cleanup_native_session() invoke fake_agy.
+    os.environ["PATH"] = str(fake_bin) + os.pathsep + os.environ.get("PATH", "")
+
+    # Confirm the stub truly enforces Linux/WSL2 auth rejection on custom --app-data-dir.
+    auth_gate_enforced = _probe_custom_dir_auth_rejection(fake_agy)
+
     # Start a local loopback ConversationService stub (closed in finally:).
     http_calls: list[dict[str, Any]] = []
-    http_lock = threading.Lock()
-    csrf_token = "verify-744-csrf-token"
+    http_lock  = threading.Lock()
+    csrf_token = "verify-748-csrf-token"
 
     class _ConversationStub(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
@@ -540,6 +626,7 @@ def _run_ag_legacy_probe(probe_root: Path) -> dict[str, Any]:
             body   = json.loads(raw.decode("utf-8"))
             with http_lock:
                 http_calls.append({
+                    "seq":   len(http_calls),
                     "path":  self.path,
                     "token": self.headers.get("x-antigravity-csrf-token"),
                     "body":  body,
@@ -552,85 +639,356 @@ def _run_ag_legacy_probe(probe_root: Path) -> dict[str, Any]:
         def log_message(self, format: str, *args: object) -> None:
             return None
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), _ConversationStub)
-    port   = server.server_address[1]
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    server   = ThreadingHTTPServer(("127.0.0.1", 0), _ConversationStub)
+    port     = server.server_address[1]
+    endpoint = (f"127.0.0.1:{port}", csrf_token)
+    thread   = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
 
-    os.environ["ANTIGRAVITY_LS_ADDRESS"] = f"127.0.0.1:{port}"
-    os.environ["ANTIGRAVITY_CSRF_TOKEN"] = csrf_token
+    def recorded_http(method: str, session_id: str | None = None) -> list[dict[str, Any]]:
+        suffix = f"/product.v1.ConversationService/{method}"
+        with http_lock:
+            items = [item for item in http_calls if item["path"].endswith(suffix)]
+        if session_id is not None:
+            items = [item for item in items if item["body"].get("conversationId") == session_id]
+        return items
+
+    def read_calls() -> list[dict[str, Any]]:
+        path = agy_state / "calls.jsonl"
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+    def read_created_sessions() -> list[dict[str, Any]]:
+        path = agy_state / "sessions.jsonl"
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
     control: AgentControl | None = None
     try:
-        driver  = AntigravityDriver({"executable": str(fake_agy), "worktree_path": str(project_dir)})
+        # Ensure zero ANTIGRAVITY_* env vars during (a)-(c) to prove purely in-memory wiring.
+        for key in list(os.environ):
+            if key.upper().startswith("ANTIGRAVITY_"):
+                os.environ.pop(key, None)
+
+        # (a) AntigravityExecution create + resume in default antigravity-cli with dual-boundary archiving.
+        driver = AntigravityDriver({"executable": str(fake_agy), "worktree_path": str(project_dir)})
+        driver.conversation_service = lambda: endpoint
         control = AgentControl(agents_root, {"antigravity": driver})
         call    = bind(control, Caller("host", None, "main-session", "antigravity"))
 
-        # (a) New child launches with --app-data-dir graftling-children and avoids antigravity-cli.
-        created = call({"action": "create", "runtime": "antigravity", "instruction": "first standby turn"}).document
+        calls_before_a = len(read_calls())
+        created = call({"action": "create", "runtime": "antigravity", "instruction": "first default-store turn"}).document
         agent   = created["agent"]
         done_1  = call({"action": "wait", "agent": agent, "timeout_seconds": 15}).document
         sid     = done_1["result"]["session"]
 
-        child_store   = iso_home / ".gemini" / "graftling-children"
-        default_store = iso_home / ".gemini" / "antigravity-cli"
-        create_isolated = (
-            done_1["result"]["last_result"]["last_message"] == "echo: first standby turn"
-            and (child_store / "brain" / sid).is_dir()
-            and (child_store / "conversations" / f"{sid}.pb").is_file()
-            and not default_store.exists()
-            and len(http_calls) == 0
+        updates_after_create = recorded_http("UpdateConversation", sid)
+        create_ok = (
+            done_1["result"]["last_result"]["last_message"] == "echo: first default-store turn"
+            and (default_store / "brain" / sid).is_dir()
+            and (default_store / "conversations" / f"{sid}.pb").is_file()
+            and not child_store.exists()
+            and len(updates_after_create) == 2
+            and all(
+                item["token"] == csrf_token
+                and item["body"] == {"conversationId": sid, "annotations": {"archived": True}}
+                for item in updates_after_create
+            )
         )
 
-        # (b) Relocate standby session exclusively to pre-0.14.5 default store and resume.
-        (default_store / "brain").mkdir(parents=True, exist_ok=True)
-        (default_store / "conversations").mkdir(parents=True, exist_ok=True)
-        shutil.move(str(child_store / "brain" / sid), str(default_store / "brain" / sid))
-        shutil.move(
-            str(child_store / "conversations" / f"{sid}.pb"),
-            str(default_store / "conversations" / f"{sid}.pb"),
-        )
-        shutil.rmtree(child_store)
-
-        call({"action": "resume", "agent": agent, "message": "resumed after 0.14.6 upgrade"})
+        call({"action": "resume", "agent": agent, "message": "second default-store turn"})
         done_2 = call({"action": "wait", "agent": agent, "timeout_seconds": 15}).document
+        updates_after_resume = recorded_http("UpdateConversation", sid)
+        a_calls = read_calls()[calls_before_a:]
+        resume_ok = (
+            done_2["result"]["last_result"]["last_message"] == "echo: second default-store turn"
+            and len(a_calls) >= 2
+            and a_calls[0]["argv"] == ["acp", "--stdio"]
+            and a_calls[1]["argv"] == ["acp", "--stdio"]
+            and len(updates_after_resume) == 4
+        )
 
-        # (c) Retire cleans antigravity-cli (including DeleteConversation) while preserving Session v5 archive.
-        retired   = call({"action": "retire", "agent": agent}).document
-        read_doc  = call({"action": "session_read", "agent": agent, "content": "text", "start": 0}).document
-        read_text = [item.get("text", "") for item in read_doc.get("result", {}).get("events", [])]
+        # (b) list_models via discover_models without Authentication required + immediate ephemeral cleanup.
+        sessions_before_b = len(read_created_sessions())
+        calls_before_b    = len(read_calls())
+        models_doc        = graftling.discover_models({"runtime": "antigravity", "executable": str(fake_agy)})
+        b_sessions        = read_created_sessions()[sessions_before_b:]
+        b_calls           = read_calls()[calls_before_b:]
+        probe_sid         = b_sessions[0]["session_id"] if b_sessions else None
+        list_models_ok    = (
+            models_doc.get("status") == "available"
+            and any(item.get("id") == "verify-model" for item in models_doc.get("models") or [])
+            and bool(probe_sid)
+            and b_calls[0]["argv"] == ["acp", "--stdio"]
+            and any(c["argv"] == ["conversations", "clean", "--yes", probe_sid] for c in b_calls)
+            and not (default_store / "brain" / str(probe_sid)).exists()
+            and not (default_store / "conversations" / f"{probe_sid}.pb").exists()
+        )
 
-        calls = [json.loads(line) for line in (agy_state / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
+        # (c) notice_push auto-archives out-of-process Runner swarm members (appear + turn end) excluding Main.
+        proj_notice = (probe_root / "proj-notice").resolve()
+        (proj_notice / ".graphtraj").mkdir(parents=True)
+        (proj_notice / ".graphtraj" / "config.yml").write_text(
+            default_configuration_content(proj_notice, proj_notice), encoding="utf-8",
+        )
+        (proj_notice / ".graphtraj" / "roles.yml").write_text(
+            yaml.safe_dump({
+                "roles":     {"engineer": {"runtime": "antigravity", "model": "verify-model"}},
+                "role_tree": {"engineer": {}},
+            }),
+            encoding="utf-8",
+        )
+        notice_runner      = runner_directory(proj_notice)
+        notice_agents      = GraphTrajAgents(proj_notice)
+        notice_calls       = main_host_calls(proj_notice, proj_notice, notice_agents, None)
+        served_main_id     = str(uuid4())
+        recorded_main_id   = str(uuid4())
+        continuity_main_id = str(uuid4())
+        purpose_main_id    = str(uuid4())
+        leader_member_id   = str(uuid4())
+        nested_eng_id      = str(uuid4())
+
+        main_rec = notice_runner / "main-sessions" / "finalize_main_c" / "session.yml"
+        main_rec.parent.mkdir(parents=True, exist_ok=True)
+        main_rec.write_text(yaml.safe_dump({"runtime": "antigravity", "session": recorded_main_id}), encoding="utf-8")
+        claim_main(notice_runner, {"runtime": "antigravity", "session": continuity_main_id}, "antigravity:verify")
+
+        def write_member(alias: str, session_doc: dict, mapping_doc: dict | None = None) -> Path:
+            folder = notice_runner / "sessions" / alias
+            folder.mkdir(parents=True, exist_ok=True)
+            (folder / "session.yml").write_text(yaml.safe_dump(session_doc), encoding="utf-8")
+            if mapping_doc is not None:
+                (folder / "mapping.yml").write_text(yaml.safe_dump(mapping_doc), encoding="utf-8")
+            return folder
+
+        write_member("excl-served@m", {"runtime": "antigravity", "session": served_main_id})
+        write_member("excl-main-yml@m", {"runtime": "antigravity", "session": recorded_main_id})
+        write_member("excl-continuity@m", {"runtime": "antigravity", "session": continuity_main_id})
+        write_member(
+            "excl-purpose@m",
+            {"runtime": "antigravity", "session": purpose_main_id},
+            {"runtime": "antigravity", "session": purpose_main_id, "purpose": "main"},
+        )
+        leader_dir = write_member(
+            "748-verify-handover0-leader@l1",
+            {"runtime": "antigravity", "session": leader_member_id},
+            {"runtime": "antigravity", "session": leader_member_id, "parent": None},
+        )
+        write_member(
+            "748-verify-handover0-engineer@e1",
+            {"runtime": "antigravity", "session": nested_eng_id},
+            {"runtime": "antigravity", "session": nested_eng_id, "parent": "748-verify-handover0-leader@l1"},
+        )
+
+        notice_calls.served = served_main_id
+        kept_agentapi = AgentapiEnvironment({
+            "ANTIGRAVITY_LS_ADDRESS": endpoint[0],
+            "ANTIGRAVITY_CSRF_TOKEN": endpoint[1],
+            "PATH":                   os.environ.get("PATH", ""),
+        })
+        stop_watch = notice_push(notice_calls, notice_runner, kept_agentapi, interval=0.05)
+        try:
+            appear_ok = _wait_for(
+                lambda: (
+                    len(recorded_http("UpdateConversation", leader_member_id)) == 1
+                    and len(recorded_http("UpdateConversation", nested_eng_id)) == 1
+                ),
+                timeout=10.0,
+            )
+            (leader_dir / "execution.yml").write_text(
+                yaml.safe_dump({"execution_id": "exec-turn-1", "outcome": "completed"}), encoding="utf-8",
+            )
+            turn_ok = _wait_for(
+                lambda: len(recorded_http("UpdateConversation", leader_member_id)) == 2,
+                timeout=10.0,
+            )
+        finally:
+            stop_watch()
+
+        excluded_main_ids = {served_main_id, recorded_main_id, continuity_main_id, purpose_main_id}
+        main_excluded_ok  = all(len(recorded_http("UpdateConversation", mid)) == 0 for mid in excluded_main_ids)
+        notice_push_ok    = appear_ok and turn_ok and main_excluded_ok
+
+        # (d) finalize.check in default antigravity-cli: immediate archive + exit DeleteConversation/clean/brain removal.
+        proj_check = (probe_root / "proj-check").resolve()
+        (proj_check / ".graphtraj").mkdir(parents=True)
+        (proj_check / ".graphtraj" / "config.yml").write_text(
+            default_configuration_content(proj_check, proj_check), encoding="utf-8",
+        )
+        (proj_check / ".graphtraj" / "roles.yml").write_text(
+            yaml.safe_dump({
+                "roles":     {"engineer": {"runtime": "antigravity", "model": "verify-model"}},
+                "role_tree": {"engineer": {}},
+            }),
+            encoding="utf-8",
+        )
+        cfg_chk = load_project_configuration(proj_check)
+        register_task(
+            cfg_chk.state,
+            cfg_chk.harness_root,
+            {
+                "schema_version": 2, "task_id": "101", "task_name": "check-task",
+                "source": "local:check-101", "title": "Check Task", "body": "Verify finalize.check.\n",
+                "dependencies": [], "dependency_artifacts": {}, "parent_id": None,
+                "disposition": "active", "replaced_by": [], "retirement_reason": None,
+            },
+        )
+        main_conv_id    = str(uuid4())
+        main_transcript = default_store / "brain" / main_conv_id / ".system_generated" / "logs" / "transcript.jsonl"
+        main_transcript.parent.mkdir(parents=True, exist_ok=True)
+        main_transcript.write_text(
+            "\n".join([
+                json.dumps({"step_index": 0, "type": "USER_INPUT", "content": "Check completion."}),
+                json.dumps({"step_index": 1, "type": "PLANNER_RESPONSE", "model": "verify-model", "content": "All done."}),
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        stop_event = {
+            "hookEventName":     "Stop",
+            "conversationId":    main_conv_id,
+            "rootConversationId": main_conv_id,
+            "transcriptPath":    str(main_transcript),
+            "modelName":         "verify-model",
+            "terminationReason": "NO_TOOL_CALL",
+            "cwd":               str(proj_check),
+        }
+        sessions_before_d = len(read_created_sessions())
+        calls_before_d    = len(read_calls())
+        os.environ["ANTIGRAVITY_LS_ADDRESS"] = endpoint[0]
+        os.environ["ANTIGRAVITY_CSRF_TOKEN"] = endpoint[1]
+        try:
+            stop_reply = stop_hook.answer(json.dumps(stop_event), proj_check)
+        finally:
+            os.environ.pop("ANTIGRAVITY_LS_ADDRESS", None)
+            os.environ.pop("ANTIGRAVITY_CSRF_TOKEN", None)
+
+        d_sessions   = read_created_sessions()[sessions_before_d:]
+        d_calls      = read_calls()[calls_before_d:]
+        checker_sid  = d_sessions[0]["session_id"] if d_sessions else None
+        chk_updates  = recorded_http("UpdateConversation", checker_sid) if checker_sid else []
+        chk_deletes  = recorded_http("DeleteConversation", checker_sid) if checker_sid else []
+        checks_root  = runner_directory(proj_check) / "main-sessions"
+        check_execs  = list(checks_root.glob("*/checks/*/execution.yml"))
+        finalize_ok  = (
+            "Completion Check · completed" in str(stop_reply.get("message") or "")
+            and bool(checker_sid)
+            and checker_sid != main_conv_id
+            and "--app-data-dir" not in d_calls[0]["argv"]
+            and len(chk_updates) == 1
+            and len(chk_deletes) == 1
+            and chk_updates[0]["seq"] < chk_deletes[0]["seq"]
+            and any(c["argv"] == ["conversations", "clean", "--yes", checker_sid] for c in d_calls)
+            and not (default_store / "brain" / str(checker_sid)).exists()
+            and not (default_store / "conversations" / f"{checker_sid}.pb").exists()
+            and len(check_execs) == 1
+            and main_transcript.is_file()
+        )
+
+        # (e) retire + sessions clean --apply trigger DeleteConversation via live endpoint + sweep empty graftling-children.
+        retired_a  = call({"action": "retire", "agent": agent}).document
+        read_a     = call({"action": "session_read", "agent": agent, "content": "text", "start": 0}).document
+        read_a_txt = [item.get("text", "") for item in read_a.get("result", {}).get("events", [])]
+        retire_a_ok = (
+            retired_a.get("result", {}).get("retired") is True
+            and len(recorded_http("DeleteConversation", sid)) == 1
+            and not (default_store / "brain" / sid).exists()
+            and not (default_store / "conversations" / f"{sid}.pb").exists()
+            and any("second default-store turn" in text for text in read_a_txt)
+        )
+
+        proj_e   = (probe_root / "proj-retire-sweep").resolve()
+        env_e    = isolated_env(iso_home)
+        runner_e, _task_dir_e, _commit_e = _init_project(proj_e, env_e)
+        alias_e  = "101-verify_task-handover0-engineer@eng"
+        map_path = runner_e / "sessions" / alias_e / "mapping.yml"
+        map_doc  = yaml.safe_load(map_path.read_text(encoding="utf-8"))
+        map_doc["runtime"] = "antigravity"
+        map_doc["session"] = "ag-retire-member-748"
+        map_path.write_text(yaml.safe_dump(map_doc), encoding="utf-8")
+        for sub_sid, ws in (
+            ("ag-retire-member-748", "/tmp/worktree"),
+            ("ag-ephemeral-clean-748", "/tmp/graphtraj-antigravity-checker-748"),
+        ):
+            (default_store / "brain" / sub_sid).mkdir(parents=True, exist_ok=True)
+            (default_store / "conversations" / f"{sub_sid}.pb").write_bytes(b"pb")
+            (default_store / "annotations").mkdir(parents=True, exist_ok=True)
+            (default_store / "annotations" / f"{sub_sid}.pbtxt").write_text(f'workspace: "{ws}"\n', encoding="utf-8")
+
+        # Create an empty legacy graftling-children directory tree to verify apply sweeps it.
+        for sub in ("conversations", "annotations", "implicit", "brain/empty-slot", "logs"):
+            (child_store / sub).mkdir(parents=True, exist_ok=True)
+        (child_store / "logs" / "auth-err.log").write_text("legacy auth log\n", encoding="utf-8")
+
+        resolved_e = proj_e.resolve()
+        with ag_host._CONVERSATION_SERVICES_LOCK:
+            ag_host._CONVERSATION_SERVICES[resolved_e] = lambda: endpoint
+        try:
+            ret_e   = retire_stopped_session(discover_project(proj_e, require_clean_integration=False), alias_e)
+            clean_e = clean_native_sessions(proj_e, apply=True, runtimes=["antigravity"])
+        finally:
+            with ag_host._CONVERSATION_SERVICES_LOCK:
+                ag_host._CONVERSATION_SERVICES.pop(resolved_e, None)
+
+        retire_and_sweep_ok = (
+            retire_a_ok
+            and ret_e["retire_status"] == "retired"
+            and clean_e["summary"]["cleaned"] == 1
+            and len(recorded_http("DeleteConversation", "ag-retire-member-748")) == 1
+            and len(recorded_http("DeleteConversation", "ag-ephemeral-clean-748")) == 1
+            and not (default_store / "brain" / "ag-retire-member-748").exists()
+            and not (default_store / "brain" / "ag-ephemeral-clean-748").exists()
+            and not child_store.exists()
+        )
+
+        # (f) 0.14.5/0.14.6 graftling-children standby resume fallback (auth seeded ONLY for this legacy check).
+        created_f = call({"action": "create", "runtime": "antigravity", "instruction": "legacy standby seed"}).document
+        agent_f   = created_f["agent"]
+        done_f1   = call({"action": "wait", "agent": agent_f, "timeout_seconds": 15}).document
+        legacy_sid = done_f1["result"]["session"]
+
+        (child_store / "brain").mkdir(parents=True, exist_ok=True)
+        (child_store / "conversations").mkdir(parents=True, exist_ok=True)
+        shutil.move(str(default_store / "brain" / legacy_sid), str(child_store / "brain" / legacy_sid))
+        shutil.move(
+            str(default_store / "conversations" / f"{legacy_sid}.pb"),
+            str(child_store / "conversations" / f"{legacy_sid}.pb"),
+        )
+        (child_store / "auth.json").write_text(json.dumps({"authenticated": True}), encoding="utf-8")
+
+        calls_before_f = len(read_calls())
+        call({"action": "resume", "agent": agent_f, "message": "resumed from legacy graftling-children"})
+        done_f2  = call({"action": "wait", "agent": agent_f, "timeout_seconds": 15}).document
+        f_calls  = read_calls()[calls_before_f:]
+        ret_f    = call({"action": "retire", "agent": agent_f}).document
+        read_f   = call({"action": "session_read", "agent": agent_f, "content": "text", "start": 0}).document
+        read_f_txt = [item.get("text", "") for item in read_f.get("result", {}).get("events", [])]
+        legacy_resume_ok = (
+            len(f_calls) >= 1
+            and f_calls[0]["argv"] == ["acp", "--stdio", "--app-data-dir", "graftling-children"]
+            and done_f2["result"]["last_result"]["last_message"] == "echo: resumed from legacy graftling-children"
+            and ret_f.get("result", {}).get("retired") is True
+            and not (child_store / "brain" / legacy_sid).exists()
+            and not (child_store / "conversations" / f"{legacy_sid}.pb").exists()
+            and any("resumed from legacy graftling-children" in text for text in read_f_txt)
+        )
+
+        # Verify ZERO ANTIGRAVITY_* env vars ever leaked to ANY spawned agy process.
+        all_calls = read_calls()
         env_clean = all(
             not [name for name in entry["env_names"] if name.upper().startswith("ANTIGRAVITY_")]
-            for entry in calls
+            for entry in all_calls
         )
-        updates = [entry for entry in http_calls if entry["path"].endswith("/UpdateConversation")]
-        deletes = [entry for entry in http_calls if entry["path"].endswith("/DeleteConversation")]
 
         return {
-            "session_id":       sid,
-            "create_isolated":  create_isolated,
-            "create_argv":      calls[0]["argv"] if len(calls) >= 1 else [],
-            "resume_argv":      calls[1]["argv"] if len(calls) >= 2 else [],
-            "resume_message":   done_2["result"]["last_result"]["last_message"],
-            "env_clean":        env_clean,
-            "update_archived":  (
-                len(updates) == 1
-                and updates[0]["token"] == csrf_token
-                and updates[0]["body"] == {"conversationId": sid, "annotations": {"archived": True}}
-            ),
-            "retire_cleaned":   (
-                retired.get("result", {}).get("retired") is True
-                and not (default_store / "brain" / sid).exists()
-                and not (default_store / "conversations" / f"{sid}.pb").exists()
-                and not child_store.exists()
-            ),
-            "delete_called":    (
-                len(deletes) == 1
-                and deletes[0]["token"] == csrf_token
-                and deletes[0]["body"] == {"conversationId": sid}
-            ),
-            "v5_preserved":     any("resumed after 0.14.6 upgrade" in text for text in read_text),
+            "auth_gate_enforced":   auth_gate_enforced,
+            "create_ok":            create_ok,
+            "resume_ok":            resume_ok,
+            "list_models_ok":       list_models_ok,
+            "notice_push_ok":       notice_push_ok,
+            "finalize_ok":          finalize_ok,
+            "retire_and_sweep_ok":  retire_and_sweep_ok,
+            "legacy_resume_ok":     legacy_resume_ok,
+            "env_clean":            env_clean,
+            "total_agy_calls":      len(all_calls),
+            "total_http_calls":     len(http_calls),
         }
     finally:
         if control is not None:
@@ -649,7 +1007,7 @@ def check_isolation(
     gt_bin: str,
     mcp_bin: str,
 ) -> None:
-    """Verify wakeup cap, Antigravity 0.14.6 legacy standby resume, retirement cleanup, and sessions clean."""
+    """Verify #684 Linux/WSL2 Antigravity flows, wakeup cap, retirement cleanup, and 5-Runtime sessions clean."""
     import graftling
     from graphtraj.configuration.project_configuration import (
         default_configuration_content,
@@ -680,7 +1038,7 @@ def check_isolation(
         "PI_CODING_AGENT_DIR": str(pi_home),
     })
 
-    # 1. Verify graftling 0.14.6 cleanup_native_session preserves Session v5 archive.
+    # 1. Verify graftling 0.14.7 cleanup_native_session preserves Session v5 archive.
     v5_dir = work / "v5-test" / "sessions" / ("c" * 64)
     v5_dir.mkdir(parents=True)
     v5_file = v5_dir / "session.jsonl"
@@ -691,35 +1049,44 @@ def check_isolation(
         "graftling.cleanup_native_session preserves normalized Session v5 archive",
     )
 
-    # 1b. Verify graftling 0.14.6 Antigravity child isolation + pre-0.14.5 standby resume fallback in isolated HOME.
-    ag_probe_root = work / "ag-legacy-probe"
+    # 1b. Run the Linux/WSL2-faithful Antigravity 0.14.7 + 0.16.3 end-to-end probe in isolated subprocess HOME.
+    ag_probe_root = work / "ag-684-probe"
     ag_probe_env  = isolated_env(ag_probe_root / "home")
     rc_ag, out_ag, err_ag = run(
-        [py_bin, "-I", str(Path(__file__).resolve()), "ag_legacy_probe", str(ag_probe_root)],
+        [py_bin, "-I", str(Path(__file__).resolve()), "ag_684_probe", str(ag_probe_root)],
         work,
         env=ag_probe_env,
-        timeout=120,
+        timeout=180,
     )
     ag_probe_doc = json.loads(out_ag) if rc_ag == 0 and out_ag.strip() else {}
+    err_note = f" (err: {err_ag.strip()[:200]})" if rc_ag != 0 else ""
     say(
-        rc_ag == 0
-        and ag_probe_doc.get("create_isolated") is True
-        and ag_probe_doc.get("create_argv") == ["acp", "--stdio", "--app-data-dir", "graftling-children"]
-        and ag_probe_doc.get("env_clean") is True,
-        "Antigravity child create isolates native state in graftling-children without touching antigravity-cli"
-        + (f" (err: {err_ag.strip()[:160]})" if rc_ag != 0 else ""),
+        rc_ag == 0 and ag_probe_doc.get("auth_gate_enforced") is True and ag_probe_doc.get("env_clean") is True,
+        "Linux/WSL2 auth gate rejects custom --app-data-dir and zero ANTIGRAVITY_* env vars leaked" + err_note,
     )
     say(
-        ag_probe_doc.get("resume_argv") == ["acp", "--stdio"]
-        and ag_probe_doc.get("resume_message") == "echo: resumed after 0.14.6 upgrade"
-        and ag_probe_doc.get("update_archived") is True,
-        "Antigravity pre-0.14.5 standby session resumes from antigravity-cli via session/load and archives",
+        ag_probe_doc.get("create_ok") is True and ag_probe_doc.get("resume_ok") is True,
+        "Antigravity create + resume run in default antigravity-cli with dual-boundary UpdateConversation(archived=True)",
     )
     say(
-        ag_probe_doc.get("retire_cleaned") is True
-        and ag_probe_doc.get("delete_called") is True
-        and ag_probe_doc.get("v5_preserved") is True,
-        "Antigravity legacy standby retire cleans antigravity-cli (DeleteConversation) and keeps Session v5 archive",
+        ag_probe_doc.get("list_models_ok") is True,
+        "Antigravity list_models succeeds without Authentication required and cleans ephemeral session immediately",
+    )
+    say(
+        ag_probe_doc.get("notice_push_ok") is True,
+        "notice_push auto-archives out-of-process Runner swarm members (appear + turn end) while excluding Main",
+    )
+    say(
+        ag_probe_doc.get("finalize_ok") is True,
+        "finalize.check archives immediately and deletes on exit (DeleteConversation + clean + brain) preserving checks/ and Main",
+    )
+    say(
+        ag_probe_doc.get("retire_and_sweep_ok") is True,
+        "retire and sessions clean --apply trigger DeleteConversation via live endpoint and sweep empty legacy graftling-children",
+    )
+    say(
+        ag_probe_doc.get("legacy_resume_ok") is True,
+        "0.14.5/0.14.6 graftling-children standby session resumes via session/load fallback and retires cleanly",
     )
 
     # 2. Verify completion-check pre-filter wakeup cap (2) + suppression + state-change reset.
@@ -825,8 +1192,7 @@ def check_isolation(
         }},
     }), encoding="utf-8")
 
-    # Seed isolated native files:
-    # - Antigravity: main (protected), user (protected), checker prefix (eligible), probe prefix (eligible), retired child (eligible)
+    # Seed isolated native files across all 5 runtimes.
     for app_dir, sid, ws in (
         (ag_default, "ag-main-keep",       "/tmp/project"),
         (ag_default, "ag-user-personal",   "/tmp/personal"),
@@ -840,19 +1206,16 @@ def check_isolation(
         (app_dir / "annotations").mkdir(parents=True, exist_ok=True)
         (app_dir / "annotations" / f"{sid}.pbtxt").write_text(f'workspace: "{ws}"\n', encoding="utf-8")
 
-    # - Claude: completed check (eligible), active member (protected), user (protected)
     for sid in ("claude-chk-old", "claude-active-keep", "claude-user-personal"):
         p = claude_home / "projects" / "p1" / f"{sid}.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"type": "user", "sessionId": sid}) + "\n", encoding="utf-8")
 
-    # - Codex: main (protected), user (protected)
     for sid in ("codex-main-keep", "codex-user-personal"):
         p = codex_home / "sessions" / f"rollout-{sid}.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(json.dumps({"type": "session_meta", "payload": {"id": sid, "cwd": "/tmp/user"}}) + "\n", encoding="utf-8")
 
-    # - DSH & Pi: retired swarm records (eligible) + user conversations (protected)
     swarm_agents = proj_c / ".graphtraj" / "swarm" / "control" / "agents"
     swarm_agents.mkdir(parents=True, exist_ok=True)
     (swarm_agents / "agent-dsh-old.json").write_text(json.dumps({
@@ -913,7 +1276,7 @@ def check_isolation(
         "MCP session_cleanup(apply=True) cleaned attributed claude/dsh/pi sessions",
     )
 
-    # CLI --apply --json cleans remaining Antigravity attributed sessions (isolated homes so no host agy touched).
+    # Antigravity apply cleans remaining attributed sessions and removes now-empty legacy graftling-children.
     ag_apply = clean_native_sessions(
         proj_c,
         apply=True,
@@ -924,11 +1287,11 @@ def check_isolation(
         ag_apply["summary"]["cleaned"] == 3
         and not (ag_default / "brain" / "ag-checker-orphan").exists()
         and not (ag_default / "brain" / "ag-probe-orphan").exists()
-        and not (ag_child / "brain" / "ag-retired-child").exists(),
-        "fail-closed antigravity cleanup removed checker/probe/retired child sessions",
+        and not ag_child.exists(),
+        "fail-closed antigravity cleanup removed checker/probe/retired child sessions and swept empty graftling-children",
     )
 
-    # Verify EVERY Main, active member, and unattributed user conversation is still 100% intact!
+    # Verify EVERY Main, active member, and unattributed user conversation is still 100% intact.
     prot_ok = all((
         (ag_default / "brain" / "ag-main-keep").is_dir(),
         (ag_default / "brain" / "ag-user-personal").is_dir(),
@@ -950,7 +1313,7 @@ def check_isolation(
     )
     (evidence / "isolation.json").write_text(
         json.dumps(
-            {"ag_legacy_probe": ag_probe_doc, "dry_run": dry_doc, "ag_apply": ag_apply, "repeat": rep_doc},
+            {"ag_684_probe": ag_probe_doc, "dry_run": dry_doc, "ag_apply": ag_apply, "repeat": rep_doc},
             indent=2,
         ),
         encoding="utf-8",
@@ -959,11 +1322,11 @@ def check_isolation(
 
 def main() -> int:
     """Dispatch one verification step and return its process exit status."""
-    if len(sys.argv) == 3 and sys.argv[1] == "ag_legacy_probe":
-        print(json.dumps(_run_ag_legacy_probe(Path(sys.argv[2]))))
+    if len(sys.argv) == 3 and sys.argv[1] == "ag_684_probe":
+        print(json.dumps(_run_ag_684_probe(Path(sys.argv[2]))))
         return 0
     if len(sys.argv) < 7:
-        print("FAIL usage: v744.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
+        print("FAIL usage: v748.py <retire678|isolation> <work> <evidence> <py> <gt> <mcp>")
         return 2
     step, work, evidence, py_bin, gt_bin, mcp_bin = (
         sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6],
